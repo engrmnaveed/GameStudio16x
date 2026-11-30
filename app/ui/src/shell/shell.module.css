@@ -1,0 +1,177 @@
+/* The window: a rail of areas, the area in view, and one line of evidence at the foot. */
+
+.window {
+  display: grid;
+  grid-template-columns: var(--gs-rail-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--gs-status-height);
+  height: 100%;
+}
+
+.rail {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--gs-surface);
+  border-right: var(--gs-border) solid var(--gs-line);
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--gs-space-3) var(--gs-space-3) var(--gs-space-2);
+  border-bottom: var(--gs-border) solid var(--gs-line);
+}
+.projectName {
+  font-size: var(--gs-text-l);
+  font-weight: var(--gs-weight-strong);
+  line-height: var(--gs-leading-tight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.projectEngine {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.back {
+  margin: var(--gs-space-1) 0 0 calc(-1 * var(--gs-space-2));
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 var(--gs-space-2);
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+
+.areas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--gs-space-2);
+}
+.group {
+  margin: 0 0 var(--gs-space-3);
+  padding: 0;
+  list-style: none;
+}
+.groupLabel {
+  padding: var(--gs-space-2) var(--gs-space-2) var(--gs-space-1);
+}
+
+.area {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gs-space-2);
+  width: 100%;
+  height: 30px;
+  padding: 0 var(--gs-space-2);
+  border-radius: var(--gs-radius-m);
+  color: var(--gs-text-muted);
+  cursor: pointer;
+  transition: background var(--gs-move-fast) var(--gs-ease);
+}
+.area:hover {
+  background: var(--gs-raised);
+  color: var(--gs-text);
+}
+.area:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: -2px;
+}
+.area[aria-current="page"] {
+  background: var(--gs-raised);
+  color: var(--gs-text);
+  font-weight: var(--gs-weight-medium);
+}
+.areaLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.areaNote {
+  font-size: var(--gs-text-xs);
+}
+
+.main {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--gs-ground);
+}
+
+/* The line of evidence: what is true of the files as they are, with the proof beside the claim. */
+.status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-4);
+  min-width: 0;
+  padding: 0 var(--gs-space-3);
+  background: var(--gs-surface);
+  border-top: var(--gs-border) solid var(--gs-line);
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.statusItem {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  cursor: pointer;
+  border-radius: var(--gs-radius-s);
+}
+.statusItem:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 2px;
+}
+.statusSpacer {
+  flex: 1;
+}
+
+/* A screen's own frame: a header with its title and tools, and its body. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.screenHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-3);
+  min-height: var(--gs-bar-height);
+  padding: 0 var(--gs-space-4);
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  background: var(--gs-surface);
+}
+.screenTitle {
+  font-size: var(--gs-text-m);
+  font-weight: var(--gs-weight-strong);
+}
+.screenSummary {
+  color: var(--gs-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screenTools {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  margin-left: auto;
+}
+.screenBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,259 @@
+// What the window knows right now, and the few things a screen can ask for.
+//
+// Nothing here is a fact about the game that is not in its files: it is the
+// latest answers of the core, kept so that every screen shows the same ones.
+// Problems arrive by themselves when a file changes, and the playtests run
+// again after each change, so "7 playtests pass" is true of the files as they are.
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+
+import type {
+  Answer,
+  Backend,
+  KnownProject,
+  LiveRequest,
+  Moment,
+  Playtests,
+  Problems,
+  Project,
+  ProjectChanged,
+  Studio,
+} from "../backend";
+import type { AreaId } from "../shell/areas";
+
+/** What a screen should show when it is opened from somewhere else. */
+export interface Targets {
+  /** The problem to select, by its place in the list. */
+  problems?: { index: number };
+  /** The playtest to select, by name. */
+  playtests?: { name: string };
+  /** The moment to show, and the entity to select in it. */
+  world?: { moment: Moment; entity?: string };
+  /** What Live view should play. */
+  live?: { ask: LiveRequest };
+}
+
+export interface StudioState {
+  backend: Backend;
+  studio: Studio | null;
+  known: KnownProject[] | null;
+
+  /** The open project, or null on Home. */
+  project: Project | null;
+  /** True while a project is being opened. */
+  opening: boolean;
+  /** Why the last attempt to open a project did not give one. */
+  openAnswer: Answer<Project> | null;
+
+  /** The project's problems as of its last change. Null until first known. */
+  problems: Answer<Problems> | null;
+  /** The last change of the project's files, if any since it was opened. */
+  lastChange: ProjectChanged | null;
+
+  /** The last run of the playtests. Null until the first run ends. */
+  playtests: Answer<Playtests> | null;
+  playtestsRunning: boolean;
+  /** True when files changed after the last run started: its result is about older files. */
+  playtestsStale: boolean;
+
+  area: AreaId;
+  targets: Targets;
+
+  open(key: string): Promise<void>;
+  /** Ask for a folder and open the project in it. */
+  openFolder(): Promise<void>;
+  /** Ask where, then start a new project called `name` there and open it. */
+  createProject(name: string): Promise<void>;
+  /** Ask for the engine's program of a way to build. */
+  chooseEngine(wayId: string): Promise<void>;
+  close(): Promise<void>;
+  refreshHome(): Promise<void>;
+  /** Run every playtest again. */
+  runPlaytests(): Promise<void>;
+  /** Show an area, optionally at a target. */
+  go<A extends AreaId>(area: A, target?: A extends keyof Targets ? Targets[A] : never): void;
+}
+
+const StudioContext = createContext<StudioState | null>(null);
+
+export function useStudio(): StudioState {
+  const state = useContext(StudioContext);
+  if (!state) throw new Error("useStudio is used outside StudioProvider");
+  return state;
+}
+
+export function StudioProvider({ backend, children }: { backend: Backend; children: ReactNode }) {
+  const [studio, setStudio] = useState<Studio | null>(null);
+  const [known, setKnown] = useState<KnownProject[] | null>(null);
+  const [project, setProject] = useState<Project | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [openAnswer, setOpenAnswer] = useState<Answer<Project> | null>(null);
+  const [problems, setProblems] = useState<Answer<Problems> | null>(null);
+  const [lastChange, setLastChange] = useState<ProjectChanged | null>(null);
+  const [playtests, setPlaytests] = useState<Answer<Playtests> | null>(null);
+  const [playtestsRunning, setPlaytestsRunning] = useState(false);
+  const [playtestsStale, setPlaytestsStale] = useState(false);
+  const [area, setArea] = useState<AreaId>("live");
+  const [targets, setTargets] = useState<Targets>({});
+
+  // One run of the playtests at a time. A change during a run asks for one more.
+  const run = useRef({ running: false, again: false, project: 0 });
+
+  const refreshHome = useCallback(async () => {
+    const [nextStudio, nextKnown] = await Promise.all([backend.studio(), backend.knownProjects()]);
+    setStudio(nextStudio);
+    setKnown(nextKnown);
+  }, [backend]);
+
+  useEffect(() => {
+    void refreshHome();
+  }, [refreshHome]);
+
+  const runPlaytests = useCallback(async () => {
+    if (run.current.running) {
+      run.current.again = true;
+      return;
+    }
+    run.current.running = true;
+    setPlaytestsRunning(true);
+    const opened = run.current.project;
+    try {
+      do {
+        run.current.again = false;
+        setPlaytestsStale(false);
+        const answer = await backend.playtests();
+        if (run.current.project !== opened) return;
+        setPlaytests(answer);
+      } while (run.current.again);
+    } finally {
+      run.current.running = false;
+      setPlaytestsRunning(false);
+    }
+  }, [backend]);
+
+  // Take the answer to "open this project": show the project, or keep why not.
+  const adopt = useCallback(
+    async (asked: Promise<Answer<Project>>) => {
+      setOpening(true);
+      setOpenAnswer(null);
+      const answer = await asked;
+      setOpening(false);
+      if (answer.status !== "ok") {
+        setOpenAnswer(answer);
+        return;
+      }
+      run.current.project += 1;
+      setProject(answer.value);
+      setProblems(null);
+      setLastChange(null);
+      setPlaytests(null);
+      setTargets({});
+      setArea(answer.value.areas.includes("live") ? "live" : ((answer.value.areas[0] as AreaId | undefined) ?? "live"));
+      setProblems(await backend.problems());
+      void runPlaytests();
+    },
+    [backend, runPlaytests],
+  );
+
+  const open = useCallback((key: string) => adopt(backend.openProject(key)), [adopt, backend]);
+
+  const openFolder = useCallback(async () => {
+    const key = await backend.chooseFolder();
+    if (key !== null) await open(key);
+  }, [backend, open]);
+
+  const createProject = useCallback(
+    async (name: string) => {
+      const parent = await backend.chooseFolder();
+      if (parent !== null) await adopt(backend.newProject(parent, name));
+    },
+    [adopt, backend],
+  );
+
+  const chooseEngine = useCallback(
+    async (wayId: string) => {
+      const answer = await backend.chooseEngine(wayId);
+      if (answer !== null) await refreshHome();
+    },
+    [backend, refreshHome],
+  );
+
+  const close = useCallback(async () => {
+    run.current.project += 1;
+    await backend.closeProject();
+    setProject(null);
+    setProblems(null);
+    setLastChange(null);
+    setPlaytests(null);
+    setOpenAnswer(null);
+    await refreshHome();
+  }, [backend, refreshHome]);
+
+  // The core says when the project's files changed, with fresh problems.
+  useEffect(() => {
+    if (!project) return;
+    return backend.onProjectChanged((change) => {
+      setLastChange(change);
+      setProblems(change.problems);
+      setPlaytestsStale(true);
+      void runPlaytests();
+    });
+  }, [backend, project, runPlaytests]);
+
+  const go = useCallback<StudioState["go"]>((nextArea, target) => {
+    setArea(nextArea);
+    if (target !== undefined) setTargets((old) => ({ ...old, [nextArea]: target }));
+  }, []);
+
+  const state = useMemo<StudioState>(
+    () => ({
+      backend,
+      studio,
+      known,
+      project,
+      opening,
+      openAnswer,
+      problems,
+      lastChange,
+      playtests,
+      playtestsRunning,
+      playtestsStale,
+      area,
+      targets,
+      open,
+      openFolder,
+      createProject,
+      chooseEngine,
+      close,
+      refreshHome,
+      runPlaytests,
+      go,
+    }),
+    [
+      backend,
+      studio,
+      known,
+      project,
+      opening,
+      openAnswer,
+      problems,
+      lastChange,
+      playtests,
+      playtestsRunning,
+      playtestsStale,
+      area,
+      targets,
+      open,
+      openFolder,
+      createProject,
+      chooseEngine,
+      close,
+      refreshHome,
+      runPlaytests,
+      go,
+    ],
+  );
+
+  return <StudioContext.Provider value={state}>{children}</StudioContext.Provider>;
+}

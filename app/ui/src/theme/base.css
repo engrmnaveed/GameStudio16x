@@ -1,0 +1,91 @@
+/* What every screen stands on. Colours: palette.css. Everything else: tokens.css. */
+
+@import "./fonts.css";
+@import "./palette.css";
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--gs-ground);
+  color: var(--gs-text);
+  font-family: var(--gs-font-ui);
+  font-size: var(--gs-text-m);
+  line-height: var(--gs-leading);
+  font-weight: var(--gs-weight);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  /* A desktop app: text is selected on purpose, not by a stray drag. */
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--gs-text-xl);
+  font-weight: var(--gs-weight-strong);
+  line-height: var(--gs-leading-tight);
+}
+
+h2 {
+  font-size: var(--gs-text-l);
+  font-weight: var(--gs-weight-strong);
+  line-height: var(--gs-leading-tight);
+}
+
+h3 {
+  font-size: var(--gs-text-xs);
+  font-weight: var(--gs-weight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gs-text-muted);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--gs-accent);
+}
+
+code,
+pre {
+  font-family: var(--gs-font-mono);
+  font-size: var(--gs-text-s);
+}
+
+/* A focused control wears the accent's ring, so a control is never mistaken for a state. */
+:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gs-accent) 35%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gs-line-strong) transparent;
+}

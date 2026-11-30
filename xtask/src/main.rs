@@ -140,10 +140,15 @@ fn boundary(root: &Path) -> Result<(), String> {
 
 /// No absolute path of anyone's machine in a file.
 fn paths(root: &Path) -> Result<(), String> {
-    // A home folder on macOS, Linux or Windows, followed by a name.
+    // A home folder on macOS, Linux or Windows, followed by a name. The folder must start the path:
+    // `./screens/home/Home` is a relative path that happens to have a folder called `home` in it.
     let has_home = |line: &str| {
         ["/Users/", "/home/", "\\Users\\"].iter().any(|start| {
             line.match_indices(start).any(|(at, _)| {
+                let before = line[..at].chars().next_back();
+                if before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')) {
+                    return false;
+                }
                 let rest = &line[at + start.len()..];
                 let name: String =
                     rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect();

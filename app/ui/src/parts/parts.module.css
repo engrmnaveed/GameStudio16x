@@ -1,0 +1,139 @@
+/* The few parts every screen uses. */
+
+.mono {
+  font-family: var(--gs-font-mono);
+  font-size: 0.94em;
+  font-variant-ligatures: none;
+  user-select: text;
+  cursor: text;
+}
+
+/* A state: a sign and a word, in the state's colour. Never a control. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gs-space-1);
+  font-size: var(--gs-text-s);
+  font-weight: var(--gs-weight-medium);
+  white-space: nowrap;
+}
+.state svg {
+  flex: none;
+}
+.passed {
+  color: var(--gs-passed);
+}
+.failed {
+  color: var(--gs-failed);
+}
+.waiting {
+  color: var(--gs-waiting);
+}
+.not_yet {
+  color: var(--gs-not-yet);
+}
+
+/* A control: light on the surface, with a line. The accent is only its ring when focused. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  height: 28px;
+  padding: 0 var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-raised);
+  color: var(--gs-text);
+  font-weight: var(--gs-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--gs-move-fast) var(--gs-ease);
+}
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-raised) 82%, var(--gs-text));
+}
+.button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-raised) 70%, var(--gs-text));
+}
+.button:disabled {
+  color: var(--gs-text-muted);
+  border-color: var(--gs-line);
+  cursor: default;
+}
+.quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* A page that has nothing to show says so in words. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gs-space-2);
+  max-width: 56ch;
+  padding: var(--gs-space-6);
+  color: var(--gs-text-muted);
+  line-height: var(--gs-leading-read);
+}
+.empty h2 {
+  color: var(--gs-text);
+}
+.emptyCentered {
+  margin: auto;
+  align-items: center;
+  text-align: center;
+}
+
+.hint {
+  color: var(--gs-text-muted);
+}
+
+/* A picture from the game. The game keeps its own colours; the chrome stays quiet around it. */
+.picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #000;
+  border-radius: var(--gs-radius-s);
+  image-rendering: auto;
+}
+.pictureMissing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border: var(--gs-border) dashed var(--gs-line-strong);
+  border-radius: var(--gs-radius-s);
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+
+/* A tree of whatever the engine gave. */
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--gs-font-mono);
+  font-size: var(--gs-text-s);
+  line-height: 1.7;
+  user-select: text;
+}
+.tree .tree {
+  padding-left: var(--gs-space-4);
+  border-left: var(--gs-border) solid var(--gs-line);
+  margin-left: 5px;
+}
+.treeKey {
+  color: var(--gs-text-muted);
+}
+.treeToggle {
+  all: unset;
+  cursor: pointer;
+  border-radius: var(--gs-radius-s);
+}
+.treeToggle:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+}
+.treeCount {
+  color: var(--gs-text-muted);
+}

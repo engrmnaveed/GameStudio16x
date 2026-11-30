@@ -1,0 +1,64 @@
+/* The studio's tokens: type, space, shape and motion.
+ *
+ * Colours are not here. Their one home is Branding/palette.json, and the
+ * script beside it writes palette.css with the theme's variables (--gs-ground,
+ * --gs-surface, --gs-raised, --gs-line, --gs-line-strong, --gs-text,
+ * --gs-text-muted, --gs-accent, --gs-on-accent, --gs-passed, --gs-failed,
+ * --gs-waiting, --gs-not-yet). A screen uses those and these and nothing else.
+ */
+
+:root {
+  /* Type. The studio's own words are set in the UI face; everything the engine
+     or an agent printed (state hashes, codes, file names, commands, numbers)
+     is set in the mono face, so a reader can tell the two apart at a glance. */
+  --gs-font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gs-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --gs-text-xs: 11px;
+  --gs-text-s: 12px;
+  --gs-text-m: 13px; /* the base: dense where the producer scans */
+  --gs-text-l: 15px;
+  --gs-text-xl: 20px;
+  --gs-text-2xl: 28px;
+
+  --gs-leading-tight: 1.25;
+  --gs-leading: 1.45;
+  --gs-leading-read: 1.6; /* generous where the producer reads */
+
+  --gs-weight: 400;
+  --gs-weight-medium: 500;
+  --gs-weight-strong: 600;
+
+  /* Space, in steps of 4. */
+  --gs-space-1: 4px;
+  --gs-space-2: 8px;
+  --gs-space-3: 12px;
+  --gs-space-4: 16px;
+  --gs-space-5: 24px;
+  --gs-space-6: 32px;
+  --gs-space-7: 48px;
+
+  /* Shape. */
+  --gs-radius-s: 4px;
+  --gs-radius-m: 6px;
+  --gs-radius-l: 10px;
+  --gs-border: 1px;
+  --gs-ring: 2px; /* the aqua ring of a focused control */
+
+  /* The layout's fixed parts. */
+  --gs-rail-width: 184px;
+  --gs-bar-height: 40px;
+  --gs-status-height: 28px;
+
+  /* Motion: short moves in steps, no bounce, no drift. */
+  --gs-move-fast: 120ms;
+  --gs-move: 180ms;
+  --gs-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gs-move-fast: 0ms;
+    --gs-move: 0ms;
+  }
+}
