@@ -1,0 +1,13 @@
+{
+  "name": "gamestudio16x-app",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "The desktop app: `npm run tauri dev` and `npm run tauri build`. The screens are in ui/.",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}
