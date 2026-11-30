@@ -1,0 +1,87 @@
+# Contributing to GameStudio16x
+
+Open an issue with the exact action in the studio, the screen it happened on, your operating system, and the
+result you expected. Include the studio's version and the engine's version, which the studio shows. Use a
+small made-up project to reproduce the problem. Remove local paths and names before sharing reports, logs
+or screenshots. Use the bug report or the feature request form.
+
+Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+## Development
+
+GameStudio16x is written in Rust. Install Rust through [rustup](https://rustup.rs/). The repository pins its
+toolchain in [rust-toolchain.toml](rust-toolchain.toml), and rustup installs that version the first time you
+run a cargo command in the repository.
+
+The screens need Node.js 22 or later. The folder `app/ui` arrives with 0.1. Until then there is nothing to
+install for the screens.
+
+The folders and their roles:
+
+| Path | Role |
+| --- | --- |
+| `crates/studio_core/` | The studio's own model and logic: projects, problems, playtests, the world at a frame. It asks a way to build its questions through the `Way` trait. It names no engine. |
+| `crates/ways/` | The boundary of "ways to build". The one place that names the engine. |
+| `crates/ways/src/rwgpuengine/` | The engine's way: where its program is, how its commands are called, what its JSON looks like. |
+| `app/` | The desktop app: the shell that owns the window. |
+| `app/ui/` | The screens. It arrives with 0.1. |
+| `xtask/` | The gate and the other automation. |
+| `Branding/` | The script that draws the pictures. |
+| `fixtures/` | The recorded answers of the engine. The screens are built and tested against them. |
+| `docs/` | The roadmap, the decision records and the measurements. |
+
+## The gate
+
+Run `cargo xtask ci` before every commit. It runs these steps in order, stops at the first one that fails,
+and says which one failed:
+
+1. **format**: `cargo fmt --all --check`.
+2. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
+3. **tests**: `cargo test --workspace --locked`.
+4. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
+   comment. Documentation, `xtask/`, `fixtures/` and `.github/` are outside this rule.
+5. **paths**: no absolute path of anyone's machine in a file.
+6. **screens**: when `app/ui` exists, its own check, `npm run check`.
+
+The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
+
+The budgets in `budgets.toml` are not part of the gate yet. They are set when 0.1 is built, as the
+[roadmap](docs/roadmap.md) says.
+
+## The engine for development
+
+The studio's first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), a program
+that the studio starts as a separate process. Tests that need a real engine read the path of its program from
+the environment variable `GS16X_RWGPU`. Without the variable, those tests are skipped, and they say so. The
+first of them arrives with the boundary, step C1 in the [roadmap](docs/roadmap.md).
+
+To get an engine today, clone the engine, build its release program and point the variable at it:
+
+```bash
+git clone https://github.com/engrmnaveed/rwgpuengine
+cd rwgpuengine
+cargo xtask dist
+export GS16X_RWGPU="$PWD/target/release/rwgpu"
+```
+
+On Windows the program is `target/release/rwgpu.exe`. Run the export in the clone's folder, and run the gate
+from the same shell. The measurements in the roadmap were taken with engine 0.1.0 at commit `a9a9524`. Check
+out that commit in the clone to repeat them.
+
+Never write the path of your engine into a file of this repository or into a commit message.
+
+## How changes are made
+
+- Choose on measured numbers. A decision gets a record in [docs/decisions/](docs/decisions/README.md) with
+  the options, the numbers and how they were taken, and the reason for the choice.
+- Keep each change focused on one thing.
+- Write conventional commit messages, such as `feat:`, `fix:` or `docs:`. The subject says what changed. The
+  body says what was measured or verified, and what is not done.
+- Keep the progress in [docs/roadmap.md](docs/roadmap.md) current, and add user-facing changes to
+  [CHANGELOG.md](CHANGELOG.md), in the same change as the work.
+- Keep dependencies few. A change that adds one names it and says what it replaces.
+- In a pull request, say which checks you ran.
+
+Owner-level decisions, such as the product's direction, its name, its licence and what leaves the user's
+machine, are not made in a pull request. Propose them in an issue, with a recommendation, and the owner
+decides.
