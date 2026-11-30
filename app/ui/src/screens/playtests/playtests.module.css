@@ -1,0 +1,357 @@
+/* Playtests: a dense grid of results, and the selected one beside it on a wide
+   window, below it on a narrow one. The game's pictures are the brightest
+   things here; the chrome stays quiet around them. */
+
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container: playtests / inline-size;
+}
+
+/* Narrow: one column that scrolls, the grid and then the details. */
+.layout {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.list {
+  container: playtests-list / inline-size;
+  padding: var(--gs-space-4);
+}
+.detail {
+  min-width: 0;
+  padding: var(--gs-space-4);
+  background: var(--gs-surface);
+  border-top: var(--gs-border) solid var(--gs-line);
+}
+
+/* Wide: side by side, each scrolling on its own. */
+@container playtests (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .layout[data-open] {
+    grid-template-columns: clamp(300px, 27cqi, 400px) minmax(0, 1fr);
+  }
+  .list,
+  .detail {
+    min-height: 0;
+    overflow: auto;
+  }
+  .detail {
+    border-top: 0;
+    border-left: var(--gs-border) solid var(--gs-line);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: var(--gs-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid li {
+  display: flex;
+  min-width: 0;
+}
+
+/* A card: a real button. Selected is said by its surface and line, not by a state's colour. */
+.card {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-areas:
+    "thumb"
+    "words";
+  grid-template-rows: auto 1fr;
+  gap: var(--gs-space-2);
+  padding: var(--gs-space-2);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+  color: var(--gs-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--gs-move-fast) var(--gs-ease);
+}
+.card:hover {
+  background: var(--gs-raised);
+}
+.card[aria-current="true"] {
+  background: var(--gs-raised);
+  border-color: var(--gs-line-strong);
+  box-shadow: inset 0 0 0 var(--gs-border) var(--gs-line-strong);
+}
+/* A card is pressed, not read from: its words are not selected by a click. */
+.card span {
+  cursor: pointer;
+  user-select: none;
+}
+
+.thumb {
+  grid-area: thumb;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--gs-radius-s);
+}
+.thumbPicture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.noPictures {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-s);
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+
+.cardWords {
+  grid-area: words;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 var(--gs-space-1);
+}
+/* Nothing on a card is cut off: a long name pushes its state to the next line. */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--gs-space-2);
+}
+.cardName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--gs-weight-medium);
+}
+.cardHash,
+.cardFacts {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  overflow-wrap: anywhere;
+}
+
+/* In the narrow column beside the details, the picture sits next to the words. */
+@container playtests-list (max-width: 400px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gs-space-2);
+    margin: 0 calc(-1 * var(--gs-space-1));
+  }
+  .card {
+    grid-template-areas: "thumb words";
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+  }
+  .thumb {
+    align-self: center;
+  }
+  .noPictures {
+    font-size: var(--gs-text-xs);
+  }
+}
+
+.general {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  margin-bottom: var(--gs-space-4);
+}
+
+.quietLine {
+  color: var(--gs-text-muted);
+}
+.list > .quietLine {
+  margin-bottom: var(--gs-space-3);
+}
+
+/* The selected playtest. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-3);
+}
+.detail > * {
+  flex: none;
+}
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-3);
+}
+.close {
+  margin-left: auto;
+  color: var(--gs-text-muted);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gs-space-1) var(--gs-space-5);
+  margin: 0;
+}
+.fact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gs-space-2);
+  min-width: 0;
+}
+.fact dt {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gs-space-2);
+}
+
+.single {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  color: var(--gs-text-muted);
+}
+.single > div {
+  padding: 0;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+}
+
+/* The engine's problems, in the engine's words. */
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  padding: var(--gs-space-2) var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-ground);
+  color: var(--gs-text);
+  font-size: var(--gs-text-s);
+  line-height: var(--gs-leading-read);
+  overflow-wrap: anywhere;
+}
+.problemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gs-space-1) var(--gs-space-3);
+}
+.problemPlace {
+  color: var(--gs-text-muted);
+}
+.problemMore {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: var(--gs-space-2);
+  color: var(--gs-text-muted);
+}
+
+/* One picture check. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+}
+.block + .block {
+  margin-top: var(--gs-space-3);
+}
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gs-space-1) var(--gs-space-3);
+  min-height: 28px;
+}
+.blockHead h4 {
+  margin: 0;
+  font-size: var(--gs-text-m);
+  font-weight: var(--gs-weight-strong);
+}
+.flip {
+  margin-left: auto;
+}
+.flip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gs-raised) 70%, var(--gs-text));
+}
+
+/* Always side by side and always the same size, so the eye can compare. */
+.sideBySide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gs-space-2);
+  align-items: start;
+}
+.alone {
+  max-width: 480px;
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  min-width: 0;
+  margin: 0;
+}
+.figure figcaption {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  font-weight: var(--gs-weight-medium);
+}
+.frame {
+  position: relative;
+}
+.framePicture {
+  width: 100%;
+}
+
+/* Over Now, once and briefly: on, then off, with nothing in between. */
+.flash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--gs-radius-s);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    display: none;
+  }
+}
