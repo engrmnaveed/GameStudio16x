@@ -61,3 +61,14 @@ changes.
 | `not_yet` | `ground` · `surface` · `raised` | 4.5 | 6.88 · 6.08 · 5.08 | 6.00 · 6.57 · 7.02 |
 | `on_accent` | `accent` | 4.5 | 11.40 | 6.19 |
 | `line_strong` | `ground` · `surface` · `raised` | 3 | 5.18 · 4.57 · 3.82 | 3.98 · 4.36 · 4.67 |
+
+## The app's icons
+
+The desktop shell's icon files (`app/src-tauri/icons/`) are made from `AppIcon.png` by the Tauri CLI. After
+the icon changes, run this in `app/` and commit what changed; the files for phones that the tool also
+writes are not kept:
+
+```sh
+npm run tauri icon ../Branding/AppIcon.png -- -o src-tauri/icons
+rm -rf src-tauri/icons/android src-tauri/icons/ios src-tauri/icons/Square*Logo.png src-tauri/icons/StoreLogo.png src-tauri/icons/64x64.png
+```

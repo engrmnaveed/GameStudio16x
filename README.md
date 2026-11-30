@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Branding/Lockup.png" width="540" alt="GameStudio16x by 16X Brains">
+</p>
+
 # GameStudio16x
 
 A desktop app where you see your game run, steer the coding agent that builds it, and review what changed.
