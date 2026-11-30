@@ -13,18 +13,22 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phases B and C. The base is on `main`: the repository (B1), the contract with its recorded
-answers (B2), the base of the screens (B3) and the standard files (B5). Running in sessions of their own,
-each in a worktree under `.claude/worktrees/` on a branch `work/<name>`: the shell's measurements (A2), the
-name check (A3), the branding script (B4), the boundary and the core (C1). Next for the architect: the
-decision records from A2, the desktop shell, then the briefs of C2 to C5. Nothing is pushed until the name
-check is clean.
+**Resume here** — Phase C. On `main` (local, nothing pushed): the repository (B1), the contract with its
+recorded answers (B2), the base of the screens (B3), the brand (B4), the standard files (B5), the desktop
+shell with one command, and the decision records 0001 and 0003 to 0005. Running in sessions of their own,
+each in a worktree under `.claude/worktrees/` on a branch `work/<name>`: the boundary and the core (C1,
+`core`), the screens (C2 `ui-problems`, C3 `ui-playtests`, C4 `ui-world`), CI and the budgets (C5, `ci`).
+Next for the architect, as each lands: review, merge, wire the shell's commands to the core, then the
+acceptance run (D1). **Waiting for the owner:** whether to push under the name after the name check (see
+below).
 
 ### Phase A. Study and measure
 
 - [x] A1 Read the handover. Build the engine from source and run its examples with `--json`.
-- [~] A2 Measure the shell, the live view and the UI framework. Session `shell-spike`.
-- [~] A3 Check the name on GitHub, the registries, the stores, domains and trademarks. Session `name-check`.
+- [x] A2 Measure the shell, the live view and the UI framework. Records 0003, 0004, 0005. Left for the
+      acceptance run, because the machine's screen was locked: the pace of frames and input in the frame.
+- [x] A3 Check the name on GitHub, the registries, the stores, domains and trademarks. Result under
+      [Waiting for the owner](#waiting-for-the-owner).
 - [x] A4 Measure how the engine is started: a process per call.
 - [x] A5 The owner's decisions of 2026-12-01, recorded in [PRD.md](../PRD.md) and under
       [Decided by the owner](#decided-by-the-owner).
@@ -37,7 +41,7 @@ check is clean.
       answers as types, and the same answers recorded as files that the screens are built against.
 - [x] B3 The base of the screens: the layout with every area in its place, the colours and type of the
       brand as tokens tested for contrast, the few shared parts every screen uses.
-- [~] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
+- [x] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
 - [x] B5 The files every open-source app of the firm has: security page, contributing page, issue forms.
 
 ### Phase C. Build 0.1, see and run
@@ -45,12 +49,12 @@ check is clean.
 - [~] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
       refuse another with a clear line), turn a changed file into fresh problems in under a second, start
       and stop the live view.
-- [ ] C2 Home and Problems. A click on a problem opens the file at the line, to read.
-- [ ] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
+- [~] C2 Home and Problems. A click on a problem opens the file at the line, to read.
+- [~] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
       difference marked. Run one, run all.
-- [ ] C4 World and Live view: the game playable in the window; the entities at a frame with their
+- [~] C4 World and Live view: the game playable in the window; the entities at a frame with their
       properties; a click on the picture selects the entity under it.
-- [ ] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
+- [~] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
       project by itself and writes down what it showed, for the acceptance test.
 
 ### Phase D. Accept 0.1
@@ -119,14 +123,13 @@ package below runs as a session of its own, on the model that fits the work, all
 
 ## Shape of the code
 
-To be confirmed by A2. The handover's starting point is Tauri, the engine's web player in its web view, a
-process per call. If the numbers say otherwise, this section changes with the decision record.
+Tauri, the engine's web player in a frame of the window, a process per call: records 0001, 0003, 0004.
 
 ```text
 crates/studio_core/   the studio's own model: projects, problems, playtests, the world at a frame.
                       It asks a way to build its questions. It names no engine.
 crates/ways/          the boundary of "ways to build". The one place that names the engine.
-app/shell/            the desktop shell: the window, the commands the screens call, the file watcher.
+app/src-tauri/        the desktop shell: the window, and the commands the screens call.
 app/ui/               the screens.
 Branding/             the script and the pictures it draws.
 docs/                 this roadmap, the decision records, the measurements.
@@ -187,6 +190,7 @@ On 2026-12-01, asked by the architect after the plan was written:
 
 | question | recommendation | needed for |
 |---|---|---|
+| Push under the name GameStudio16x? The check of 2026-12-01 found the exact names free everywhere it looked: GitHub, crates.io, npm, PyPI, Homebrew, the app stores, and the `.com`, `.dev`, `.io` and `.app` domains; no trademark holds the full name. It also found that "Game Studio" already names game-making software (Conitec's Gamestudio, the editor of the Stride engine, a plugin for Codex by OpenAI), and that another maker of developer tools uses "16x". It is a search and not legal advice; some registers were not searched. | Push. The family name sets it apart, and DiskUse16x already ships under it. A lawyer's view before money is spent on the name. | the first push, and with it Windows and Linux in CI |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | 0.2 |
 | `claude` and `codex` installed and signed in on the build machine. | Install both before 0.2 starts. | 0.2 |
 
