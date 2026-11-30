@@ -149,7 +149,8 @@ fn paths(root: &Path) -> Result<(), String> {
                 if before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')) {
                     return false;
                 }
-                let rest = &line[at + start.len()..];
+                // In JSON and in source code the separator is written twice.
+                let rest = line[at + start.len()..].trim_start_matches('\\');
                 let name: String =
                     rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect();
                 // Words that stand for "some user" in documentation are not a real path.
