@@ -13,10 +13,12 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phase B. The engine is built and measured (A1, A4) and the owner has answered (A5). Two
-sessions are measuring the shell and checking the name (A2, A3). The repository's base is committed (B1);
-the contract and the base of the screens (B2, B3) wait for the shell's numbers. Nothing is pushed until the
-name check is clean.
+**Resume here** — Phases B and C. The base is on `main`: the repository (B1), the contract with its recorded
+answers (B2), the base of the screens (B3) and the standard files (B5). Running in sessions of their own,
+each in a worktree under `.claude/worktrees/` on a branch `work/<name>`: the shell's measurements (A2), the
+name check (A3), the branding script (B4), the boundary and the core (C1). Next for the architect: the
+decision records from A2, the desktop shell, then the briefs of C2 to C5. Nothing is pushed until the name
+check is clean.
 
 ### Phase A. Study and measure
 
@@ -31,16 +33,16 @@ name check is clean.
 
 - [x] B1 The repository: `PRD.md`, `AGENTS.md`, the first decision record, the Cargo workspace, the gate
       (`cargo xtask ci`), the check that only the boundary names the engine, the check for paths.
-- [ ] B2 The contract between the core and the screens: the questions asked of a way to build, their
+- [x] B2 The contract between the core and the screens: the questions asked of a way to build, their
       answers as types, and the same answers recorded as files that the screens are built against.
-- [ ] B3 The base of the screens: the layout with every area in its place, the colours and type of the
+- [x] B3 The base of the screens: the layout with every area in its place, the colours and type of the
       brand as tokens tested for contrast, the few shared parts every screen uses.
-- [ ] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
-- [ ] B5 The files every open-source app of the firm has: security page, contributing page, issue forms.
+- [~] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
+- [x] B5 The files every open-source app of the firm has: security page, contributing page, issue forms.
 
 ### Phase C. Build 0.1, see and run
 
-- [ ] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
+- [~] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
       refuse another with a clear line), turn a changed file into fresh problems in under a second, start
       and stop the live view.
 - [ ] C2 Home and Problems. A click on a problem opens the file at the line, to read.

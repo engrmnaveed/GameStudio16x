@@ -13,8 +13,7 @@ GameStudio16x is written in Rust. Install Rust through [rustup](https://rustup.r
 toolchain in [rust-toolchain.toml](rust-toolchain.toml), and rustup installs that version the first time you
 run a cargo command in the repository.
 
-The screens need Node.js 22 or later. The folder `app/ui` arrives with 0.1. Until then there is nothing to
-install for the screens.
+The screens, in `app/ui`, need Node.js 22 or later. The gate installs their packages the first time it runs.
 
 The folders and their roles:
 
@@ -24,7 +23,7 @@ The folders and their roles:
 | `crates/ways/` | The boundary of "ways to build". The one place that names the engine. |
 | `crates/ways/src/rwgpuengine/` | The engine's way: where its program is, how its commands are called, what its JSON looks like. |
 | `app/` | The desktop app: the shell that owns the window. |
-| `app/ui/` | The screens. It arrives with 0.1. |
+| `app/ui/` | The screens. |
 | `xtask/` | The gate and the other automation. |
 | `Branding/` | The script that draws the pictures. |
 | `fixtures/` | The recorded answers of the engine. The screens are built and tested against them. |
@@ -41,7 +40,7 @@ and says which one failed:
 4. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
    comment. Documentation, `xtask/`, `fixtures/` and `.github/` are outside this rule.
 5. **paths**: no absolute path of anyone's machine in a file.
-6. **screens**: when `app/ui` exists, its own check, `npm run check`.
+6. **screens**: the check of `app/ui`, `npm run check`: types, tests and a build.
 
 The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
 
