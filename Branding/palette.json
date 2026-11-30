@@ -1,0 +1,53 @@
+{
+  "about": "The colours of GameStudio16x. This file is their one home: the script in this folder draws the pictures from it, writes the screens' palette from it, and checks every pair below for contrast.",
+  "family": {
+    "navy": "#102238",
+    "aqua": "#4DF2CF",
+    "teal": "#086958",
+    "light": "#F2F8FF"
+  },
+  "mark": {
+    "ground": "#102238",
+    "top": "#4DF2CF",
+    "left": "#16A98F",
+    "right": "#086958"
+  },
+  "dark": {
+    "ground": "#0A1626",
+    "surface": "#102238",
+    "raised": "#18304C",
+    "line": "#2A4667",
+    "line_strong": "#6F8BAF",
+    "text": "#F2F8FF",
+    "text_muted": "#A9B8CC",
+    "accent": "#4DF2CF",
+    "on_accent": "#102238",
+    "passed": "#4DF2CF",
+    "failed": "#FF7A6B",
+    "waiting": "#FFC857",
+    "not_yet": "#8FA1B8"
+  },
+  "light": {
+    "ground": "#E6EEF7",
+    "surface": "#F2F8FF",
+    "raised": "#FFFFFF",
+    "line": "#C5D2E2",
+    "line_strong": "#61768F",
+    "text": "#102238",
+    "text_muted": "#4A5A70",
+    "accent": "#086958",
+    "on_accent": "#F2F8FF",
+    "passed": "#086958",
+    "failed": "#A8321F",
+    "waiting": "#7A5200",
+    "not_yet": "#4A5A70"
+  },
+  "contrast": {
+    "about": "Each rule: every colour of `text` on every colour of `on`, in both themes, has at least `least` (WCAG 2 contrast ratio). The script fails when one does not.",
+    "rules": [
+      { "text": ["text", "text_muted", "accent", "passed", "failed", "waiting", "not_yet"], "on": ["ground", "surface", "raised"], "least": 4.5 },
+      { "text": ["on_accent"], "on": ["accent"], "least": 4.5 },
+      { "text": ["line_strong"], "on": ["ground", "surface", "raised"], "least": 3.0 }
+    ]
+  }
+}
