@@ -47,6 +47,7 @@ fn ci(root: &Path) -> Result<(), String> {
     step("tests", root, "cargo", &["test", "--workspace", "--locked", "--quiet"])?;
     named("boundary", boundary(root))?;
     named("paths", paths(root))?;
+    step("brand", root, "node", &["Branding/generate.mjs", "--check"])?;
     let ui = root.join("app/ui");
     if ui.join("package.json").is_file() {
         if !ui.join("node_modules").is_dir() {
