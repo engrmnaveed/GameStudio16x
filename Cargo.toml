@@ -1,0 +1,23 @@
+# GameStudio16x: a desktop app where a person sees a game run, steers a coding
+# agent and reviews what changed. See README.md and AGENTS.md.
+
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/engrmnaveed/GameStudio16x"
+publish = false
+
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"

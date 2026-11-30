@@ -1,0 +1,6 @@
+# Pinned toolchain, the same as the engine's, so one install serves both.
+# Bump deliberately, in a change of its own.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -1,0 +1,72 @@
+//! A way to build a game, as the studio sees it.
+//!
+//! The studio asks a way to build a few questions and never calls an engine
+//! itself. This trait is those questions. It is written for the one way that
+//! exists; when a second arrives it will show what this got wrong, and that is
+//! the time to change it.
+//!
+//! Every method is called off the window's thread and may start a program.
+
+use std::path::Path;
+
+use crate::model::{
+    Answer, EngineInfo, Explanation, LiveRequest, Moment, Picture, Playtests, Problems, WayInfo, World,
+};
+
+/// What a way to build says about a folder that is one of its projects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProjectFacts {
+    /// The project's own name, from its files.
+    pub name: String,
+    /// The engine version the project's files ask for, as written there.
+    pub engine_wanted: Option<String>,
+    /// The areas of the layout this project can fill, by id. See `areas`.
+    pub areas: Vec<String>,
+}
+
+/// A game that is running for Live view. Dropping it stops the game.
+pub trait Live: Send {
+    /// The local address the window shows.
+    fn url(&self) -> &str;
+    /// The address that replays a playtest, or plays live for the default request.
+    fn url_for(&self, ask: &LiveRequest) -> String;
+}
+
+pub trait Way: Send + Sync {
+    fn info(&self) -> WayInfo;
+
+    /// Is this folder a project of yours?
+    fn is_project(&self, folder: &Path) -> bool;
+
+    /// Which engine answers on this machine, and which version is it?
+    fn engine(&self) -> Answer<EngineInfo>;
+
+    /// What is this project called, and what can it show?
+    fn facts(&self, project: &Path) -> Answer<ProjectFacts>;
+
+    /// What is wrong with the project?
+    fn problems(&self, project: &Path) -> Answer<Problems>;
+
+    /// What does this code or word mean?
+    fn explain(&self, topic: &str) -> Answer<Explanation>;
+
+    /// Does it still work? `only` narrows the run to playtests whose name contains it.
+    fn playtests(&self, project: &Path, only: Option<&str>) -> Answer<Playtests>;
+
+    /// What is in the world at this moment, and why?
+    fn world(&self, project: &Path, at: &Moment) -> Answer<World>;
+
+    /// Draw this moment into `out` (a file in the studio's cache) and say what is drawn where.
+    /// The returned picture's image is `ImageStore::Cache` with the path the caller names in `out_name`.
+    fn picture(&self, project: &Path, at: &Moment, out: &Path, out_name: &str) -> Answer<Picture>;
+
+    /// Show it running.
+    fn live(&self, project: &Path) -> Answer<Box<dyn Live>>;
+
+    /// Start a new project in `folder`, which does not exist yet or is empty.
+    fn new_project(&self, folder: &Path, name: Option<&str>) -> Answer<ProjectFacts>;
+
+    /// Does a change to this file, relative to the project folder, change the game?
+    /// False for the engine's own output and for the studio's folder.
+    fn concerns(&self, relative: &Path) -> bool;
+}

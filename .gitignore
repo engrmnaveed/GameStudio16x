@@ -1,0 +1,21 @@
+# Build output.
+/target/
+**/node_modules/
+**/dist/
+/app/src-tauri/gen/
+
+# The studio's development folder: local engine builds, spikes, reports. Never committed.
+/.dev/
+
+# The engine side's handover is published in the engine's repository
+# (docs/handoff/desktop-app/). One home per fact: the copy here stays local.
+/handoff/
+
+# Local settings and editor files.
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.orig
+.claude/settings.local.json
+.claude/worktrees/

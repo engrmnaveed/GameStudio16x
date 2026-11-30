@@ -1,0 +1,405 @@
+//! What the studio knows about a project, as the screens receive it.
+//!
+//! These types are the contract between the core and the screens. Their JSON
+//! form is recorded in `fixtures/ipc/` and mirrored by hand in
+//! `app/ui/src/backend/types.ts`; a test on each side keeps the three in step.
+//! Field names are snake_case on the wire.
+//!
+//! Nothing here names an engine. A way to build fills these in its own words:
+//! every label a person reads (a group of files, an event's kind, a property)
+//! is a string the way gave, and the screens show it as it is.
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// An answer to one of the studio's questions.
+///
+/// A way to build may leave a question unanswered; the screen for it then says
+/// so in words. An unanswered question is not a failure and not an empty result.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum Answer<T> {
+    Ok {
+        value: T,
+    },
+    /// The way to build has no answer to this question. `reason` is for people.
+    Unanswered {
+        reason: String,
+    },
+    /// The question has an answer and getting it failed.
+    Failed {
+        error: Failure,
+    },
+}
+
+impl<T> Answer<T> {
+    pub fn ok(value: T) -> Self {
+        Answer::Ok { value }
+    }
+    pub fn unanswered(reason: impl Into<String>) -> Self {
+        Answer::Unanswered { reason: reason.into() }
+    }
+    pub fn failed(kind: FailureKind, message: impl Into<String>) -> Self {
+        Answer::Failed { error: Failure { kind, message: message.into(), hint: None } }
+    }
+    pub fn value(self) -> Option<T> {
+        match self {
+            Answer::Ok { value } => Some(value),
+            _ => None,
+        }
+    }
+    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Answer<U> {
+        match self {
+            Answer::Ok { value } => Answer::Ok { value: f(value) },
+            Answer::Unanswered { reason } => Answer::Unanswered { reason },
+            Answer::Failed { error } => Answer::Failed { error },
+        }
+    }
+}
+
+/// Why an answer could not be had. `message` is one clear line for people.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Failure {
+    pub kind: FailureKind,
+    pub message: String,
+    /// What the person can do about it, when the studio knows.
+    pub hint: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FailureKind {
+    /// No engine is set up, or the one that is set up cannot be started.
+    EngineMissing,
+    /// The engine answered in a layout this studio does not know.
+    UnknownLayout,
+    /// The engine's answer could not be read as what it should be.
+    BadAnswer,
+    /// The folder is not a project of any way to build the studio knows.
+    NotAProject,
+    /// Reading or writing a file, or starting a program, failed.
+    Io,
+    /// The request itself was wrong: a path outside the project, a name that does not exist.
+    BadRequest,
+}
+
+/// A way to build a game, as a person sees it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WayInfo {
+    /// Stable, lower case, used in the studio's own files.
+    pub id: String,
+    /// The name people know it by.
+    pub name: String,
+}
+
+/// The engine a way to build runs on this machine.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EngineInfo {
+    pub way: WayInfo,
+    /// The version the installed engine reports.
+    pub version: String,
+    /// Where it comes from, in words for people. Never a path.
+    pub source: String,
+}
+
+/// A project that is open.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Project {
+    /// The project's own name, from its files.
+    pub name: String,
+    /// The folder's last path component. The full path stays in the core.
+    pub folder: String,
+    pub way: WayInfo,
+    /// The engine version the project's files ask for, as written there.
+    pub engine_wanted: Option<String>,
+    /// The engine that answers for it now.
+    pub engine: Answer<EngineInfo>,
+    /// The areas of the layout this project can fill, by id (`live`, `problems`, ...).
+    /// An area that is not listed is not shown for this project.
+    pub areas: Vec<String>,
+}
+
+/// A project the studio has opened before, for Home.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct KnownProject {
+    pub name: String,
+    /// The folder, shortened for people (the home folder shown as `~`).
+    pub place: String,
+    /// An opaque key to open it again. The screens never read it.
+    pub key: String,
+    pub way: Option<WayInfo>,
+    pub engine_wanted: Option<String>,
+    /// False when the folder is gone or no longer a project.
+    pub present: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Severity {
+    Error,
+    Warning,
+    /// Anything the engine calls something else. Shown, never counted as an error.
+    Note,
+}
+
+/// One problem, as the engine reported it. Nothing is reworded.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Diagnostic {
+    pub code: String,
+    pub severity: Severity,
+    pub message: String,
+    /// Relative to the project folder, with `/` between parts.
+    pub file: Option<String>,
+    /// From 1.
+    pub line: Option<u32>,
+    /// From 1.
+    pub column: Option<u32>,
+    pub hint: Option<String>,
+    pub notes: Vec<String>,
+}
+
+/// A named list of things a project is made of, in the way's own words
+/// ("scenes", "prefabs", "playtests").
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Group {
+    pub label: String,
+    pub items: Vec<String>,
+}
+
+/// The answer to "what is wrong with the project?".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Problems {
+    pub ok: bool,
+    pub errors: u32,
+    pub warnings: u32,
+    pub diagnostics: Vec<Diagnostic>,
+    /// What the check found in the project. Empty when the check could not get that far.
+    pub contents: Vec<Group>,
+    /// How long the engine took to answer, in milliseconds.
+    pub took_ms: f64,
+}
+
+/// What a code, a file format or a command means, from the engine's own help.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Explanation {
+    pub topic: String,
+    pub title: Option<String>,
+    pub text: String,
+}
+
+/// A picture the screens can ask the core for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ImageRef {
+    pub store: ImageStore,
+    /// Relative to the store's folder, with `/` between parts.
+    pub path: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ImageStore {
+    /// A file of the project, such as a reference picture.
+    Project,
+    /// A picture the studio made for itself, in its cache.
+    Cache,
+}
+
+/// The answer to "does it still work?".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Playtests {
+    pub ok: bool,
+    pub passed: u32,
+    pub failed: u32,
+    pub playtests: Vec<Playtest>,
+    /// Problems that belong to no single playtest.
+    pub diagnostics: Vec<Diagnostic>,
+    pub took_ms: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Playtest {
+    pub name: String,
+    /// The playtest's file, relative to the project folder.
+    pub path: String,
+    pub ok: bool,
+    pub scene: Option<String>,
+    pub frames: u64,
+    pub seed: Option<u64>,
+    /// The state the run ended in. Two runs are the same when these are equal.
+    pub state_hash: String,
+    /// How many things the playtest expects to be true.
+    pub expects: u32,
+    pub pictures: Vec<PictureCheck>,
+    /// The problems this playtest raised: failed expectations, pictures that differ.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// One reference picture of a playtest, compared with what the game draws now.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PictureCheck {
+    pub frame: u64,
+    pub status: PictureStatus,
+    /// The engine's own word for the status, shown when `status` is `other`.
+    pub status_word: String,
+    pub reference: ImageRef,
+    /// What the game draws now. Present when it differs from the reference.
+    pub actual: Option<ImageRef>,
+    /// The difference, marked. Present when the two differ.
+    pub difference: Option<ImageRef>,
+    pub diff_pixels: u64,
+    pub total_pixels: u64,
+    /// How many pixels the playtest allows to differ.
+    pub allowed_diff_pixels: u64,
+    pub image_hash: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PictureStatus {
+    Match,
+    Mismatch,
+    /// The reference picture does not exist yet.
+    Missing,
+    Other,
+}
+
+/// A moment of a run: which scene, driven by which playtest's input, at which frame.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Moment {
+    /// A playtest's file, relative to the project folder. Its input drives the run.
+    pub playtest: Option<String>,
+    /// A scene's file. Default: the playtest's scene, else the project's first scene.
+    pub scene: Option<String>,
+    /// Default: the playtest's last frame, else 0.
+    pub frame: Option<u64>,
+}
+
+/// The answer to "what is in the world at this moment, and why?".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct World {
+    pub frame: u64,
+    pub state_hash: String,
+    pub scene: Option<String>,
+    pub playtest: Option<String>,
+    pub entities: Vec<Entity>,
+    /// What happened and what was refused, oldest first, each with its reason.
+    pub events: Vec<Event>,
+    /// How many events of each kind, in the engine's words.
+    pub event_counts: BTreeMap<String, u64>,
+    /// Everything else the engine says about this moment (the camera, the ground, ...),
+    /// as it gave it. The screens show it as a tree and assume nothing about its shape.
+    pub more: BTreeMap<String, Value>,
+    pub took_ms: f64,
+}
+
+/// One thing in the world. A position is whatever the engine says it is: the
+/// screens show `properties` as given and never assume a grid of cells.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Entity {
+    /// Unique within one answer. The engine's own id, as text.
+    pub id: String,
+    pub name: Option<String>,
+    /// What it is a copy of, when the engine says (a prefab's name).
+    pub kind: Option<String>,
+    pub enabled: bool,
+    /// One line that says where it is, in the engine's terms, for a list row.
+    pub place: Option<String>,
+    /// Every property the engine gave, unchanged.
+    pub properties: BTreeMap<String, Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Event {
+    pub frame: u64,
+    /// The engine's word: `tap`, `spawned`, `skipped`, `refused`, ...
+    pub kind: String,
+    /// The entity it is about, by `Entity::id`, when it is about one.
+    pub entity: Option<String>,
+    /// What happened and why, as the engine wrote it.
+    pub message: String,
+    /// The rest of the event, unchanged.
+    pub details: BTreeMap<String, Value>,
+}
+
+/// A picture of a moment, with what is drawn where.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Picture {
+    pub image: ImageRef,
+    pub width: u32,
+    pub height: u32,
+    pub frame: u64,
+    pub state_hash: Option<String>,
+    pub image_hash: Option<String>,
+    /// Where each entity is drawn, in the order the engine listed them.
+    pub regions: Vec<Region>,
+    /// What the engine noticed about the frame: something hidden, off the frame, cut off.
+    pub issues: Vec<Diagnostic>,
+    pub took_ms: f64,
+}
+
+/// Where one entity is drawn in a picture.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Region {
+    /// `Entity::id` of the entity drawn here.
+    pub entity: String,
+    pub label: Option<String>,
+    /// Left, top, width, height in pixels of the picture.
+    pub rect: [i32; 4],
+    /// The share of it that can be seen, 0 to 1.
+    pub visible: Option<f64>,
+    pub offscreen: bool,
+    pub clipped: bool,
+    /// The entities drawn over it, by `Entity::id`.
+    pub covered_by: Vec<String>,
+}
+
+/// What Live view is asked to show.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct LiveRequest {
+    /// Replay this playtest's input instead of playing live.
+    pub playtest: Option<String>,
+    /// With a playtest: run to this frame and pause there.
+    pub pause_at: Option<u64>,
+}
+
+/// The game, running, at an address the window can show.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LiveView {
+    /// A local address. The screens show it in a frame and build no address of their own.
+    pub url: String,
+}
+
+/// A file of the project, to read.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileText {
+    /// Relative to the project folder.
+    pub path: String,
+    pub text: String,
+}
+
+/// What the studio is, for the About line and for Home.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Studio {
+    pub name: String,
+    pub version: String,
+    /// The ways to build this studio knows, each with the engine found for it.
+    pub ways: Vec<WayStatus>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct WayStatus {
+    pub way: WayInfo,
+    pub engine: Answer<EngineInfo>,
+}
+
+/// Sent to the screens when the project's files changed and were checked again.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectChanged {
+    /// The files that changed, relative to the project folder.
+    pub files: Vec<String>,
+    pub problems: Answer<Problems>,
+    /// From the change being noticed to the problems being known, in milliseconds.
+    pub took_ms: f64,
+}

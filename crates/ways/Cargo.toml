@@ -1,0 +1,15 @@
+[package]
+name = "ways"
+description = "The boundary of GameStudio16x's ways to build a game."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+studio_core = { path = "../studio_core" }

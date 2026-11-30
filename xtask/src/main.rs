@@ -1,0 +1,163 @@
+//! GameStudio16x's gate and automation.
+//!
+//! `cargo xtask ci` is run before every commit and by CI. It fails on the first
+//! step that fails and says which.
+//!
+//! Steps: format, clippy with warnings denied, tests, the boundary check (only
+//! `crates/ways/` names the engine), the path check (no absolute path of
+//! anyone's machine in a file), and the screens' own checks when `app/ui` exists.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let root = root();
+    let result = match args.first().map(String::as_str) {
+        Some("ci") => ci(&root),
+        Some("boundary") => boundary(&root),
+        Some("paths") => paths(&root),
+        _ => {
+            eprintln!("usage: cargo xtask <ci|boundary|paths>");
+            return ExitCode::from(2);
+        }
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("xtask: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The repository's folder: the parent of this crate's.
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("xtask has a parent folder").to_path_buf()
+}
+
+fn ci(root: &Path) -> Result<(), String> {
+    step("format", root, "cargo", &["fmt", "--all", "--check"])?;
+    step(
+        "clippy",
+        root,
+        "cargo",
+        &["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
+    )?;
+    step("tests", root, "cargo", &["test", "--workspace", "--locked", "--quiet"])?;
+    named("boundary", boundary(root))?;
+    named("paths", paths(root))?;
+    let ui = root.join("app/ui");
+    if ui.join("package.json").is_file() {
+        if !ui.join("node_modules").is_dir() {
+            step("ui install", &ui, npm(), &["ci"])?;
+        }
+        step("ui check", &ui, npm(), &["run", "check"])?;
+    }
+    println!("xtask: ci ok");
+    Ok(())
+}
+
+fn npm() -> &'static str {
+    if cfg!(windows) { "npm.cmd" } else { "npm" }
+}
+
+fn step(name: &str, folder: &Path, program: &str, args: &[&str]) -> Result<(), String> {
+    println!("xtask: {name}");
+    let status = Command::new(program)
+        .args(args)
+        .current_dir(folder)
+        .status()
+        .map_err(|error| format!("{name}: could not start `{program}`: {error}"))?;
+    if status.success() { Ok(()) } else { Err(format!("{name} failed")) }
+}
+
+fn named(name: &str, result: Result<(), String>) -> Result<(), String> {
+    println!("xtask: {name}");
+    result.map_err(|message| format!("{name} failed\n{message}"))
+}
+
+/// Every file git knows or would add, relative to the root, with `/` between parts.
+fn files(root: &Path) -> Result<Vec<String>, String> {
+    let output = Command::new("git")
+        .args(["ls-files", "--cached", "--others", "--exclude-standard", "-z"])
+        .current_dir(root)
+        .output()
+        .map_err(|error| format!("could not start `git`: {error}"))?;
+    if !output.status.success() {
+        return Err("`git ls-files` failed: is this a git repository?".into());
+    }
+    let text = String::from_utf8(output.stdout).map_err(|_| "a file name is not UTF-8".to_string())?;
+    Ok(text.split('\0').filter(|name| !name.is_empty()).map(str::to_owned).collect())
+}
+
+/// The lines of the text files among `files` that `wanted` picks, as `file:line: text`.
+fn lines_where(root: &Path, files: &[String], wanted: impl Fn(&str) -> bool) -> Vec<String> {
+    let mut found = Vec::new();
+    for name in files {
+        // A file that is not text (a picture) or that was deleted is not read.
+        let Ok(text) = std::fs::read_to_string(root.join(name)) else { continue };
+        for (index, line) in text.lines().enumerate() {
+            if wanted(line) {
+                found.push(format!("  {name}:{}: {}", index + 1, line.trim()));
+            }
+        }
+    }
+    found
+}
+
+/// Only the boundary names the engine.
+///
+/// Outside this rule: documentation, this gate, CI's configuration, and the
+/// recorded answers in `fixtures/`, which are what the engine printed.
+fn boundary(root: &Path) -> Result<(), String> {
+    const ENGINE: &str = "rwgpu";
+    let outside_rule = |name: &str| {
+        name.starts_with("crates/ways/")
+            || name.starts_with("xtask/")
+            || name.starts_with(".github/")
+            || name.starts_with("fixtures/")
+            || name.starts_with("docs/")
+            || name.ends_with(".md")
+            || name == ".gitignore"
+    };
+    let checked: Vec<String> = files(root)?.into_iter().filter(|name| !outside_rule(name)).collect();
+    let mut found: Vec<String> = checked
+        .iter()
+        .filter(|name| name.to_lowercase().contains(ENGINE))
+        .map(|name| format!("  {name}: its name"))
+        .collect();
+    found.extend(lines_where(root, &checked, |line| line.to_lowercase().contains(ENGINE)));
+    if found.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "these places name the engine, and only `crates/ways/` may (AGENTS.md):\n{}",
+            found.join("\n")
+        ))
+    }
+}
+
+/// No absolute path of anyone's machine in a file.
+fn paths(root: &Path) -> Result<(), String> {
+    // A home folder on macOS, Linux or Windows, followed by a name.
+    let has_home = |line: &str| {
+        ["/Users/", "/home/", "\\Users\\"].iter().any(|start| {
+            line.match_indices(start).any(|(at, _)| {
+                let rest = &line[at + start.len()..];
+                let name: String =
+                    rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect();
+                // Words that stand for "some user" in documentation are not a real path.
+                !name.is_empty()
+                    && !["you", "me", "name", "user", "username", "runner", "Shared"].contains(&name.as_str())
+            })
+        })
+    };
+    let checked: Vec<String> = files(root)?.into_iter().filter(|name| name != "xtask/src/main.rs").collect();
+    let found = lines_where(root, &checked, has_home);
+    if found.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("these lines hold a path of someone's machine (AGENTS.md):\n{}", found.join("\n")))
+    }
+}
