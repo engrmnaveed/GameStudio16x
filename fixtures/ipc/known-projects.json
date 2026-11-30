@@ -1,0 +1,32 @@
+[
+  {
+    "name": "river-town",
+    "place": "~/games/river_town",
+    "key": "k1",
+    "way": {
+      "id": "rwgpuengine",
+      "name": "rwgpuengine"
+    },
+    "engine_wanted": "0.1",
+    "present": true
+  },
+  {
+    "name": "tiny-town",
+    "place": "~/games/tiny_town",
+    "key": "k2",
+    "way": {
+      "id": "rwgpuengine",
+      "name": "rwgpuengine"
+    },
+    "engine_wanted": "0.1",
+    "present": true
+  },
+  {
+    "name": "old-maze",
+    "place": "~/games/old_maze",
+    "key": "k3",
+    "way": null,
+    "engine_wanted": null,
+    "present": false
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "status": "ok",
+  "value": {
+    "ok": false,
+    "errors": 3,
+    "warnings": 0,
+    "diagnostics": [
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      }
+    ],
+    "contents": [
+      {
+        "label": "scenes",
+        "items": [
+          "scenes/catalog.toml",
+          "scenes/rules.toml",
+          "scenes/valley.toml"
+        ]
+      },
+      {
+        "label": "prefabs",
+        "items": [
+          "bridge",
+          "farm",
+          "hall",
+          "house",
+          "market",
+          "mill",
+          "road",
+          "tree",
+          "well",
+          "workshop"
+        ]
+      },
+      {
+        "label": "playtests",
+        "items": [
+          "tests/catalog.toml",
+          "tests/charter.toml",
+          "tests/hamlet.toml",
+          "tests/needs.toml",
+          "tests/town.toml",
+          "tests/turn_and_clear.toml",
+          "tests/village.toml"
+        ]
+      }
+    ],
+    "took_ms": 5.6
+  }
+}

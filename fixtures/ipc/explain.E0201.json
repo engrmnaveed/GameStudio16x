@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "value": {
+    "topic": "E0201",
+    "title": "Unknown prefab",
+    "text": "An entity names a prefab that has no file. Prefab `wall` lives in\n`prefabs/wall.toml`; prefab `props/tree` lives in `prefabs/props/tree.toml`.\nA prefab's `place` can name prefabs too: each name of a `touching` list must\nbe a prefab or a terrain of the scene that spawns it.\n\nFix: create the prefab file, or use the suggested name."
+  }
+}

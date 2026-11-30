@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "error": {
+    "kind": "engine_missing",
+    "message": "No engine is set up for rwgpuengine.",
+    "hint": "Choose the engine's program in Settings."
+  }
+}

@@ -83,6 +83,8 @@ pub enum FailureKind {
     Io,
     /// The request itself was wrong: a path outside the project, a name that does not exist.
     BadRequest,
+    /// The engine would not answer because the project has problems. `message` is the first of them.
+    Refused,
 }
 
 /// A way to build a game, as a person sees it.
@@ -315,7 +317,9 @@ pub struct Event {
     pub frame: u64,
     /// The engine's word: `tap`, `spawned`, `skipped`, `refused`, ...
     pub kind: String,
-    /// The entity it is about, by `Entity::id`, when it is about one.
+    /// The entity it is about, in the engine's own words, when it is about one.
+    pub entity_label: Option<String>,
+    /// The same entity by `Entity::id`, when it is among this answer's entities.
     pub entity: Option<String>,
     /// What happened and why, as the engine wrote it.
     pub message: String,
@@ -344,6 +348,7 @@ pub struct Picture {
 pub struct Region {
     /// `Entity::id` of the entity drawn here.
     pub entity: String,
+    /// The engine's own words for it.
     pub label: Option<String>,
     /// Left, top, width, height in pixels of the picture.
     pub rect: [i32; 4],
@@ -351,7 +356,7 @@ pub struct Region {
     pub visible: Option<f64>,
     pub offscreen: bool,
     pub clipped: bool,
-    /// The entities drawn over it, by `Entity::id`.
+    /// What is drawn over it, in the engine's own words.
     pub covered_by: Vec<String>,
 }
 

@@ -1,0 +1,23 @@
+{
+  "name": "GameStudio16x",
+  "version": "0.1.0",
+  "ways": [
+    {
+      "way": {
+        "id": "rwgpuengine",
+        "name": "rwgpuengine"
+      },
+      "engine": {
+        "status": "ok",
+        "value": {
+          "way": {
+            "id": "rwgpuengine",
+            "name": "rwgpuengine"
+          },
+          "version": "0.1.0",
+          "source": "a local build"
+        }
+      }
+    }
+  ]
+}

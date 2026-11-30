@@ -1,0 +1,448 @@
+{
+  "status": "ok",
+  "value": {
+    "image": {
+      "store": "cache",
+      "path": "hamlet-f71.png"
+    },
+    "width": 960,
+    "height": 540,
+    "frame": 71,
+    "state_hash": "182c90eca3fc7328",
+    "image_hash": "8aebe61bf93030f3",
+    "regions": [
+      {
+        "entity": "19",
+        "label": "#19 (road)",
+        "rect": [
+          288,
+          204,
+          64,
+          34
+        ],
+        "visible": 0.032,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#30 (house)",
+          "#20 (road)",
+          "#31 (well)"
+        ]
+      },
+      {
+        "entity": "20",
+        "label": "#20 (road)",
+        "rect": [
+          320,
+          220,
+          64,
+          34
+        ],
+        "visible": 0.38,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#31 (well)",
+          "#30 (house)",
+          "#21 (road)"
+        ]
+      },
+      {
+        "entity": "21",
+        "label": "#21 (road)",
+        "rect": [
+          352,
+          236,
+          64,
+          34
+        ],
+        "visible": 0.861,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#31 (well)",
+          "#22 (road)"
+        ]
+      },
+      {
+        "entity": "22",
+        "label": "#22 (road)",
+        "rect": [
+          384,
+          252,
+          64,
+          34
+        ],
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#23 (road)"
+        ]
+      },
+      {
+        "entity": "23",
+        "label": "#23 (road)",
+        "rect": [
+          416,
+          268,
+          64,
+          34
+        ],
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#24 (road)"
+        ]
+      },
+      {
+        "entity": "24",
+        "label": "#24 (road)",
+        "rect": [
+          448,
+          284,
+          64,
+          34
+        ],
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#25 (road)"
+        ]
+      },
+      {
+        "entity": "25",
+        "label": "#25 (road)",
+        "rect": [
+          480,
+          300,
+          64,
+          34
+        ],
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#26 (road)"
+        ]
+      },
+      {
+        "entity": "26",
+        "label": "#26 (road)",
+        "rect": [
+          512,
+          316,
+          64,
+          34
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "27",
+        "label": "#27 (house)",
+        "rect": [
+          323,
+          128,
+          122,
+          106
+        ],
+        "visible": 0.747,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#28 (house)"
+        ]
+      },
+      {
+        "entity": "28",
+        "label": "#28 (house)",
+        "rect": [
+          387,
+          160,
+          122,
+          106
+        ],
+        "visible": 0.747,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#29 (house)"
+        ]
+      },
+      {
+        "entity": "29",
+        "label": "#29 (house)",
+        "rect": [
+          451,
+          192,
+          122,
+          106
+        ],
+        "visible": 0.999,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#32 (farm)"
+        ]
+      },
+      {
+        "entity": "30",
+        "label": "#30 (house)",
+        "rect": [
+          227,
+          176,
+          122,
+          106
+        ],
+        "visible": 0.982,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "#31 (well)"
+        ]
+      },
+      {
+        "entity": "31",
+        "label": "#31 (well)",
+        "rect": [
+          331,
+          224,
+          42,
+          53
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "32",
+        "label": "#32 (farm)",
+        "rect": [
+          518,
+          214,
+          151,
+          133
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "0",
+        "label": "town",
+        "rect": [
+          10,
+          10,
+          330,
+          48
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "3",
+        "label": "card_village",
+        "rect": [
+          774,
+          10,
+          176,
+          108
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "5",
+        "label": "banner",
+        "rect": [
+          20,
+          418,
+          238,
+          16
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "6",
+        "label": "toolbar",
+        "rect": [
+          0,
+          446,
+          960,
+          94
+        ],
+        "visible": 0.385,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          "btn_road",
+          "btn_house",
+          "btn_well",
+          "btn_farm",
+          "btn_tree",
+          "btn_turn",
+          "btn_mill",
+          "btn_market",
+          "btn_bridge",
+          "btn_clear"
+        ]
+      },
+      {
+        "entity": "7",
+        "label": "btn_road",
+        "rect": [
+          12,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "8",
+        "label": "btn_house",
+        "rect": [
+          169,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "9",
+        "label": "btn_well",
+        "rect": [
+          326,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "10",
+        "label": "btn_farm",
+        "rect": [
+          483,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "11",
+        "label": "btn_tree",
+        "rect": [
+          640,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "12",
+        "label": "btn_turn",
+        "rect": [
+          797,
+          452,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "13",
+        "label": "btn_mill",
+        "rect": [
+          12,
+          496,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "14",
+        "label": "btn_market",
+        "rect": [
+          169,
+          496,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "15",
+        "label": "btn_bridge",
+        "rect": [
+          326,
+          496,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      },
+      {
+        "entity": "18",
+        "label": "btn_clear",
+        "rect": [
+          797,
+          496,
+          146,
+          38
+        ],
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": []
+      }
+    ],
+    "issues": [],
+    "took_ms": 18.7
+  }
+}

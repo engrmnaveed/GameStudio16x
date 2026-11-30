@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "value": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "diagnostics": [],
+    "contents": [
+      {
+        "label": "scenes",
+        "items": [
+          "scenes/catalog.toml",
+          "scenes/rules.toml",
+          "scenes/valley.toml"
+        ]
+      },
+      {
+        "label": "prefabs",
+        "items": [
+          "bridge",
+          "farm",
+          "hall",
+          "house",
+          "market",
+          "mill",
+          "road",
+          "tree",
+          "well",
+          "workshop"
+        ]
+      },
+      {
+        "label": "playtests",
+        "items": [
+          "tests/catalog.toml",
+          "tests/charter.toml",
+          "tests/hamlet.toml",
+          "tests/needs.toml",
+          "tests/town.toml",
+          "tests/turn_and_clear.toml",
+          "tests/village.toml"
+        ]
+      }
+    ],
+    "took_ms": 5.4
+  }
+}
