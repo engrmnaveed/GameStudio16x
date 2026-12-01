@@ -320,9 +320,13 @@
 }
 .propertiesHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--gs-space-2);
   margin-bottom: var(--gs-space-1);
+}
+.askEntity {
+  margin-left: auto;
 }
 .pickHint {
   flex: none;

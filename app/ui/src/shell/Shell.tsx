@@ -1,7 +1,7 @@
 // The window of an open project: the rail of areas, the area in view, and the
 // line of evidence at the foot.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
 import { Button, count, Icon, Mono, State } from "../parts";
@@ -174,6 +174,11 @@ function StatusLine() {
   const studio = useStudio();
   const problems = studio.problems?.status === "ok" ? studio.problems.value : null;
   const playtests = studio.playtests?.status === "ok" ? studio.playtests.value : null;
+  const waiting =
+    studio.can("changes") && studio.changes?.status === "ok"
+      ? studio.changes.value.groups.reduce((sum, group) => sum + group.files.length, 0)
+      : 0;
+  const waitingClaim = waiting > 0 ? `${count(waiting, "changed file")} ${waiting === 1 ? "waits" : "wait"} for your review` : null;
 
   const playtestsClaim =
     studio.playtestsRunning && !playtests
@@ -195,7 +200,7 @@ function StatusLine() {
     <footer className={styles.status} aria-label="The project now">
       {/* Read out when a claim changes; the buttons below are not read again. */}
       <p role="status" className={styles.hidden}>
-        {playtestsClaim}. {problemsClaim}.
+        {playtestsClaim}. {problemsClaim}.{waitingClaim && ` ${waitingClaim}.`}
       </p>
       <button type="button" className={styles.statusItem} onClick={() => studio.go("playtests")}>
         <State
@@ -220,6 +225,11 @@ function StatusLine() {
           {problemsClaim}
         </State>
       </button>
+      {waitingClaim && (
+        <button type="button" className={styles.statusItem} onClick={() => studio.go("changes")}>
+          <State state="waiting">{waitingClaim}</State>
+        </button>
+      )}
       <span className={styles.statusSpacer} />
       {studio.lastChange && (
         <span className={styles.statusChange}>
@@ -231,11 +241,15 @@ function StatusLine() {
   );
 }
 
-/** Ctrl or ⌘ with a digit shows the area of that number, as the rail lists them. */
+/**
+ * Ctrl or ⌘ with a digit shows the area of that number, as the rail lists them. The keys are
+ * listened to from the same commit that shows the rail: a passive effect could run later, on a
+ * slow machine after the producer has already pressed them.
+ */
 function useAreaKeys() {
   const studio = useStudio();
   const { project, go } = studio;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!project) return;
     const ready = railAreas(project.areas)
       .filter((section) => !section.later)

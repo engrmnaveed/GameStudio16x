@@ -329,3 +329,20 @@
 .callSummary {
   flex-basis: 100%;
 }
+
+/* A file the agent changed, as a step to its change. */
+.fileLink {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--gs-line-strong);
+  text-underline-offset: 3px;
+  border-radius: var(--gs-radius-s);
+}
+.fileLink:hover {
+  text-decoration-color: currentColor;
+}
+.fileLink:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 2px;
+}

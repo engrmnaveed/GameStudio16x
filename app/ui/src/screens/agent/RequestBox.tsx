@@ -83,7 +83,7 @@ export function RequestBox({
             </>
           )}
         </p>
-        <Button type="submit" disabled={!canSend}>
+        <Button type="submit" rank="primary" disabled={!canSend}>
           {sending ? "Sending…" : `Send to ${agent}`}
         </Button>
       </div>

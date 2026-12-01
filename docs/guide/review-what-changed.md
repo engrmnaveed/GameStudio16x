@@ -36,7 +36,8 @@ putting it back undoes both.
 
 Each group shows the playtests as they were when it began and when it ended, or **Now** for the group that
 runs to the present: passed or failed, and the state hash of each. A playtest whose result or state hash
-differs between the two is marked **changed**; **Pictures** shows its first picture on both sides.
+differs between the two is marked **changed**; **Pictures** shows its first picture on both sides. A
+playtest's name opens it in [Playtests](does-it-still-work.md), with its pictures and their difference.
 
 Click a file to see both sides:
 
@@ -53,9 +54,10 @@ Click a file to see both sides:
 
 - **Accept these files** or **Accept all** makes the files as they are the accepted state. Nothing in the
   project changes.
-- **Reject…** puts files back as they were accepted: one file, a group, or all. It asks once first and names
-  every file it will write back and every file it will remove (those added since). Nothing else in the
-  project is touched.
+- **Reject…** puts files back as they were accepted: one file, a group, or all. It carries a sign of its own
+  (an arrow turning back) and stands apart from Accept. It asks once first and names every file it will
+  write back and every file it will remove (those added since); **Keep them** has the focus, so `Enter`
+  or `Esc` change nothing. Nothing else in the project is touched.
 
 Rejecting is one of the two times the studio writes your game's files (the other is
 [moving to a newer engine](the-engine.md#moving-to-a-newer-engine)), and only when you click. If a file changed
