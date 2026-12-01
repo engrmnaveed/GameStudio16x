@@ -109,6 +109,9 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 
 - On Windows, a report whose address would be over 2,000 bytes opens with its title only, and its text goes
   by the clipboard; Windows is known to cut longer addresses. Elsewhere the limit stays 8,192 bytes.
+- A change of the project's files that the studio is told of straight after the project opens is shown at
+  once. Before, the screens began to listen a moment after the open, and such a change showed only with the
+  next one.
 - A call of the engine ends when the engine's program does. On macOS another program started at the same
   moment (the live view's game, an agent) could keep its output open, and the call then waited its whole
   limit: 30 seconds, or 10 minutes for the playtests.
