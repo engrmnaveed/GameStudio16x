@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "456dd26ec94fea496459f9b9db8d6a30f116b25ef60efdbf8ae3a0ff3cfe9090",
+    "combined": "171f559e279b21b140b87ef032e4e36759fff36951590e978b16473027c6e38a",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -19,7 +19,7 @@
       "app/ui/src/backend/fixture.ts": "2e941ba72f723f85",
       "app/ui/src/backend/fixtureAgent.ts": "a4b12ec731dd5eef",
       "app/ui/src/backend/index.ts": "2a01dccf9a629d31",
-      "app/ui/src/backend/types.ts": "8dfeb35e7fbc5656",
+      "app/ui/src/backend/types.ts": "a7b8f6b798020553",
       "app/ui/src/main.tsx": "0e0fca14ea390d06",
       "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
       "app/ui/src/parts/index.tsx": "3195eee4088e16c1",
@@ -35,15 +35,15 @@
       "app/ui/src/screens/changes/ChangesScreen.tsx": "f2f1179e646b91f5",
       "app/ui/src/screens/changes/Confirm.tsx": "426e09a7e82dd263",
       "app/ui/src/screens/changes/Evidence.tsx": "302346d6f095d63c",
-      "app/ui/src/screens/changes/Group.tsx": "65ddc358a5ae452d",
+      "app/ui/src/screens/changes/Group.tsx": "e9a8e1647cbd3ee9",
       "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
       "app/ui/src/screens/changes/changes.module.css": "931e120eb80352cb",
-      "app/ui/src/screens/changes/model.ts": "5ee51032e206511f",
-      "app/ui/src/screens/engine/EngineScreen.tsx": "339cdd77012a63c9",
+      "app/ui/src/screens/changes/model.ts": "863e1ab04c443e91",
+      "app/ui/src/screens/engine/EngineScreen.tsx": "e4b481bbf1aa730c",
       "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
       "app/ui/src/screens/engine/ReportView.tsx": "306174e4f84ed353",
       "app/ui/src/screens/engine/engine.module.css": "5a0dee7bd1537f47",
-      "app/ui/src/screens/home/Home.tsx": "e52abd074b0631a4",
+      "app/ui/src/screens/home/Home.tsx": "995fc139adffeb18",
       "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
       "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
       "app/ui/src/screens/live/live.module.css": "1114b5321dbbffb5",
@@ -94,7 +94,7 @@
       "fixtures/ipc/changes.review.json": "227f933b4f1724ef",
       "fixtures/ipc/conversation.failed.json": "ee130c30ee61e54c",
       "fixtures/ipc/conversation.waiting.json": "6e8104e9381910ee",
-      "fixtures/ipc/engine.json": "6aa5e19f4a9e3913",
+      "fixtures/ipc/engine.json": "1d00320d6723b64c",
       "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
       "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
       "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
@@ -191,11 +191,11 @@
     },
     "docs/guide/images/engine-workarounds.png": {
       "bytes": 51268,
-      "sha256": "5812678627d09f81"
+      "sha256": "a627b6b11cfd28d3"
     },
     "docs/guide/images/engine.png": {
-      "bytes": 50031,
-      "sha256": "f52dfd67a56151e5"
+      "bytes": 51569,
+      "sha256": "ef2a98509d1f2996"
     },
     "docs/guide/images/home-light.png": {
       "bytes": 21920,
@@ -242,20 +242,20 @@
       "sha256": "087d17a3cfa65eba"
     },
     "docs/guide/clips/mistake-in-problems.gif": {
-      "bytes": 139366,
-      "sha256": "82c0268a232f5190"
+      "bytes": 139065,
+      "sha256": "378368cdbdaa3a8b"
     },
     "docs/guide/clips/mistake-in-problems.png": {
-      "bytes": 52501,
-      "sha256": "49c250375a9eb681"
+      "bytes": 52503,
+      "sha256": "1a2b4eff2eb40883"
     },
     "docs/guide/clips/mistake-in-problems.txt": {
       "bytes": 363,
       "sha256": "b7f983035af0f961"
     },
     "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 250433,
-      "sha256": "8560a7ef50c18436"
+      "bytes": 250434,
+      "sha256": "89b2ebe01a286c5d"
     },
     "docs/guide/clips/pick-in-world.png": {
       "bytes": 72549,
@@ -266,20 +266,20 @@
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 375092,
-      "sha256": "cbd857658974c845"
+      "bytes": 382583,
+      "sha256": "f519d003383803aa"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 78446,
-      "sha256": "2118e13fa1b68e83"
+      "bytes": 78416,
+      "sha256": "921aa83f8f82d77d"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,
       "sha256": "fee3d5ce7c35642d"
     },
     "docs/guide/clips/playtest-fails.gif": {
-      "bytes": 278997,
-      "sha256": "33966b4bc291da5c"
+      "bytes": 279019,
+      "sha256": "3eca74e10ae93590"
     },
     "docs/guide/clips/playtest-fails.png": {
       "bytes": 84637,
