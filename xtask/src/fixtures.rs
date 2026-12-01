@@ -123,6 +123,7 @@ fn make(root: &Path) -> Result<Made, String> {
     };
     put(&mut made, "project-changed.mistake.json", &changed)?;
     put(&mut made, "problems.mistake.json", &project.problems())?;
+    put(&mut made, "playtests.mistake.json", &project.playtests(None))?;
     put(&mut made, "file.scenes-valley.json", &project.file("scenes/valley.toml"))?;
     project.close();
     write(&valley, good.as_bytes())?;

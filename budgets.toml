@@ -8,8 +8,9 @@
 # is "not set yet", or `watched = true` when its number is recorded and not limited. The check says which,
 # and does not fail on it.
 #
-# A limit moves only in the change that grows the size, and that change says what was added and the new
-# measured number. Never raise one only to make a failed run pass.
+# A limit moves only in the change that grows the number, and that change says in its commit message what was
+# added and the number measured. Never raise one only to make a failed run pass. CONTRIBUTING.md has the
+# rest of the rule (who may move the macOS download's limit, and how far).
 #
 # A limit is the measured number with some room, rounded to a readable number: about 10 percent for a
 # download and 15 for the screens. Sizes are in bytes (not KB or MiB).

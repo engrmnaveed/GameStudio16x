@@ -4,9 +4,10 @@
 //! step that fails and says which.
 //!
 //! Steps: format; the brand's check (contrast, and the screens' palette is the
-//! one the palette file gives); the screens' types, tests and build; clippy
-//! with warnings denied; tests; the boundary check (only `crates/ways/` names
-//! the engine); the path check (no absolute path of anyone's machine in a file).
+//! one the palette file gives); the guide's check (its pictures are as new as
+//! the screens, `guide.rs`); the screens' types, tests and build; clippy with
+//! warnings denied; tests; the boundary check (only `crates/ways/` names the
+//! engine); the path check (no absolute path of anyone's machine in a file).
 
 mod budgets;
 
@@ -15,6 +16,7 @@ use std::process::{Command, ExitCode};
 
 mod accept;
 mod fixtures;
+mod guide;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -25,10 +27,11 @@ fn main() -> ExitCode {
         Some("boundary") => boundary(&root),
         Some("paths") => paths(&root),
         Some("accept") => accept::run(&root, &args[1..]),
+        Some("guide") => guide::run(&root, &args[1..]),
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures|build]|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }
@@ -50,6 +53,7 @@ fn root() -> PathBuf {
 fn ci(root: &Path) -> Result<(), String> {
     step("format", root, "cargo", &["fmt", "--all", "--check"])?;
     step("brand", root, "node", &["Branding/generate.mjs", "--check"])?;
+    guide::check(root)?;
     // The screens come before the Rust steps: the desktop shell holds the built screens inside it,
     // so it compiles only when they are built.
     let ui = root.join("app/ui");

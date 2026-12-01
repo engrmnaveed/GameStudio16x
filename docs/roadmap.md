@@ -20,8 +20,12 @@ and the acceptance run (`cargo xtask accept`), **which passes on macOS** (2026-1
 it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamestudio16x --features
 tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
 screens from the dev server's address; that was why the window never sent its first note, and such a
-build now refuses the run in one line. Left for D1: the run on Windows through CI. CI's first run on
-GitHub started with the push of 2026-12-01 and has not been read yet (C5). The packages of phases E and F below are each a session's work; every decision they
+build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
+pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
+request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
+clips, the README, and a gate step that fails when the pictures are older than the screens. D2 waits for
+an unlocked screen: a locked one slows the web view (the walk through the screens took 6.3 s locked,
+1.9 s unlocked), so its times would not be the app's. The packages of phases E and F below are each a session's work; every decision they
 need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
@@ -78,15 +82,21 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 
 Words for the people who use the studio, kept current by a pipeline and not by hand.
 
-- [ ] E1 The user guide: Markdown under `docs/guide/` that reads well on GitHub. A quick start, then one
-      page per job of the producer (see the game run, what is wrong, does it still work, why did it do
-      that), then "how it works" and common questions. Says only what the built app does.
-- [ ] E2 One script builds the guide's HTML and PDF from the same Markdown.
-- [ ] E3 Pictures and short clips of the screens, made by a script that drives the screens on the recorded
-      answers in a headless browser. Never taken by hand. Captions as text beside each clip.
-- [ ] E4 The README with pictures, a short "how it looks", and the guide linked near the top.
-- [ ] E5 The pipeline: the gate fails when a picture or a built page is stale against the screens; a
-      change that alters a screen refreshes the guide in the same change (a rule in `AGENTS.md`).
+- [x] E1 The user guide: Markdown under [`docs/guide/`](guide/README.md) that reads well on GitHub. A
+      quick start, then one page per job of the producer (see the game run, what is wrong, does it still
+      work, why did it do that), then "how it works" and common questions. Says only what the built app
+      does. Update its status lines when 0.1 is tagged or Windows passes.
+- [x] E2 One script builds the guide's HTML and PDF from the same Markdown: `cargo xtask guide build`
+      (3.2 MB of HTML that works offline, a PDF of 31 pages).
+- [x] E3 Pictures and short clips of the screens, made by a script that drives the screens on the recorded
+      answers in a headless browser (`cargo xtask guide pictures`): 11 pictures (630 KB in all) and 4 clips
+      of 12 to 17 s (140 to 380 KB each). Live view's are of the real engine. Never taken by hand. Captions
+      as text beside each clip.
+- [x] E4 The README with pictures, a short "how it looks", and the guide linked near the top.
+- [x] E5 The pipeline: the gate fails when the pictures are stale against the screens, the recorded answers
+      or the script (a hash of the inputs, not the pixels; the HTML and PDF are built, not committed), and
+      `guide.yml` builds both on a push to `main`. A change that alters a screen refreshes the guide in the
+      same change (a rule in `AGENTS.md`). Publishing the HTML on a site waits for the owner.
 
 ### Phase F. 0.2: agents built in, review, reports
 
@@ -277,6 +287,7 @@ On 2026-12-01, later the same day:
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
 | Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
+| Publish the user guide's HTML as a site (GitHub Pages)? Today `guide.yml` builds the HTML and PDF on each push to `main` and keeps them with the run; nothing is published. To switch it on: Pages' source "GitHub Actions" and the repository variable `GUIDE_PAGES=true`. | The architect's to recommend; the guide says only what the built app does, and its status lines name what has not passed yet. | E, nothing in the code |
 
 ## Working agreement
 
@@ -286,6 +297,12 @@ On 2026-12-01, later the same day:
 - Commits carry the repository's configured identity only, with no co-author or "generated with" lines.
 - Do not build a screen that no accepted release needs. A place in the layout is not a screen.
 - Run the gate before every commit: `cargo xtask ci`.
+- A session's own ground is its own to change. The CI session's is tests, CI files and `xtask`; it may
+  also fix alone a product fault that shows only on Windows or Linux when the change stays inside one
+  crate, changes no type in `model.rs` and no behaviour on macOS, and is about 30 lines. Anything larger,
+  anything in the contract or in `app/ui`, goes to the integrator, who decides where the roadmap and the
+  decision records already answer, and otherwise asks the architect, or writes the question under
+  [Waiting for the owner](#waiting-for-the-owner) when it is the owner's.
 
 ## How to resume
 
