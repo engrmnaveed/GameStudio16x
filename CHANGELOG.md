@@ -75,6 +75,13 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   snapshots in `.gamestudio16x/snapshots/`, never git; a reject is the one time it writes a project's own
   files (record 0008).
 
+### Fixed
+
+- An app opened from the Finder, the Dock or a downloaded `.dmg` now finds an agent installed through npm,
+  Homebrew or a version manager, and starts it with the `PATH` your terminal has: once when it starts, the
+  studio asks your login shell for its `PATH`, and nothing else of it. The engine is looked for on it too.
+  An agent installed elsewhere can be chosen by hand on the Agent screen.
+
 ### Changed
 
 - A call of the engine ends when the engine's program does. On macOS another program started at the same

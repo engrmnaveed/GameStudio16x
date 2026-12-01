@@ -22,6 +22,11 @@ in, and says so beside it in words:
 - **Failed**: a version the studio does not know, or a command it cannot ask. The line says what was found
   and what the studio knows.
 
+The studio looks for each agent on the same `PATH` your terminal has: once when it starts, it asks your
+login shell for its `PATH`, and nothing else of it, and starts the agent with it, so the agent finds your
+tools as it does in a terminal. If an agent is installed where the studio does not look, **Choose its
+program…** on its line and pick the program; the studio keeps your choice in its settings.
+
 The studio never installs an agent, never signs in for you, and never sees, stores or sends your agent's
 credentials. The agent works on your own plan with its maker.
 
@@ -65,6 +70,10 @@ setting allows everything. If the agent takes its question back, the card says s
 
 **Stop** stops the agent at once; the request it was on ends as stopped. **Resume** takes the conversation
 up where it was. If the agent fails, the screen says why, in the agent's last words when it gave any.
+
+The studio keeps the conversation while the project is open. When you close the project it is gone from
+the Agent screen; the words of your requests and what the agent changed stay in
+[Changes](review-what-changed.md).
 
 ## What else it shows
 

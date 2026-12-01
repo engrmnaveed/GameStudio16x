@@ -45,7 +45,9 @@ pub struct Program {
 
 /// The engine's program on this machine, from the process's own environment.
 pub fn find(settings: Option<&Path>) -> Result<Program, Failure> {
-    find_in(std::env::var_os(ENV), settings, std::env::var_os("PATH"))
+    // The person's `PATH` as their login shell gives it, not the short one of an app opened from the
+    // Finder (`studio_core::login_path`); the studio's own when nothing was asked.
+    find_in(std::env::var_os(ENV), settings, studio_core::login_path::path())
 }
 
 /// The same, with the environment given: the order, testable.

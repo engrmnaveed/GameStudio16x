@@ -62,6 +62,10 @@ through the engine.
 The acceptance run checks this on a copy of River Town: after it, only files under `.gamestudio16x/` and the
 engine's `out/` had changed.
 
+**Your login shell, once.** When it starts, on macOS and Linux, the studio asks your login shell for its
+`PATH`, so that it finds your agents and the engine where your terminal does; an app opened from the
+Finder or a launcher is not given it. It takes `PATH` and nothing else, and writes nothing.
+
 ## What leaves your machine
 
 Nothing, unless you send a report to the engine. It needs no account.

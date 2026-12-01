@@ -13,6 +13,7 @@ use studio_core::bridge::records::LookingAt;
 use studio_core::model::{AgentInfo, Answer, Conversation, FailureKind};
 use studio_core::project::OpenProject;
 use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_dialog::DialogExt;
 
 use crate::Shell;
 
@@ -25,8 +26,13 @@ pub struct Agents {
 }
 
 impl Agents {
-    pub fn new() -> Agents {
-        Agents { adapters: agents::all() }
+    /// The agents, each given the program the person chose for it in Settings, if any.
+    pub fn new(files: &studio_core::files::StudioFiles) -> Agents {
+        let adapters = agents::all();
+        if let Ok(settings) = files.settings() {
+            settings.apply_agents(&adapters);
+        }
+        Agents { adapters }
     }
 }
 
@@ -56,6 +62,27 @@ pub fn agents(shell: State<'_, Shell>, agents: State<'_, Agents>) -> Vec<AgentIn
         Some(project) => project.agent().agents(&agents.adapters),
         None => studio_core::agent::describe(&agents.adapters),
     }
+}
+
+/// Ask the person for an agent's program, keep it in Settings, and say where each agent stands now.
+/// For an agent installed where the studio does not look. None when they cancel.
+#[tauri::command(async)]
+pub fn choose_agent(
+    app: AppHandle,
+    shell: State<'_, Shell>,
+    agents: State<'_, Agents>,
+    agent: String,
+) -> Option<Vec<AgentInfo>> {
+    let adapter = agents.adapters.iter().find(|adapter| adapter.id() == agent)?;
+    let program = app.dialog().file().blocking_pick_file()?.into_path().ok()?;
+    let mut settings = shell.files.settings().ok()?;
+    settings.agents.insert(agent, program);
+    shell.files.save_settings(&settings).ok()?;
+    settings.apply_agents(std::slice::from_ref(adapter));
+    Some(match shell.project() {
+        Some(project) => project.agent().agents(&agents.adapters),
+        None => studio_core::agent::describe(&agents.adapters),
+    })
 }
 
 /// The conversation in the open project, if an agent was started there.

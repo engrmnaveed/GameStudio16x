@@ -145,6 +145,7 @@ fn accept(
     let report = work.join("notes.jsonl");
     let started_ms = now_ms();
     let mut command = Command::new(app);
+    bare(&mut command);
     command
         .env("GS16X_HOME", &home)
         .env("GS16X_ACCEPT_PROJECT", &project)
@@ -434,6 +435,78 @@ fn walk(
     }))
 }
 
+/// The `PATH` an app opened from the Finder, the Dock or a `.dmg` gets on macOS.
+const BARE_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
+
+/// Start the app with a bare environment, as the Finder or a desktop launcher starts it: the account's
+/// few variables and the system's short `PATH`, not this shell's. The run's own variables are added
+/// after. On Windows an app gets the person's environment, and nothing is taken away.
+fn bare(command: &mut Command) {
+    if cfg!(windows) {
+        return;
+    }
+    command.env_clear().envs(bare_environment());
+    // The engine is given to the run as it is to the tests; finding it on PATH is the studio's to prove.
+    if let Some(engine) = std::env::var_os(ENGINE) {
+        command.env(ENGINE, engine);
+    }
+}
+
+/// The variables an app opened from the Finder or a launcher has: the account's few, and the short `PATH`.
+fn bare_environment() -> Vec<(String, std::ffi::OsString)> {
+    let mut kept = vec!["HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "__CF_USER_TEXT_ENCODING"];
+    if cfg!(target_os = "linux") {
+        kept.extend([
+            "DISPLAY",
+            "WAYLAND_DISPLAY",
+            "XDG_RUNTIME_DIR",
+            "DBUS_SESSION_BUS_ADDRESS",
+            "XDG_DATA_DIRS",
+        ]);
+    }
+    let mut pairs: Vec<(String, std::ffi::OsString)> = kept
+        .iter()
+        .filter_map(|name| std::env::var_os(name).map(|value| (name.to_string(), value)))
+        .collect();
+    pairs.push(("PATH".into(), BARE_PATH.into()));
+    pairs
+}
+
+/// The agent's process got the person's `PATH`, from their login shell, and not the bare one the app
+/// was started with: what the made-up agent recorded at each start.
+fn agent_got_login_path(agent: &Agent) -> Result<(), String> {
+    // Asked from the same bare environment as the app: a login shell builds its PATH on the one it gets.
+    let login = studio_core::login_path::ask_shell_in(
+        &studio_core::login_path::shell(),
+        studio_core::login_path::LIMIT,
+        Some(&bare_environment()),
+    )
+    .map(|path| path.to_string_lossy().into_owned())
+    .map_err(|why| format!("accept: the run could not ask the login shell for its PATH itself: {why}"))?;
+    let mut seen = Vec::new();
+    for entry in std::fs::read_dir(&agent.folder).map_err(|error| format!("accept: {error}"))?.flatten() {
+        if entry.file_name().to_string_lossy().starts_with("started-") {
+            let record: Value = serde_json::from_str(&read(&entry.path())?).unwrap_or(Value::Null);
+            seen.push(record["path"].as_str().unwrap_or_default().to_owned());
+        }
+    }
+    if seen.is_empty() || seen.iter().any(|path| *path != login) {
+        return Err(format!(
+            "accept: the agent was not started with the login shell's PATH.\n  login shell: {login}\n  agent got:   {seen:?}"
+        ));
+    }
+    if login == BARE_PATH {
+        println!(
+            "accept: note  the login shell's PATH is the bare one on this machine: the check below proves little"
+        );
+    }
+    println!(
+        "accept: ok  the app was started with a bare environment (PATH {BARE_PATH}), as the Finder starts it, and the agent got the login shell's PATH ({} folders)",
+        login.split(':').count()
+    );
+    Ok(())
+}
+
 /// The made-up agent of 0.2, as the app is given it.
 struct Agent {
     /// The program, called `claude` so that it plays Claude Code.
@@ -551,6 +624,9 @@ fn walk_agent(
         return Err(format!("accept: the Agent screen does not show the agent it started:\n{screen}"));
     }
     println!("accept: ok  the Agent screen starts the agent (the made-up one, as Claude Code 2.1.330)");
+    if !cfg!(windows) {
+        agent_got_login_path(agent)?;
+    }
 
     for (index, (file, then)) in REQUESTS.iter().enumerate() {
         let n = index as u64 + 1;
@@ -888,8 +964,19 @@ fn watch_children(app: u32, engine: &Path, agent: &Path) -> Watching {
     let (engine, agent) = (engine.to_string_lossy().into_owned(), agent.to_string_lossy().into_owned());
     // A process that is ending is listed by its bare name, `(rwgpu)`, or as `<defunct>` once it has
     // ended: the engine's and the agent's own short calls, not counted.
-    let ending =
-        move |line: &str| line == "<defunct>" || line == format!("({engine_name})") || line == "(claude)";
+    // The app's question to the person's login shell for its PATH (`studio_core::login_path`), known by
+    // its mark, is the one other program it starts; the shell's name as it ends too.
+    let shell_name = studio_core::login_path::shell()
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let ending = move |line: &str| {
+        line == "<defunct>"
+            || line == format!("({engine_name})")
+            || line == "(claude)"
+            || line == format!("({shell_name})")
+            || line.contains("__GS16X_PATH_BEGIN__")
+    };
     let (stopping, keeping) = (stop.clone(), seen.clone());
     let thread = std::thread::spawn(move || {
         while !stopping.load(std::sync::atomic::Ordering::SeqCst) {
@@ -928,7 +1015,7 @@ fn nothing_sent(home: &Path, others: &[String]) -> Result<(), String> {
         return Err(format!("accept: the reports' ledger holds what was sent or declined: {states:?}"));
     }
     println!(
-        "accept: ok  nothing was sent: no report in the ledger, and the app started no program but the engine and the agent (looked at every 50 ms)"
+        "accept: ok  nothing was sent: no report in the ledger, and the app started no program but the engine, the agent and its one question to the login shell (looked at every 50 ms)"
     );
     Ok(())
 }
