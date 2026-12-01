@@ -1,11 +1,26 @@
 /* Live view: the game fills the area. Its page keeps its own colours. */
 
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
 .game {
   flex: 1;
   width: 100%;
   min-height: 0;
   border: 0;
   background: var(--gs-ground);
+}
+/* Over the frame until the game's page has loaded, so that a slow start is not a blank panel. */
+.starting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--gs-ground);
+  pointer-events: none;
 }
 .game:focus-visible {
   outline: var(--gs-ring) solid var(--gs-accent);

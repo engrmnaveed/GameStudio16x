@@ -49,6 +49,16 @@ export interface Studio {
   ways: WayStatus[];
 }
 
+/** The studio as built: its version and the commit it was built from (the shell's `about`). */
+export interface About {
+  version: string;
+  /** Short. Null when the build did not know it. */
+  commit: string | null;
+}
+
+/** A page of the studio's own that the shell opens in the person's browser. Never an address. */
+export type StudioPage = "guide" | "quick_start" | "releases";
+
 export interface WayStatus {
   way: WayInfo;
   engine: Answer<EngineInfo>;

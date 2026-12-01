@@ -37,18 +37,21 @@ Then, when you want to know more:
 
 Open a project and the studio shows one window for it.
 
-![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, then Agent, Changes with 1 beside it, Engine, and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
+![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, then Agent, Changes with 1 beside it and Engine; Timeline at the foot, under Later. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
 
 *Recorded answers: River Town, the engine's example game, after a colour was changed.*
 
 - **On the left, the areas.** Live view, Problems, Playtests, World, Agent, Changes and Engine work.
-  Timeline has its place and says "not yet". A number beside an area tells its state in words, such as
-  `4 fail`, or beside Changes, how many files wait for your review. Click **← All projects** to go back to Home.
+  Timeline has its place at the foot, under **Later**: it comes in a later version. A number beside an area
+  tells its state in words, such as `4 fail`, or beside Changes, how many files wait for your review. Point
+  at an area to read what it holds. The arrow keys move between the areas, and `⌘1` to `⌘7` (`Ctrl+1` to
+  `Ctrl+7` on Windows and Linux) show one. Click **← All projects** to go back to Home.
 - **In the middle, the screen in view.**
 - **At the foot, one line of evidence:** how many playtests pass or fail, how many problems there are, and
   the file that changed last. Click the first two to go to their screens.
 
-The studio follows the system's light or dark theme.
+The studio follows the system's light or dark theme. A word of the studio's own, such as *engine*, can carry
+a small **?** beside it: press it for one sentence on what the word means.
 
 ## Words
 

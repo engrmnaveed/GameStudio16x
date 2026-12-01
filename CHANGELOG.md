@@ -23,10 +23,23 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 
 ### Added
 
+- **Home** leads a first run: when the engine is missing it says that the engine is a separate program,
+  that each release has it for each system as a download of its own, and the steps (get it, unpack it,
+  choose its program here, open a project), with one first action. With projects, the one opened last comes
+  first; a project whose folder is gone, or that asks for another engine version, says what to do. Beside
+  the projects, what each area is for.
+- **About**, on Home and at the foot of the list of areas: the studio's version and the commit it was built
+  from, the guide and the releases, and the third-party notices the app carries.
+- The list of areas says what each holds, moves with the arrow keys, and `⌘1` to `⌘7` (`Ctrl` on Windows
+  and Linux) show an area; the screen that opens takes the focus. Areas of later versions sit under
+  **Later**. A word of the studio's own can carry a **?** that explains it in one sentence.
+- Waiting is told: a sign that steps for work in progress (still under reduced motion), "Starting the
+  game…" in Live view, "Opening…" on a project's row. A panel that has no answer leads with the reason.
 - **Releases**: downloads for macOS (one for Apple Silicon and Intel), Windows and Linux, a macOS install
   script, the engine built from its source at the commit the studio is tested with, the guide as a PDF and
   HTML, and a checksum beside each. Nothing is signed with a certificate yet; each release says how to open
   its downloads. The licence is inside the app, and the macOS disk image no longer asks you to agree to it.
+
 - The app carries the licences of the others' work in it (`THIRD-PARTY-NOTICES.txt`, in the app's
   resources): the Rust crates, the packages in the screens and the two fonts.
 
