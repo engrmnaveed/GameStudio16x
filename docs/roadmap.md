@@ -20,8 +20,12 @@ and the acceptance run (`cargo xtask accept`), **which passes on macOS** (2026-1
 it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamestudio16x --features
 tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
 screens from the dev server's address; that was why the window never sent its first note, and such a
-build now refuses the run in one line. Left for D1: the run on Windows through CI. CI's first run on
-GitHub started with the push of 2026-12-01 and has not been read yet (C5). The packages of phases E and F below are each a session's work; every decision they
+build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
+pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
+request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
+clips, the README, and a gate step that fails when the pictures are older than the screens. D2 waits for
+an unlocked screen: a locked one slows the web view (the walk through the screens took 6.3 s locked,
+1.9 s unlocked), so its times would not be the app's. The packages of phases E and F below are each a session's work; every decision they
 need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
