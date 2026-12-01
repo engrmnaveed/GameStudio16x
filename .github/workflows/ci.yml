@@ -2,7 +2,7 @@
 #
 # Each job builds the engine the studio is tested against, runs the same gate a developer runs
 # (`cargo xtask ci`), builds the app's bundles, holds them to budgets.toml and keeps them for a week. The
-# acceptance run of the built app comes last, behind a switch that is off for now (ACCEPTANCE).
+# acceptance run of the built app comes last, on the systems ACCEPTANCE names.
 # Nothing is signed (there are no certificates yet) and no step needs a secret.
 #
 # Every `run` step uses bash, on Windows too (Git Bash, not PowerShell), so that one line means the same on
@@ -14,6 +14,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  # By hand, to try the acceptance run on a system where it is still off.
+  workflow_dispatch:
+    inputs:
+      acceptance:
+        description: Systems to run the acceptance test on (macos, windows, linux)
+        default: macos
 
 permissions:
   contents: read
@@ -28,10 +34,12 @@ env:
   # against. The measurements in the decision records (docs/decisions/, see 0001) and in the roadmap were
   # taken with it. Change it deliberately, in a change of its own.
   ENGINE_COMMIT: a9a9524a2036fa38e0f2bc6fb99a6bca3363e30b
-  # The switch for the acceptance test of 0.1 (`cargo xtask accept`), run on the built app on all three
-  # systems. Off, because it does not pass on macOS yet. The integrator of 0.1 sets it to "true" in the
-  # change that makes it pass there.
-  ACCEPTANCE: "false"
+  # The switch for the acceptance test of 0.1 (`cargo xtask accept`): the systems where it runs on the
+  # built app, of macos, windows and linux. On for macOS, where it passes. Windows and Linux stay off until
+  # a run there has been seen to pass; a run started by hand can name them. If it fails for a reason that
+  # belongs to the runner (no window session, no GPU for the web view), take the system out and write the
+  # reason here.
+  ACCEPTANCE: ${{ github.event.inputs.acceptance || 'macos' }}
 
 jobs:
   ci:
@@ -176,7 +184,14 @@ jobs:
 
       # Format, the brand, the screens' types, tests and build, clippy, the tests, the boundary, the paths.
       - name: The gate (cargo xtask ci)
+        id: gate
         run: cargo xtask ci
+
+      # The gate stops at the first test program that fails. When it has failed, this names every failing
+      # test, so that one run is enough to see them all.
+      - name: Every failing test (after a failed gate)
+        if: ${{ failure() && steps.gate.outcome == 'failure' }}
+        run: cargo test --workspace --locked --no-fail-fast --quiet
 
       - name: "App: install the Tauri command line"
         working-directory: studio/app
@@ -221,11 +236,11 @@ jobs:
       # kept, and runs even when a budget is over: the two are separate questions.
       # A window needs a display, and the Linux runners have none.
       - name: "Acceptance: install a virtual display (Linux)"
-        if: ${{ !cancelled() && env.ACCEPTANCE == 'true' && runner.os == 'Linux' }}
+        if: ${{ !cancelled() && contains(env.ACCEPTANCE, matrix.system) && runner.os == 'Linux' }}
         run: sudo apt-get install -y xvfb
 
       - name: "Acceptance: run it on the built app (cargo xtask accept)"
-        if: ${{ !cancelled() && env.ACCEPTANCE == 'true' && steps.bundles.outcome == 'success' }}
+        if: ${{ !cancelled() && contains(env.ACCEPTANCE, matrix.system) && steps.bundles.outcome == 'success' }}
         timeout-minutes: 10
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
