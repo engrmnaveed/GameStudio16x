@@ -53,6 +53,16 @@ async function stage() {
   return element;
 }
 
+/**
+ * The world and its picture are two answers, and the picture needs its bytes as well: the list of entities
+ * can be shown well before the picture. An outline is drawn on the picture, so a test that looks for one
+ * waits for both.
+ */
+async function worldAndPicture() {
+  await screen.findByRole("listbox", { name: "Entities" });
+  await screen.findByTestId("stage");
+}
+
 /** Where on the page a point of the picture is, at the size `stage` gives it. */
 const at = (x: number, y: number) => ({ clientX: 100 + x / 2, clientY: 50 + y / 2 });
 
@@ -100,7 +110,7 @@ describe("the World screen", () => {
 
   it("shows the properties of the entity selected, as the engine gave them", async () => {
     await openWorld();
-    await screen.findByRole("listbox", { name: "Entities" });
+    await worldAndPicture();
     fireEvent.click(option(/banner/));
     expect(option(/banner/)).toHaveAttribute("aria-selected", "true");
     expect(properties()).toHaveTextContent("banner #5");
@@ -229,7 +239,7 @@ describe("the World screen", () => {
 
   it("selects the entity an event is about", async () => {
     await openWorld();
-    await screen.findByRole("listbox", { name: "Entities" });
+    await worldAndPicture();
     openTab(/Events/);
     const first = screen.getAllByRole("button", { name: /was spawned at \(14, 12\)/ })[0]!;
     fireEvent.click(first);

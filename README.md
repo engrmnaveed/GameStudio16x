@@ -8,9 +8,39 @@ A desktop app where you see your game run, steer the coding agent that builds it
 
 GameStudio16x is a project by Muhammad Naveed Akram, developed under the [16X Brains](https://16xbrains.com/) banner.
 
-> **Status: early, nothing to download yet.** Version 0.1, "see and run", is being built: open a project,
-> see its problems, play it, run its playtests with picture differences, look at the world at a frame. The
-> [roadmap](docs/roadmap.md) says what is done, what is being built and what waits for a decision.
+> **Status: early, nothing to download yet.** Version 0.1, "see and run", is being accepted: open a project,
+> see its problems, play it, run its playtests with picture differences, look at the world at a frame. It
+> passes its acceptance test on macOS; Windows and Linux have not run it yet. Steering an agent and
+> reviewing changes come later. The [roadmap](docs/roadmap.md) says what is done, what is being built and
+> what waits for a decision.
+
+**[User guide](docs/guide/README.md)** · [Quick start: build it and open a game](docs/guide/quick-start.md)
+
+## How it looks
+
+A playtest plays the game by itself and checks the result. When one fails, the studio shows the picture it
+should have drawn, what it draws now, and the difference:
+
+![A short clip: all seven playtests pass. A colour changes and four fail. One is opened and its reference picture, what the game draws now and the difference are compared with a flip button.](docs/guide/clips/playtest-fails.gif)
+
+*Recorded answers from the engine's example game, River Town, after a colour was changed.
+[What happens, in words](docs/guide/clips/playtest-fails.txt).*
+
+Live view runs the game in the window:
+
+![Live view: the game River Town with four houses, a well, a road and a farm, and the player's own controls, frame number and state hash.](docs/guide/images/live.png)
+
+*A running copy of River Town, drawn by the engine's CPU renderer, replaying one of its playtests. The
+studio around it is on recorded answers.*
+
+Problems names the file, the line and the engine's own hint:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/guide/images/problems.png">
+  <img src="docs/guide/images/problems-light.png" alt="Problems with three errors: unknown prefab hause in scenes/valley.toml, with the hint did you mean house and the marked line.">
+</picture>
+
+*Recorded answers: a wrong name typed into one of River Town's scene files.*
 
 ## What it is
 
@@ -19,8 +49,8 @@ easily see what the agent changed, whether the game still works, or why it does 
 GameStudio16x is the place for that:
 
 - **See the game run**, at any moment of the work.
-- **Know whether it still works.** Playtests pass or fail, each with its state hash and its pictures, the
-  old beside the new with the difference marked.
+- **Know whether it still works.** Playtests pass or fail, each with its state hash (a short code of the
+  game's whole state) and its pictures, the old beside the new with the difference marked.
 - **See what is wrong**, with the file, the line and the engine's own hint.
 - **Understand why the game did something**: what exists at a frame, what happened, what was refused and
   why.
@@ -33,15 +63,14 @@ hand, and it is not an engine.
 ## How it works
 
 Files are the truth. A game is a folder of files, and the studio shows what is in them and what the
-engine's own commands say about them. It keeps no hidden state about your game, and it runs the same
-commands your agent runs, so you and the agent always see the same project.
+engine's own commands say about them. It runs the same commands your agent runs, so you both see the same
+project. Your projects stay on your machine, and the studio never sees or stores your agent's credentials.
 
 Its first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), an open-source
 engine made for coding agents: a game is text files, and the engine is a command line that checks, runs,
 draws and inspects them, with the same result on every machine. Everything in the studio that knows this
-engine sits behind one boundary, so that other ways to build can follow.
-
-Your projects stay on your machine. The studio never sees or stores your agent's credentials.
+engine sits behind one boundary, so that other ways to build can follow. More in
+[the guide](docs/guide/how-it-works.md).
 
 ## Read more
 

@@ -1,0 +1,72 @@
+# GameStudio16x user guide
+
+GameStudio16x is a desktop app where you see your game run and check that it still works. You direct a
+coding agent that builds the game. The studio shows you what the game does after each change, so you do
+not have to read the game's files or a terminal to follow the work.
+
+> **Status: early. There is nothing to download.** Version 0.1, "see and run", is being accepted: you build
+> the app from source. It passes its acceptance test on macOS; Windows and Linux have not run it yet. The
+> studio does not talk to your agent yet. [What comes next](how-it-works.md#what-comes-next) says what is
+> planned.
+
+## Start here
+
+**[Quick start](quick-start.md)**: build the app, give it an engine, open a project. About two minutes of
+reading.
+
+## Your jobs
+
+| you want to | read | the screen |
+| --- | --- | --- |
+| see the game run, now | [See the game run](see-the-game-run.md) | Live view |
+| know what is wrong, and where | [What is wrong, and where](what-is-wrong.md) | Problems |
+| know whether it still works after a change | [Does it still work?](does-it-still-work.md) | Playtests |
+| understand why the game did something | [Why did the game do that?](why-did-the-game-do-that.md) | World |
+
+Then, when you want to know more:
+
+- [How it works](how-it-works.md): where the facts come from, what the studio writes and where, and what
+  never leaves your machine.
+- [Common questions](questions.md).
+
+## The window
+
+Open a project and the studio shows one window for it.
+
+![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, and Agent, Changes, Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
+
+*Recorded answers: River Town, the engine's example game, after a colour was changed.*
+
+- **On the left, the areas.** Live view, Problems, Playtests and World work. Agent, Changes, Engine and
+  Timeline have their place and say "not yet". A number beside an area tells its state in words, such as
+  `4 fail`. Click **← All projects** to go back to Home.
+- **In the middle, the screen in view.**
+- **At the foot, one line of evidence:** how many playtests pass or fail, how many problems there are, and
+  the file that changed last. Click the first two to go to their screens.
+
+The studio follows the system's light or dark theme.
+
+## Words
+
+| word | what it means here |
+| --- | --- |
+| **project** | A folder of files that is one game. |
+| **engine** | The program that runs, checks and draws the game. The studio's first is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine). |
+| **way to build** | An engine together with what the studio knows about its files and commands. There is one today. |
+| **scene** | A file that sets up one part of the game: the ground, what is in it and what happens. |
+| **prefab** | A reusable thing a scene places, such as a house. |
+| **entity** | One thing in the game's world at a moment: a house, a road, a button. |
+| **frame** | One step of the game's clock. The same input gives the same game at the same frame. |
+| **playtest** | A file in the project that plays the game by itself and then checks what must be true. |
+| **state hash** | A short code, such as `7641be113609588e`, made from everything in the game at a frame. The same code means the same state. |
+| **reference picture** | A picture kept in the project of how a frame should look. |
+
+## About the pictures
+
+The pictures and clips here are the app's real screens, made by a script. Most show answers recorded from
+the engine on its example game River Town, not a live project. Each picture says what it shows. The
+[pipeline](tools/README.md) that makes them is part of the repository.
+
+---
+
+Next: [Quick start](quick-start.md).

@@ -1,0 +1,7 @@
+A mistake appears in Problems and is cleared when it is fixed.
+Recorded answers · River Town.
+
+1. River Town has no problems. The studio checks again whenever a file changes.
+2. Someone saves a wrong name, hause, in scenes/valley.toml.
+3. Each problem has its file, its line and the engine's own hint.
+4. The name is fixed and saved. The list empties by itself.

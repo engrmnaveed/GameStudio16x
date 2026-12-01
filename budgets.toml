@@ -7,8 +7,9 @@
 # Each budget has a limit and, beside it, the last measured number with its date. A budget with no limit
 # is "not set yet": the check says so and does not fail on it.
 #
-# A limit is changed deliberately: in a change of its own, with the new measured number, and the reason it
-# moved, in the commit message. Never raise one only to make a failed run pass.
+# A limit moves only in the change that grows the number, and that change says in its commit message what was
+# added and the number measured. Never raise one only to make a failed run pass. CONTRIBUTING.md has the
+# rest of the rule (who may move the macOS download's limit, and how far).
 #
 # A limit is the measured number with about 15 percent of room, rounded to a readable number.
 # Sizes are in bytes (not KB or MiB).
