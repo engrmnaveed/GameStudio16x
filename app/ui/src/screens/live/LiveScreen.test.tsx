@@ -87,7 +87,7 @@ describe("the Live view screen", () => {
 
     fireEvent.change(choice(), { target: { value: "tests/hamlet.toml" } });
     await waitFor(() => expect(asked).toHaveBeenLastCalledWith({ playtest: "tests/hamlet.toml", pause_at: null }));
-    expect(await game()).toHaveAttribute("src", `${ADDRESS}?replay=tests%2Fhamlet.toml`);
+    expect(await game()).toHaveAttribute("src", `${ADDRESS}?input=tests%2Fhamlet.toml`);
     expect(choice()).toHaveValue("tests/hamlet.toml");
 
     fireEvent.change(choice(), { target: { value: "" } });
@@ -124,7 +124,7 @@ describe("the Live view screen", () => {
     const ask = { playtest: "tests/village.toml", pause_at: 12 };
     act(() => studio.go("live", { ask }));
 
-    await game();
+    expect(await game()).toHaveAttribute("src", `${ADDRESS}?input=tests%2Fvillage.toml&frames=12`);
     expect(asked).toHaveBeenLastCalledWith(ask);
     expect(choice()).toHaveValue("tests/village.toml");
 

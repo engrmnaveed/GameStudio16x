@@ -210,7 +210,8 @@ describe("the backend of recorded answers", () => {
     for (const ref of refs) {
       if (ref) expect(await backend.image(ref), ref.path).not.toBeNull();
     }
-    expect(await backend.image(value(await backend.picture({ playtest: null, scene: null, frame: null })).image)).not.toBeNull();
+    const hamletEnd = { playtest: "tests/hamlet.toml", scene: null, frame: null };
+    expect(await backend.image(value(await backend.picture(hamletEnd)).image)).not.toBeNull();
     expect(await backend.image({ store: "project", path: "../outside.png" })).toBeNull();
   });
 
@@ -252,6 +253,37 @@ describe("the backend of recorded answers", () => {
     expect(backend.situation()).toBe("clean");
     expect(seen.length).toBe(1);
     expect(value(await backend.changes()).groups).toEqual([]);
+  });
+
+  it("answers the world and its picture for the recorded moment only", async () => {
+    const backend = fixtureBackend({ delay: 0 });
+    await backend.openProject("k1");
+    const hamlet = { playtest: "tests/hamlet.toml", scene: null, frame: null };
+    for (const moment of [hamlet, { ...hamlet, frame: 71 }, { ...hamlet, scene: "scenes/valley.toml" }]) {
+      expect(value(await backend.world(moment)).playtest).toBe("tests/hamlet.toml");
+      expect(value(await backend.picture(moment)).frame).toBe(71);
+    }
+    for (const moment of [
+      { playtest: null, scene: null, frame: null },
+      { playtest: "tests/town.toml", scene: null, frame: null },
+      { ...hamlet, frame: 70 },
+      { ...hamlet, scene: "scenes/rules.toml" },
+    ]) {
+      const refused = { status: "unanswered", reason: expect.stringContaining("frame 71 of tests/hamlet.toml") };
+      expect(await backend.world(moment), JSON.stringify(moment)).toMatchObject(refused);
+      expect(await backend.picture(moment), JSON.stringify(moment)).toMatchObject(refused);
+    }
+  });
+
+  it("gives a replay the address the player reads", async () => {
+    const backend = fixtureBackend({ delay: 0, liveUrl: "http://127.0.0.1:4412/?renderer=cpu" });
+    const address = async (playtest: string | null, pause_at: number | null) =>
+      new URL(value(await backend.live({ playtest, pause_at })).url).search;
+    expect(await address(null, null)).toBe("?renderer=cpu");
+    expect(await address("tests/hamlet.toml", null)).toBe("?renderer=cpu&input=tests%2Fhamlet.toml");
+    expect(await address("tests/hamlet.toml", 71)).toBe("?renderer=cpu&input=tests%2Fhamlet.toml&frames=71");
+    // A frame belongs to a replay: the core ignores it without one, and so does this.
+    expect(await address(null, 71)).toBe("?renderer=cpu");
   });
 
   it("does not open a project whose folder is gone, and says why", async () => {

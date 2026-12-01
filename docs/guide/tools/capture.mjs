@@ -49,28 +49,18 @@ async function settle(page) {
 }
 
 /** The ways a producer moves about, as the pictures and clips use them. */
-function producer(page, site, game) {
+function producer(page, site) {
   const rail = page.getByRole("navigation", { name: "Areas" });
   return {
-    /** Home, with the recorded backend giving Live view the addresses the desktop app's core builds.
-     *  `query` picks recorded situations, such as the agent's (`?agent=waiting`). */
+    /** Home. `query` picks recorded situations, such as the agent's (`?agent=waiting`). */
     async home(query = "") {
       await page.goto(`${site}${query}`);
       await page.waitForFunction(() => window.gsFixture);
-      await page.evaluate(
-        ([address, hamlet]) => {
-          window.gsFixture.live = async (ask) => {
-            const query = new URLSearchParams({ renderer: "cpu" });
-            if (ask.playtest) {
-              query.set("input", ask.playtest);
-              // The recorded replay is stopped at its last frame, so that the picture is steady.
-              if (ask.playtest === hamlet.path) query.set("frames", String(hamlet.frames));
-            }
-            return { status: "ok", value: { url: `${address}?${query}` } };
-          };
-        },
-        [game, HAMLET],
-      );
+      // A replay of hamlet is stopped at its last frame, so that the picture is steady.
+      await page.evaluate((hamlet) => {
+        const live = window.gsFixture.live;
+        window.gsFixture.live = (ask) => live(ask.playtest === hamlet.path ? { ...ask, pause_at: hamlet.frames } : ask);
+      }, HAMLET);
       await page.getByRole("button", { name: /river-town/ }).waitFor();
       await settle(page);
     },
@@ -416,7 +406,8 @@ async function main() {
     closers.push(game.close);
     const dist = path.join(work, "screens");
     console.log("guide: building the screens on the recorded answers");
-    buildScreens(dist, game.url);
+    // The headless browser has no WebGPU: the player is told to draw with its CPU renderer.
+    buildScreens(dist, `${game.url}?renderer=cpu`);
     const site = await serveFolder(fs.realpathSync(dist));
     closers.push(site.close);
     const browser = await launch();
@@ -434,7 +425,7 @@ async function main() {
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error)));
       try {
-        await job(producer(page, site.url, game.url), page);
+        await job(producer(page, site.url), page);
       } finally {
         await context.close();
       }
