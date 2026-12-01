@@ -104,7 +104,18 @@
   gap: var(--gs-space-2);
 }
 .evidenceLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gs-space-1) var(--gs-space-4);
   line-height: var(--gs-leading);
+}
+.verdictAfter {
+  font-size: var(--gs-text-read);
+  font-weight: var(--gs-weight-medium);
+}
+.verdictAfter [data-state] {
+  font-size: var(--gs-text-read);
 }
 .playtests {
   border-collapse: collapse;

@@ -140,14 +140,15 @@ export function AgentScreen() {
   const showChooser = conversation === null || choosing;
   const live = conversation !== null && running(conversation.state);
 
+  let claim: ReactNode = null;
   let summary: ReactNode = "Choose an agent to start in this project.";
   let tools: ReactNode = null;
   if (conversation && !showChooser) {
     const { sign, word } = stateOf(conversation.state);
+    claim = <State state={sign}>{word}</State>;
     summary = (
       <>
-        <State state={sign}>{word}</State> {conversation.agent_name} <Mono>{conversation.version}</Mono> ·{" "}
-        {count(conversation.requests.length, "request")}
+        {conversation.agent_name} <Mono>{conversation.version}</Mono> · {count(conversation.requests.length, "request")}
       </>
     );
     tools = live ? (
@@ -169,7 +170,7 @@ export function AgentScreen() {
   }
 
   return (
-    <Screen title="Agent" summary={summary} tools={tools}>
+    <Screen title="Agent" claim={claim} summary={summary} tools={tools}>
       <div className={styles.root}>
         <div className={styles.layout}>
           <div className={styles.main}>

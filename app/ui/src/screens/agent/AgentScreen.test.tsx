@@ -72,7 +72,7 @@ describe("choosing the agent", () => {
       "Write your first request below.",
     );
     expect(started).toHaveBeenCalledWith("claude-code");
-    expect(header()).toHaveTextContent("Ready Claude Code 2.1.330 · 0 requests");
+    expect(header()).toHaveTextContent("ReadyClaude Code 2.1.330 · 0 requests");
     // What closing the project does to the conversation is said in words.
     expect(screen.getByRole("log", { name: "Conversation with Claude Code" })).toHaveTextContent(
       "The studio keeps this conversation while the project is open. When you close the project it is gone from here; your requests' words and what the agent changed stay in Changes.",
@@ -228,7 +228,7 @@ describe("a failed agent", () => {
       "failed",
     );
     fireEvent.click(within(header()).getByRole("button", { name: "Resume" }));
-    await waitFor(() => expect(header()).toHaveTextContent("Ready Codex 0.162.1"));
+    await waitFor(() => expect(header()).toHaveTextContent("ReadyCodex 0.162.1"));
   });
 });
 

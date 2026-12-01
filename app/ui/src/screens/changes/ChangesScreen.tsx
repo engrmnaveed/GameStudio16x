@@ -144,19 +144,27 @@ export function ChangesScreen() {
     setBusy(false);
   };
 
+  const claim = value ? (
+    files.length === 0 ? (
+      <State state="passed">Nothing to review</State>
+    ) : (
+      <State state="waiting">
+        {files.length} {files.length === 1 ? "file waits" : "files wait"} for your review
+      </State>
+    )
+  ) : null;
   const summary = value ? (
     files.length === 0 ? (
       <>Nothing changed since {sinceWords(value.accepted)}</>
     ) : (
-      <>
-        <Mono>{files.length}</Mono> {files.length === 1 ? "file" : "files"} changed since {sinceWords(value.accepted)}
-      </>
+      <>changed since {sinceWords(value.accepted)}</>
     )
   ) : null;
 
   return (
     <Screen
       title="Changes"
+      claim={claim}
       summary={summary}
       tools={
         files.length > 0 && (

@@ -137,10 +137,19 @@ export function Evidence({
   return (
     <section className={styles.evidence} aria-label="Playtests before and after">
       <h3>Playtests</h3>
+      {/* The verdict leads: the playtests as they are after it, with their sign; then before, and how many moved. */}
       <p className={styles.evidenceLine}>
-        Before: {left.words} · {afterLabel}
-        {toNow && " (latest run)"}: {right.words}
-        {bothKnown && <> · {changed.length === 0 ? "none changed" : `${count(changed.length, "playtest")} changed`}</>}
+        <span className={styles.verdictAfter}>
+          <State state={right.playtests === null ? "not_yet" : right.playtests.failed > 0 ? "failed" : "passed"}>
+            {afterLabel}
+            {toNow && " (latest run)"}:
+          </State>{" "}
+          {right.words}
+        </span>
+        <span className={styles.quiet}>
+          Before: {left.words}
+          {bothKnown && <> · {changed.length === 0 ? "none changed" : `${count(changed.length, "playtest")} changed`}</>}
+        </span>
       </p>
       {/* A playtest is called changed only when both sides are known. */}
       {bothKnown && (changed.length > 0 || showSame) && (

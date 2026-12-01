@@ -93,7 +93,7 @@ pub fn run(
         Failure {
             kind,
             message: format!("The engine's program could not be started: {error}."),
-            hint: Some("Choose the engine's program in Settings.".into()),
+            hint: Some("Choose the engine's program on Home.".into()),
         }
     })?;
 

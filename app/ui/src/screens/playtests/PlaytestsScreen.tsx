@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-import { AnswerView, Button, Empty, Mono, took } from "../../parts";
+import { AnswerView, Button, Empty, Mono, State, took } from "../../parts";
 import type { Answer, Playtest, Playtests, ProjectChanged } from "../../backend";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
@@ -25,16 +25,33 @@ function useChangedSince(answer: Answer<Playtests> | null, change: ProjectChange
   return seen.change !== change;
 }
 
-/** The proof in one line: how many pass or fail, and how long the run took. */
-function Summary({ run, shown, again }: { run: Playtests; shown: Playtest[]; again: number }) {
+/** The engine's own count of failures, unless some were run again on their own since. */
+function failedOf(run: Playtests, shown: Playtest[], again: number): number {
+  return again === 0 ? run.failed : shown.filter((playtest) => !playtest.ok).length;
+}
+
+/** What is true of the run, first: how many pass or fail. */
+function Claim({ run, shown, again }: { run: Playtests; shown: Playtest[]; again: number }) {
   const total = shown.length;
-  // The engine's own count, unless some were run again on their own since.
-  const failed = again === 0 ? run.failed : shown.filter((playtest) => !playtest.ok).length;
+  const failed = failedOf(run, shown, again);
+  return failed > 0 ? (
+    <State state="failed">
+      {failed} of {total} fail
+    </State>
+  ) : (
+    <State state="passed">
+      {total} of {total} pass
+    </State>
+  );
+}
+
+/** The proof beside it: how long the run took, and what else it said. */
+function Summary({ run, shown, again }: { run: Playtests; shown: Playtest[]; again: number }) {
+  const failed = failedOf(run, shown, again);
   const reported = failed === 0 && (run.diagnostics.length > 0 || (again === 0 && !run.ok));
   return (
     <>
-      <Mono>{failed > 0 ? failed : total}</Mono> of <Mono>{total}</Mono> {failed > 0 ? "fail" : "pass"}
-      {reported && ", but the run reported problems"} · ran in <Mono>{took(run.took_ms)}</Mono>
+      {reported && "but the run reported problems · "}ran in <Mono>{took(run.took_ms)}</Mono>
       {again > 0 && (
         <>
           {" "}
@@ -43,6 +60,20 @@ function Summary({ run, shown, again }: { run: Playtests; shown: Playtest[]; aga
       )}
     </>
   );
+}
+
+/** The arrows move among the cards, in the order they are shown; Home and End to the ends. */
+function moveAmongCards(event: KeyboardEvent<HTMLUListElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const cards = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > li > button")];
+  const at = cards.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  const wanted = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: cards.length - 1 }[
+    event.key
+  ];
+  if (wanted === undefined) return;
+  event.preventDefault();
+  cards[Math.min(Math.max(wanted, 0), cards.length - 1)]?.focus();
 }
 
 export function PlaytestsScreen() {
@@ -101,6 +132,7 @@ export function PlaytestsScreen() {
   const can = (area: string) => project?.areas.includes(area) ?? false;
 
   let summary: ReactNode = null;
+  const claim = run && shown.length > 0 ? <Claim run={run} shown={shown} again={again} /> : null;
   if (run) {
     summary = (
       <>
@@ -113,6 +145,7 @@ export function PlaytestsScreen() {
   return (
     <Screen
       title="Playtests"
+      claim={claim}
       summary={summary}
       tools={
         <Button onClick={() => void studio.runPlaytests()} disabled={playtestsRunning}>
@@ -143,7 +176,7 @@ export function PlaytestsScreen() {
                     </p>
                   )}
                   {shown.length > 0 && (
-                    <ul className={styles.grid} aria-label="All playtests">
+                    <ul className={styles.grid} aria-label="All playtests" onKeyDown={moveAmongCards}>
                       {shown.map((playtest) => (
                         <li key={playtest.path}>
                           <Card

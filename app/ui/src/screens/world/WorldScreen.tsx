@@ -9,7 +9,7 @@ import { useCallback, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { Moment, World } from "../../backend";
-import { AnswerView, Mono, State, took, Tree } from "../../parts";
+import { AnswerView, Mono, State, Term, took, Tree } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import { EntityList } from "./EntityList";
@@ -32,12 +32,12 @@ function Summary({ world, asking }: { world: World; asking: boolean }) {
   const entities = world.entities.length;
   return (
     <span className={styles.summary}>
-      {asking && <State state="not_yet">Asking…</State>}{" "}
+      {asking && <State state="working">Asking…</State>}{" "}
       <span>
-        frame <Mono>{world.frame}</Mono> ·
+        <Term name="frame">frame</Term> <Mono>{world.frame}</Mono> ·
       </span>{" "}
       <span>
-        state <Mono>{world.state_hash}</Mono> ·
+        <Term name="state hash">state</Term> <Mono>{world.state_hash}</Mono> ·
       </span>{" "}
       <span>
         <Mono>{entities.toLocaleString("en-US")}</Mono> {entities === 1 ? "entity" : "entities"} ·

@@ -283,14 +283,19 @@ export function Shell() {
   );
 }
 
-/** A screen's frame: its title, one line of summary, its tools, and its body. */
+/**
+ * A screen's frame: its title, what is true (the claim, with its state's sign), the proof of it
+ * (smaller, after), its tools, and its body. `summary` is the proof when there is no claim.
+ */
 export function Screen({
   title,
+  claim,
   summary,
   tools,
   children,
 }: {
   title: string;
+  claim?: ReactNode;
   summary?: ReactNode;
   tools?: ReactNode;
   children: ReactNode;
@@ -310,6 +315,7 @@ export function Screen({
         <h1 ref={heading} tabIndex={-1} className={styles.screenTitle}>
           {title}
         </h1>
+        {claim && <span className={styles.screenClaim}>{claim}</span>}
         {summary && <span className={styles.screenSummary}>{summary}</span>}
         {tools && <div className={styles.screenTools}>{tools}</div>}
       </header>

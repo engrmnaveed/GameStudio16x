@@ -55,6 +55,24 @@ export function linesOf(text: string): string[] {
   return lines;
 }
 
+/**
+ * The engine's text as paragraphs for a column of any width: a line break inside a paragraph, made
+ * by the engine to fit its own width, becomes a space, so that a narrow column does not break each
+ * line a second time. Every word stays, in its order. Kept as they are: blank lines between
+ * paragraphs, and any line that starts with a space, a tab, a list's mark or a number and a point.
+ */
+export function paragraphs(text: string): string {
+  const lines = text.split(/\r?\n/);
+  const kept = (line: string) => line.trim() === "" || /^(\s|[-*•>]\s|\d+[.)]\s)/.test(line);
+  let out = "";
+  lines.forEach((line, index) => {
+    if (index === 0) out = line;
+    else if (kept(line) || kept(lines[index - 1]!)) out += `\n${line}`;
+    else out += ` ${line}`;
+  });
+  return out;
+}
+
 /** How many lines are shown on each side of the problem's line. */
 export const AROUND = 8;
 
