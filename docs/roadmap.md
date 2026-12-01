@@ -121,7 +121,8 @@ Each package is one session on a branch of its own. Each writes the decision rec
       playtests, so it never runs beside a snapshot's (`work/bridge-lock`). `--bridge` with no project
       works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
       desktop app stays once per project. `docs` offers a topic when the engine's takes one
-      (`work/bridge-follow`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
+      (`work/bridge-follow`). A refused caller (busy, too large) reads the refusal, not a reset
+      (`work/bridge-refusals`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
       and Linux. Reference: [bridge.md](bridge.md).
 - [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
