@@ -13,13 +13,12 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phase G, the first pre-release, `v0.2.0-beta.1`. Everything of phases A to F is on
-`main`: 0.1 and 0.2 are built, and both parts of the acceptance run pass on macOS (the second with a made-up
-agent, since F5 waits for the owner). The audit's B1 and B2, R1, R2 and R5 are fixed; the UX stages 0 to 3
-are merged; `release.yml` is merged (pull request 16) and its dry run was green on three systems. The
-release's own pull request (G4) carries the version, the changelog's section, the status lines, the notes,
-`SECURITY.md`'s switches, and with it the last two branches, the agents on the person's `PATH` (B1, pull
-request 11) and the change listener (pull request 21). Next: G6, the architect tags the commit it lands on.
+**Resume here** — The first pre-release, [`v0.2.0-beta.1`](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1),
+is out (published 2026-12-01, 20:42 UTC, from `53890e2`). It holds 0.1 and 0.2: both parts of the
+acceptance run pass on macOS (the second with a made-up agent, since F5 waits for the owner). Next: G7, the
+owner tests it and says what they find; the vision and the roadmap are re-aligned with the owner then.
+Nothing of 0.3 is planned before that, and the parked pull requests (3, 1 and 15, the dependency updates)
+stay parked until the owner has tested. G8 waits for the next pre-release.
 Every decision the packages need is under
 [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
@@ -196,11 +195,19 @@ and saying so. Nothing is tagged until the architect says so.
       notes; both parts of the acceptance run on the app as it ships (27 checks, the bare start included);
       first window 347.5 ms (the median of 10, 332 to 374; limit 400); memory at rest 198.1 MiB with River
       Town open (the median of 3, 197.5 to 220.1; limit 240), 102.1 MiB at Home.
-- [ ] G6 The integrator tells the architect G1 to G5 are done; the architect says tag; the tag
-      `v0.2.0-beta.1` makes the draft; the architect reads it and publishes it as a pre-release; the owner
-      tests it.
-- [ ] G7 The owner's feedback; the vision and the roadmap re-aligned with the owner; the stable 0.2.0
-      follows B3 (the two real agents) and, for macOS, the owner's signing certificate when it exists.
+- [x] G6 The integrator tells the architect G1 to G5 are done; the architect says tag; the tag
+      `v0.2.0-beta.1` makes the draft; the architect reads it and publishes it as a pre-release. Done on
+      2026-12-01: the release's pull request 22 landed as `53890e2`, green on three systems; the tag's run
+      46736570152 was green on all eleven jobs and made the draft, with the ten files and their checksums
+      (the universal `.dmg` 9,622,926 bytes). Before publishing, the architect read the draft's text,
+      checked the ten checksums, installed the Mac app from the files with the release's `install.sh` into
+      a throwaway home, and opened it once on each slice with a bare environment (Apple Silicon, and Intel
+      under Rosetta); after publishing (20:42 UTC), the public install command ran once into a throwaway
+      home. Not checked: a `.dmg` downloaded in a browser and Gatekeeper's steps in the notes, the Windows
+      installer, the `.deb`, and the two real agents.
+- [ ] G7 **owner** The owner tests the pre-release and says what they find; the vision and the roadmap
+      re-aligned with the owner. Nothing of 0.3 is planned before that. The stable 0.2.0 follows B3 (the two
+      real agents) and, for macOS, the owner's signing certificate when it exists.
 - [ ] G8 For the next pre-release, not this one: in the app as it ships, the page's policy refuses inline
       styles, and the acceptance run notes three refusals on `<select>` elements, so what the tests and the
       guide's pictures show differs from what a person sees. No inline style anywhere in the screens
