@@ -79,8 +79,26 @@ fn input() -> Receiver<Incoming> {
     receive
 }
 
+/// How the studio's prepared request for a report's small project begins.
+const SMALL_PROJECT_ASKED: &str = "Make the smallest project that shows a limit of the engine";
+
 /// What `studio-edit` appends to a file: a comment line, which a TOML file reads as nothing.
 const NOTE: &str = "\n# A note the made-up agent added.\n";
+
+/// Copy a folder and all it holds.
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_tree(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
 
 fn words_of(text: &str) -> &str {
     text.split_whitespace().find_map(|word| word.strip_prefix("play:")).unwrap_or("conversation")
@@ -392,7 +410,10 @@ impl Claude<'_> {
                     }
                     let text =
                         message.pointer("/message/content").and_then(Value::as_str).unwrap_or("").to_owned();
-                    self.play(words_of(&text), &text);
+                    // The studio's prepared request for a small project carries no `play:` word.
+                    let play =
+                        if text.contains(SMALL_PROJECT_ASKED) { "small-project" } else { words_of(&text) };
+                    self.play(play, &text);
                 }
                 _ => {}
             }
@@ -566,6 +587,62 @@ impl Claude<'_> {
                         self.tool_result("toolu-e", "The file was changed.", false);
                     }
                     Heard::Answer(_) => self.tool_result("toolu-e", "The producer did not allow this.", true),
+                    Heard::Interrupted => return self.failed("error_during_execution", &["Interrupted"]),
+                }
+                self.done();
+            }
+            // A limit of the engine, recorded through the bridge's `report_limit`, as an agent that met one.
+            "report-limit" => {
+                self.say("The engine cannot do what you asked. I will record it for a report.");
+                let input = json!({
+                    "need": "A scene that says its mood, calm or tense, for the music to follow.",
+                    "limit": "A scene cannot say its mood: `mood` is an unknown key in [scene].",
+                    "workaround": "The music is chosen by the scene's name instead.",
+                    "files": ["scenes/valley.toml"],
+                });
+                self.tool_use("toolu-limit", "mcp__gamestudio16x__report_limit", &input);
+                let (ok, text) = self.bridge.borrow_mut().call("report_limit", input);
+                self.tool_result("toolu-limit", &text, !ok);
+                self.say(if ok { "Recorded." } else { "The studio did not record it." });
+                self.done();
+            }
+            // The studio's request for the small project of a limit: the folder it names, filled with the
+            // small project the settings point at (made by the run with the engine), once allowed.
+            "small-project" => {
+                let folder = words
+                    .split('`')
+                    .find(|part| part.contains("/reports/"))
+                    .unwrap_or("")
+                    .trim_end_matches('/');
+                let template = self.settings.get("small_project").and_then(Value::as_str).map(PathBuf::from);
+                let target = cwd.join(folder);
+                let input = json!({"file_path": target.join("rwgpu.toml").to_string_lossy(), "content": "…"});
+                self.tool_use("toolu-small", "Write", &input);
+                self.ask("perm-small", "Write", &input);
+                match self.wait("perm-small") {
+                    Heard::Answer(answer)
+                        if answer.get("behavior").and_then(Value::as_str) == Some("allow") =>
+                    {
+                        let made = match (&template, folder.is_empty()) {
+                            (Some(template), false) => copy_tree(template, &target),
+                            _ => Err(std::io::Error::other("no folder named, or no small project to copy")),
+                        };
+                        match made {
+                            Ok(()) => self.tool_result(
+                                "toolu-small",
+                                &format!("Made the small project in {folder}."),
+                                false,
+                            ),
+                            Err(error) => {
+                                self.tool_result("toolu-small", &format!("{folder}: {error}"), true)
+                            }
+                        }
+                        self.say("The small project is made.");
+                    }
+                    Heard::Answer(_) => {
+                        self.tool_result("toolu-small", "The producer did not allow this.", true);
+                        self.say("I did not make it.");
+                    }
                     Heard::Interrupted => return self.failed("error_during_execution", &["Interrupted"]),
                 }
                 self.done();
