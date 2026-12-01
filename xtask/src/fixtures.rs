@@ -33,6 +33,8 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
             differ.push(name.clone());
             if !check {
                 // The screens' tests show the recorded times: a change elsewhere keeps them.
+                // The answer is written as it was made, so record on a system whose separator is `/`:
+                // elsewhere the engine's sentences would go into the records with `\`.
                 let text = old_text.map(|old| keep_times(text, &old)).unwrap_or_else(|| text.clone());
                 write(&path, text.as_bytes())?;
             }
