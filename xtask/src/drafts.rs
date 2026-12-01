@@ -28,16 +28,20 @@ pub fn run(root: &Path) -> Result<(), String> {
     cases.sort();
     for case in cases {
         let name = case.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let text = std::fs::read_to_string(case.join("form.json")).map_err(|error| format!("{name}: {error}"))?;
-        let json: Value = serde_json::from_str(&text).map_err(|error| format!("{name}/form.json: {error}"))?;
-        let form: ReportForm = serde_json::from_value(json.clone()).map_err(|error| format!("{name}/form.json: {error}"))?;
+        let text =
+            std::fs::read_to_string(case.join("form.json")).map_err(|error| format!("{name}: {error}"))?;
+        let json: Value =
+            serde_json::from_str(&text).map_err(|error| format!("{name}/form.json: {error}"))?;
+        let form: ReportForm =
+            serde_json::from_value(json.clone()).map_err(|error| format!("{name}/form.json: {error}"))?;
         let mut installation = Installation::here();
         if let Some(system) = json.get("system").and_then(Value::as_str) {
             installation.system = system.to_owned();
         }
         let config = tempdir(&name)?;
         let desk = Desk::with(&config, system_clock(), installation);
-        let small = case.join("project").canonicalize().map_err(|error| format!("{name}/project: {error}"))?;
+        let small =
+            case.join("project").canonicalize().map_err(|error| format!("{name}/project: {error}"))?;
         let private = Private::this_machine().place(root);
         let answer = desk.draft_from(&small, way.as_ref(), &small, &form, &private);
         let _ = std::fs::remove_dir_all(&config);
@@ -49,8 +53,12 @@ pub fn run(root: &Path) -> Result<(), String> {
         if !draft.leaks.is_empty() || !draft.stops.is_empty() {
             return Err(format!("{name}: the report would be stopped: {:?} {:?}", draft.leaks, draft.stops));
         }
-        std::fs::write(folder.join(format!("{name}.md")), &draft.body).map_err(|error| format!("{name}: {error}"))?;
-        println!("xtask: docs/reports/{name}.md: {} characters, codes {:?}, {}", draft.characters, draft.codes, draft.fingerprint);
+        std::fs::write(folder.join(format!("{name}.md")), &draft.body)
+            .map_err(|error| format!("{name}: {error}"))?;
+        println!(
+            "xtask: docs/reports/{name}.md: {} characters, codes {:?}, {}",
+            draft.characters, draft.codes, draft.fingerprint
+        );
     }
     Ok(())
 }
