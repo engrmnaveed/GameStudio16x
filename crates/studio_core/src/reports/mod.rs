@@ -39,9 +39,20 @@ use ledger::{Entry, EntryState, Ledger, PER_DAY};
 /// its files are offered on request.
 pub const BODY_LIMIT: usize = 60_000;
 
-/// The longest address the studio opens in a browser, in bytes: the limit the GitHub command line
-/// keeps for a filled-in page. A longer text goes by the clipboard (record 0009).
-pub const ADDRESS_LIMIT: usize = 8_192;
+/// The longest address the studio opens in a browser, in bytes, on Windows or on another system. A
+/// longer text goes by the clipboard (record 0009).
+///
+/// Elsewhere it is the limit the GitHub command line keeps for a filled-in page. Windows' shell, which
+/// opens the address, is known to cut one near 2,000 characters; no run by hand has shown that more
+/// is safe there, so a longer text goes by the clipboard (the audit of 0.2, R1).
+pub const fn address_limit(windows: bool) -> usize {
+    if windows { 2_000 } else { 8_192 }
+}
+
+/// The longest address the studio opens in a browser on the system it was built for, in bytes.
+/// The draft's `fits_in_address` and the sender's choice of the clipboard both use it, so the
+/// screen copies the text exactly when the page asks for a paste.
+pub const ADDRESS_LIMIT: usize = address_limit(cfg!(windows));
 
 /// The folder, inside the studio's folder of a project, where the small projects of reports are
 /// made: `.gamestudio16x/reports/<name>/`.

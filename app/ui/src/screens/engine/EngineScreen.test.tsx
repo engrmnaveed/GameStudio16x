@@ -52,6 +52,19 @@ describe("the Engine screen", () => {
     expect(engine).toHaveTextContent("Checked The latest release is 0.1.1. Last asked 2026-12-01 at 10:00 UTC.");
   });
 
+  it("says asking for releases over the network is off until you turn it on, and turns it on and off", async () => {
+    const { view } = await openEngine();
+    const group = () => within(view).getByRole("group", { name: "Asking for releases over the network" });
+    expect(recordedPage().releases_over_network).toBe(false);
+    expect(group()).toHaveTextContent(
+      "Off The studio asks for the engine's releases only from a source on this computer, so nothing leaves it. Turn it on",
+    );
+    fireEvent.click(within(group()).getByRole("button", { name: "Turn it on" }));
+    await waitFor(() => expect(group()).toHaveTextContent("On The studio asks the engine's source of releases over the network"));
+    fireEvent.click(within(group()).getByRole("button", { name: "Turn it off" }));
+    await waitFor(() => expect(within(group()).getByRole("button", { name: "Turn it on" })).toBeInTheDocument());
+  });
+
   it("tells a newer version, what it fixes here, and asks whether to move", async () => {
     const { view } = await openEngine();
     const newer = within(view).getByRole("region", { name: "A newer engine" });

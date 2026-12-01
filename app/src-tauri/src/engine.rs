@@ -2,7 +2,8 @@
 //! Each has the name `app/ui/src/backend/tauri.ts` uses.
 //!
 //! The one thing here that leaves the machine is the engine's new-issue page, opened in the
-//! producer's browser by `send_report`, after the producer pressed Send on the exact text.
+//! producer's browser by `send_report`, after the producer pressed Send on the exact text. The watch
+//! asks a source of releases that is not on this machine only once the person turned that on.
 
 use std::process::{Command, Stdio};
 use std::sync::Arc;
@@ -66,6 +67,24 @@ pub fn draft_from_limit(shell: State<'_, Shell>, id: String) -> Answer<ReportDra
 #[tauri::command(async)]
 pub fn close_workaround(shell: State<'_, Shell>, id: String) -> Answer<String> {
     asked(&shell, |project| engine_page::close_workaround(project, &id))
+}
+
+/// Turn asking for the engines' releases over the network on or off, on the person's click. It is
+/// kept in the settings; turned on, the studio asks at once, then once an hour.
+#[tauri::command(async)]
+pub fn set_releases_over_network(shell: State<'_, Shell>, on: bool) -> Answer<()> {
+    let saved = shell.files.settings().and_then(|mut settings| {
+        settings.releases_over_network = on;
+        shell.files.save_settings(&settings)
+    });
+    if let Err(error) = saved {
+        return Answer::Failed { error };
+    }
+    shell.newer.allow_network(on);
+    if on {
+        shell.newer.tick(When::Start, Instant::now(), SystemTime::now(), &shell.ways, &LocalHttp);
+    }
+    Answer::ok(())
 }
 
 /// The issue a report the producer opened became, by its address.
@@ -132,7 +151,8 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
 }
 
 /// Ask for the engines' releases at start and once an hour, on a thread of its own. A way that
-/// names no source of releases is never asked, so today this asks nothing.
+/// names no source of releases is never asked, so today this asks nothing; a source that is not on
+/// this machine is asked only once the person turned on asking over the network.
 pub fn watch(ways: Vec<Arc<dyn Way>>, watch: Arc<Watch>) {
     std::thread::spawn(move || {
         let mut when = When::Start;
