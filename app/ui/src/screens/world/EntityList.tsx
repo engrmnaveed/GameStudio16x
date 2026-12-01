@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { Entity } from "../../backend";
-import { Tree } from "../../parts";
+import { AskAgent, Tree } from "../../parts";
 import styles from "./world.module.css";
 
 const title = (entity: Entity) => entity.name ?? `#${entity.id}`;
@@ -27,6 +27,9 @@ function Properties({ entities, selected }: { entities: readonly Entity[]; selec
               {entity.name !== null && <span className={styles.muted}> #{entity.id}</span>}
             </span>
             {!entity.enabled && <span className={styles.off}>off</span>}
+            <span className={styles.askEntity}>
+              <AskAgent about="entity" rank="quiet" />
+            </span>
           </header>
           {(entity.kind || entity.place) && (
             <p className={`${styles.printed} ${styles.muted}`}>{[entity.kind, entity.place].filter(Boolean).join(" · ")}</p>

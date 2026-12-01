@@ -103,6 +103,18 @@ export function AgentScreen() {
     };
   }, [backend]);
 
+  // Opened to ask about what was in view: the box takes the focus, once for each ask.
+  const ask = targets.agent?.ask;
+  const asked = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (ask === undefined || asked.current === ask) return;
+    const box = document.getElementById("agent-request");
+    if (!box) return;
+    asked.current = ask;
+    box.focus();
+    box.scrollIntoView?.({ block: "nearest" });
+  });
+
   // The newest turn stays in view.
   const turns = conversation?.requests.reduce((sum, request) => sum + request.turns.length + 1, 0) ?? 0;
   useEffect(() => {
@@ -139,10 +151,16 @@ export function AgentScreen() {
       </>
     );
     tools = live ? (
-      <Button onClick={() => void act(backend.stopAgent())}>Stop</Button>
+      <Button rank="danger" sign="stop" onClick={() => void act(backend.stopAgent())}>
+        Stop
+      </Button>
     ) : (
       <>
-        {conversation.resumable && <Button onClick={() => void act(backend.resumeAgent())}>Resume</Button>}
+        {conversation.resumable && (
+          <Button rank="primary" onClick={() => void act(backend.resumeAgent())}>
+            Resume
+          </Button>
+        )}
         <Button quiet onClick={() => setChoosing(true)}>
           Choose an agent
         </Button>

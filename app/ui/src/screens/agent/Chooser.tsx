@@ -34,7 +34,7 @@ function Row({
               Signed in{agent.signed_in_with && <> with <Mono>{agent.signed_in_with}</Mono></>}. The studio starts it in this
               project, with the studio's bridge as its one tool server.
             </p>
-            <Button onClick={onStart} disabled={starting}>
+            <Button rank="primary" onClick={onStart} disabled={starting}>
               {starting ? "Starting…" : `Start ${agent.name}`}
             </Button>
           </>

@@ -30,7 +30,8 @@ properties appear on the right, as the engine gave them. An **entity** is one th
 house, a road, a button.
 
 You can also pick from the list under **Entities**, and filter it by name, kind or place. An entity marked
-**off** is switched off at this moment.
+**off** is switched off at this moment. **Ask the agent about this entity**, beside its properties, opens
+[Agent](work-with-your-agent.md) with the moment and the entity pointed at.
 
 The picture knows where things are drawn only as rectangles. Where they overlap, a click picks the smallest
 one under the pointer that can mostly be seen, which may not be the one you meant. The list reaches every

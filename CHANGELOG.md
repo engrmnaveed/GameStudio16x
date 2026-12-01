@@ -35,6 +35,13 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   **Later**. A word of the studio's own can carry a **?** that explains it in one sentence.
 - Waiting is told: a sign that steps for work in progress (still under reduced motion), "Starting the
   game…" in Live view, "Opening…" on a project's row. A panel that has no answer leads with the reason.
+- One step between the screens: **Ask the agent about this** on a problem, a playtest, a picture's
+  difference and an entity opens Agent with it pointed at; a finished request opens its changes, and a file
+  the agent changed opens its change; a playtest in Changes opens in Playtests; a failed playtest, and the
+  line at the foot, say when changed files wait for review.
+- The first action of a view is told apart (Send, Allow, Accept all, Move, the first run's choice), and
+  dangerous ones have a sign of their own and stand apart: reject puts back, Stop stops. The question
+  before a reject keeps the focus on **Keep them** until it is answered.
 
 - The app carries the licences of the others' work in it (`THIRD-PARTY-NOTICES.txt`, in the app's
   resources): the Rust crates, the packages in the screens and the two fonts.

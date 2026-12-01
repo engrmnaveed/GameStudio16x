@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { Button, Mono, Picture, State, count } from "../../parts";
 import type { Answer, Playtest, Playtests } from "../../backend";
+import { useStudio } from "../../state/studio";
 import styles from "./changes.module.css";
 import { comparePlaytests, passWords } from "./model";
 import type { PlaytestRow } from "./model";
@@ -37,13 +38,25 @@ function firstPicture(playtest: Playtest | null) {
 
 function Row({ row, afterLabel }: { row: PlaytestRow; afterLabel: string }) {
   const [open, setOpen] = useState(false);
+  const { go, can } = useStudio();
   const before = firstPicture(row.before);
   const after = firstPicture(row.after);
   return (
     <>
       <tr>
         <th scope="row">
-          <Mono>{row.name}</Mono>
+          {can("playtests") && row.after ? (
+            <button
+              type="button"
+              className={styles.playtestLink}
+              title={`Open ${row.name} in Playtests`}
+              onClick={() => go("playtests", { name: row.name })}
+            >
+              <Mono>{row.name}</Mono>
+            </button>
+          ) : (
+            <Mono>{row.name}</Mono>
+          )}
         </th>
         <td>
           <Result playtest={row.before} />

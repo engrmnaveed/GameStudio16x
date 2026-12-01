@@ -33,6 +33,9 @@ Click a problem to see:
 
 The studio only reads the file. It does not edit it.
 
+**Ask the agent about this problem** opens [Agent](work-with-your-agent.md) with the problem pointed at and
+the box ready for your words.
+
 ## It follows your files
 
 You do not need to press anything. When a file changes, whether you save it or your agent does, the studio
