@@ -5,8 +5,9 @@
 //!
 //! Steps: format; the brand's check (contrast, and the screens' palette is the
 //! one the palette file gives); the guide's check (its pictures are as new as
-//! the screens, `guide.rs`); the screens' types, tests and build; clippy with
-//! warnings denied; tests; the boundary check (only `crates/ways/` names the
+//! the screens, `guide.rs`); the screens' types, tests and build; the notices of
+//! what the app ships that others wrote (`notices.rs`); clippy with warnings
+//! denied; tests; the boundary check (only `crates/ways/` names the
 //! engine); the path check (no absolute path of anyone's machine in a file).
 
 mod budgets;
@@ -19,6 +20,7 @@ mod drafts;
 mod dry_run;
 mod fixtures;
 mod guide;
+mod notices;
 mod stand_in;
 
 fn main() -> ExitCode {
@@ -35,12 +37,13 @@ fn main() -> ExitCode {
         Some("paths") => paths(&root),
         Some("accept") => accept::run(&root, &args[1..]),
         Some("guide") => guide::run(&root, &args[1..]),
+        Some("notices") => notices::run(&root, &args[1..]),
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         Some("dry-run") => dry_run::run(&root, &args[1..]),
         Some("report-drafts") => drafts::run(&root),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures [--all|NAME...]|build]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures [--all|NAME...]|build]|notices [--check] [--complete]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }
@@ -70,6 +73,9 @@ fn ci(root: &Path) -> Result<(), String> {
         step("screens: install", &ui, npm(), &["ci"])?;
     }
     step("screens: types, tests, build", &ui, npm(), &["run", "check"])?;
+    // After the screens: it reads the licences of their installed packages.
+    println!("xtask: notices");
+    notices::run(root, &["--check".to_owned()]).map_err(|message| format!("notices failed\n{message}"))?;
     step(
         "clippy",
         root,
