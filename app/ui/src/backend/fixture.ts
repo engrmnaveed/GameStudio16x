@@ -19,6 +19,7 @@
 // would then tell.
 
 import type { Backend, LoadedImage } from "./backend";
+import type { BridgeCall, LookingAt } from "./bridge";
 import type {
   Answer,
   ChangeGroup,
@@ -101,6 +102,8 @@ export interface FixtureBackend extends Backend {
   /** Move to a situation as if the project's files had changed: these files, or the situation's own. */
   change(situation: Situation, files?: string[]): void;
   situation(): Situation;
+  /** What the screens last said the producer is looking at. */
+  looked(): LookingAt | null;
 }
 
 export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
@@ -110,6 +113,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let settled = new Set<string>();
   let acceptedNow: SnapshotInfo | null = null;
   let nextSnapshot = 4;
+  let looked: LookingAt | null = null;
   const listeners = new Set<(change: ProjectChanged) => void>();
   const delay = options.delay ?? 60;
 
@@ -154,6 +158,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
 
   const backend: FixtureBackend = {
     situation: () => situation,
+    looked: () => looked,
 
     change(next, told) {
       situation = next;
@@ -315,6 +320,16 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
           : { status: "failed", error: { kind: "io", message: `The recorded answers have no file ${path}.`, hint: null } },
       );
     },
+
+    lookingAt(look) {
+      looked = look;
+      return later(undefined);
+    },
+
+    // The recorded answers hold no agent: no call arrives.
+    bridgeCalls: () => later<Answer<BridgeCall[]>>(open ? { status: "ok", value: [] } : notOpen<BridgeCall[]>()),
+
+    onBridgeCall: () => () => undefined,
   };
   return backend;
 }

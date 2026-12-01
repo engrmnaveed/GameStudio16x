@@ -27,6 +27,7 @@ import type {
   Studio,
   World,
 } from "./types";
+import type { BridgeCall, LookingAt } from "./bridge";
 
 export interface Backend {
   /** What the studio is, and the engine found for each way to build. */
@@ -73,6 +74,15 @@ export interface Backend {
 
   /** The text of a project file, to read. */
   readFile(path: string): Promise<Answer<FileText>>;
+
+  /** Tell the core what the producer is looking at, for an agent that asks the bridge. */
+  lookingAt(look: LookingAt): Promise<void>;
+
+  /** The tool calls agents made through the bridge since the project opened, oldest first. */
+  bridgeCalls(): Promise<Answer<BridgeCall[]>>;
+
+  /** Called each time an agent calls a tool through the bridge. Returns how to stop listening. */
+  onBridgeCall(listener: (call: BridgeCall) => void): () => void;
 
   /** What changed since the producer last accepted, grouped by the request during which it changed. */
   changes(): Promise<Answer<Changes>>;

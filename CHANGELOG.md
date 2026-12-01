@@ -8,6 +8,8 @@ differences, and look at the world at a frame. The plan and its progress are in
 
 Built so far. The screens were built against answers recorded from the engine; the desktop app connects
 them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
+Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
+206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.
@@ -40,6 +42,10 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
   offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
   (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
 
+- **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
+  `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
+  project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
+  call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
 - **Changes** (0.2): what changed since you last accepted the project, grouped by the request to an agent
   during which it changed (or "by hand"), with the playtests before and after and each file's two sides:
   the text with its changed lines marked, or the two pictures. Accept a group or everything; reject one

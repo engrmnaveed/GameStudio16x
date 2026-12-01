@@ -696,3 +696,29 @@ fn pictures_are_told_by_their_names() {
         assert!(!super::is_picture(name), "{name}");
     }
 }
+
+#[test]
+fn the_bridges_files_are_never_kept_listed_or_rewritten() {
+    let t = town();
+    let studio = t.root.join(crate::PROJECT_FOLDER);
+    std::fs::create_dir_all(&studio).unwrap();
+    std::fs::write(studio.join(".gitignore"), "bridge.json\n").unwrap();
+    std::fs::write(studio.join("bridge.json"), "{\"token\":\"first\"}").unwrap();
+    value(t.project.ensure_accepted());
+    value(t.project.request_started(&request("r1", "Go.")));
+    // A new start of the bridge writes a new token: that is no change of the game.
+    std::fs::write(studio.join("bridge.json"), "{\"token\":\"second\"}").unwrap();
+    assert!(value(t.project.changes()).groups.is_empty());
+    for id in [1, 2] {
+        assert!(
+            !record(&t.root, id).files.keys().any(|path| path.starts_with(".gamestudio16x")),
+            "snapshot {id}"
+        );
+    }
+    assert_eq!(
+        std::fs::read_to_string(studio.join(".gitignore")).unwrap(),
+        "bridge.json\n",
+        "left as the bridge wrote it"
+    );
+    assert!(std::fs::read_to_string(studio.join("snapshots/.gitignore")).unwrap().contains('*'));
+}

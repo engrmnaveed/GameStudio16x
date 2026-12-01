@@ -79,6 +79,20 @@ function recordedMistakes(): Diagnostic[] {
   return answer.value.diagnostics;
 }
 
+describe("what an agent is told the producer is looking at", () => {
+  it("is the problem shown selected, from the first one to the one clicked", async () => {
+    const { backend } = await openProblems("mistake");
+    await waitFor(() => expect(backend.looked()?.area).toBe("problems"));
+    const shown = () => backend.looked()?.problem;
+    await waitFor(() => expect(shown()).not.toBeNull());
+    const first = shown();
+    fireEvent.click(options()[1]!);
+    await waitFor(() => expect(shown()).not.toEqual(first));
+    expect(options()[1]!.getAttribute("aria-selected")).toBe("true");
+    expect(shown()?.code).toMatch(/^[EW]\d{4}$/);
+  });
+});
+
 describe("a project with nothing wrong", () => {
   it("says so, with how long the check took and what it looked at", async () => {
     const { view } = await openProblems("clean");

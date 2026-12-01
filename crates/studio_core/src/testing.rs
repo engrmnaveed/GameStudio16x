@@ -12,6 +12,7 @@ use crate::model::{
     Answer, EngineInfo, Explanation, ImageRef, ImageStore, LiveRequest, Moment, Picture, Playtests, Problems,
     WayInfo, World,
 };
+use crate::tools::{Tool, ToolRun};
 use crate::way::{Live, ProjectFacts, Way};
 
 #[derive(Default)]
@@ -118,6 +119,57 @@ impl Way for Plain {
     fn concerns(&self, relative: &Path) -> bool {
         let first = relative.components().next().and_then(|part| part.as_os_str().to_str());
         !matches!(first, Some("ignored" | crate::PROJECT_FOLDER) | None)
+    }
+    /// `echo` gives back its input in a JSON answer printed with spaces, `draw` draws a picture,
+    /// and `refuse` is refused the way an engine refuses a command line it does not understand.
+    fn tools(&self) -> Answer<Vec<Tool>> {
+        let properties = serde_json::json!({
+            "text": {"type": "string", "description": "Anything."},
+            "count": {"type": "integer", "minimum": 0},
+        });
+        let input = crate::tools::object(properties.as_object().unwrap().clone());
+        let tool = |name: &str, read_only: bool| Tool {
+            name: name.into(),
+            description: format!("{name} for the tests"),
+            input: input.clone(),
+            read_only,
+        };
+        Answer::ok(vec![
+            tool("echo", true),
+            tool("draw", false),
+            tool("refuse", true),
+            tool("looking_at", true),
+        ])
+    }
+    fn run_tool(
+        &self,
+        project: &Path,
+        tool: &str,
+        input: &serde_json::Map<String, serde_json::Value>,
+        pictures: &Path,
+    ) -> Answer<ToolRun> {
+        if let Some(text) = input.get("text").and_then(serde_json::Value::as_str)
+            && text.starts_with('-')
+        {
+            return Answer::failed(
+                crate::model::FailureKind::BadRequest,
+                format!("`{text}` starts with `-`."),
+            );
+        }
+        let answer = serde_json::json!({"format": 2, "command": tool, "ok": true, "input": input,
+            "project": project.file_name().unwrap().to_string_lossy()});
+        let mut run = ToolRun {
+            json: serde_json::to_string_pretty(&answer).unwrap(),
+            refused: tool == "refuse",
+            pictures: vec![],
+            took_ms: 0.5,
+        };
+        if tool == "draw" {
+            let out = pictures.join("draw-1.png");
+            std::fs::write(&out, b"\x89PNG plain").unwrap();
+            run.pictures.push(out);
+        }
+        Answer::ok(run)
     }
 }
 

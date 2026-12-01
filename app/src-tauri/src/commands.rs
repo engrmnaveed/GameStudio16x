@@ -101,6 +101,7 @@ fn open(app: &AppHandle, shell: &Shell, folder: &Path) -> Answer<Project> {
     let watching = project.watch(move |change| {
         let _ = window.emit(PROJECT_CHANGED, change);
     });
+    crate::bridge::start(app, &project);
     let summary = project.project();
     // The first time a project is opened, its accepted state is taken from the folder as it is.
     // It runs the playtests, so it runs beside the window, not before the project shows.
