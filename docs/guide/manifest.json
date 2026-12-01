@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "03f48ae78bd12733f259305006162f0a32652a09dc81a31f2583bf2491aa04a8",
+    "combined": "d993eaa05520d000eb74f5884336ccef4ceb0c93bb52dbb91e746792955157ad",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -14,11 +14,11 @@
     "sources": {
       "app/ui/index.html": "1e139fe5f8d45a76",
       "app/ui/src/App.tsx": "2ea415e1b1785d48",
-      "app/ui/src/backend/backend.ts": "e5514ad77977462a",
+      "app/ui/src/backend/backend.ts": "645b97e15523a253",
       "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
-      "app/ui/src/backend/fixture.ts": "1a98ddd24ef4d42d",
+      "app/ui/src/backend/fixture.ts": "068f0364c16bb4f9",
       "app/ui/src/backend/index.ts": "8f857f9d5daf56f0",
-      "app/ui/src/backend/types.ts": "30c93513e6b3940e",
+      "app/ui/src/backend/types.ts": "914254917abaddd9",
       "app/ui/src/main.tsx": "0e0fca14ea390d06",
       "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
       "app/ui/src/parts/index.tsx": "3195eee4088e16c1",
@@ -31,6 +31,10 @@
       "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
       "app/ui/src/screens/changes/changes.module.css": "931e120eb80352cb",
       "app/ui/src/screens/changes/model.ts": "5ee51032e206511f",
+      "app/ui/src/screens/engine/EngineScreen.tsx": "14ba8617fde8d6c4",
+      "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
+      "app/ui/src/screens/engine/ReportView.tsx": "306174e4f84ed353",
+      "app/ui/src/screens/engine/engine.module.css": "5a0dee7bd1537f47",
       "app/ui/src/screens/home/Home.tsx": "e52abd074b0631a4",
       "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
       "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
@@ -57,7 +61,7 @@
       "app/ui/src/screens/world/pick.ts": "8dc86965a8383b28",
       "app/ui/src/screens/world/useAsked.ts": "6043a1d9c94cf59c",
       "app/ui/src/screens/world/world.module.css": "4d92c22ae46755b8",
-      "app/ui/src/shell/Shell.tsx": "0f1b17ac493e6fb8",
+      "app/ui/src/shell/Shell.tsx": "1d5806707bc42dee",
       "app/ui/src/shell/areas.ts": "ccd1570d6de4a412",
       "app/ui/src/shell/shell.module.css": "52c4068dbe6c65cc",
       "app/ui/src/state/looking.ts": "6b8bd059bf219ac3",
@@ -78,6 +82,7 @@
       "fixtures/ipc/changes.mistake.json": "d2bf2f7d863ed485",
       "fixtures/ipc/changes.repaint.json": "ec2c747740d34612",
       "fixtures/ipc/changes.review.json": "227f933b4f1724ef",
+      "fixtures/ipc/engine.json": "846d07d5156114eb",
       "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
       "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
       "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
@@ -102,6 +107,8 @@
       "fixtures/ipc/images/review/project/tests/refs/hamlet.png": "97a1378fc6fe4bde",
       "fixtures/ipc/images/snapshot/3/tests/refs/hamlet.png": "97a1378fc6fe4bde",
       "fixtures/ipc/known-projects.json": "6b5df30296869098",
+      "fixtures/ipc/move.failed.json": "aaec06087796b150",
+      "fixtures/ipc/move.ok.json": "3ce5e491c6ec0782",
       "fixtures/ipc/picture.hamlet.json": "6e0feae4119b4337",
       "fixtures/ipc/playtests.fail.json": "2a0a0e9f0bb9ff64",
       "fixtures/ipc/playtests.mistake.json": "3d87e4b6df7c0f5b",
@@ -110,7 +117,9 @@
       "fixtures/ipc/problems.clean.json": "59778c56d7cf6c31",
       "fixtures/ipc/problems.mistake.json": "8b92ada9a470b164",
       "fixtures/ipc/project-changed.mistake.json": "88aa2ff673a8ca69",
-      "fixtures/ipc/project.json": "a4d39a8401af7a4b",
+      "fixtures/ipc/project.json": "401a6f2ea4438b4e",
+      "fixtures/ipc/report-draft.json": "2be1d659971fd61b",
+      "fixtures/ipc/report-sent.json": "375440550bfadd04",
       "fixtures/ipc/sides.notes.json": "f995ca3724370c7f",
       "fixtures/ipc/sides.prefabs-house.json": "670995738a3fa0b5",
       "fixtures/ipc/sides.scenes-valley.json": "8f6e55622513d0ad",
@@ -149,12 +158,12 @@
   },
   "outputs": {
     "docs/guide/images/changes-file.png": {
-      "bytes": 45056,
-      "sha256": "48d9ffdc976f8c2b"
+      "bytes": 44612,
+      "sha256": "58e9de0d9ad8d24e"
     },
     "docs/guide/images/changes.png": {
-      "bytes": 62453,
-      "sha256": "62d2bb1cbe3ebb11"
+      "bytes": 62110,
+      "sha256": "843922640608337b"
     },
     "docs/guide/images/home-light.png": {
       "bytes": 21920,
@@ -165,84 +174,84 @@
       "sha256": "5fbf3eaa85356f3d"
     },
     "docs/guide/images/live.png": {
-      "bytes": 77500,
-      "sha256": "1a73ecf508e72f64"
+      "bytes": 77057,
+      "sha256": "9438376159c4cdf8"
     },
     "docs/guide/images/playtests-compare.png": {
-      "bytes": 82304,
-      "sha256": "8c1ebdc47b960bcd"
+      "bytes": 82250,
+      "sha256": "fb26d6ed2617d4a7"
     },
     "docs/guide/images/playtests-failed.png": {
-      "bytes": 70116,
-      "sha256": "68417944f8247b15"
+      "bytes": 69622,
+      "sha256": "f9b9f905a74dbf1b"
     },
     "docs/guide/images/playtests.png": {
-      "bytes": 69170,
-      "sha256": "5b80a52c077d8b9a"
+      "bytes": 68758,
+      "sha256": "3d2935c758cdaffe"
     },
     "docs/guide/images/problems-clean.png": {
-      "bytes": 18204,
-      "sha256": "53e587334644bdcb"
+      "bytes": 17810,
+      "sha256": "5748fb40b4e355bb"
     },
     "docs/guide/images/problems-light.png": {
-      "bytes": 51692,
-      "sha256": "23aa5938ce5ddece"
+      "bytes": 51474,
+      "sha256": "59caeaafda6bd3c0"
     },
     "docs/guide/images/problems.png": {
-      "bytes": 51380,
-      "sha256": "d47199d3a765bd33"
+      "bytes": 51022,
+      "sha256": "b62ddd61783bb064"
     },
     "docs/guide/images/world-events.png": {
-      "bytes": 91472,
-      "sha256": "ad1784b51724fb16"
+      "bytes": 91017,
+      "sha256": "4a37d55b2b5b98d9"
     },
     "docs/guide/images/world.png": {
-      "bytes": 70307,
-      "sha256": "6f3519123c7e33e2"
+      "bytes": 69835,
+      "sha256": "d2c93eae06feb73a"
     },
     "docs/guide/clips/mistake-in-problems.gif": {
-      "bytes": 139537,
-      "sha256": "09ac68239afd5920"
+      "bytes": 139809,
+      "sha256": "12d7b244c6999f51"
     },
     "docs/guide/clips/mistake-in-problems.png": {
-      "bytes": 53336,
-      "sha256": "a2e596a62d093fe4"
+      "bytes": 52843,
+      "sha256": "09662fb3a56d6f92"
     },
     "docs/guide/clips/mistake-in-problems.txt": {
       "bytes": 363,
       "sha256": "b7f983035af0f961"
     },
     "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 250802,
-      "sha256": "bc268208fb60a368"
+      "bytes": 252229,
+      "sha256": "ea2f08c37cd653a7"
     },
     "docs/guide/clips/pick-in-world.png": {
-      "bytes": 73110,
-      "sha256": "2736e5b46da5ad4b"
+      "bytes": 72738,
+      "sha256": "270bc9df72006106"
     },
     "docs/guide/clips/pick-in-world.txt": {
       "bytes": 351,
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 376560,
-      "sha256": "a19ee6241d03a6a0"
+      "bytes": 375768,
+      "sha256": "6e6977dcc6e26122"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 79536,
-      "sha256": "e015555b926f1ada"
+      "bytes": 78939,
+      "sha256": "17de44b81a325989"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,
       "sha256": "fee3d5ce7c35642d"
     },
     "docs/guide/clips/playtest-fails.gif": {
-      "bytes": 279292,
-      "sha256": "525683968c200c95"
+      "bytes": 279642,
+      "sha256": "7dc0e9c20454cfa1"
     },
     "docs/guide/clips/playtest-fails.png": {
-      "bytes": 85458,
-      "sha256": "b085763c1ba024dc"
+      "bytes": 85013,
+      "sha256": "7660a88778742826"
     },
     "docs/guide/clips/playtest-fails.txt": {
       "bytes": 349,
