@@ -273,7 +273,7 @@ describe("answers that are not a list", () => {
     if (failure.status !== "failed") throw new Error("expected a recorded failure");
     await within(view).findByText(failure.error.message);
     expect(view).toHaveTextContent("Failed");
-    expect(view).toHaveTextContent("Choose the engine's program in Settings.");
+    expect(view).toHaveTextContent("Choose the engine's program on Home.");
     expect(view).not.toHaveTextContent("No problems");
   });
 

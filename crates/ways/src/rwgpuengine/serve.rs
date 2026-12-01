@@ -74,7 +74,7 @@ fn start_once(program: &Path, project: &Path) -> Result<Served, Started> {
         Started::Failed(Failure {
             kind: FailureKind::EngineMissing,
             message: format!("The engine's program could not be started: {error}."),
-            hint: Some("Choose the engine's program in Settings.".into()),
+            hint: Some("Choose the engine's program on Home.".into()),
         })
     })?;
     // From here the handle owns the program: every early return stops it.
