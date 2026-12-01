@@ -60,6 +60,8 @@ const KEPT_CALLS: usize = 1000;
 const CONNECTIONS: usize = 16;
 /// How long a peer may take to send its request.
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long stopping the bridge waits, at most, for its thread that accepts connections.
+const STOP_TIME: Duration = Duration::from_secs(2);
 /// How many limits a project keeps. The producer reads them; more is a flood.
 const MOST_LIMITS: usize = 200;
 /// The folder of the project's cache that holds the pictures tools draw.
@@ -173,21 +175,42 @@ impl Bridge {
         self.shared.calls.lock().map(|calls| calls.iter().cloned().collect()).unwrap_or_default()
     }
 
-    /// Stop serving and remove the file. Dropping the bridge does the same. A call that is
-    /// running finishes on its own thread; its engine stops within the call's limit.
+    /// Stop serving and remove the file. Dropping the bridge does the same, and waits for it at
+    /// most `STOP_TIME`. A call that is running finishes on its own thread; its engine stops
+    /// within the call's limit.
     pub fn stop(self) {}
 }
 
 impl Drop for Bridge {
     fn drop(&mut self) {
         self.stopping.store(true, Ordering::SeqCst);
-        // Wake the thread that waits for a connection, so that it sees the flag.
-        let _ = TcpStream::connect_timeout(&self.shared.address, Duration::from_secs(1));
-        if let Some(accepting) = self.accepting.take() {
+        if let Some(accepting) = self.accepting.take()
+            && stop_accepting(&accepting, self.shared.address, STOP_TIME)
+        {
             let _ = accepting.join();
         }
         remove_file(&self.shared.root, &self.file.token);
     }
+}
+
+/// Wake the thread that waits for a connection, so that it sees the bridge stop, and wait for it
+/// to end: true when it ended within `limit`. The connection that wakes it can fail, for one when
+/// the machine has no local port free, so a failed one is tried again. A thread still waiting at
+/// the limit is left behind: it ends with the next connection that comes, and answers none.
+fn stop_accepting(accepting: &JoinHandle<()>, address: SocketAddr, limit: Duration) -> bool {
+    let until = Instant::now() + limit;
+    let mut woken = false;
+    while !accepting.is_finished() {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return false;
+        }
+        if !woken {
+            woken = TcpStream::connect_timeout(&address, left.min(Duration::from_millis(250))).is_ok();
+        }
+        std::thread::sleep(Duration::from_millis(if woken { 1 } else { 20 }));
+    }
+    true
 }
 
 /// The `mcpServers` entry that points an agent that speaks HTTP at the bridge, as Claude Code's

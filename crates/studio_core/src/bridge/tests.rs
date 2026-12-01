@@ -254,6 +254,52 @@ fn a_refused_caller_reads_the_refusal_not_a_reset() {
     }
 }
 
+/// Stopping the bridge never waits forever for its thread that accepts connections. That thread
+/// waits in `accept` until a connection wakes it. When that connection cannot be made, as on a
+/// machine with no local port free, stopping gives up at its limit, and the thread left behind
+/// ends with the next connection, answering it nothing.
+#[test]
+fn stopping_never_waits_forever_for_the_thread_that_accepts() {
+    use std::io::Read;
+    let (folder, cache) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let setup = Setup {
+        root: folder.path().canonicalize().unwrap(),
+        way: Arc::new(Plain::default()),
+        cache: cache.path().to_path_buf(),
+        testing: Arc::default(),
+    };
+    let mut bridge = Bridge::start(setup, |_| {}).unwrap();
+    let here = address(bridge.file());
+    let accepting = bridge.accepting.take().unwrap();
+    bridge.stopping.store(true, Ordering::SeqCst);
+
+    // A wake that cannot be made: where nothing listens, a connection fails at once.
+    let nowhere = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap().local_addr().unwrap();
+    let (said, heard) = mpsc::channel();
+    let began = Instant::now();
+    let waiting = std::thread::spawn(move || {
+        let _ = said.send(stop_accepting(&accepting, nowhere, Duration::from_millis(300)));
+        accepting
+    });
+    let ended = heard
+        .recv_timeout(Duration::from_secs(5))
+        .expect("stopping gives up at its limit rather than waiting forever");
+    assert!(!ended, "nothing woke the thread, so it still waits");
+    assert!(began.elapsed() < Duration::from_secs(2), "{:?}", began.elapsed());
+    let accepting = waiting.join().unwrap();
+    assert!(!accepting.is_finished());
+
+    // The thread left behind ends with the next connection and answers it nothing.
+    let mut late = std::net::TcpStream::connect(here).unwrap();
+    late.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    let mut answer = Vec::new();
+    let _ = late.read_to_end(&mut answer);
+    assert_eq!(String::from_utf8_lossy(&answer), "");
+    assert!(stop_accepting(&accepting, here, Duration::from_secs(5)), "the thread ended");
+    accepting.join().unwrap();
+    assert!(std::net::TcpStream::connect_timeout(&here, Duration::from_millis(500)).is_err());
+}
+
 #[test]
 fn the_way_tools_come_first_then_the_studios_own_two() {
     let open = open();
