@@ -8,6 +8,8 @@ differences, and look at the world at a frame. The plan and its progress are in
 
 Built so far. The screens were built against answers recorded from the engine; the desktop app connects
 them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
+Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
+206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.

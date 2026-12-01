@@ -23,10 +23,12 @@ screens from the dev server's address; that was why the window never sent its fi
 build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
 pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
 request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
-clips, the README, and a gate step that fails when the pictures are older than the screens. D2 waits for
-an unlocked screen: a locked one slows the web view (the walk through the screens took 6.3 s locked,
-1.9 s unlocked), so its times would not be the app's. The packages of phases E and F below are each a session's work; every decision they
-need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
+(2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
+frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
+budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. The packages of
+phase F below are each a session's work; every decision they need is under
+[Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -68,13 +70,16 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 ### Phase D. Accept 0.1
 
 - [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It passes on macOS**
-      (2026-12-01): window 787 ms after the start, a mistake in Problems in 78 ms, the fix in 67 ms. The
+      (2026-12-01): a mistake in Problems in 72 to 88 ms, the fix in about 70 ms (the first window: D2). The
       window had been loading the dev server's address: a plain `cargo build` leaves out Tauri's
       `custom-protocol`, so the screens were never inside the program. Three races in the run's own
       checks were behind it and are fixed. Left: the run on Windows, through CI.
-- [ ] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
+- [x] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
       They become budgets. Also take what phase A left: the pace of frames in Live view, and input
-      reaching the game in the frame.
+      reaching the game in the frame. First window 346.5 ms (median of 10, limit 400), memory at rest
+      205.6 MiB with River Town open (median of 3, limit 240), Live view about 60 frames a second, and a
+      click and a key reach the game in the frame once the window is in front. Method in
+      [0003](decisions/0003-the-shell-is-tauri.md). Nothing checks these two limits yet.
 - [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
 - [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing.
 
@@ -212,7 +217,8 @@ Accepted when, on macOS and Windows:
 - [ ] The studio writes nothing into the project's engine files, and no file of its own outside its
       folder.
 - [ ] No code outside the boundary names the engine's command.
-- [ ] Numbers are recorded for the download, the first window and memory at rest, and are the budgets.
+- [x] Numbers are recorded for the download, the first window and memory at rest, and are the budgets
+      (macOS; Windows and Linux have their downloads from CI and the rest not yet).
 
 ## 0.2: agents built in, review, and reports
 

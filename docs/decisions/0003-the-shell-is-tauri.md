@@ -68,6 +68,43 @@ the three; CI builds and runs them on all three.
 Both web shells are slower to a first frame than egui, by about a quarter of a second. That number is the
 first of the studio's budgets.
 
+## The real app, measured (D2)
+
+On 2026-12-01 the built studio itself was measured on the same Mac (M5 Pro, macOS 27.2.1), on the code of
+`a7483ff`, with the screens inside the program (`custom-protocol`) and River Town as the project. These are
+the macOS budgets in [budgets.toml](../../budgets.toml).
+
+| | the studio |
+|---|---|
+| First window: start to the screens' first note, median / p90 / max of 10, ms | **346.5** / 362 / 454 |
+| Memory at rest, River Town open, every area visited, median of 3, MiB | **205.6** (194.4 to 211.5) |
+| Memory at rest, Home with no project, median of 3, MiB | 97.3 |
+| Live view: frames a second while playing, window in front | about 60 (608 frames in 10 s) |
+
+How they were taken:
+
+- **First window**: `cargo xtask accept` starts the program and stamps the screens' first note, which they
+  send after they have drawn (a React effect, then a call to the shell). Ten runs one after another; the
+  screen was checked unlocked before and after each. A locked screen slows the web view: one run while
+  locked took 799 ms to the window and 6.3 s to walk the screens, against about 1.5 s unlocked. The
+  650 to 790 ms first reported with the fix of the acceptance run were taken without that check.
+- **Memory**: the `.app` started with `open -n`, so that macOS makes it its own responsible process.
+  Every process that is the app or whose responsible process is the app is counted: the web view's
+  GPU, content and network helpers, two small system helpers, and the engine's `serve` (4.5 MiB). The
+  physical footprint of each from `proc_pid_rusage`, 10 s after the screens said they were watching;
+  the `footprint` tool over the same processes agrees within 1 percent. Nothing was left running after
+  the app quit.
+- **Live view**: the frame counter of the engine's player read twice, 5 s and 10 s apart, while it
+  played. With the window covered by another app's window the game stays at its frame: WebKit gives a
+  covered window no animation frames. A click on the game reached it (it answered "Not on the water or
+  the rocks!", and a tap built a road for a coin), and so did a key (E turned the camera) once the
+  window was in front. Keys sent to the window while another app was in front did not reach it.
+
+The minimal app of the table above and this one are not timed the same way: the minimal app's "first frame
+signalled" was the first animation frame after `load` on a busier machine; the studio's is its first note
+after drawing. Neither number is a check in CI yet: a time measured on this Mac cannot be the limit on
+CI's runners.
+
 ## What would change it
 
 - The system's web view on Windows or Linux failing the acceptance test of 0.1 in CI.
