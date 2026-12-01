@@ -202,7 +202,7 @@ describe("a failed agent", () => {
     await openAgent("failed");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "Failed Codex stopped with exit code 1. It last wrote: error: stream disconnected before completion Resume it to take the conversation up where it was.",
+      "Failed Codex stopped with exit code 1. It last wrote: error: stream disconnected before completion. Resume it to take the conversation up where it was.",
     );
     const request = screen.getByRole("article", { name: "Request r1" });
     expect(request).toHaveTextContent("It did not finish.");

@@ -9,6 +9,12 @@
   display: flex;
   flex-direction: column;
   container: agent / inline-size;
+}
+
+/* Narrow: one column that scrolls, the conversation and then the column beside it. */
+.layout {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
 }
 
@@ -30,14 +36,22 @@
   min-width: 0;
 }
 
+/* Wide: side by side. The conversation scrolls on its own and the box for the next request stays below
+   it, so nothing ever covers a request for permission. */
 @container agent (min-width: 860px) {
-  .root {
+  .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqi, 340px);
+    grid-template-rows: minmax(0, 1fr);
     overflow: hidden;
   }
   .main,
   .aside {
+    min-height: 0;
+    overflow: auto;
+  }
+  .conversation {
+    flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
   }
@@ -112,6 +126,7 @@
   flex-direction: column;
   gap: var(--gs-space-4);
   max-width: 88ch;
+  padding-right: var(--gs-space-2);
 }
 
 .request {
@@ -226,8 +241,7 @@
 /* The box for the next request. */
 
 .box {
-  position: sticky;
-  bottom: 0;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--gs-space-2);

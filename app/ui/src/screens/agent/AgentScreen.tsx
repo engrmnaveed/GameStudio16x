@@ -24,6 +24,11 @@ function failureOf(answer: Answer<Conversation>): Failure | null {
   return { kind: "bad_request", message: answer.reason, hint: null };
 }
 
+/** A line the agent printed, ended as a sentence so the studio's next words do not run into it. */
+function sentence(text: string): string {
+  return /[.!?]$/.test(text.trim()) ? text : `${text.trim()}.`;
+}
+
 /** Why no request can be sent now, in words; null when one can. */
 function blocked(conversation: Conversation): string | null {
   const name = conversation.agent_name;
@@ -37,7 +42,7 @@ function blocked(conversation: Conversation): string | null {
     case "stopped":
       return conversation.resumable ? `${name} is stopped. Resume it to send a request.` : `${name} is stopped.`;
     default:
-      return `${name} is not running.`;
+      return conversation.resumable ? `${name} is not running. Resume it to send a request.` : `${name} is not running.`;
   }
 }
 
@@ -145,65 +150,67 @@ export function AgentScreen() {
   return (
     <Screen title="Agent" summary={summary} tools={tools}>
       <div className={styles.root}>
-        <div className={styles.main}>
-          {showChooser ? (
-            <>
-              <Chooser agents={agents} onStart={start} onCheck={check} />
-              {choosing && (
-                <Button quiet onClick={() => setChoosing(false)}>
-                  Back to the conversation
-                </Button>
-              )}
-            </>
-          ) : (
-            conversation && (
+        <div className={styles.layout}>
+          <div className={styles.main}>
+            {showChooser ? (
               <>
-                <div className={styles.conversation} aria-label={`Conversation with ${conversation.agent_name}`} role="log">
-                  {conversation.state.state === "failed" && (
-                    <p className={styles.failure} role="alert">
-                      <State state="failed">Failed</State> {conversation.state.reason}
-                      {conversation.resumable && " Resume it to take the conversation up where it was."}
-                    </p>
-                  )}
-                  {conversation.notes.map((note, index) => (
-                    <p key={index} className={styles.note}>
-                      {note}
-                    </p>
-                  ))}
-                  {conversation.requests.length === 0 && (
-                    <p className={styles.quiet}>
-                      {conversation.agent_name} is started in this project. Write your first request below.
-                    </p>
-                  )}
-                  {conversation.requests.map((request) => (
-                    <RequestView
-                      key={request.id}
-                      agent={conversation.agent_name}
-                      request={request}
-                      onAnswer={live ? (ask, allow) => void act(backend.answerPermission(ask, allow)) : undefined}
-                    />
-                  ))}
-                  <div ref={endRef} />
-                </div>
-                {failure && (
-                  <p className={styles.failure} role="alert">
-                    <State state="failed">Not done</State> {failure.message}
-                  </p>
+                <Chooser agents={agents} onStart={start} onCheck={check} />
+                {choosing && (
+                  <Button quiet onClick={() => setChoosing(false)}>
+                    Back to the conversation
+                  </Button>
                 )}
-                <RequestBox
-                  agent={conversation.agent_name}
-                  blocked={blocked(conversation)}
-                  pointing={pointing}
-                  onSend={(words, lookingAt) => act(backend.sendRequest(words, lookingAt))}
-                />
               </>
-            )
-          )}
+            ) : (
+              conversation && (
+                <>
+                  <div className={styles.conversation} aria-label={`Conversation with ${conversation.agent_name}`} role="log">
+                    {conversation.state.state === "failed" && (
+                      <p className={styles.failure} role="alert">
+                        <State state="failed">Failed</State> {sentence(conversation.state.reason)}
+                        {conversation.resumable && " Resume it to take the conversation up where it was."}
+                      </p>
+                    )}
+                    {conversation.notes.map((note, index) => (
+                      <p key={index} className={styles.note}>
+                        {note}
+                      </p>
+                    ))}
+                    {conversation.requests.length === 0 && (
+                      <p className={styles.quiet}>
+                        {conversation.agent_name} is started in this project. Write your first request below.
+                      </p>
+                    )}
+                    {conversation.requests.map((request) => (
+                      <RequestView
+                        key={request.id}
+                        agent={conversation.agent_name}
+                        request={request}
+                        onAnswer={live ? (ask, allow) => void act(backend.answerPermission(ask, allow)) : undefined}
+                      />
+                    ))}
+                    <div ref={endRef} />
+                  </div>
+                  {failure && (
+                    <p className={styles.failure} role="alert">
+                      <State state="failed">Not done</State> {failure.message}
+                    </p>
+                  )}
+                  <RequestBox
+                    agent={conversation.agent_name}
+                    blocked={blocked(conversation)}
+                    pointing={pointing}
+                    onSend={(words, lookingAt) => act(backend.sendRequest(words, lookingAt))}
+                  />
+                </>
+              )
+            )}
+          </div>
+          <aside className={styles.aside}>
+            {conversation && !showChooser && <Reported conversation={conversation} />}
+            <BridgeActivity calls={calls} />
+          </aside>
         </div>
-        <aside className={styles.aside}>
-          {conversation && !showChooser && <Reported conversation={conversation} />}
-          <BridgeActivity calls={calls} />
-        </aside>
       </div>
     </Screen>
   );
