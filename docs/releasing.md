@@ -67,6 +67,16 @@ to build the engine.
    the run's summary.
 7. **Publish** the draft. This is a person's act, or the architect's word; the workflow never does it. Then
    run the install command from the release's text once, on a Mac.
+8. **The Homebrew cask**, by hand for now, in the owner's tap
+   ([engrmnaveed/homebrew-tap](https://github.com/engrmnaveed/homebrew-tap)), `Casks/gamestudio16x.rb`:
+   - set `version`, and `sha256` from the `.dmg`'s `.sha256` file of the published release;
+   - `brew style` on the file;
+   - commit as `gamestudio16x VERSION`, the tap's convention, with no trailers, and push;
+   - `brew update`, then `brew fetch --cask engrmnaveed/tap/gamestudio16x`, which proves the download and
+     its checksum.
+
+   Pushing to the tap needs the owner's yes each time, until a workflow does it. A workflow would need a
+   token that can write to the tap, which is the owner's to decide.
 
 If a run fails after it made a draft, delete the draft before running it again. A published release's files
 are not replaced: a fix is a new version.

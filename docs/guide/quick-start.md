@@ -11,6 +11,20 @@ so your system warns you the first time; each release says how to open them on m
 and where to get its engine. Install the studio and unpack the engine as it says, then go on at
 step 4, **Give it the engine**.
 
+On a Mac you can also install the studio with Homebrew:
+
+```bash
+brew tap engrmnaveed/tap
+brew trust engrmnaveed/tap
+brew install --cask engrmnaveed/tap/gamestudio16x
+```
+
+The first two commands are needed once: Homebrew 6 and later load casks only from taps you trust. What
+Homebrew downloads carries the download mark, so macOS blocks the first launch: open the app, click **Done**
+(not **Move to Trash**), then in **System Settings → Privacy & Security** click **Open Anyway**. The
+release's own install command avoids this step. The engine is still a separate download on the release's
+page.
+
 To work on the studio, or on a system a release does not cover, build both from source with steps 1 to 3.
 
 ## 1. What you need

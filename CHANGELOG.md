@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-Nothing since 0.2.0-beta.1.
+- The Mac app can be installed with Homebrew: `brew install --cask engrmnaveed/tap/gamestudio16x`, after
+  `brew tap engrmnaveed/tap` and `brew trust engrmnaveed/tap` once. It installs the newest release, today
+  0.2.0-beta.1; the engine is still a separate download.
 
 ## 0.2.0-beta.1 — 2026-12-02
 

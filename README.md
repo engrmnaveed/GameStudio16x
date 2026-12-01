@@ -79,6 +79,19 @@ Releases are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x
 macOS, Windows and Linux and where to get the engine. To work on the studio,
 [build it from source](docs/guide/quick-start.md).
 
+On a Mac, the release's one command installs the app without the warning macOS shows the first time. Homebrew
+is a second way:
+
+```bash
+brew tap engrmnaveed/tap
+brew trust engrmnaveed/tap
+brew install --cask engrmnaveed/tap/gamestudio16x
+```
+
+Homebrew 6 and later load casks only from taps you trust, so the first two commands are needed once. What
+Homebrew downloads carries the download mark, so macOS blocks the first launch until you allow it once in
+**System Settings → Privacy & Security**; the cask says how.
+
 ## Read more
 
 - [PRD.md](PRD.md): the product, its screens, its releases and how each is accepted.
