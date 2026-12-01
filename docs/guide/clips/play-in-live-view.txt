@@ -1,0 +1,7 @@
+Playing River Town in Live view.
+A running game · a copy of River Town.
+
+1. Live view runs your game in the window. You can play it.
+2. Click the ground to lay a road: Road is chosen at the start.
+3. Pick House in the game's own toolbar, then click the ground.
+4. The player's own buttons pause, step and restart the game.
