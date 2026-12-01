@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "6cd8aeae91271c8972541d4dbf189df3b69b66efb67c8dc49e8f18ccf624141a",
+    "combined": "c1865a3076a6a82af87a9ee65e6330f917aa6131978b2802c82cec6ce7361daf",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -76,7 +76,7 @@
       "app/ui/src/theme/tokens.css": "7973e62c28808d7b",
       "app/ui/src/vite-env.d.ts": "88a7780ec6821b95",
       "app/ui/vite.config.ts": "0a18b09b337ae8d9",
-      "docs/guide/tools/capture.mjs": "bfb1f879a038c9b1",
+      "docs/guide/tools/capture.mjs": "c130c439d11aa568",
       "docs/guide/tools/lib/clip.mjs": "f80f728410197490",
       "docs/guide/tools/lib/screens.mjs": "fe09b62522d2aa68",
       "docs/guide/tools/manifest.mjs": "83c4e31092aeaefe",
@@ -160,9 +160,17 @@
     }
   },
   "outputs": {
+    "docs/guide/images/agent-choose.png": {
+      "bytes": 35478,
+      "sha256": "a678359d8b5d10f6"
+    },
+    "docs/guide/images/agent.png": {
+      "bytes": 58226,
+      "sha256": "697f2835582804aa"
+    },
     "docs/guide/images/changes-file.png": {
-      "bytes": 44613,
-      "sha256": "9c2b7b28e50494e2"
+      "bytes": 44614,
+      "sha256": "a5fd698c360af9b6"
     },
     "docs/guide/images/changes.png": {
       "bytes": 62150,
@@ -237,12 +245,12 @@
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 377019,
-      "sha256": "6df51d3d51542bf1"
+      "bytes": 377352,
+      "sha256": "f95e7d4c028bc3bd"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 79025,
-      "sha256": "e5b558ade3e040d2"
+      "bytes": 79254,
+      "sha256": "635d5c2fef72d413"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,

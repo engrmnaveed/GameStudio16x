@@ -22,6 +22,7 @@ reading.
 | know what is wrong, and where | [What is wrong, and where](what-is-wrong.md) | Problems |
 | know whether it still works after a change | [Does it still work?](does-it-still-work.md) | Playtests |
 | understand why the game did something | [Why did the game do that?](why-did-the-game-do-that.md) | World |
+| tell your agent what to do next, and allow what it asks | [Work with your agent](work-with-your-agent.md) | Agent |
 | review what changed, and accept it or put it back | [Review what changed](review-what-changed.md) | Changes |
 
 Then, when you want to know more:

@@ -22,9 +22,8 @@ file's content once however many times it is kept.
 
 The changes are grouped by when they were made:
 
-- **You asked**, with your words: the files that changed while a request to your agent ran. The studio
-  keeps a copy when a request starts and when it ends. Requests started from inside the studio arrive with
-  version 0.2's Agent screen; until then every change is in the next kind of group.
+- **You asked**, with your words: the files that changed while a request you sent from
+  [Agent](work-with-your-agent.md) ran. The studio keeps a copy when a request starts and when it ends.
 - **Changed by hand, or outside the studio**: the files that changed while no request ran. An agent working
   in a terminal of its own is outside the studio.
 

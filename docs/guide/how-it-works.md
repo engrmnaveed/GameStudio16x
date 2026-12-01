@@ -71,8 +71,8 @@ Nothing. Version 0.1 does not contact the network. It needs no account.
 
 ## What comes next
 
-Version 0.2 is being built. [Review what changed](review-what-changed.md) works now. The **Agent** area
-lists Claude Code and Codex, says whether each is installed and signed in, and starts the one you choose in
+Version 0.2 is being built. [Review what changed](review-what-changed.md) works now. The
+[**Agent**](work-with-your-agent.md) area lists Claude Code and Codex, says whether each is installed and signed in, and starts the one you choose in
 the project, with the studio's bridge as its one tool server; what it changes is grouped by what you asked.
 Neither agent has been run from the studio yet: they were not installed where it was built. Still to come
 in 0.2: reports to the engine when real work meets one of its limits. Later versions plan templates for new
