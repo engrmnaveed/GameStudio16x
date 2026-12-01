@@ -35,7 +35,10 @@ fetches it from Microsoft.
 sudo apt install ./{linux}
 ```
 
-It was built on Ubuntu 22.04 and needs that version's libraries or newer.
+It was built on Ubuntu 22.04 and needs that version's libraries or newer. It installs the command
+`gamestudio16x` and an entry called GameStudio16x in the applications menu. The package itself is called
+`game-studio16x`, because the bundler makes the package's name from the product's name and has no setting of
+its own for it; to remove it, run `sudo apt remove game-studio16x`.
 
 ## The engine
 
