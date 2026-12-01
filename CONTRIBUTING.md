@@ -113,7 +113,10 @@ hashes, a mistake appears in Problems within a second, a failed playtest shows i
 0.2's chain: the Agent screen starts an agent and sends two requests; the agent calls the studio's bridge,
 asks to change a file and changes it once allowed; Changes shows each change under its request with the
 playtests before and after; the first is rejected and the project is back byte for byte, the second is
-accepted and stays; at the end nothing of the app runs, the bridge is gone, and no file of the studio holds
+accepted and stays. Then the agent records a limit of the engine through the bridge, twice: the Engine screen
+shows who recorded it, the request the studio prepared has the agent make its small project, and Write the
+report drafts it, naming who wrote which part; the same limit gives one fingerprint and one report waiting,
+and nothing is sent. At the end nothing of the app runs, the bridge is gone, and no file of the studio holds
 the bridge's token or a secret the agent printed. `--part 0.1` or `--part 0.2` runs one part alone.
 
 The agent of the second part is the made-up agent of `crates/agents` (`src/bin/made_up_agent.rs`), built by
