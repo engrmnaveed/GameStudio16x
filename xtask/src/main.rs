@@ -8,6 +8,8 @@
 //! with warnings denied; tests; the boundary check (only `crates/ways/` names
 //! the engine); the path check (no absolute path of anyone's machine in a file).
 
+mod budgets;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
@@ -19,13 +21,14 @@ fn main() -> ExitCode {
     let root = root();
     let result = match args.first().map(String::as_str) {
         Some("ci") => ci(&root),
+        Some("budgets") => budgets::run(&root, &args[1..]),
         Some("boundary") => boundary(&root),
         Some("paths") => paths(&root),
         Some("accept") => accept::run(&root, &args[1..]),
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|fixtures [--check]|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }

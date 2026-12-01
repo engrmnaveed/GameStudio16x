@@ -1,0 +1,213 @@
+# CI of GameStudio16x: one job for each system, on every push to main and every pull request.
+#
+# Each job builds the engine the studio is tested against, runs the same gate a developer runs
+# (`cargo xtask ci`), builds the app's bundles, holds them to budgets.toml and keeps them for a week.
+# Nothing is signed (there are no certificates yet) and no step needs a secret.
+#
+# Every `run` step uses bash, on Windows too (Git Bash, not PowerShell), so that one line means the same on
+# all three systems. A step that only one system needs says so in its `if`. The one place a Windows path
+# matters turns it into a Windows path (`Engine: name its program`).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer run for the same branch or pull request cancels the one before it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The commit of the engine (github.com/engrmnaveed/rwgpuengine) that the studio is built and tested
+  # against. The measurements in the decision records (docs/decisions/, see 0001) and in the roadmap were
+  # taken with it. Change it deliberately, in a change of its own.
+  ENGINE_COMMIT: a9a9524a2036fa38e0f2bc6fb99a6bca3363e30b
+
+jobs:
+  ci:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    # With nothing cached, a run builds the engine and then the app's dependencies twice: for the tests and
+    # for the bundles.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: macos
+            runner: macos-latest
+            bundles: app,dmg
+            engine-program: rwgpu
+          - system: windows
+            runner: windows-latest
+            bundles: nsis
+            engine-program: rwgpu.exe
+          - system: linux
+            runner: ubuntu-latest
+            bundles: deb,appimage
+            engine-program: rwgpu
+    defaults:
+      run:
+        shell: bash
+        # The studio and the engine are checked out side by side, in `studio/` and `engine/`.
+        working-directory: studio
+
+    steps:
+      # Git on the Windows runners turns line endings into CR LF as it checks out. This keeps the bytes the
+      # repository holds, so that every system builds and checks the same files.
+      - name: Keep line endings as committed (Windows)
+        if: runner.os == 'Windows'
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - name: Check out the studio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: studio
+          persist-credentials: false
+
+      # rustup is on every runner. With no argument it installs what rust-toolchain.toml pins.
+      - name: Install Rust
+        run: |
+          rustup toolchain install --no-self-update
+          rustc --version
+          cargo --version
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: studio -> target
+          cache-on-failure: true
+
+      # At least 22.22.2: what the screens' test tools ask for.
+      - name: Install Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ^22.22.2
+          cache: npm
+          cache-dependency-path: |
+            studio/app/package-lock.json
+            studio/app/ui/package-lock.json
+
+      # The packages of Tauri's prerequisites for Debian and Ubuntu:
+      # https://v2.tauri.app/start/prerequisites/ (read on 2026-12-01).
+      # patchelf is added from Tauri's own workflow for GitHub, which installs it to bundle on Ubuntu:
+      # https://v2.tauri.app/distribute/pipelines/github/
+      - name: Install what Tauri needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev \
+            libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      # The engine's program and its web player, kept by commit and system. When they are in the cache, the
+      # engine is neither checked out nor built.
+      - name: "Engine: restore it from the cache"
+        id: engine
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            engine/target/release/${{ matrix.engine-program }}
+            engine/target/release/web-player
+          key: engine-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.ENGINE_COMMIT }}
+
+      - name: "Engine: check out its source"
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: engrmnaveed/rwgpuengine
+          ref: ${{ env.ENGINE_COMMIT }}
+          path: engine
+          persist-credentials: false
+
+      # In the engine's folder, so that rustup reads the engine's own rust-toolchain.toml.
+      - name: "Engine: install its toolchain and the wasm target"
+        if: steps.engine.outputs.cache-hit != 'true'
+        working-directory: engine
+        run: |
+          rustup toolchain install --no-self-update
+          rustup target add wasm32-unknown-unknown
+          rustc --version
+
+      # Leaves target/release/rwgpu with the web-player folder beside it. The first time it also installs
+      # wasm-bindgen into the engine's target/tools.
+      - name: "Engine: build it (cargo xtask dist)"
+        if: steps.engine.outputs.cache-hit != 'true'
+        working-directory: engine
+        timeout-minutes: 30
+        run: cargo xtask dist
+
+      # Saved here, not at the end of the job, so that a failing test later does not cost the next run
+      # another build of the engine.
+      - name: "Engine: save it to the cache"
+        if: steps.engine.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            engine/target/release/${{ matrix.engine-program }}
+            engine/target/release/web-player
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+
+      # Running it once here fails with a clear step name if the program is missing or does not start.
+      # Without GS16X_RWGPU the engine's tests would be skipped and still pass.
+      - name: "Engine: name its program for the tests"
+        env:
+          ENGINE_PROGRAM: ${{ matrix.engine-program }}
+        run: |
+          program="$GITHUB_WORKSPACE/engine/target/release/$ENGINE_PROGRAM"
+          if [ "$RUNNER_OS" = Windows ]; then
+            program="$(cygpath --windows "$program")"
+          fi
+          test -d "$GITHUB_WORKSPACE/engine/target/release/web-player"
+          "$program" version
+          echo "GS16X_RWGPU=$program" >> "$GITHUB_ENV"
+
+      # Format, the brand, the screens' types, tests and build, clippy, the tests, the boundary, the paths.
+      - name: The gate (cargo xtask ci)
+        run: cargo xtask ci
+
+      - name: "App: install the Tauri command line"
+        working-directory: studio/app
+        run: npm ci
+
+      # A bundle left in a restored cache must not be measured or kept as this run's.
+      - name: "App: remove bundles of earlier runs"
+        run: rm -rf target/release/bundle
+
+      # `--locked` goes on to cargo: build with the committed Cargo.lock.
+      # NO_STRIP is read only by linuxdeploy, which makes the AppImage. Its own `strip` cannot read
+      # libraries with a `.relr.dyn` section, which newer distributions ship (linuxdeploy issues 272 and
+      # 311). Take it out when a run without it passes.
+      - name: "App: build the bundles"
+        id: bundles
+        working-directory: studio/app
+        env:
+          BUNDLES: ${{ matrix.bundles }}
+          NO_STRIP: "true"
+        run: npm run tauri build -- --bundles "$BUNDLES" -- --locked
+
+      - name: Check the budgets
+        run: cargo xtask budgets --require-bundles
+
+      # Kept even when a budget is over, to see what grew. Only this system's patterns match.
+      - name: Keep the bundles
+        if: ${{ !cancelled() && steps.bundles.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GameStudio16x-${{ matrix.system }}
+          path: |
+            studio/target/release/bundle/dmg/*.dmg
+            studio/target/release/bundle/nsis/*-setup.exe
+            studio/target/release/bundle/deb/*.deb
+            studio/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+          # The bundles are compressed already.
+          compression-level: 0

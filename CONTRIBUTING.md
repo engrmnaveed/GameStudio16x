@@ -45,9 +45,29 @@ and says which one failed:
 
 The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
 
-The gate does not check `budgets.toml` yet, and the file is not in the repository yet. The
-[roadmap](docs/roadmap.md) adds that check with step C5, and records the numbers that become the budgets in
-step D2.
+The gate does not check the [budgets](#budgets).
+
+## Budgets
+
+A budget is a limit on a number that grows by itself when nobody watches it. The limits are in
+[budgets.toml](budgets.toml): the size of the built screens and of each system's download and, once they are
+measured, the time to the first window and memory at rest. Beside each limit is the last measured number
+with its date. Check them with:
+
+```bash
+cargo xtask budgets
+```
+
+It measures what is built on your system: the screens in `app/ui/dist`, which the gate builds, and the
+bundles under `target/release/bundle/`, which `npm run tauri build` makes in `app/` (run `npm ci` there and
+in `app/ui` first). It prints one line for each budget and fails when a number is over its limit. What was
+not built is reported as "not built" and a budget without a limit as "not set yet"; neither fails. CI builds
+the bundles on macOS, Windows and Linux and runs `cargo xtask budgets --require-bundles`, which also fails
+when something that system should have built is missing.
+
+To change a limit, make a change of its own that edits the limit, the measured number and its date, and say
+in the commit message what was measured and why the number moved. A limit is the measured number with about
+15 percent of room. Do not raise one only to make a failed run pass.
 
 ## The engine for development
 
