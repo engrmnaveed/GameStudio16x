@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { App } from "../App";
@@ -44,7 +44,7 @@ describe("the window of an open project", () => {
     expect(screen.getByText("The folder is gone")).toBeInTheDocument();
   });
 
-  it("shows the areas the project fills, says 'not yet' for later ones and hides the rest", async () => {
+  it("shows the areas the project fills, puts later ones under Later and hides the rest", async () => {
     await openRiverTown();
     const rail = screen.getByRole("navigation", { name: "Areas" });
     for (const label of ["Live view", "Problems", "Playtests", "World", "Agent", "Changes", "Engine", "Timeline"]) {
@@ -53,22 +53,52 @@ describe("the window of an open project", () => {
     for (const label of ["Templates", "Budgets", "Files", "Map", "Look", "Code"]) {
       expect(rail).not.toHaveTextContent(label);
     }
-    expect(screen.getByRole("button", { name: /Agent/ })).not.toHaveTextContent("not yet");
-    expect(screen.getByRole("button", { name: /Changes/ })).not.toHaveTextContent("not yet");
-    expect(screen.getByRole("button", { name: /Engine/ })).not.toHaveTextContent("not yet");
-    expect(screen.getByRole("button", { name: /Timeline/ })).toHaveTextContent("not yet");
+    const later = within(rail).getByRole("region", { name: "Later" });
+    expect(within(later).getByRole("button", { name: /Timeline/ })).toBeInTheDocument();
+    expect(within(later).queryByRole("button", { name: /Engine/ })).toBeNull();
+    // A later area is not told as a state: no sign, no "not yet" beside it.
+    expect(within(later).getByRole("button", { name: /Timeline/ }).querySelector("[data-state]")).toBeNull();
+    expect(screen.getByRole("button", { name: /Timeline/ })).toHaveAccessibleDescription(/Comes in a later version/);
+  });
+
+  it("says what each area holds, and the keys that show it", async () => {
+    await openRiverTown();
+    const problems = screen.getByRole("button", { name: /^Problems/ });
+    expect(problems).toHaveAccessibleDescription(/Every problem in the project/);
+    expect(problems).toHaveAttribute("aria-keyshortcuts", "Control+2");
+  });
+
+  it("moves between areas with the arrows, and shows one with Ctrl and its number", async () => {
+    await openRiverTown();
+    const live = screen.getByRole("button", { name: /^Live view/ });
+    // One area is reached with Tab: the one in view.
+    expect(live).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("button", { name: /^Problems/ })).toHaveAttribute("tabindex", "-1");
+    live.focus();
+    fireEvent.keyDown(live, { key: "ArrowDown" });
+    expect(screen.getByRole("button", { name: /^Problems/ })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    expect(screen.getByRole("button", { name: /^Timeline/ })).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: "3", ctrlKey: true });
+    expect(await screen.findByRole("region", { name: "Playtests" })).toBeInTheDocument();
+    // The screen that opened has the focus, from its title.
+    expect(screen.getByRole("heading", { level: 1, name: "Playtests" })).toHaveFocus();
   });
 
   it("says what is true of the files, in words as well as colour", async () => {
     await openRiverTown();
-    const status = screen.getByRole("status");
-    await waitFor(() => expect(status).toHaveTextContent("7 playtests pass"));
-    expect(status).toHaveTextContent("No problems");
+    const foot = screen.getByRole("contentinfo", { name: "The project now" });
+    await waitFor(() => expect(foot).toHaveTextContent("7 playtests pass"));
+    expect(foot).toHaveTextContent("No problems");
+    // Only the claims are read out when they change, not the buttons that hold them.
+    expect(screen.getByRole("status")).toHaveTextContent("7 playtests pass. No problems.");
+    expect(within(screen.getByRole("status")).queryByRole("button")).toBeNull();
   });
 
   it("shows fresh problems and runs the playtests again when a file changes", async () => {
     const backend = await openRiverTown();
-    const status = screen.getByRole("status");
+    const status = screen.getByRole("contentinfo", { name: "The project now" });
     await waitFor(() => expect(status).toHaveTextContent("7 playtests pass"));
 
     act(() => backend.change("mistake"));
@@ -83,7 +113,7 @@ describe("the window of an open project", () => {
   it("opens the page of a later area with what it will hold", async () => {
     await openRiverTown();
     act(() => screen.getByRole("button", { name: /Timeline/ }).click());
-    expect(await screen.findByText(/arrives in a later version/)).toBeInTheDocument();
-    expect(screen.getByText(/The frames of a run/)).toBeInTheDocument();
+    expect(await screen.findByText("Comes in a later version")).toBeInTheDocument();
+    expect(screen.getByText(/the frames of a run/)).toBeInTheDocument();
   });
 });

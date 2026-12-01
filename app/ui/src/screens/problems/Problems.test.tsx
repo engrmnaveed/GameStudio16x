@@ -266,7 +266,7 @@ describe("answers that are not a list", () => {
     const { view } = await openProblems("clean", (backend) => {
       backend.problems = () => Promise.resolve(recorded<Answer<Problems>>("answer.failed"));
     });
-    await within(view).findByText("This could not be shown");
+    await within(view).findByText("No engine is set up for rwgpuengine.");
     expect(view).toHaveTextContent("Failed");
     expect(view).toHaveTextContent("Choose the engine's program in Settings.");
     expect(view).not.toHaveTextContent("No problems");

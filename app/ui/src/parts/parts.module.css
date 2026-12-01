@@ -30,13 +30,43 @@
 .not_yet {
   color: var(--gs-not-yet);
 }
+/* Something is being done now: aqua, as live is, and a sign whose blocks light in turn. */
+.working {
+  color: var(--gs-passed);
+}
+.step {
+  opacity: 0.3;
+  animation: gs-step 540ms step-end infinite;
+}
+.step:nth-child(1) {
+  animation-delay: -360ms;
+}
+.step:nth-child(2) {
+  animation-delay: -180ms;
+}
+@keyframes gs-step {
+  0% {
+    opacity: 1;
+  }
+  33.333% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+    opacity: 1;
+  }
+}
 
-/* A control: light on the surface, with a line. The accent is only its ring when focused. */
+/* A control: light on the surface, with a line. The accent is only its ring when focused.
+   Four ranks (index.tsx): primary, secondary, quiet, danger. None wears a state's colour. */
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--gs-space-2);
-  height: 28px;
+  height: var(--gs-control);
   padding: 0 var(--gs-space-3);
   border: var(--gs-border) solid var(--gs-line-strong);
   border-radius: var(--gs-radius-m);
@@ -58,9 +88,41 @@
   border-color: var(--gs-line);
   cursor: default;
 }
+.secondary {
+  border-style: solid;
+}
 .quiet {
   border-color: transparent;
   background: transparent;
+}
+/* The first action of the view: filled with the text's own colour, never with a state's. */
+.primary {
+  border-color: var(--gs-primary);
+  background: var(--gs-primary);
+  color: var(--gs-on-primary);
+  font-weight: var(--gs-weight-strong);
+}
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-primary) 86%, var(--gs-ground));
+}
+.primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-primary) 76%, var(--gs-ground));
+}
+.primary:disabled {
+  background: transparent;
+}
+/* Undoes or stops something: no fill, its own sign before the word. It is kept apart from the
+   safe buttons where it stands (the screens give it the room), and asks first when it writes. */
+.danger {
+  background: transparent;
+}
+.sign {
+  flex: none;
+}
+.large {
+  height: var(--gs-control-l);
+  padding: 0 var(--gs-space-4);
+  font-size: var(--gs-text-read);
 }
 
 /* A page that has nothing to show says so in words. */
@@ -69,7 +131,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--gs-space-2);
-  max-width: 56ch;
+  max-width: calc(var(--gs-measure) + 2 * var(--gs-space-6));
   padding: var(--gs-space-6);
   color: var(--gs-text-muted);
   line-height: var(--gs-leading-read);
@@ -81,6 +143,16 @@
   margin: auto;
   align-items: center;
   text-align: center;
+}
+.emptyAction {
+  margin-top: var(--gs-space-2);
+}
+
+/* The words that carry the message of a panel: read, not scanned. */
+.lead {
+  color: var(--gs-text);
+  font-size: var(--gs-text-read);
+  max-width: var(--gs-measure);
 }
 
 .hint {
@@ -95,6 +167,13 @@
   background: #000;
   border-radius: var(--gs-radius-s);
   image-rendering: auto;
+}
+.pictureLoading {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--gs-radius-s);
+  background: var(--gs-surface);
 }
 .pictureMissing {
   display: grid;
@@ -134,4 +213,62 @@
 }
 .treeCount {
   color: var(--gs-text-muted);
+}
+
+/* A word of the studio's own and its "what is this?". The sentence opens under the word, over
+   what follows, and never moves the text around it. */
+.term {
+  position: relative;
+  display: inline;
+}
+.termWord {
+  text-decoration: underline dotted var(--gs-line-strong);
+  text-underline-offset: 3px;
+}
+.termAsk {
+  all: unset;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: 1px;
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: 50%;
+  color: var(--gs-text-muted);
+  font-size: 10px;
+  font-weight: var(--gs-weight-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+.termAsk:hover,
+.termAsk[aria-expanded="true"] {
+  color: var(--gs-text);
+  border-color: var(--gs-text);
+}
+.termAsk:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 2px;
+}
+.termNote {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  display: block;
+  width: max-content;
+  max-width: min(36ch, 80vw);
+  padding: var(--gs-space-2) var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-raised);
+  color: var(--gs-text);
+  font-family: var(--gs-font-ui);
+  font-size: var(--gs-text-m);
+  font-weight: var(--gs-weight);
+  letter-spacing: normal;
+  line-height: var(--gs-leading);
+  text-transform: none;
+  white-space: normal;
+  text-align: left;
 }
