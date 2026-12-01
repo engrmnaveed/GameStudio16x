@@ -1,7 +1,7 @@
 // World against the recorded moment: the playtest "hamlet" at its last frame,
 // with 33 entities, 310 events and 28 regions on a 960 x 540 picture. The
-// recorded answers are the same for any moment, so a change of moment is
-// checked by what the screen asks.
+// recorded answers hold that moment only and leave any other unanswered, so a
+// change of moment is checked by what the screen asks.
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -25,11 +25,20 @@ const picture = () => value(recorded<Answer<Picture>>("picture.hamlet"));
 const HAMLET = { playtest: "tests/hamlet.toml", scene: null, frame: null };
 const START = { playtest: null, scene: null, frame: null };
 
-async function openWorld(backend: FixtureBackend = fixtureBackend({ delay: 0 })) {
+/** World as it opens: at the start of the main scene. */
+async function openStart(backend: FixtureBackend) {
   render(<App backend={backend} />);
   (await screen.findByRole("button", { name: /river-town/ })).click();
   const areas = await screen.findByRole("navigation", { name: "Areas" });
   act(() => within(areas).getByRole("button", { name: /World/ }).click());
+}
+
+/** World at the recorded moment: the playtest is chosen, as a producer would. */
+async function openWorld(backend: FixtureBackend = fixtureBackend({ delay: 0 })) {
+  await openStart(backend);
+  const playtest = screen.getByRole("combobox", { name: "Playtest" });
+  await waitFor(() => expect(within(playtest).getByRole("option", { name: "hamlet" })).toBeInTheDocument());
+  fireEvent.change(playtest, { target: { value: HAMLET.playtest } });
   return backend;
 }
 
@@ -83,8 +92,11 @@ describe("the World screen", () => {
     const backend = fixtureBackend({ delay: 0 });
     const askedWorld = vi.spyOn(backend, "world");
     const askedPicture = vi.spyOn(backend, "picture");
-    await openWorld(backend);
-    await screen.findByRole("listbox", { name: "Entities" });
+    await openStart(backend);
+    // The recorded answers do not hold that moment: the screen says why, for both.
+    expect(await screen.findAllByText(/The recorded answers hold one moment only/)).toHaveLength(2);
+    expect(screen.queryByRole("listbox", { name: "Entities" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("stage")).not.toBeInTheDocument();
     expect(askedWorld.mock.calls).toEqual([[START]]);
     expect(askedPicture.mock.calls).toEqual([[START]]);
   });
@@ -314,8 +326,9 @@ describe("the World screen", () => {
     const askedWorld = vi.spyOn(backend, "world");
     await openWorld(backend);
     await screen.findByRole("listbox", { name: "Entities" });
+    askedWorld.mockClear();
     act(() => backend.change("repaint"));
-    await waitFor(() => expect(askedWorld).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(askedWorld.mock.calls).toEqual([[HAMLET]]));
   });
 
   it("opens at the moment and the entity asked for from elsewhere, and keeps them", async () => {
@@ -332,12 +345,12 @@ describe("the World screen", () => {
       </StudioProvider>,
     );
     await act(() => studio.open("k1"));
-    const moment = { ...HAMLET, frame: 36 };
+    const moment = { ...HAMLET, frame: 71 };
     act(() => studio.go("world", { moment, entity: "5" }));
 
     await screen.findByRole("listbox", { name: "Entities" });
     expect(askedWorld).toHaveBeenLastCalledWith(moment);
-    expect(screen.getByRole("textbox", { name: "Frame" })).toHaveValue("36");
+    expect(screen.getByRole("textbox", { name: "Frame" })).toHaveValue("71");
     expect(screen.getByRole("combobox", { name: "Playtest" })).toHaveValue("tests/hamlet.toml");
     expect(option(/banner/)).toHaveAttribute("aria-selected", "true");
 
@@ -345,7 +358,7 @@ describe("the World screen", () => {
     act(() => studio.go("problems"));
     act(() => studio.go("world"));
     await screen.findByRole("listbox", { name: "Entities" });
-    expect(screen.getByRole("textbox", { name: "Frame" })).toHaveValue("36");
+    expect(screen.getByRole("textbox", { name: "Frame" })).toHaveValue("71");
     expect(option(/toolbar/)).toHaveAttribute("aria-selected", "true");
   });
 

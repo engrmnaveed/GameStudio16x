@@ -31,7 +31,9 @@ agents (`2034f10`), are merged; F2 is proven against a made-up agent only, and t
 the owner (F5). F4, reports, passes its checks and waits for the architect's conditions on the move (F3's
 snapshots for the save, shown on Changes, a byte-for-byte restore test, the dialog's words) and a guide
 page; at its merge the screens' JavaScript limit moves to 390,000. `--bridge` with no project (from the agent's
-folder) is merged (`4e3b3bd`); still on its way: the recorded backend's two faults. Every decision the
+folder) is merged (`4e3b3bd`); the recorded backend's two faults are fixed
+(`ecf361b`). Being found: a boundary test hung once for 30 s (a call's pipe likely inherited by a
+parallel test's lingering child on macOS); the app may hit the same. Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure

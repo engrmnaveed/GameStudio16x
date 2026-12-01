@@ -38,7 +38,8 @@ The release 0.1.1 of the engine situation is made up: the engine has no releases
 issue 12. Everything else in it is what the studio's code answered.
 
 `world.hamlet.json` and `picture.hamlet.json` are the moment of the playtest `tests/hamlet.toml` at its
-last frame, 71, with the event log.
+last frame, 71, with the event log. The recorded backend answers them for that moment only; any other is
+unanswered, so that nothing is shown under another playtest's name.
 
 ## The other files
 

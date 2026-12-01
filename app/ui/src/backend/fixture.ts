@@ -19,6 +19,10 @@
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
 // The agent has situations of its own (fixtureAgent.ts): `?agent=waiting`.
 //
+// The world and its picture are recorded at one moment, the last frame of one
+// playtest. Any other moment is unanswered: showing the recorded one under
+// another playtest's name would say something false about it.
+//
 // Accepting and rejecting put nothing on disk: the files picked leave the list,
 // and once a reject leaves none, the project is clean again, as the watcher
 // would then tell.
@@ -98,6 +102,22 @@ function recordedImage(ref: ImageRef, situation: Situation): string | null {
 /** A recorded file's name: `scenes/valley.toml` is `scenes-valley`. */
 function stem(path: string): string {
   return path.replace(/\.[^./]+$/, "").replaceAll("/", "-");
+}
+
+/** The recorded answer about a moment, when it is the one recorded; why there is none otherwise. */
+function atMoment<T>(asked: Moment, name: "world.hamlet" | "picture.hamlet"): Answer<T> {
+  const world = recorded<Answer<World>>("world.hamlet");
+  if (world.status === "ok") {
+    const { playtest, scene, frame } = world.value;
+    const held =
+      asked.playtest === playtest &&
+      (asked.scene === null || asked.scene === scene) &&
+      (asked.frame === null || asked.frame === frame);
+    if (!held) {
+      return { status: "unanswered", reason: `The recorded answers hold one moment only: frame ${frame} of ${playtest}.` };
+    }
+  }
+  return recorded<Answer<T>>(name);
 }
 
 const CHANGED_AGAIN = "It changed again since you looked; look at it again first.";
@@ -275,12 +295,12 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       return later(answer);
     },
 
-    world(_moment: Moment) {
-      return later(open ? recorded<Answer<World>>("world.hamlet") : notOpen<World>());
+    world(moment: Moment) {
+      return later(open ? atMoment<World>(moment, "world.hamlet") : notOpen<World>());
     },
 
-    picture(_moment: Moment) {
-      return later(open ? recorded<Answer<Picture>>("picture.hamlet") : notOpen<Picture>());
+    picture(moment: Moment) {
+      return later(open ? atMoment<Picture>(moment, "picture.hamlet") : notOpen<Picture>());
     },
 
     image(ref) {
@@ -295,8 +315,12 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
           reason: "The recorded answers have no running game. Set VITE_LIVE_URL to the address of one.",
         });
       }
+      // The player's own words for a replay, as the core writes them.
       const url = new URL(options.liveUrl);
-      if (ask.playtest) url.searchParams.set("replay", ask.playtest);
+      if (ask.playtest) {
+        url.searchParams.set("input", ask.playtest);
+        if (ask.pause_at !== null) url.searchParams.set("frames", String(ask.pause_at));
+      }
       return later<Answer<LiveView>>({ status: "ok", value: { url: url.toString() } });
     },
 
