@@ -22,6 +22,11 @@
 //   changes-shown   Changes shows the request's group, with the playtests before and after
 //   rejected        the group was rejected, through the screen's question
 //   accepted        the group was accepted
+//   limit-recorded  a request had the agent record a limit through the bridge (F4's join)
+//   engine-limit    the Engine screen shows the limit, and who recorded it
+//   offer-shown     the request the studio prepared for its small project, before it is sent
+//   report-drafted  Write the report gave a report: who wrote which part, its fingerprint and text
+//   reports-walked  the Engine screen's reports waiting, after the same limit was recorded twice
 //   agent-walked    the walk of 0.2 is over
 //   agent-failed    a step could not be done: why, and what the screen showed
 
@@ -148,6 +153,115 @@ function groupOf(words: string): HTMLElement | null {
   );
 }
 
+/** How many requests the conversation shows. */
+function requests(): number {
+  return document.querySelectorAll('main article[aria-label^="Request "]').length;
+}
+
+function requestArticle(n: number): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`main article[aria-label="Request ${n}"]`);
+}
+
+/** Write `words` in the Agent screen's box and send them. The request's number, or why not. */
+async function ask(studio: () => ReturnType<typeof useStudio>, words: string): Promise<number | string> {
+  studio().go("agent");
+  const box = await until(() => document.querySelector<HTMLTextAreaElement>("#agent-request"), 10000);
+  if (!box) return "The Agent screen has no box for a request.";
+  await settled(800);
+  const n = requests() + 1;
+  type(box, words);
+  const send = await until(() => button("Send to Claude Code"), 15000);
+  if (!send) return `Request ${n} could not be sent.`;
+  send.click();
+  return (await until(() => requestArticle(n), 10000)) ? n : `Request ${n} did not appear.`;
+}
+
+/** Allow what request `n` asks, when it asks, and wait for it to end. Why not, or null. */
+async function finish(n: number, allows: boolean): Promise<string | null> {
+  if (allows) {
+    const card = await until(() => requestArticle(n)?.querySelector<HTMLElement>("[data-waiting]"), 30000);
+    if (!card) return `Request ${n} asked no permission.`;
+    await note("agent-asks", { request: n, card: card.innerText });
+    const allow = button("Allow", card);
+    if (!allow) return `The card of request ${n} has no Allow.`;
+    allow.click();
+  }
+  const ended = await until(() => /finished this request|did not finish|You stopped/.test(requestArticle(n)?.innerText ?? ""), 30000);
+  if (!ended) return `Request ${n} did not end.`;
+  await settled(800);
+  await note("agent-done", { request: n, request_text: requestArticle(n)?.innerText ?? "" });
+  return null;
+}
+
+/** The Engine screen opened afresh (it reads its page when it opens), with the row of limit `id`. */
+async function engineRow(studio: () => ReturnType<typeof useStudio>, id: string, wanted: RegExp): Promise<HTMLElement | null> {
+  const row = () => document.querySelector<HTMLElement>(`main li[aria-label="Workaround ${id}"]`);
+  const start = Date.now();
+  while (Date.now() - start < 30000) {
+    studio().go("problems");
+    await pause(150);
+    studio().go("engine");
+    if (await until(() => wanted.test(row()?.innerText ?? ""), 3000)) {
+      await settled(800);
+      return row();
+    }
+  }
+  return null;
+}
+
+/** F4's first join, twice for the same limit: recorded by the agent, its small project made on the
+ *  studio's prepared request, the report written. Nothing is sent. Why not, or null. */
+async function walkReports(studio: () => ReturnType<typeof useStudio>): Promise<string | null> {
+  for (const round of [1, 2]) {
+    const id = `l-000${round}`;
+    const asked = await ask(studio, "The scenes need a mood for the music. play:report-limit");
+    if (typeof asked === "string") return asked;
+    const unfinished = await finish(asked, false);
+    if (unfinished) return unfinished;
+    await note("limit-recorded", { request: asked, id, request_text: requestArticle(asked)?.innerText ?? "" });
+
+    let row = await engineRow(studio, id, /Recorded by/);
+    if (!row) return `The Engine screen shows no limit ${id}.`;
+    await note("engine-limit", { id, row: row.innerText });
+    const offer = row.querySelector<HTMLElement>('[aria-label="A request for your agent"]');
+    const send = offer ? button("Send to Claude Code", offer) : null;
+    if (!offer || !send) return `The row of ${id} offers no request to send to the agent.`;
+    await note("offer-shown", { id, offer: offer.innerText });
+    // It is the next request after the one that recorded the limit.
+    const n = asked + 1;
+    send.click();
+    studio().go("agent");
+    if (!(await until(() => requestArticle(n), 15000))) {
+      return `The request for ${id}'s small project did not reach the conversation as request ${n}.`;
+    }
+    const unmade = await finish(n, true);
+    if (unmade) return unmade;
+
+    row = await engineRow(studio, id, /Write the report/);
+    const write = row ? button("Write the report", row) : null;
+    if (!write) return `The row of ${id} offers no Write the report once its small project is made.`;
+    write.click();
+    const text = await until(() => document.querySelector<HTMLElement>(`main [aria-label="The report's exact text"]`), 30000);
+    if (!text) return `Write the report gave no report for ${id}.`;
+    await settled(800);
+    await note("report-drafted", {
+      id,
+      who: document.querySelector<HTMLElement>('main [aria-label="Who wrote it"]')?.innerText ?? "",
+      text: text.innerText,
+    });
+    const later = button("Decide later");
+    if (!later) return "The report offers no Decide later.";
+    later.click();
+  }
+  studio().go("problems");
+  await pause(150);
+  studio().go("engine");
+  const waiting = await until(() => document.querySelector<HTMLElement>('main [aria-label="Reports waiting for you"]'), 10000);
+  await settled(800);
+  await note("reports-walked", { waiting: waiting?.innerText ?? "", count: waiting?.querySelectorAll("li").length ?? 0 });
+  return null;
+}
+
 /** 0.2: start the agent, ask it twice, allow what it asks, reject the first change and accept the second. */
 async function walkAgent(studio: () => ReturnType<typeof useStudio>) {
   const failed = (why: string) => note("agent-failed", { why, screen: shownText() });
@@ -225,6 +339,8 @@ async function walkAgent(studio: () => ReturnType<typeof useStudio>) {
       await note("accepted", { request: n, file, screen: await settled() });
     }
   }
+  const reports = await walkReports(studio);
+  if (reports) return failed(reports);
   await note("agent-walked");
 }
 

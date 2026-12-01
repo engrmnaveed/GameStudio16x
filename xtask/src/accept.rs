@@ -138,7 +138,7 @@ fn accept(
     println!("accept: the engine reports {} playtests", expected.len());
 
     // 0.2's agent: the made-up agent, as a program called `claude`, with a decoy secret it prints.
-    let agent = if parts.agent { Some(made_up_agent(root, work)?) } else { None };
+    let agent = if parts.agent { Some(made_up_agent(root, work, engine)?) } else { None };
 
     let before = snapshot(&project)?;
     let home = work.join("home");
@@ -160,6 +160,8 @@ fn accept(
         .spawn()
         .map_err(|error| format!("accept: could not start {}: {error}", app.display()))?;
 
+    // Every program the app starts but the engine and the agent, seen while it runs (a browser's opener).
+    let watching = agent.as_ref().map(|agent| watch_children(child.id(), engine, &agent.folder));
     let mut notes = Notes { report: report.clone(), read: 0 };
     let mut bridge: Option<(String, String)> = None;
     let outcome = walk(&mut notes, &mut child, &project, &expected, started_ms, parts).and_then(|measured| {
@@ -169,6 +171,7 @@ fn accept(
         Ok(measured)
     });
 
+    let others = watching.map(Watching::finish).unwrap_or_default();
     // The app's own processes of the engine and the agent, seen before it is asked to quit.
     let children = agent.as_ref().map(|agent| app_children(child.id(), engine, agent)).unwrap_or_default();
 
@@ -201,6 +204,7 @@ fn accept(
     // 7. With 0.2: no agent and no engine left, the bridge gone, no token or secret kept.
     if let (Some(agent), Some((url, token))) = (&agent, &bridge) {
         after_agent(&project, &home, agent, &children, url, token)?;
+        nothing_sent(&home, &others)?;
     }
 
     // 4. Nothing changed in the project outside the studio's folder and the engine's own output, but
@@ -441,7 +445,7 @@ struct Agent {
 }
 
 /// Build the made-up agent and put it in a folder of the run's own, as `claude`.
-fn made_up_agent(root: &Path, work: &Path) -> Result<Agent, String> {
+fn made_up_agent(root: &Path, work: &Path, engine: &Path) -> Result<Agent, String> {
     let built = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
         .args(["build", "--quiet", "--package", "agents", "--bin", "made-up-agent"])
         .current_dir(root)
@@ -457,8 +461,35 @@ fn made_up_agent(root: &Path, work: &Path) -> Result<Agent, String> {
     let program = folder.join(format!("claude{suffix}"));
     std::fs::copy(&source, &program).map_err(|error| format!("accept: {}: {error}", source.display()))?;
     let secret = format!("made-up-secret-{}-{}", std::process::id(), now_ms());
-    write(&folder.join("made-up.json"), &json!({ "secret": secret }).to_string())?;
+    let small = small_project(engine, &folder)?;
+    write(&folder.join("made-up.json"), &json!({ "secret": secret, "small_project": small }).to_string())?;
     Ok(Agent { program, folder, secret })
+}
+
+/// The small project the made-up agent copies when the studio asks it for one: a new project made by
+/// the engine, nothing of the game in it, whose scene says a mood, which the engine refuses (`E0103`).
+fn small_project(engine: &Path, folder: &Path) -> Result<PathBuf, String> {
+    let small = folder.join("small-project");
+    let made = Command::new(engine)
+        .args(["new", &small.to_string_lossy(), "--name", "small-limit", "--json"])
+        .output()
+        .map_err(|error| format!("accept: could not start the engine: {error}"))?;
+    if !made.status.success() {
+        return Err(format!(
+            "accept: the engine did not make the small project: {}",
+            String::from_utf8_lossy(&made.stdout)
+        ));
+    }
+    for extra in ["CLAUDE.md", "AGENTS.md", ".gitignore"] {
+        let _ = std::fs::remove_file(small.join(extra));
+    }
+    let scene = small.join("scenes/main.toml");
+    let text = read(&scene)?;
+    if !text.contains("[scene]\n") {
+        return Err("accept: the engine's new scene has no [scene] table to give a mood".into());
+    }
+    write(&scene, &text.replacen("[scene]\n", "[scene]\nmood = \"calm\"\n", 1))?;
+    Ok(small)
 }
 
 /// Where the running studio's bridge is, and its token, from the file it writes into the project.
@@ -612,11 +643,160 @@ fn walk_agent(
             println!("accept: ok  Accept keeps request {n}'s change to {file}, and Changes is empty again");
         }
     }
+    walk_reports(notes, child, project, &failed)?;
     let walked = notes
         .next(child, "the end of 0.2's walk", |note| matches!(step(note), "agent-walked" | "agent-failed"))?;
     if step(&walked) == "agent-failed" {
         return Err(failed(&walked));
     }
+    Ok(())
+}
+
+/// F4's first join, walked twice for the same limit: the agent records it through the bridge, the Engine
+/// screen shows who recorded it, the studio's prepared request has the agent make its small project, and
+/// Write the report drafts it. The two drafts have one fingerprint, and one report waits.
+fn walk_reports(
+    notes: &mut Notes,
+    child: &mut Child,
+    project: &Path,
+    failed: &dyn Fn(&Value) -> String,
+) -> Result<(), String> {
+    let mut fingerprints = Vec::new();
+    for round in 1..=2 {
+        let id = format!("l-000{round}");
+        let this = |note: &Value, wanted: &str| {
+            step(note) == "agent-failed" || (step(note) == wanted && note["id"] == id.as_str())
+        };
+        let recorded =
+            notes.next(child, &format!("the agent to record {id}"), |note| this(note, "limit-recorded"))?;
+        if step(&recorded) == "agent-failed" {
+            return Err(failed(&recorded));
+        }
+        let text = recorded["request_text"].as_str().unwrap_or_default();
+        for words in [
+            "Claude Code used the studio's tool report_limit",
+            "Recorded.",
+            "Claude Code finished this request.",
+        ] {
+            if !text.contains(words) {
+                return Err(format!(
+                    "accept: the request that records {id} does not show `{words}`:\n{text}"
+                ));
+            }
+        }
+        let row = notes
+            .next(child, &format!("the Engine screen to show {id}"), |note| this(note, "engine-limit"))?;
+        if step(&row) == "agent-failed" {
+            return Err(failed(&row));
+        }
+        let row = row["row"].as_str().unwrap_or_default();
+        for words in ["Recorded by", "made-up-agent", "A scene cannot say its mood", "Not made yet"] {
+            if !row.contains(words) {
+                return Err(format!(
+                    "accept: the Engine screen's row of {id} does not show `{words}`:\n{row}"
+                ));
+            }
+        }
+        let offer =
+            notes.next(child, &format!("the request prepared for {id}"), |note| this(note, "offer-shown"))?;
+        if step(&offer) == "agent-failed" {
+            return Err(failed(&offer));
+        }
+        let offer = offer["offer"].as_str().unwrap_or_default();
+        let folder = format!(".gamestudio16x/reports/{id}/");
+        for words in [
+            "Make the smallest project that shows a limit",
+            folder.as_str(),
+            "GameStudio16x",
+            "made-up-agent",
+        ] {
+            if !offer.contains(words) {
+                return Err(format!(
+                    "accept: the request prepared for {id} does not show `{words}`:\n{offer}"
+                ));
+            }
+        }
+        let action = format!("Claude Code asks to write the file {folder}rwgpu.toml.");
+        let asks = notes.next(child, &format!("the agent to ask to make {id}'s small project"), |note| {
+            step(note) == "agent-failed"
+                || (step(note) == "agent-asks"
+                    && note["card"].as_str().is_some_and(|card| card.contains(&folder)))
+        })?;
+        if step(&asks) == "agent-failed" {
+            return Err(failed(&asks));
+        }
+        if !asks["card"].as_str().unwrap_or_default().contains(&action) {
+            return Err(format!(
+                "accept: the permission for {id}'s small project is not `{action}`:\n{}",
+                asks["card"]
+            ));
+        }
+        let drafted =
+            notes.next(child, &format!("the report of {id}"), |note| this(note, "report-drafted"))?;
+        if step(&drafted) == "agent-failed" {
+            return Err(failed(&drafted));
+        }
+        if !project.join(&folder).join("rwgpu.toml").is_file() {
+            return Err(format!("accept: the small project of {id} is not in {folder}"));
+        }
+        let who = drafted["who"].as_str().unwrap_or_default();
+        let body = drafted["text"].as_str().unwrap_or_default();
+        if !who.contains("made-up-agent") || !who.contains("GameStudio16x") {
+            return Err(format!("accept: the report of {id} does not name who wrote which part:\n{who}"));
+        }
+        for words in ["A scene cannot say its mood", "E0103", "Recorded by made-up-agent"] {
+            if !body.contains(words) {
+                return Err(format!("accept: the report of {id} does not hold `{words}`:\n{body}"));
+            }
+        }
+        let fingerprint = body
+            .split("Fingerprint ")
+            .nth(1)
+            .and_then(|rest| rest.split(|c: char| c.is_whitespace() || c == '.').next())
+            .unwrap_or_default()
+            .to_owned();
+        if fingerprint.is_empty() {
+            return Err(format!("accept: the report of {id} shows no fingerprint:\n{body}"));
+        }
+        println!(
+            "accept: ok  {id}: recorded by the agent through the bridge, shown as Recorded by it, its small project made on the studio's request, and its report written naming who wrote which part"
+        );
+        fingerprints.push(fingerprint);
+    }
+    let walked = notes
+        .next(child, "the reports waiting", |note| matches!(step(note), "reports-walked" | "agent-failed"))?;
+    if step(&walked) == "agent-failed" {
+        return Err(failed(&walked));
+    }
+    if fingerprints[0] != fingerprints[1] {
+        return Err(format!("accept: the same limit recorded twice gave two fingerprints: {fingerprints:?}"));
+    }
+    if walked["count"] != json!(1) {
+        return Err(format!(
+            "accept: the same limit recorded twice left {} reports waiting:\n{}",
+            walked["count"], walked["waiting"]
+        ));
+    }
+    let limits =
+        studio_core::workarounds::read(project).map_err(|error| format!("accept: {}", error.message))?;
+    let both = ["l-0001", "l-0002"].iter().all(|id| {
+        limits.iter().any(|limit| {
+            limit.id == *id && limit.by.starts_with("made-up-agent") && limit.fingerprint == fingerprints[0]
+        })
+    });
+    if !both {
+        let held: Vec<(&str, &str, &str)> = limits
+            .iter()
+            .map(|limit| (limit.id.as_str(), limit.by.as_str(), limit.fingerprint.as_str()))
+            .collect();
+        return Err(format!(
+            "accept: limits.toml does not hold both limits, by the agent, with the report's fingerprint: {held:?}"
+        ));
+    }
+    println!(
+        "accept: ok  the same limit recorded twice gives one fingerprint ({}) and one report waiting",
+        fingerprints[0]
+    );
     Ok(())
 }
 
@@ -683,6 +863,74 @@ fn app_children(app: u32, engine: &Path, agent: &Agent) -> Vec<(u32, String)> {
         })
         .map(|(pid, _, line)| (pid, line))
         .collect()
+}
+
+/// The programs the app starts while it runs, but the engine and the agent.
+struct Watching {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Watching {
+    fn finish(self) -> Vec<String> {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        let _ = self.thread.join();
+        self.seen.lock().map(|seen| seen.clone()).unwrap_or_default()
+    }
+}
+
+/// Look at the app's children every 50 ms, keeping each that is neither the engine nor the agent.
+fn watch_children(app: u32, engine: &Path, agent: &Path) -> Watching {
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let engine_name = engine.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    let (engine, agent) = (engine.to_string_lossy().into_owned(), agent.to_string_lossy().into_owned());
+    // A process that is ending is listed by its bare name, `(rwgpu)`, or as `<defunct>` once it has
+    // ended: the engine's and the agent's own short calls, not counted.
+    let ending =
+        move |line: &str| line == "<defunct>" || line == format!("({engine_name})") || line == "(claude)";
+    let (stopping, keeping) = (stop.clone(), seen.clone());
+    let thread = std::thread::spawn(move || {
+        while !stopping.load(std::sync::atomic::Ordering::SeqCst) {
+            for (pid, parent, line) in processes() {
+                if parent == app
+                    && !line.contains(&engine)
+                    && !line.contains(&agent)
+                    && !ending(&line)
+                    && let Ok(mut kept) = keeping.lock()
+                    && !kept.iter().any(|old: &String| old.starts_with(&format!("{pid} ")))
+                {
+                    kept.push(format!("{pid} {line}"));
+                }
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    });
+    Watching { stop, seen, thread }
+}
+
+/// Nothing was sent: the app started no program but the engine and the agent (no browser's opener), and
+/// the studio's ledger of reports holds none opened in a browser or filed.
+fn nothing_sent(home: &Path, others: &[String]) -> Result<(), String> {
+    if !others.is_empty() {
+        return Err(format!(
+            "accept: the app started other programs than the engine and the agent:\n  {}",
+            others.join("\n  ")
+        ));
+    }
+    let ledger = studio_core::reports::ledger::Ledger::new(&home.join("config"));
+    let entries =
+        ledger.entries().map_err(|error| format!("accept: the reports' ledger: {}", error.message))?;
+    if !entries.is_empty() {
+        let states: Vec<String> =
+            entries.iter().map(|entry| format!("{} {:?}", entry.title, entry.state)).collect();
+        return Err(format!("accept: the reports' ledger holds what was sent or declined: {states:?}"));
+    }
+    println!(
+        "accept: ok  nothing was sent: no report in the ledger, and the app started no program but the engine and the agent (looked at every 50 ms)"
+    );
+    Ok(())
 }
 
 /// The checks of 0.2 once the app has quit.
