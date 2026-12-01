@@ -1,6 +1,6 @@
 # 0006. The bridge: hosted by the studio, MCP written here
 
-**State** accepted · **Date** 2026-12-01
+**State** accepted · **Date** 2026-12-01 · amended the same day, at the end
 
 ## Question
 
@@ -92,3 +92,41 @@ The rest of the architect's row stands as written. Added on measurement:
 - Steps to connect: a desktop app entry is per project. `gamestudio16x --bridge` with no project, following
   whichever project the studio has open, would make it once per machine; that is a change to the
   architect's row, proposed and not built.
+
+## Amended: an agent that names no project, and `docs`
+
+Decided by the architect on 2026-12-01, after the proposal above. The record above stands as it was
+accepted; this adds to it.
+
+**`gamestudio16x --bridge` with no project.** Not "whichever project the studio has open": an agent working
+in one folder would get answers about another, and the files are the truth. The pass-through finds the
+project from the folder the agent was started in: that folder or the nearest one above it that a way to
+build recognises as a project, if the running studio has that project open. The nearest project is the
+agent's, so one further up is never used in its place. Otherwise it refuses in one line that says what to
+pass: exit code 2 when the folder is inside no project, 1 when the studio does not have its project open.
+
+Checked, with the built program and a running bridge on a copy of River Town: started with no project in
+`scenes/`, it served `initialize` and `check`; in a folder inside no project, and in the project after the
+studio closed it, it refused in one line with codes 2 and 1. A core test also covers a project inside an
+open project: the inner one is refused, the outer one is not used.
+
+The steps to connect change for one of the two apps:
+
+| | before | now |
+|---|---|---|
+| Claude Code in a terminal | 2 steps, once per project | 1 command, once per machine (`claude mcp add --scope user … --bridge`); then start `claude` in the project |
+| The Claude desktop app | 4 steps, once per project | the same. The app starts its tool servers once, at its start, for every chat, never in a project's folder, so its entry must name the project |
+
+The architect expected the desktop app to become once per machine too. It does not, for the reason in the
+table; making it so would need the app to tell its tool server which folder a chat is about, which it does
+not. Not verified with either app: neither is installed. That Claude Code starts its tool servers in the
+folder `claude` was started in is what this form needs, and is not verified either.
+
+**`docs`.** The bridge never cuts an answer. With engine 0.1.0, `docs` takes no topic and answers its whole
+reference, about 100 KB; the tool answers that, as the engine prints it. When the installed engine's `docs`
+lists a topic argument, the tool offers `topic` and its description says to ask for one. A test with a
+made-up engine whose `docs` takes a topic checks both: offered, said, and passed through as
+`docs TOPIC --agents --json`. The size is a report for the engine (the roadmap's item 11).
+
+Also corrected: the notes the studio adds to the engine's summaries (`shot`'s picture, `docs`' topic) now
+follow them as a sentence. The engine's summaries end without a full stop, and the note ran on.

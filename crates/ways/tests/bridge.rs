@@ -105,8 +105,13 @@ fn every_tool_through_the_bridge_gives_what_the_engine_prints() {
     assert_eq!(tools[0]["description"], summary("check"));
     assert_eq!(
         tools[3]["description"],
-        format!("{} The picture comes back with the answer.", summary("shot").as_str().unwrap())
+        format!("{}. The picture comes back with the answer.", summary("shot").as_str().unwrap())
     );
+    // This engine's `docs` takes no topic: the tool answers what the engine answers, as it says it.
+    assert_eq!(tools[6]["description"], summary("docs"));
+    let docs_inputs: Vec<&String> =
+        tools[6]["inputSchema"]["properties"].as_object().unwrap().keys().collect();
+    assert_eq!(docs_inputs, ["agents"]);
     let run_inputs: Vec<&String> =
         tools[1]["inputSchema"]["properties"].as_object().unwrap().keys().collect();
     assert_eq!(run_inputs, ["events", "frames", "hash-every", "input", "path", "seed", "track", "watch"]);

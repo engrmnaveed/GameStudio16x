@@ -494,6 +494,40 @@ fn the_pass_through_follows_the_studio_when_it_starts_again() {
 }
 
 #[test]
+fn an_agent_that_names_no_project_works_on_the_project_it_started_in() {
+    let open = open();
+    let ways: Vec<Arc<dyn Way>> = vec![Arc::new(Plain::default())];
+    let root = open.project.root().to_path_buf();
+    // The project's folder, or any folder inside it.
+    assert_eq!(relay::project_of(&root, &ways), Ok(root.clone()));
+    assert_eq!(relay::project_of(&root.join("scenes"), &ways), Ok(root.clone()));
+    assert_eq!(relay::project_of(&root.join("scenes/../scenes"), &ways), Ok(root.clone()));
+    // A project inside it that the studio does not have open is the agent's project, and the one
+    // above is never used in its place.
+    let inner = root.join("scenes/inner");
+    std::fs::create_dir_all(inner.join("deeper")).unwrap();
+    std::fs::write(inner.join("game.txt"), "Inner").unwrap();
+    let refused = relay::project_of(&inner.join("deeper"), &ways).unwrap_err();
+    assert_eq!(refused.code, 1);
+    assert_eq!(
+        refused.words,
+        format!(
+            "GameStudio16x does not have the project in {} open. Open it in the studio, then connect again.",
+            inner.canonicalize().unwrap().display()
+        )
+    );
+    // A folder inside no project at all.
+    let elsewhere = tempfile::tempdir().unwrap();
+    let refused = relay::project_of(elsewhere.path(), &ways).unwrap_err();
+    assert_eq!(refused.code, 2);
+    assert!(refused.words.ends_with(" is not inside a project. Start the agent in a project's folder, or name one: gamestudio16x --bridge PROJECT"), "{}", refused.words);
+    assert!(!refused.words.contains('\n'));
+    // Once the studio closes the project, its folder finds nothing open.
+    open.project.close();
+    assert_eq!(relay::project_of(&root.join("scenes"), &ways).unwrap_err().code, 1);
+}
+
+#[test]
 fn the_pass_through_says_so_when_no_studio_runs() {
     let open = open();
     let root = open.project.root().to_path_buf();
