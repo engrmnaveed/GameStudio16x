@@ -27,7 +27,9 @@ clips, the README, and a gate step that fails when the pictures are older than t
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
 budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. F1, the bridge, is
-merged (`bb3052d`), so F2 can build on it; F3, changes, is merged (`4c8b5c6`). The packages of phase F below are each a session's work; every
+merged (`bb3052d`); F3, changes, is merged (`4c8b5c6`). F2, the agents, is built on both on
+`work/agents`, proven against a made-up agent only: the real agents wait for the owner (F5). The packages
+of phase F below are each a session's work; every
 decision they need is under
 [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
@@ -115,8 +117,12 @@ Each package is one session on a branch of its own. Each writes the decision rec
       pass-through, the call log. An agent's `test` takes turns with the studio's own runs of the
       playtests, so it never runs beside a snapshot's (`work/bridge-lock`). Not yet walked with the
       Claude desktop app or Claude Code, nor on Windows and Linux. Reference: [bridge.md](bridge.md).
-- [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
-      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
+- [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
+      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
+      against a made-up agent; the real ones wait for the owner (F5, and
+      [the checklist](agents-checklist.md)). Built on F1 (`bridge.json` layout 1, the bridge's call log,
+      its record of what the producer is looking at) and on F3 (`OpenProject::request_started` and
+      `request_ended` at each end of a request; a request whose first snapshot fails is not sent).
 - [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
       then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
       Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package

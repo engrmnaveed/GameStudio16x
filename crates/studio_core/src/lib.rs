@@ -9,14 +9,17 @@
 //! turning changed files into fresh problems), the studio's own files
 //! (`files`), its snapshots of a project and what changed since the producer
 //! accepted it (`snapshots`, with `diff` marking the changed lines of a text),
-//! what the studio is (`studio`), and the bridge an agent connects to
-//! (`bridge`), with the tools a way offers it (`tools`).
+//! what the studio is (`studio`), the bridge an agent connects to (`bridge`),
+//! with the tools a way offers it (`tools`), and the conversation with an
+//! agent the studio started in a project (`agent`, on the adapters of the
+//! `agents` crate).
 //!
 //! It has no window and no async runtime. The shell calls it from background
 //! threads and passes in the ways to build it knows.
 //!
 //! It names no engine. Everything that knows one is in the `ways` crate.
 
+pub mod agent;
 pub mod areas;
 pub mod bridge;
 pub mod diff;
