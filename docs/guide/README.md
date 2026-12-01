@@ -23,6 +23,7 @@ reading.
 | know whether it still works after a change | [Does it still work?](does-it-still-work.md) | Playtests |
 | understand why the game did something | [Why did the game do that?](why-did-the-game-do-that.md) | World |
 | review what changed, and accept it or put it back | [Review what changed](review-what-changed.md) | Changes |
+| know what the engine cannot do yet, tell it, and move to a newer one | [The engine, its limits and newer versions](the-engine.md) | Engine |
 
 Then, when you want to know more:
 
@@ -34,11 +35,11 @@ Then, when you want to know more:
 
 Open a project and the studio shows one window for it.
 
-![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, Changes with 1 beside it, and Agent, Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
+![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, Changes with 1 beside it, Engine, and Agent and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
 
 *Recorded answers: River Town, the engine's example game, after a colour was changed.*
 
-- **On the left, the areas.** Live view, Problems, Playtests, World and Changes work. Agent, Engine and
+- **On the left, the areas.** Live view, Problems, Playtests, World, Changes and Engine work. Agent and
   Timeline have their place and say "not yet". A number beside an area tells its state in words, such as
   `4 fail`, or beside Changes, how many files wait for your review. Click **← All projects** to go back to Home.
 - **In the middle, the screen in view.**

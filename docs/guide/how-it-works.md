@@ -36,11 +36,14 @@ build can follow. Today there is one.
 **In your project, only its own folder, `.gamestudio16x/`:** `project.toml`, with the way the project is
 built and the engine version it last ran on, written when you open a project and the version differs; and
 `snapshots/`, its copies of the game's files for [Changes](review-what-changed.md), with a `.gitignore` that
-keeps them out of your own repository.
+keeps them out of your own repository; and `limits.toml`, the limits of the engine your agent recorded with
+the workaround of each, for [Engine](the-engine.md).
 
-**A file of the game only when you reject a change.** Then the studio writes back exactly the files it
-named when it asked, as they were accepted, and removes those it named as added since. Otherwise it never
-writes, renames or deletes a file of the game.
+**A file of the game only when you reject a change or move to a newer engine.** When you reject, the studio
+writes back exactly the files it named when it asked, as they were accepted, and removes those it named as
+added since. When you move, it writes the engine version in the project's file and the lines between a
+workaround's two comments, and puts everything back if a step fails. Otherwise it never writes, renames or
+deletes a file of the game.
 
 **The engine writes its own output.** When playtests run, the engine writes new pictures and differences
 into the project's `out/` folder, as it does when your agent runs them. **New project** creates its files
@@ -51,6 +54,8 @@ through the engine.
 | what | where |
 | --- | --- |
 | which engine you chose, and the projects you opened | the system's configuration folder for the app: on macOS, under `~/Library/Application Support/com.16xbrains.gamestudio16x`; on Windows, under `%APPDATA%\com.16xbrains.gamestudio16x`; on Linux, under `~/.config/com.16xbrains.gamestudio16x` |
+| what you did with each report to the engine, and the engine's latest release as last asked | the same configuration folder: `reports.toml` and `releases.toml` |
+| the copy of a project kept while it moves to a newer engine | the cache folder below |
 | pictures the studio drew for World | the system's cache folder for the app: on macOS, under `~/Library/Caches/com.16xbrains.gamestudio16x`; on Windows, under `%LOCALAPPDATA%\com.16xbrains.gamestudio16x`; on Linux, under `~/.cache/com.16xbrains.gamestudio16x` |
 
 The acceptance run checks this on a copy of River Town: after it, only files under `.gamestudio16x/` and the
@@ -58,7 +63,12 @@ engine's `out/` had changed.
 
 ## What leaves your machine
 
-Nothing. Version 0.1 does not contact the network. It needs no account.
+Nothing, unless you send a report to the engine. It needs no account.
+
+- **Send** on a report opens the engine's page for a new issue in your browser, with the report's exact text
+  filled in; you submit it there. The studio checks the text for what must never leave your computer before
+  it shows it to you. See [The engine](the-engine.md#a-report-to-the-engine).
+- The studio asks for the engine's latest release only once the engine has releases. Today it asks nothing.
 
 - Live view is served by the engine on `127.0.0.1`, which only your machine can reach. If it also answers
   on the machine's network address, the studio stops it and says so.
@@ -69,11 +79,11 @@ Nothing. Version 0.1 does not contact the network. It needs no account.
 
 ## What comes next
 
-Version 0.2 is being built. [Review what changed](review-what-changed.md) works now. Still to come in 0.2:
-talking to your coding agent inside the studio, so that its changes are grouped by what you asked, and
-reports to the engine when real work meets one of its limits. Later versions plan templates for new games
-and more than one engine version side by side. The areas **Agent**, **Engine** and **Timeline** hold their
-places and say "not yet". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
+Version 0.2 is being built. [Review what changed](review-what-changed.md) and
+[The engine](the-engine.md) work now. Still to come in 0.2: talking to your coding agent inside the studio,
+so that its changes are grouped by what you asked and it can ask for a report to the engine. Later versions
+plan templates for new games and more than one engine version side by side. The areas **Agent** and
+**Timeline** hold their places and say "not yet". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
 
 ---
 

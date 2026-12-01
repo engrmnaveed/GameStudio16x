@@ -14,9 +14,10 @@
 //! which step failed. A project that passed on the old version and fails on the new one, with no
 //! workaround touched, is a regression: a report of its own, of kind bug.
 //!
-//! This and putting a state back are the only times the studio writes a project's own files, and
-//! only on the producer's yes. It sets the engine version through the way (a key the engine's
-//! schema declares) and replaces only lines between a workaround's marks.
+//! The studio writes a project's own files at two times only, each on the producer's click: when
+//! the producer rejects a change (`snapshots`, record 0008), and here, in the move and in putting
+//! the saved state back when a step fails. The move sets the engine version through the way (a key
+//! the engine's schema declares) and replaces only lines between a workaround's marks.
 
 use std::path::Path;
 

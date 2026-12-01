@@ -56,7 +56,8 @@ Click a file to see both sides:
   every file it will write back and every file it will remove (those added since). Nothing else in the
   project is touched.
 
-Rejecting is the only time the studio writes your game's files, and only when you click. If a file changed
+Rejecting is one of the two times the studio writes your game's files (the other is
+[moving to a newer engine](the-engine.md#moving-to-a-newer-engine)), and only when you click. If a file changed
 again after you looked at it, the studio leaves it as it is and says so, so that you never undo a change you
 have not seen. Afterwards Problems and Playtests check the files again, as after any change.
 
@@ -70,4 +71,4 @@ have not seen. Afterwards Problems and Playtests check the files again, as after
 
 ---
 
-Next: [How it works](how-it-works.md) · [Guide](README.md)
+Next: [The engine, its limits and newer versions](the-engine.md) · [Guide](README.md)

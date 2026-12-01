@@ -225,6 +225,38 @@ const PICTURES = [
       await settle(page);
     },
   },
+  {
+    name: "engine",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      await page.getByRole("region", { name: "A newer engine" }).waitFor();
+      await settle(page);
+    },
+  },
+  {
+    name: "engine-workarounds",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      const reports = page.getByRole("region", { name: "Reports waiting for you" });
+      await reports.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      await settle(page);
+    },
+  },
+  {
+    name: "engine-report",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      await page.getByRole("button", { name: "Read the report" }).click();
+      await page.getByRole("region", { name: "The report's exact text" }).waitFor();
+      await settle(page);
+    },
+  },
 ];
 
 /** Each clip: its name, what it shows, the note under its window, and the job done. */

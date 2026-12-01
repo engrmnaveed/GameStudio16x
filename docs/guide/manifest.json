@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "8f5088129692330024ef69444099e9aed6e4191f392559940914f177f23a4a45",
+    "combined": "caed6920f23785648bdf1b79562e9e667c571a162e224bf3c5eff37f117aae25",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -72,7 +72,7 @@
       "app/ui/src/theme/tokens.css": "7973e62c28808d7b",
       "app/ui/src/vite-env.d.ts": "88a7780ec6821b95",
       "app/ui/vite.config.ts": "0a18b09b337ae8d9",
-      "docs/guide/tools/capture.mjs": "bfb1f879a038c9b1",
+      "docs/guide/tools/capture.mjs": "e303299019e1c173",
       "docs/guide/tools/lib/clip.mjs": "f80f728410197490",
       "docs/guide/tools/lib/screens.mjs": "fe09b62522d2aa68",
       "docs/guide/tools/manifest.mjs": "83c4e31092aeaefe",
@@ -165,6 +165,18 @@
       "bytes": 62110,
       "sha256": "843922640608337b"
     },
+    "docs/guide/images/engine-report.png": {
+      "bytes": 51709,
+      "sha256": "62d6562ccd01ee69"
+    },
+    "docs/guide/images/engine-workarounds.png": {
+      "bytes": 51681,
+      "sha256": "26c3bf35bc74944e"
+    },
+    "docs/guide/images/engine.png": {
+      "bytes": 50193,
+      "sha256": "d279088aff308026"
+    },
     "docs/guide/images/home-light.png": {
       "bytes": 21920,
       "sha256": "450dd314f1c5b308"
@@ -222,24 +234,24 @@
       "sha256": "b7f983035af0f961"
     },
     "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 250886,
-      "sha256": "3716b7c9843fd73e"
+      "bytes": 252229,
+      "sha256": "ea2f08c37cd653a7"
     },
     "docs/guide/clips/pick-in-world.png": {
-      "bytes": 72747,
-      "sha256": "dec27ba22484a7d3"
+      "bytes": 72738,
+      "sha256": "270bc9df72006106"
     },
     "docs/guide/clips/pick-in-world.txt": {
       "bytes": 351,
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 376947,
-      "sha256": "f4ef616c7b08afbe"
+      "bytes": 375629,
+      "sha256": "8048e61748e00494"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 79332,
-      "sha256": "0a56dbe98c603fce"
+      "bytes": 78789,
+      "sha256": "48b69148a2f987b2"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,
