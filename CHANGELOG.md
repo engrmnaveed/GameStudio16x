@@ -70,6 +70,9 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 
 ### Changed
 
+- A call of the engine ends when the engine's program does. On macOS another program started at the same
+  moment (the live view's game, an agent) could keep its output open, and the call then waited its whole
+  limit: 30 seconds, or 10 minutes for the playtests.
 - `gamestudio16x --bridge` with no project works on the project of the folder the agent was started in,
   if the studio has it open, so Claude Code is connected once per machine.
 - An agent's `test` through the bridge waits for the studio's own run of the playtests, and the other
