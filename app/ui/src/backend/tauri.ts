@@ -8,7 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import type { Backend, LoadedImage } from "./backend";
-import type { Answer, EngineInfo, ImageRef, KnownProject, ProjectChanged } from "./types";
+import type { Answer, EngineInfo, ImageRef, KnownProject, MoveOutcome, ProjectChanged } from "./types";
 
 /** Ask a command whose answer is an `Answer`. If the shell itself fails, that is a failed answer too. */
 async function ask<T>(command: string, args?: Record<string, unknown>): Promise<Answer<T>> {
@@ -36,6 +36,18 @@ export function tauriBackend(): Backend {
     picture: (moment) => ask("picture", { moment }),
     live: (request) => ask("live", { ask: request }),
     readFile: (path) => ask("read_file", { path }),
+    engine: () => ask("engine_page"),
+    reportDraft: (id) => ask("report_draft", { id }),
+    sendReport: (id, shown) => ask("send_report", { id, shown }),
+    declineReport: (id) => ask("decline_report", { id }),
+    recordIssue: (fingerprint, address) => ask("record_issue", { fingerprint, address }),
+    moveEngine: () =>
+      invoke<Answer<MoveOutcome> | null>("move_engine").catch(
+        (error: unknown): Answer<MoveOutcome> => ({
+          status: "failed",
+          error: { kind: "io", message: error instanceof Error ? error.message : String(error), hint: null },
+        }),
+      ),
 
     onProjectChanged(listener) {
       let stopped = false;

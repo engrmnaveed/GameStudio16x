@@ -8,6 +8,7 @@
 import type {
   Answer,
   EngineInfo,
+  EnginePage,
   Explanation,
   FileText,
   ImageRef,
@@ -15,11 +16,14 @@ import type {
   LiveRequest,
   LiveView,
   Moment,
+  MoveOutcome,
   Picture,
   Playtests,
   Problems,
   Project,
   ProjectChanged,
+  ReportDraft,
+  Sent,
   Studio,
   World,
 } from "./types";
@@ -69,6 +73,26 @@ export interface Backend {
 
   /** The text of a project file, to read. */
   readFile(path: string): Promise<Answer<FileText>>;
+
+  // The Engine screen: reports to the engine, workarounds, a newer engine (record 0009).
+
+  /** The engine of the open project, a newer one, the workarounds and the reports. */
+  engine(): Promise<Answer<EnginePage>>;
+
+  /** A report waiting for the producer, with the rules judged now. */
+  reportDraft(id: string): Promise<Answer<ReportDraft>>;
+
+  /** Send a report on the producer's Send. `shown` is the exact text the screen showed. */
+  sendReport(id: string, shown: string): Promise<Answer<Sent>>;
+
+  /** The producer declined a report: the workaround stays, and the studio does not ask again. */
+  declineReport(id: string): Promise<Answer<null>>;
+
+  /** The issue a report the producer opened became, by its address. */
+  recordIssue(fingerprint: string, address: string): Promise<Answer<string>>;
+
+  /** Move the project to the newer engine: the producer chooses its program. Null when they cancel. */
+  moveEngine(): Promise<Answer<MoveOutcome> | null>;
 }
 
 export interface LoadedImage {

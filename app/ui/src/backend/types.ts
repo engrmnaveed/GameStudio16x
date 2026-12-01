@@ -250,3 +250,166 @@ export interface ProjectChanged {
   problems: Answer<Problems>;
   took_ms: number;
 }
+
+// Reports to the engine, workarounds and moving to a newer engine (record 0009). The types are in
+// crates/studio_core/src/{reports,workarounds,newer,engine_page}.rs.
+
+export type ReportKind = "bug" | "limit" | "feature";
+
+export type LeakKind = "path" | "user_name" | "game_name" | "game_file" | "secret" | "address";
+
+/** Something found in a report that must never leave the machine. Each one stops it. */
+export interface Leak {
+  kind: LeakKind;
+  /** The line of the report's text, from 1. */
+  line: number;
+  what: string;
+  /** The part of the line; a key shows only its first characters. */
+  shown: string;
+}
+
+export type ReportEntryState = "opened" | "filed" | "declined";
+
+/** What this installation did with a fault. */
+export interface ReportEntry {
+  fingerprint: string;
+  title: string;
+  state: ReportEntryState;
+  /** The day, `2026-12-01`. */
+  on: string;
+  /** The issue's address, once known. */
+  issue: string;
+  project: string;
+}
+
+/** A report waiting for the producer: the exact text, and everything that stops it. */
+export interface ReportDraft {
+  id: string;
+  kind: ReportKind;
+  title: string;
+  fingerprint: string;
+  codes: string[];
+  command: string;
+  /** The exact text, as it will be sent. */
+  body: string;
+  characters: number;
+  limit: number;
+  /** Where it goes, in words. */
+  channel: string;
+  /** False when the text is too long for the page's address and goes by the clipboard. */
+  fits_in_address: boolean;
+  signed: boolean;
+  leaks: Leak[];
+  /** Every rule that stops it now. Empty when it can be sent. */
+  stops: string[];
+  before: ReportEntry | null;
+}
+
+export interface Sent {
+  how: "opened_in_browser" | "filed";
+  issue: string | null;
+  /** True when the producer pastes the text into the page. */
+  paste: boolean;
+  said: string;
+}
+
+export interface ReleaseNotes {
+  version: string;
+  fixes: number[];
+  adds: string[];
+  changes_state_hashes: boolean;
+  migrations: string[];
+  page: string | null;
+}
+
+export interface ReleaseCheck {
+  state: "off" | "not_checked" | "checked" | "failed";
+  words: string;
+  /** Seconds since 1970, UTC. */
+  checked_at: number | null;
+  latest: ReleaseNotes | null;
+}
+
+export interface Workaround {
+  id: string;
+  /** The issue's address; empty when there is none. */
+  issue: string;
+  fingerprint: string;
+  what: string;
+  files: string[];
+  /** The playtest (or, in the studio, the test) that proves it. */
+  proof: string;
+  fixed_in: string;
+}
+
+export interface WorkaroundPlace {
+  file: string;
+  begin: number;
+  end: number;
+  lines: string;
+}
+
+export interface WorkaroundRow {
+  workaround: Workaround;
+  issue_number: number | null;
+  places: WorkaroundPlace[];
+  /** Why its lines cannot be found, when they cannot. */
+  problem: string | null;
+  report: ReportEntry | null;
+  fixed_by: string | null;
+}
+
+export interface NewerEngine {
+  notes: ReleaseNotes;
+  /** Ids of this project's workarounds the release fixes. */
+  fixes_here: string[];
+  /** The question to the producer, in words. */
+  prompt: string;
+}
+
+/** What the Engine screen shows for the open project. */
+export interface EnginePage {
+  engine: Answer<EngineInfo>;
+  engine_wanted: string | null;
+  channel: string | null;
+  releases: ReleaseCheck;
+  newer: NewerEngine | null;
+  workarounds: WorkaroundRow[];
+  in_studio: Workaround[];
+  waiting: ReportDraft[];
+  reports: ReportEntry[];
+  engine_states: string;
+}
+
+export interface MoveStep {
+  number: number;
+  title: string;
+  state: "done" | "failed" | "not_reached";
+  said: string;
+}
+
+export interface MoveRun {
+  ok: boolean;
+  state_hash: string | null;
+}
+
+export interface MovePlaytest {
+  name: string;
+  path: string;
+  before: MoveRun | null;
+  after: MoveRun | null;
+}
+
+export interface MoveOutcome {
+  ok: boolean;
+  from: string;
+  to: string;
+  steps: MoveStep[];
+  failed_at: number | null;
+  restored: boolean;
+  playtests: MovePlaytest[];
+  removed: string[];
+  kept: { id: string; why: string }[];
+  regression: boolean;
+  said: string;
+}

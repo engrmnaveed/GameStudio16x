@@ -5,7 +5,21 @@
 import { describe, expect, it } from "vitest";
 
 import { fixtureBackend, recorded, recordedNames } from "./fixture";
-import type { Answer, Diagnostic, KnownProject, Picture, Playtests, Problems, Project, ProjectChanged, Studio, World } from "./types";
+import type {
+  Answer,
+  Diagnostic,
+  EnginePage,
+  KnownProject,
+  MoveOutcome,
+  Picture,
+  Playtests,
+  Problems,
+  Project,
+  ProjectChanged,
+  ReportDraft,
+  Studio,
+  World,
+} from "./types";
 
 function value<T>(answer: Answer<T>): T {
   if (answer.status !== "ok") throw new Error(`expected an answer, got ${answer.status}`);
@@ -27,9 +41,12 @@ describe("the recorded answers", () => {
       [
         "answer.failed",
         "answer.unanswered",
+        "engine",
         "explain.E0201",
         "file.scenes-valley",
         "known-projects",
+        "move.failed",
+        "move.ok",
         "picture.hamlet",
         "playtests.fail",
         "playtests.mistake",
@@ -38,6 +55,8 @@ describe("the recorded answers", () => {
         "problems.mistake",
         "project-changed.mistake",
         "project",
+        "report-draft",
+        "report-sent",
         "studio",
         "world.hamlet",
       ].sort(),
@@ -51,9 +70,22 @@ describe("the recorded answers", () => {
     expect(recorded<KnownProject[]>("known-projects").some((project) => !project.present)).toBe(true);
   });
 
-  it("open a project that can fill four areas", () => {
+  it("open a project that can fill five areas", () => {
     const project = value(recorded<Answer<Project>>("project"));
-    expect(project.areas).toEqual(["live", "problems", "playtests", "world"]);
+    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "engine"]);
+  });
+
+  it("hold an engine page, a report waiting and the two ends of a move", () => {
+    const page = value(recorded<Answer<EnginePage>>("engine"));
+    expect(page.newer?.fixes_here).toEqual(["w-0001"]);
+    expect(page.workarounds[0]?.places[0]).toMatchObject({ file: "scenes/rules.toml", begin: 5, end: 8 });
+    expect(page.in_studio.map((workaround) => workaround.id)).toEqual(["s-0001"]);
+    const draft = value(recorded<Answer<ReportDraft>>("report-draft"));
+    expect(page.waiting).toEqual([draft]);
+    expect(draft).toMatchObject({ codes: ["E0103"], leaks: [], stops: [], signed: false });
+    expect(draft.characters).toBe([...draft.body].length);
+    expect(value(recorded<Answer<MoveOutcome>>("move.ok"))).toMatchObject({ ok: true, removed: ["w-0001"] });
+    expect(value(recorded<Answer<MoveOutcome>>("move.failed"))).toMatchObject({ ok: false, failed_at: 4, restored: true });
   });
 
   it("hold a clean project and one with a mistake", () => {

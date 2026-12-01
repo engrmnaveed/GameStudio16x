@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 
 import { Button, count, Icon, Mono, State } from "../parts";
+import { EngineScreen } from "../screens/engine/EngineScreen";
 import { LiveScreen } from "../screens/live/LiveScreen";
 import { NotYet } from "../screens/NotYet";
 import { PlaytestsScreen } from "../screens/playtests/PlaytestsScreen";
@@ -27,6 +28,7 @@ const SCREENS: Partial<Record<AreaId, () => ReactNode>> = {
   problems: () => <ProblemsScreen />,
   playtests: () => <PlaytestsScreen />,
   world: () => <WorldScreen />,
+  engine: () => <EngineScreen />,
 };
 
 /** What the rail says beside an area: the state of what is in it, in a word. */
