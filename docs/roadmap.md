@@ -92,12 +92,9 @@ packages need is under [Decided by the architect for 0.2](#decided-by-the-archit
       205.6 MiB with River Town open (median of 3, limit 240), Live view about 60 frames a second, and a
       click and a key reach the game in the frame once the window is in front. Method in
       [0003](decisions/0003-the-shell-is-tauri.md). Nothing checks these two limits yet.
-- [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
-- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing. The
-      release checklist runs `cargo xtask accept --numbers` on the release machine with the screen
-      unlocked; no release is cut over the first window's or memory's limit (they are not checked in CI).
-      On 2026-12-01 the owner decided to release unsigned for now, the first as `v0.2.0-beta.1`; the
-      release workflow and its checklist are in [releasing.md](releasing.md). The version is not bumped yet.
+- [~] D3 An audit of 0.1 against its acceptance test by a session that built none of it. Done by the lead
+      for 0.1 and 0.2 together, on the owner's word: [docs/audits/0.2.md](audits/0.2.md) (pull request 5).
+- D4 became phase G: 0.1 and 0.2 are released together as 0.2.0.
 
 ### Phase E. Guides, pictures, clips, README
 
@@ -161,6 +158,41 @@ Each package is one session on a branch of its own. Each writes the decision rec
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
+
+### Phase G. The first release: 0.2.0, a pre-release first
+
+The first public release holds 0.1 and 0.2. It is offered as a pre-release for the owner to test, unsigned
+and saying so. Nothing is tagged until the architect says so.
+
+- [ ] G1 The audit ([docs/audits/0.2.md](audits/0.2.md)) merged; B1 (an agent started from a Finder-opened
+      app gets the person's `PATH`, agents session) and B2 (licences: a dependency policy in CI and a file
+      of third-party notices in the bundle, guide session) fixed and merged. R1 and R2 (reports session),
+      R5 (agents session) as they land.
+- [ ] G2 The UI and UX work merged: the `ux` session's stages, each a branch the integrator merges before
+      the next starts, without changing what the studio does. The findings, the principles and the
+      proposals that need the core are in [the review](design/ux-review.md) (P1 to P5, for the architect).
+      - [~] Stage 0, the review and the tokens it needs (pull request 7).
+      - [ ] Stage 1, the shell, the shared parts, Home and the first run.
+      - [ ] Stage 2, the links of the loop, and the primary and dangerous actions.
+      - [ ] Stage 3, each screen in turn: hierarchy, density, waiting and empty states, words, keys.
+- [~] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
+      pre-release, unsigned, with checksums, an `install.sh` for macOS, and the engine's archive per system.
+      Built, with its checklist in [releasing.md](releasing.md); not yet run on GitHub.
+- [ ] G4 The release's own pull request: the workspace version (0.2.0, as `0.2.0-beta.1` if the bundlers
+      take it), the changelog's section, the guide's and README's status lines, and the notes' fixed part:
+      unsigned and how to open it; the engine and where it is; what is not proven (the two real agents;
+      the acceptance run only on macOS; memory at rest, 206 MiB with a project open). With it, from the
+      audit: R3 (the number in the notes), R4 (the acceptance run by hand on a Windows runner if the
+      workflow makes that cheap), S1 (the environment switches listed in `SECURITY.md`), S2 (the commit
+      beside the version).
+- [ ] G5 The release checklist on this machine: the gate, both parts of the acceptance run, and
+      `cargo xtask accept --numbers` with the screen unlocked (asked of the owner under
+      [Waiting for the owner](#waiting-for-the-owner)); no release over the first window's or memory's limit.
+- [ ] G6 The integrator tells the architect G1 to G5 are done; the architect says tag; the tag
+      `v0.2.0-beta.1` makes the draft; the architect reads it and publishes it as a pre-release; the owner
+      tests it.
+- [ ] G7 The owner's feedback; the vision and the roadmap re-aligned with the owner; the stable 0.2.0
+      follows B3 (the two real agents) and, for macOS, the owner's signing certificate when it exists.
 
 ## What phase A found
 
@@ -334,6 +366,16 @@ On 2026-12-01, later the same day:
 | Guides as Markdown, HTML and PDF, short clips of the studio in use, a better README, each kept current by a pipeline. | Phase E. |
 | The architect decides; the building and the merging run on the other models. | The table under "Who builds what". |
 
+On 2026-12-01, at night:
+
+| direction | what it changes |
+|---|---|
+| Release unsigned, with its limits said plainly, as DiskUse16x is; a Mac certificate later, Windows unsigned. | Phase G: 0.2.0 first as a pre-release. Signing waits for the certificate. |
+| Improve the UI and UX now. | The `ux` session; G2. |
+| Merges reach `main` by pull request on `macos`, `windows`, `linux` green, with no required review and no bypass. | The working agreement; CONTRIBUTING. |
+| The lead does the audit of 0.1 and 0.2. | `docs/audits/0.2.md`; G1. |
+| The owner tests the pre-release, then re-aligns the vision and the roadmap. | G6, G7. |
+
 ## Waiting for the owner
 
 | question | recommendation | needed for |
@@ -341,7 +383,8 @@ On 2026-12-01, later the same day:
 | `claude` and `codex` installed and signed in on the build machine. | Install both. | F2's proof with the real agents |
 | File the three report drafts in [`docs/reports/`](reports/README.md) on the engine's repository (the web player tells a page nothing; a playtest that cannot load has no name; Windows paths in JSON)? Each has its smallest project and its exact text; nothing was filed. | Yes, by hand, after the architect reads them: they are the first test of the report's form on the engine's side. | the engine's fixes for 0.2's workarounds |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
-| Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
+| Signing and notarising a release download. | Decided on 2026-12-01 at night: unsigned for now, said plainly; a Mac certificate later; Windows unsigned. | G7, for the stable release on macOS |
+| The screen unlocked for about ten minutes on the build machine, for the release checklist's `cargo xtask accept --numbers` (a locked screen slows the web view about threefold). | Say when; the integrator runs it then. | G5 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
 | Publish the user guide's HTML as a site (GitHub Pages)? Today `guide.yml` builds the HTML and PDF on each push to `main` and keeps them with the run; nothing is published. To switch it on: Pages' source "GitHub Actions" and the repository variable `GUIDE_PAGES=true`. | The architect's to recommend; the guide says only what the built app does, and its status lines name what has not passed yet. | E, nothing in the code |
 
@@ -353,6 +396,14 @@ On 2026-12-01, later the same day:
 - Commits carry the repository's configured identity only, with no co-author or "generated with" lines.
 - Do not build a screen that no accepted release needs. A place in the layout is not a screen.
 - Run the gate before every commit: `cargo xtask ci`.
+- `main` is protected (the owner's rulesets of 2026-12-01): it is never deleted, force-pushed, amended or
+  rebased; a mistake on it is fixed forward. A change reaches it only by a pull request with `macos`,
+  `windows`, `linux` green; no review is required and nobody bypasses the rule, the owner included. The
+  integrator opens one pull request per reviewed branch (or one for a batch that belongs together) after
+  the gate with and without the engine and the acceptance run on its machine, says in it what it
+  checked, and merges it with `gh pr merge --merge` when the three are green (the owner's word of
+  2026-12-01, night). Pull requests are kept small; when two touch the same files, one is merged and
+  `main` is brought into the other before it runs again.
 - A session's own ground is its own to change. The CI session's is tests, CI files and `xtask`; it may
   also fix alone a product fault that shows only on Windows or Linux when the change stays inside one
   crate, changes no type in `model.rs` and no behaviour on macOS, and is about 30 lines. Anything larger,

@@ -39,7 +39,8 @@
     "copyright": "GameStudio16x contributors. Apache-2.0.",
     "licenseFile": "../../LICENSE",
     "resources": {
-      "../../LICENSE": "LICENSE"
+      "../../LICENSE": "LICENSE",
+      "resources/THIRD-PARTY-NOTICES.txt": "resources/THIRD-PARTY-NOTICES.txt"
     },
     "icon": [
       "icons/32x32.png",
