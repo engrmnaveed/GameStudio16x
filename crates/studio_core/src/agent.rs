@@ -85,6 +85,8 @@ type Listener<T> = Arc<dyn Fn(T) + Send + Sync>;
 /// Each agent and where it stands, asked of its own command. For Home and for a project with no
 /// conversation yet.
 pub fn describe(adapters: &[Arc<dyn Adapter>]) -> Vec<AgentInfo> {
+    // The person's PATH first: agents are looked for on it (`login_path`).
+    crate::login_path::wait();
     adapters.iter().map(|adapter| info(adapter.as_ref())).collect()
 }
 
@@ -440,6 +442,7 @@ impl Drop for AgentDesk {
 
 /// The agent installed in a version the studio knows and signed in, or the answer that says why not.
 fn ready(adapter: &dyn Adapter) -> Result<agents::Installed, Failure> {
+    crate::login_path::wait();
     let name = adapter.name();
     match adapter.find() {
         Found::NotInstalled => Err(failure_of(

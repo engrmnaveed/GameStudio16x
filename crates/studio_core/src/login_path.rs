@@ -122,13 +122,28 @@ pub fn shell() -> PathBuf {
 /// Ask `shell`, started as a login and interactive shell as a terminal starts it, for its `PATH`,
 /// between marks, within `limit`. Its input is closed and its errors are not read.
 pub fn ask_shell(shell: &std::path::Path, limit: Duration) -> Result<OsString, String> {
+    ask_shell_in(shell, limit, None)
+}
+
+/// The same, with only `environment` given to the shell when it is given (as an app opened from the
+/// Finder has it). A login shell's `PATH` is built on the one it is given, so this is how a run checks
+/// what the app was told.
+pub fn ask_shell_in(
+    shell: &std::path::Path,
+    limit: Duration,
+    environment: Option<&[(String, OsString)]>,
+) -> Result<OsString, String> {
     let fish = shell.file_name().is_some_and(|name| name == OsStr::new("fish"));
     let script = if fish {
         format!("printf '%s%s%s' {BEGIN} (string join : $PATH) {END}")
     } else {
         format!("printf '%s%s%s' {BEGIN} \"$PATH\" {END}")
     };
-    let mut child = Command::new(shell)
+    let mut command = Command::new(shell);
+    if let Some(environment) = environment {
+        command.env_clear().envs(environment.iter().map(|(name, value)| (name, value)));
+    }
+    let mut child = command
         .args(["-l", "-i", "-c", &script])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
