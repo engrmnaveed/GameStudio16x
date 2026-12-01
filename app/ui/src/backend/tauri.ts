@@ -90,6 +90,7 @@ export function tauriBackend(): Backend {
         }),
       ),
     agents: () => invoke<AgentInfo[]>("agents").catch(() => []),
+    chooseAgent: (agentId) => invoke<AgentInfo[] | null>("choose_agent", { agent: agentId }).catch(() => null),
     conversation: () => invoke<Conversation | null>("conversation").catch(() => null),
     onConversation: (listener) => listenTo<Conversation>("conversation-changed", listener),
     startAgent: (agentId) => ask("start_agent", { agent: agentId }),

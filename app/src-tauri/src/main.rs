@@ -94,6 +94,9 @@ fn main() {
     if let Some(code) = bridge::pass_through() {
         std::process::exit(code);
     }
+    // The person's PATH, from their login shell, once and in the background: an app opened from the
+    // Finder or a launcher does not get it, and the agents and the engine are looked for on it.
+    studio_core::login_path::start();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -107,7 +110,7 @@ fn main() {
             engine::watch(shell.ways.clone(), shell.newer.clone());
             app.manage(shell);
             app.manage(acceptance);
-            app.manage(agent::Agents::new());
+            app.manage(agent::Agents::new(&studio_core::files::StudioFiles::new(&config)));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -145,6 +148,7 @@ fn main() {
             commands::accept,
             commands::reject,
             agent::agents,
+            agent::choose_agent,
             agent::conversation,
             agent::start_agent,
             agent::send_request,

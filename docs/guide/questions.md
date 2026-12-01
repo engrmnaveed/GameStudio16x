@@ -2,7 +2,9 @@
 
 ## Is there a download?
 
-No. Version 0.1 is not released. You [build the app from source](quick-start.md).
+Yes, a pre-release: 0.2.0-beta.1, on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases),
+for macOS, Windows and Linux, with the engine beside it. Its downloads are not signed, and it says how to open
+them. You can also [build the app from source](quick-start.md).
 
 ## Which systems does it run on?
 

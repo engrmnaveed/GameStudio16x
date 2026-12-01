@@ -5,13 +5,13 @@ builds take longer.
 
 ## From a release
 
-Releases, when there are any, are on the
-[Releases page](https://github.com/engrmnaveed/GameStudio16x/releases). Their downloads are not signed yet,
+Releases are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases); the first,
+0.2.0-beta.1, is a pre-release. Their downloads are not signed yet,
 so your system warns you the first time; each release says how to open them on macOS, Windows and Linux,
 and where to get its engine. Install the studio and unpack the engine as it says, then go on at
 step 4, **Give it the engine**.
 
-While there is no release, or to work on the studio, build both from source with steps 1 to 3.
+To work on the studio, or on a system a release does not cover, build both from source with steps 1 to 3.
 
 ## 1. What you need
 

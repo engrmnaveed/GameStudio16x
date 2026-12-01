@@ -12,10 +12,10 @@
   "sources": {
     "app/ui/index.html": "1e139fe5f8d45a76",
     "app/ui/src/App.tsx": "2ea415e1b1785d48",
-    "app/ui/src/backend/backend.ts": "5843c403e31dd17f",
+    "app/ui/src/backend/backend.ts": "64900468ae1f0148",
     "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
     "app/ui/src/backend/fixture.ts": "8a1de67cac814f65",
-    "app/ui/src/backend/fixtureAgent.ts": "a4b12ec731dd5eef",
+    "app/ui/src/backend/fixtureAgent.ts": "50dad81a6dffbb32",
     "app/ui/src/backend/index.ts": "2a01dccf9a629d31",
     "app/ui/src/backend/types.ts": "72e0b193568872f7",
     "app/ui/src/main.tsx": "0e0fca14ea390d06",
@@ -26,9 +26,9 @@
     "app/ui/src/screens/NotYet.tsx": "bca8d8f65cae93c4",
     "app/ui/src/screens/about/About.tsx": "3e2fa7267f53c4bf",
     "app/ui/src/screens/about/about.module.css": "033842c8ca4ecdbe",
-    "app/ui/src/screens/agent/AgentScreen.tsx": "ce1baccb628b2b31",
+    "app/ui/src/screens/agent/AgentScreen.tsx": "06b0bd7cbe5d8703",
     "app/ui/src/screens/agent/BridgeActivity.tsx": "667f129701261140",
-    "app/ui/src/screens/agent/Chooser.tsx": "13d0538034f486ec",
+    "app/ui/src/screens/agent/Chooser.tsx": "8cfd5a31d33623c6",
     "app/ui/src/screens/agent/RequestBox.tsx": "4857eb2808b3bbfa",
     "app/ui/src/screens/agent/RequestView.tsx": "2e119334592a6b8a",
     "app/ui/src/screens/agent/agent.module.css": "9cbfe2a0c64b5009",
@@ -95,7 +95,7 @@
     "fixtures/ipc/changes.review.json": "227f933b4f1724ef",
     "fixtures/ipc/conversation.failed.json": "ee130c30ee61e54c",
     "fixtures/ipc/conversation.waiting.json": "6e8104e9381910ee",
-    "fixtures/ipc/engine.json": "398b6e22e6db2573",
+    "fixtures/ipc/engine.json": "c242626d2211e058",
     "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
     "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
     "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
@@ -131,14 +131,14 @@
     "fixtures/ipc/problems.mistake.json": "8b92ada9a470b164",
     "fixtures/ipc/project-changed.mistake.json": "88aa2ff673a8ca69",
     "fixtures/ipc/project.json": "7cc20eb0ed34ac71",
-    "fixtures/ipc/report-draft.json": "49c1524f23ac0129",
+    "fixtures/ipc/report-draft.json": "d2d997a27225ab60",
     "fixtures/ipc/report-sent.json": "375440550bfadd04",
     "fixtures/ipc/sides.notes.json": "f995ca3724370c7f",
     "fixtures/ipc/sides.prefabs-house.json": "670995738a3fa0b5",
     "fixtures/ipc/sides.scenes-valley.json": "8f6e55622513d0ad",
     "fixtures/ipc/sides.tests-catalog.json": "a423ab89c7a94800",
     "fixtures/ipc/sides.tests-refs-hamlet.json": "914ac50b13a5527b",
-    "fixtures/ipc/studio.json": "e21eca83b7f705c0",
+    "fixtures/ipc/studio.json": "47b73d2275b6c05a",
     "fixtures/ipc/world.hamlet.json": "c8a976534afe09eb",
     "fixtures/projects/river_town/prefabs/bridge.toml": "dd0f945336e78c36",
     "fixtures/projects/river_town/prefabs/farm.toml": "ef0afb0f5d10f83f",
@@ -170,25 +170,25 @@
   },
   "items": {
     "home": {
-      "inputs": "b56d3f817dd98a0e3d4a4c320dc046c9",
+      "inputs": "9fd77b4ded029fa4be61cf1eb9fec41b",
       "files": {
         "docs/guide/images/home.png": {
-          "sha256": "c9860ce8549189fb",
-          "frames": "9683423aa57c8bf3"
+          "sha256": "ae12567681c0c503",
+          "frames": "d902b513fc8ddd65"
         }
       }
     },
     "home-light": {
-      "inputs": "b56d3f817dd98a0e3d4a4c320dc046c9",
+      "inputs": "9fd77b4ded029fa4be61cf1eb9fec41b",
       "files": {
         "docs/guide/images/home-light.png": {
-          "sha256": "97a7c955eaa6eb3c",
-          "frames": "1ef2f44a7ca29f30"
+          "sha256": "c4884bb0da6dde02",
+          "frames": "dbe5b9f96e93343e"
         }
       }
     },
     "live": {
-      "inputs": "79b0229744a57ee469cd8786fde26509",
+      "inputs": "8abd9466fcfee2a2db82920fe25f6700",
       "files": {
         "docs/guide/images/live.png": {
           "sha256": "69b15036ff004104",
@@ -197,7 +197,7 @@
       }
     },
     "problems-clean": {
-      "inputs": "0bbdb57e4d88ae7434c8293bd2d2f0cb",
+      "inputs": "b27e95732cbd976727c52ed8daaf3675",
       "files": {
         "docs/guide/images/problems-clean.png": {
           "sha256": "1681f05739adc29d",
@@ -206,7 +206,7 @@
       }
     },
     "problems": {
-      "inputs": "0bbdb57e4d88ae7434c8293bd2d2f0cb",
+      "inputs": "b27e95732cbd976727c52ed8daaf3675",
       "files": {
         "docs/guide/images/problems.png": {
           "sha256": "5eff731094d17360",
@@ -215,7 +215,7 @@
       }
     },
     "problems-light": {
-      "inputs": "0bbdb57e4d88ae7434c8293bd2d2f0cb",
+      "inputs": "b27e95732cbd976727c52ed8daaf3675",
       "files": {
         "docs/guide/images/problems-light.png": {
           "sha256": "145048302c13dd7f",
@@ -224,7 +224,7 @@
       }
     },
     "playtests": {
-      "inputs": "ad0258e1d3d528262acc059947ed4ff0",
+      "inputs": "6c722d80952f876368ec1300c6681ab3",
       "files": {
         "docs/guide/images/playtests.png": {
           "sha256": "9e7b002fd3c37854",
@@ -233,7 +233,7 @@
       }
     },
     "playtests-failed": {
-      "inputs": "ad0258e1d3d528262acc059947ed4ff0",
+      "inputs": "6c722d80952f876368ec1300c6681ab3",
       "files": {
         "docs/guide/images/playtests-failed.png": {
           "sha256": "4a195812a6c04f69",
@@ -242,7 +242,7 @@
       }
     },
     "playtests-compare": {
-      "inputs": "ad0258e1d3d528262acc059947ed4ff0",
+      "inputs": "6c722d80952f876368ec1300c6681ab3",
       "files": {
         "docs/guide/images/playtests-compare.png": {
           "sha256": "cecf2602f15e273b",
@@ -251,7 +251,7 @@
       }
     },
     "world": {
-      "inputs": "e8ae3fbe59477a54c3a662975fa61a43",
+      "inputs": "8b8a90caaa7769b4e451953e5e0492b4",
       "files": {
         "docs/guide/images/world.png": {
           "sha256": "77ff3993ff8b5b1d",
@@ -260,7 +260,7 @@
       }
     },
     "world-events": {
-      "inputs": "e8ae3fbe59477a54c3a662975fa61a43",
+      "inputs": "8b8a90caaa7769b4e451953e5e0492b4",
       "files": {
         "docs/guide/images/world-events.png": {
           "sha256": "adfbd7a307ed23a9",
@@ -269,7 +269,7 @@
       }
     },
     "changes": {
-      "inputs": "8a74c7c684be79e687e8a026e3a9f79b",
+      "inputs": "e200a62ae591c395bdbaf5720c4a65e8",
       "files": {
         "docs/guide/images/changes.png": {
           "sha256": "9bb0dedfb23f40ff",
@@ -278,7 +278,7 @@
       }
     },
     "changes-file": {
-      "inputs": "8a74c7c684be79e687e8a026e3a9f79b",
+      "inputs": "e200a62ae591c395bdbaf5720c4a65e8",
       "files": {
         "docs/guide/images/changes-file.png": {
           "sha256": "c56c792ff1477f99",
@@ -287,7 +287,7 @@
       }
     },
     "agent-choose": {
-      "inputs": "d3d1644e06f45d488445d3100493a8c3",
+      "inputs": "40ffdf936e319df092d6b83e54356be4",
       "files": {
         "docs/guide/images/agent-choose.png": {
           "sha256": "4489478a654a6ca5",
@@ -296,34 +296,34 @@
       }
     },
     "agent": {
-      "inputs": "d3d1644e06f45d488445d3100493a8c3",
+      "inputs": "40ffdf936e319df092d6b83e54356be4",
       "files": {
         "docs/guide/images/agent.png": {
-          "sha256": "b1ea37ffda60bfe8",
-          "frames": "cbf2e0d16cb0d7c9"
+          "sha256": "0746e204bf845a2c",
+          "frames": "35f82e04441e91ce"
         }
       }
     },
     "engine": {
-      "inputs": "0b6e88d7e1444b2b189ae4756337e721",
+      "inputs": "277ef6202c2b5844d6e2febf966a4cb1",
       "files": {
         "docs/guide/images/engine.png": {
-          "sha256": "2f89cca6f25a4155",
-          "frames": "348a959fdc9e3ece"
+          "sha256": "90cbc378135467e1",
+          "frames": "c26b3880a42f9c48"
         }
       }
     },
     "engine-workarounds": {
-      "inputs": "0b6e88d7e1444b2b189ae4756337e721",
+      "inputs": "277ef6202c2b5844d6e2febf966a4cb1",
       "files": {
         "docs/guide/images/engine-workarounds.png": {
-          "sha256": "878651b1eb443a3b",
-          "frames": "de98c3531e2adb56"
+          "sha256": "2a9e7ca8e21f4cd8",
+          "frames": "42819b1c9d85867e"
         }
       }
     },
     "engine-request": {
-      "inputs": "0b6e88d7e1444b2b189ae4756337e721",
+      "inputs": "277ef6202c2b5844d6e2febf966a4cb1",
       "files": {
         "docs/guide/images/engine-request.png": {
           "sha256": "2894e9e0d1d0fbb8",
@@ -332,16 +332,16 @@
       }
     },
     "engine-report": {
-      "inputs": "0b6e88d7e1444b2b189ae4756337e721",
+      "inputs": "277ef6202c2b5844d6e2febf966a4cb1",
       "files": {
         "docs/guide/images/engine-report.png": {
-          "sha256": "c410f2265b0f1ab1",
-          "frames": "555017e2880078f4"
+          "sha256": "74818688498faa7a",
+          "frames": "29a6a23fb47f1ba7"
         }
       }
     },
     "mistake-in-problems": {
-      "inputs": "0bbdb57e4d88ae7434c8293bd2d2f0cb",
+      "inputs": "b27e95732cbd976727c52ed8daaf3675",
       "files": {
         "docs/guide/clips/mistake-in-problems.gif": {
           "sha256": "6662bd1659152625",
@@ -358,7 +358,7 @@
       }
     },
     "playtest-fails": {
-      "inputs": "ad0258e1d3d528262acc059947ed4ff0",
+      "inputs": "6c722d80952f876368ec1300c6681ab3",
       "files": {
         "docs/guide/clips/playtest-fails.gif": {
           "sha256": "71533d5abf3617e1",
@@ -375,7 +375,7 @@
       }
     },
     "pick-in-world": {
-      "inputs": "e8ae3fbe59477a54c3a662975fa61a43",
+      "inputs": "8b8a90caaa7769b4e451953e5e0492b4",
       "files": {
         "docs/guide/clips/pick-in-world.gif": {
           "sha256": "c82351263ba22fe2",
@@ -392,7 +392,7 @@
       }
     },
     "play-in-live-view": {
-      "inputs": "8d573619c7bb888291dfa2616f8a3a1c",
+      "inputs": "e0826fc0576816ca6c525504d85fe8f5",
       "files": {
         "docs/guide/clips/play-in-live-view.gif": {
           "sha256": "5ceaab590b4cc9f3",

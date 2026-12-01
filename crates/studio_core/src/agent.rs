@@ -85,6 +85,8 @@ type Listener<T> = Arc<dyn Fn(T) + Send + Sync>;
 /// Each agent and where it stands, asked of its own command. For Home and for a project with no
 /// conversation yet.
 pub fn describe(adapters: &[Arc<dyn Adapter>]) -> Vec<AgentInfo> {
+    // The person's PATH first: agents are looked for on it (`login_path`).
+    crate::login_path::wait();
     adapters.iter().map(|adapter| info(adapter.as_ref())).collect()
 }
 
@@ -440,6 +442,7 @@ impl Drop for AgentDesk {
 
 /// The agent installed in a version the studio knows and signed in, or the answer that says why not.
 fn ready(adapter: &dyn Adapter) -> Result<agents::Installed, Failure> {
+    crate::login_path::wait();
     let name = adapter.name();
     match adapter.find() {
         Found::NotInstalled => Err(failure_of(
@@ -1231,6 +1234,46 @@ mod tests {
         let request = group.request.as_ref().expect("the request it belongs to");
         assert_eq!((request.id.as_str(), request.words.as_str()), (id.as_str(), "Make the river wider"));
         assert!(group.files.iter().any(|file| file.path == "scenes/main.toml"), "{:?}", group.files);
+    }
+
+    /// R5 of the audit of 0.2: the conversation is kept in memory only. Closed and opened again, the
+    /// project has no conversation; the request's words and what changed during it stay, with the
+    /// snapshots (the Agent screen says so).
+    #[test]
+    fn a_closed_project_keeps_the_requests_words_and_not_the_conversation() {
+        let games = tempfile::tempdir().unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let root = games.path().join("tiny");
+        std::fs::create_dir_all(root.join("scenes")).unwrap();
+        std::fs::create_dir_all(root.join(".gamestudio16x")).unwrap();
+        std::fs::write(root.join("game.txt"), "Tiny").unwrap();
+        std::fs::write(root.join("scenes/main.toml"), "[scene]\n").unwrap();
+        std::fs::write(
+            root.join(".gamestudio16x/bridge.json"),
+            r#"{"format":1,"url":"http://127.0.0.1:9/mcp","token":"t"}"#,
+        )
+        .unwrap();
+        let ways: Vec<Arc<dyn crate::way::Way>> = vec![Arc::new(crate::testing::Plain::default())];
+        let project = Arc::new(OpenProject::open(&root, &ways, cache.path()).unwrap());
+        value(project.ensure_accepted());
+        let fake = Arc::new(Fake::ready());
+        value(project.agent().start(fake.clone(), Arc::new(Snapshots(Arc::downgrade(&project)))));
+        value(project.agent().send("Make the river wider", None));
+        fake.say(Event::Said { text: "Done.".into() });
+        std::fs::write(project.root().join("scenes/main.toml"), "[scene]\nwide = true\n").unwrap();
+        fake.say(Event::TurnEnded { ok: true, reason: None });
+        assert!(project.agent().conversation().is_some());
+        drop(project);
+
+        let again = OpenProject::open(&root, &ways, cache.path()).unwrap();
+        assert_eq!(again.agent().conversation(), None, "what was asked and said is gone");
+        let changes = value(again.changes());
+        let words: Vec<&str> = changes
+            .groups
+            .iter()
+            .filter_map(|group| group.request.as_ref().map(|request| request.words.as_str()))
+            .collect();
+        assert_eq!(words, ["Make the river wider"], "the request's words stay with the snapshots");
     }
 
     #[test]

@@ -4,10 +4,10 @@ GameStudio16x is a desktop app where you see your game run and check that it sti
 coding agent that builds the game. The studio shows you what the game does after each change, so you do
 not have to read the game's files or a terminal to follow the work.
 
-> **Status: early.** Version 0.1, "see and run", is being accepted. The [quick start](quick-start.md) says how
-> to install a release, when there is one, or build the app from source. It passes its acceptance test on
-> macOS; Windows and Linux have not run it yet. The
-> Agent area can start Claude Code or Codex, and has not yet been run with either installed.
+> **Status: pre-release.** Version 0.2.0-beta.1 is the first release to try. The [quick start](quick-start.md)
+> says how to install it, or build the app from source. It passes its acceptance run on macOS; Windows and
+> Linux have not run it yet. The Agent area can start Claude Code or Codex, and has not yet been run with
+> either installed.
 > [What comes next](how-it-works.md#what-comes-next) says what is planned.
 
 ## Start here

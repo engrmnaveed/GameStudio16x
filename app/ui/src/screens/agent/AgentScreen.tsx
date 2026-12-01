@@ -176,7 +176,16 @@ export function AgentScreen() {
           <div className={styles.main}>
             {showChooser ? (
               <>
-                <Chooser agents={agents} onStart={start} onCheck={check} />
+                <Chooser
+                agents={agents}
+                onStart={start}
+                onCheck={check}
+                onChoose={(agentId) =>
+                  void backend.chooseAgent(agentId).then((chosen) => {
+                    if (chosen) setAgents(chosen);
+                  })
+                }
+              />
                 {choosing && (
                   <Button quiet onClick={() => setChoosing(false)}>
                     Back to the conversation
@@ -198,6 +207,10 @@ export function AgentScreen() {
                         {note}
                       </p>
                     ))}
+                    <p className={styles.quiet}>
+                      The studio keeps this conversation while the project is open. When you close the project it is
+                      gone from here; your requests' words and what the agent changed stay in Changes.
+                    </p>
                     {conversation.requests.length === 0 && (
                       <p className={styles.quiet}>
                         {conversation.agent_name} is started in this project. Write your first request below.

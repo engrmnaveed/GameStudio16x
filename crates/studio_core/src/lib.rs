@@ -26,6 +26,7 @@ pub mod channel;
 pub mod diff;
 pub mod engine_page;
 pub mod files;
+pub mod login_path;
 pub mod model;
 pub mod newer;
 pub mod paths;

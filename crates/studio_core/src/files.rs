@@ -1,8 +1,8 @@
 //! The studio's own files.
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
-//! engine's program per way to build, and whether the studio may ask for releases
-//! over the network) and `projects.toml` (the folders opened
+//! engine's program per way to build, an agent's program the person chose, and whether the studio
+//! may ask for releases over the network) and `projects.toml` (the folders opened
 //! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
 //! way it is built and the exact engine version it last ran on, written only
 //! when that changes. The snapshots beside it are `snapshots`'s; a reject there
@@ -33,6 +33,9 @@ pub struct Settings {
     /// The engine's program for each way to build, by the way's id.
     #[serde(default)]
     pub engines: BTreeMap<String, PathBuf>,
+    /// An agent's program the person chose, by the agent's id, for one the studio does not find.
+    #[serde(default)]
+    pub agents: BTreeMap<String, PathBuf>,
     /// Whether the studio may ask a source of the engines' releases that is not on this machine, at
     /// start and once an hour. Off until the person turns it on (record 0009).
     #[serde(default)]
@@ -40,6 +43,13 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// Give each agent the program these settings name for it, or none.
+    pub fn apply_agents(&self, adapters: &[Arc<dyn agents::Adapter>]) {
+        for adapter in adapters {
+            adapter.use_program(self.agents.get(adapter.id()).map(PathBuf::as_path));
+        }
+    }
+
     /// Give each way the program these settings name for it, or none.
     pub fn apply(&self, ways: &[Arc<dyn Way>]) {
         for way in ways {
