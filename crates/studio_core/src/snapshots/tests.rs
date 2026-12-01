@@ -544,7 +544,9 @@ fn a_link_that_leaves_the_project_is_never_followed_kept_or_written_through() {
     assert!(!kept.files.keys().any(|path| path.starts_with("up") || path == "scenes/secret.toml"));
     let changes = value(t.project.changes());
     assert!(changes.groups.is_empty());
-    let notes: Vec<_> = changes.not_kept.iter().map(|note| note.path.as_str()).collect();
+    // In the order the folder was read, which Linux does not sort.
+    let mut notes: Vec<_> = changes.not_kept.iter().map(|note| note.path.as_str()).collect();
+    notes.sort_unstable();
     assert_eq!(notes, ["scenes/secret.toml", "up"]);
 
     // The folder of an accepted file is replaced by a link out of the project: its files read as
