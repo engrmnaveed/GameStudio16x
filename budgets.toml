@@ -52,8 +52,9 @@ on = "2026-12-01"
 # program to the screens' first note, which they send once they have drawn. The median of 10 runs, with
 # the screen checked unlocked before and after each (a locked screen slows the web view about threefold).
 # macOS, 2026-12-01, on the code of a7483ff, M5 Pro, macOS 27.2.1: 305 to 454 ms, median 346.5, p90 362.
-# Nothing checks this limit yet: a time from this machine is no limit for CI's runners. Windows and Linux:
-# not set yet. Decision 0003 has the method.
+# Checked at a release, not in CI (a runner's times say nothing about a person's machine): the release
+# checklist runs `cargo xtask accept --numbers` on the release machine with the screen unlocked, and no
+# release is cut over this limit. Windows and Linux: not set yet. Decision 0003 has the method.
 [first_window.macos]
 limit = 400
 measured = 347
@@ -67,7 +68,8 @@ on = "2026-12-01"
 # process whose responsible process it is (the web view's helpers, and the engine it started), 10 s after
 # River Town is open, every area was visited and Problems is back in view. The median of 3 runs.
 # macOS, 2026-12-01, same build: 194.4 to 211.5 MiB, median 205.6, of which the engine 4.5. At Home with no
-# project: 97.3. Nothing checks this limit yet. Windows and Linux: not set yet. Decision 0003 has the method.
+# project: 97.3. Checked at a release, like the first window, not in CI. Windows and Linux: not set yet.
+# Decision 0003 has the method.
 [memory_at_rest.macos]
 limit = 240
 measured = 206

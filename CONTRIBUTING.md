@@ -80,6 +80,11 @@ limit may be set by the one who merges to the measured size plus 10 percent, up 
 that the architect decides. Linux is limited on the `.deb`. The AppImage, which carries the web view, is
 recorded and watched, not limited.
 
+The first window and memory at rest are not checked in CI: a runner's times say nothing about a person's
+machine. They are checked at a release. The release checklist runs `cargo xtask accept --numbers FILE` on
+the release machine with the screen unlocked, and a release is not cut over either limit. CI may print
+these numbers; it does not fail on them.
+
 ## The engine for development
 
 The studio's first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), a program
