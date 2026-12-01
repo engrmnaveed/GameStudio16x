@@ -114,6 +114,12 @@ fn run(
             Ok(Message::Change(Err(_))) => burst.whole_project(),
             Err(RecvTimeoutError::Timeout) => {}
         }
+        // Windows says nothing when the watched folder itself is renamed or deleted, so it is looked
+        // for. Without the folder the watcher is dropped, and armed again below when it is back.
+        if cfg!(windows) && watcher.is_some() && !root.is_dir() {
+            watcher = None;
+            burst.whole_project();
+        }
         if burst.due().is_some_and(|due| Instant::now() >= due) {
             let changed = burst.finish(&root, way.as_ref(), &mut known);
             if !root.is_dir() {
