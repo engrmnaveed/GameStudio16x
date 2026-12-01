@@ -616,7 +616,21 @@ impl Claude<'_> {
                     .trim_end_matches('/');
                 let template = self.settings.get("small_project").and_then(Value::as_str).map(PathBuf::from);
                 let target = cwd.join(folder);
-                let input = json!({"file_path": target.join("rwgpu.toml").to_string_lossy(), "content": "…"});
+                // The file it asks to write first: the small project's first file at its top, by name.
+                let first = template
+                    .as_ref()
+                    .and_then(|template| std::fs::read_dir(template).ok())
+                    .map(|entries| {
+                        let mut files: Vec<String> = entries
+                            .flatten()
+                            .filter(|entry| entry.path().is_file())
+                            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                            .collect();
+                        files.sort();
+                        files.into_iter().next().unwrap_or_default()
+                    })
+                    .unwrap_or_default();
+                let input = json!({"file_path": target.join(first).to_string_lossy(), "content": "…"});
                 self.tool_use("toolu-small", "Write", &input);
                 self.ask("perm-small", "Write", &input);
                 match self.wait("perm-small") {
