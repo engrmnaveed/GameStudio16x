@@ -9,6 +9,7 @@
 // The steps:
 //   window     the first render of the window
 //   opened     the project is open: every area visited, and what each showed
+//   watching   the Problems screen is in view and changes are written down from now on
 //   problems   the problems changed (the Problems screen is in view)
 //   playtests  a run of the playtests on the files as they are has ended
 
@@ -56,28 +57,37 @@ function picturesShown(): number {
   ).length;
 }
 
+// Every frame that has finished loading, and every address the page's policy refused, seen from
+// the start of the run. A frame can load before the walk comes to look for it, so its load is
+// listened for on the whole document, from the first moment, and not on the frame once found.
+const framesLoaded = new WeakSet<HTMLIFrameElement>();
+const refused: string[] = [];
+function listen() {
+  document.addEventListener(
+    "load",
+    (event) => {
+      if (event.target instanceof HTMLIFrameElement) framesLoaded.add(event.target);
+    },
+    true,
+  );
+  document.addEventListener("securitypolicyviolation", (event) => {
+    const on = event.target instanceof Element ? ` on <${event.target.tagName.toLowerCase()}>` : "";
+    refused.push(`${event.effectiveDirective} ${event.blockedURI}${on}`);
+  });
+}
+
 /** Wait for the game's frame in Live view to load, and say where it points. */
-async function liveShown(limit = 10000): Promise<{ address: string | null; loaded: boolean }> {
+async function liveShown(
+  limit = 10000,
+): Promise<{ address: string | null; loaded: boolean; refused: string[] }> {
   const start = Date.now();
+  let frame: HTMLIFrameElement | null = null;
   while (Date.now() - start < limit) {
-    const frame = document.querySelector<HTMLIFrameElement>("main iframe");
-    if (frame) {
-      const loaded = await new Promise<boolean>((resolve) => {
-        const timer = setTimeout(() => resolve(false), Math.max(0, limit - (Date.now() - start)));
-        frame.addEventListener(
-          "load",
-          () => {
-            clearTimeout(timer);
-            resolve(true);
-          },
-          { once: true },
-        );
-      });
-      return { address: frame.src, loaded };
-    }
+    frame = document.querySelector<HTMLIFrameElement>("main iframe");
+    if (frame && framesLoaded.has(frame)) break;
     await pause(60);
   }
-  return { address: null, loaded: false };
+  return { address: frame?.src ?? null, loaded: frame !== null && framesLoaded.has(frame), refused };
 }
 
 function summary(playtests: Playtests) {
@@ -97,6 +107,7 @@ export function Acceptance() {
       const found = await invoke<Run | null>("acceptance");
       if (!found) return;
       run.current = found;
+      listen();
       await note("window");
       stage.current = "opening";
       await latest.current.open(found.key);
@@ -136,10 +147,12 @@ export function Acceptance() {
         status,
         screens,
       });
-      // From here on the Problems screen is in view, so a change shows there.
+      // From here on the Problems screen is in view, so a change shows there. The run changes
+      // the project's files only after this note, so that no change lands before it is watched.
       latest.current.go("problems");
       await settled(1500);
       stage.current = "watching";
+      await note("watching");
     })();
   }, [project, problems, fresh, playtests]);
 
@@ -157,10 +170,15 @@ export function Acceptance() {
   }, [problems]);
 
   // A run of the playtests on the files as they are has ended: show the first failure, and its pictures.
+  // Looking at a failure takes seconds, and the next result can arrive meanwhile. So results are
+  // written down one at a time, in the order they arrived, each with the moment it arrived: a note
+  // about an earlier result never comes after a note about a later one, or is taken for it.
+  const queue = useRef<Promise<void>>(Promise.resolve());
   useEffect(() => {
     if (stage.current !== "watching" || !fresh || playtests?.status !== "ok") return;
     const result = playtests.value;
-    void (async () => {
+    const arrived = Date.now();
+    queue.current = queue.current.then(async () => {
       const failed = result.playtests.find((playtest) => !playtest.ok);
       let screen = "";
       let shown = 0;
@@ -189,6 +207,7 @@ export function Acceptance() {
         latest.current.go("problems");
       }
       await note("playtests", {
+        arrived_ms: arrived,
         passed: result.passed,
         failed: result.failed,
         playtests: summary(result),
@@ -197,7 +216,7 @@ export function Acceptance() {
         pictures_shown: shown,
         screen,
       });
-    })();
+    });
   }, [fresh, playtests]);
 
   return null;
