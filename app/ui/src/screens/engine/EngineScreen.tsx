@@ -140,7 +140,7 @@ function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void;
           or put back.
         </p>
         <div className={styles.buttons}>
-          <Button onClick={onMove} disabled={moving}>
+          <Button rank="primary" onClick={onMove} disabled={moving}>
             {moving ? "Moving…" : `Move this project to ${notes.version}…`}
           </Button>
         </div>

@@ -64,13 +64,6 @@ const BUDGETS: &[Budget] = &[
         "-setup.exe",
     ),
     download("download.linux_deb", "download, Linux .deb", "linux", "target/release/bundle/deb", ".deb"),
-    download(
-        "download.linux_appimage",
-        "download, Linux AppImage",
-        "linux",
-        "target/release/bundle/appimage",
-        ".AppImage",
-    ),
     run_time("first_window.macos", "first window, macOS", "ms"),
     run_time("first_window.windows", "first window, Windows", "ms"),
     run_time("first_window.linux", "first window, Linux", "ms"),
@@ -426,21 +419,20 @@ mod tests {
         );
         assert!(report.lines[2].contains("not built"), "{}", report.lines[2]);
         assert!(report.lines[3].contains("only Windows builds it"), "{}", report.lines[3]);
-        assert_eq!(report.lines[6], "first window, macOS: not set yet");
+        assert_eq!(report.lines[5], "first window, macOS: not set yet");
 
         let report = check(&tree.0, &entries, "macos", true).unwrap();
         assert_eq!(report.failures.len(), 2, "{:?}", report.failures);
         assert!(report.failures[1].starts_with("download.macos_dmg: not built"));
 
-        // Linux has two downloads, with no limit here: required all the same, and never over.
+        // Linux's download has no limit here: required all the same, and never over.
         let report = check(&tree.0, &entries, "linux", true).unwrap();
-        assert_eq!(report.failures.len(), 3, "{:?}", report.failures);
+        assert_eq!(report.failures.len(), 2, "{:?}", report.failures);
         tree.file("target/release/bundle/deb/studio.deb", 5000);
-        tree.file("target/release/bundle/appimage/studio.AppImage", 5000);
         let watched = "watched = true\nmeasured = 4_000\non = \"2026-12-01\"";
-        let kept = parse(&file_with(&[("download.linux_appimage", watched)])).unwrap();
+        let kept = parse(&file_with(&[("download.linux_deb", watched)])).unwrap();
         let linux = check(&tree.0, &kept, "linux", true).unwrap();
-        assert_eq!(linux.lines[5], "download, Linux AppImage: 5,000 bytes; watched, not limited");
+        assert_eq!(linux.lines[4], "download, Linux .deb: 5,000 bytes; watched, not limited");
         assert!(linux.failures.is_empty(), "{:?}", linux.failures);
         let report = check(&tree.0, &entries, "linux", true).unwrap();
         assert_eq!(report.failures.len(), 1, "{:?}", report.failures);

@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 
 import type { AgentAction, AgentRequest, LookingAt, PermissionAsk, Turn } from "../../backend";
 import { Button, Mono, State, Tree } from "../../parts";
+import { useStudio } from "../../state/studio";
 import styles from "./agent.module.css";
 import { areaLabel, pointedParts } from "./words";
 
@@ -108,7 +109,7 @@ function Permission({
       {waiting ? (
         <div className={styles.askButtons}>
           <State state="waiting">Waiting for you</State>
-          <Button onClick={() => onAnswer?.(true)} disabled={!onAnswer}>
+          <Button rank="primary" onClick={() => onAnswer?.(true)} disabled={!onAnswer}>
             Allow
           </Button>
           <Button onClick={() => onAnswer?.(false)} disabled={!onAnswer}>
@@ -158,7 +159,7 @@ function TurnView({
             {turn.files.map((file, index) => (
               <span key={file}>
                 {index > 0 && ", "}
-                <Mono>{file}</Mono>
+                <ChangedFile file={file} />
               </span>
             ))}
             .
@@ -180,6 +181,38 @@ function TurnView({
         </li>
       );
   }
+}
+
+/** A file the agent changed: one step to its change, while it waits for review. */
+function ChangedFile({ file }: { file: string }) {
+  const { changes, go, can } = useStudio();
+  const waiting =
+    can("changes") && changes?.status === "ok" && changes.value.groups.some((group) => group.files.some((one) => one.path === file));
+  if (!waiting) return <Mono>{file}</Mono>;
+  return (
+    <button
+      type="button"
+      className={styles.fileLink}
+      title={`See the change to ${file} in Changes`}
+      onClick={() => go("changes", { file })}
+    >
+      <Mono>{file}</Mono>
+    </button>
+  );
+}
+
+/** One step from a request to the changes made during it, while they wait for review. */
+function ItsChanges({ request }: { request: AgentRequest }) {
+  const { changes, go, can } = useStudio();
+  if (!can("changes") || changes?.status !== "ok") return null;
+  const group = changes.value.groups.find((candidate) => candidate.request?.id === request.id);
+  if (!group) return null;
+  const files = group.files.length;
+  return (
+    <Button onClick={() => go("changes", { request: request.id })}>
+      See its changes: {files} {files === 1 ? "file" : "files"}
+    </Button>
+  );
 }
 
 /** What the producer pointed at, in a line: "Playtests · playtest tests/village.toml". */
@@ -231,6 +264,7 @@ export function RequestView({
         </ol>
       )}
       <footer className={styles.outcome}>
+        <ItsChanges request={request} />
         {outcome === null ? (
           request.turns.length === 0 ? (
             <State state="passed">Sent to {agent}</State>
