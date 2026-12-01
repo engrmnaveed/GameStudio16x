@@ -537,6 +537,8 @@ export interface ReportDraft {
   /** False when the text is too long for the page's address and goes by the clipboard. */
   fits_in_address: boolean;
   signed: boolean;
+  /** Who wrote which part, when not only the producer. */
+  parts?: Part[];
   leaks: Leak[];
   /** Every rule that stops it now. Empty when it can be sent. */
   stops: string[];
@@ -582,6 +584,30 @@ export interface Workaround {
   need: string;
   /** What the engine cannot do. */
   limit: string;
+  /** Who recorded it, as it named itself: an agent through the bridge. Empty when not said. */
+  by?: string;
+}
+
+/** One part of a text and who wrote it. */
+export interface Part {
+  who: string;
+  what: string;
+}
+
+/** A request the studio prepared for the agent. The producer sends it or not; the studio never does alone. */
+export interface AgentOffer {
+  why: string;
+  /** The exact words the agent will be sent. */
+  words: string;
+  parts: Part[];
+}
+
+export interface SmallProject {
+  /** Relative to the project. */
+  folder: string;
+  made: boolean;
+  /** While it is not made: the request that asks the agent to make it. */
+  request: AgentOffer | null;
 }
 
 export interface WorkaroundPlace {
@@ -599,6 +625,12 @@ export interface WorkaroundRow {
   problem: string | null;
   report: ReportEntry | null;
   fixed_by: string | null;
+  /** For a limit with no report yet: its small project, and the request for it. */
+  small_project: SmallProject | null;
+  /** The report waiting for the producer that was written from it. */
+  draft: string | null;
+  /** Its lines are gone and it has a proof: the producer may close it. */
+  closable: boolean;
 }
 
 export interface NewerEngine {
@@ -619,6 +651,8 @@ export interface EnginePage {
   releases: ReleaseCheck;
   newer: NewerEngine | null;
   workarounds: WorkaroundRow[];
+  /** After a move that kept workarounds the release fixes: one request for the agent. */
+  replace_offer: AgentOffer | null;
   in_studio: Workaround[];
   waiting: ReportDraft[];
   reports: ReportEntry[];

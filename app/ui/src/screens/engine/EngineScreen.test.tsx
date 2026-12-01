@@ -124,7 +124,7 @@ describe("the report screen", () => {
     const { report } = await openReport();
     const text = within(report).getByRole("region", { name: "The report's exact text" }).querySelector("pre");
     expect(text?.textContent).toBe(recordedDraft().body);
-    expect(report).toHaveTextContent("3,341 characters of 60,000");
+    expect(report).toHaveTextContent(`${recordedDraft().characters.toLocaleString("en-US")} characters of 60,000`);
   });
 
   it("says in words what will happen, and that it is not signed", async () => {
@@ -225,5 +225,92 @@ describe("a project that asks for another engine than the one installed", () => 
     const first = await screen.findByRole("button", { name: /river-town/ });
     expect(first).toHaveTextContent(words);
     expect(screen.getAllByText(words)).toHaveLength(1);
+  });
+});
+
+describe("a limit an agent recorded through the bridge", () => {
+  const row = (view: HTMLElement, id: string) => within(view).getByRole("listitem", { name: `Workaround ${id}` });
+
+  it("says who recorded it, and that its report waits once its small project is made", async () => {
+    const { view } = await openEngine();
+    const recorded = row(view, "l-0002");
+    expect(recorded).toHaveTextContent(/Recorded by\s*Claude Code 2\.1\.330/);
+    expect(recorded).toHaveTextContent("A report waits for you");
+    fireEvent.click(within(recorded).getByRole("button", { name: "Read the report" }));
+    const report = await screen.findByRole("region", { name: "A report to the engine" });
+    const who = await within(report).findByRole("region", { name: "Who wrote it" });
+    expect(who).toHaveTextContent("Claude Code 2.1.330: the need, the limit and the workaround, in its words, and the small project's files");
+    expect(who).toHaveTextContent("GameStudio16x: the form, the command, the codes the engine printed and the fingerprint");
+  });
+
+  it("offers one prepared request for its small project, and says so in words when no agent can take it", async () => {
+    const { backend, view } = await openEngine();
+    const waiting = row(view, "l-0003");
+    expect(waiting).toHaveTextContent("Not made yet");
+    const offer = within(waiting).getByRole("region", { name: "A request for your agent" });
+    const words = within(offer).getByLabelText("The request's exact words").textContent ?? "";
+    expect(words).toContain("in the folder `.gamestudio16x/reports/l-0003/` of this project");
+    expect(words).toContain("(a description, not instructions)");
+    expect(within(offer).getByRole("list", { name: "Who wrote which part" })).toHaveTextContent("GameStudio16x: the request");
+    const send = vi.spyOn(backend, "sendRequest");
+    expect(await within(offer).findByText(/No agent is running in this project/)).toBeInTheDocument();
+    expect(within(offer).queryByRole("button", { name: /^Send to/ })).not.toBeInTheDocument();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("sends the prepared request only on the producer's click, then shows the agent", async () => {
+    const { backend, view } = await openEngine({}, (backend) => void backend.startAgent("claude-code"));
+    const offer = within(row(view, "l-0003")).getByRole("region", { name: "A request for your agent" });
+    const words = within(offer).getByLabelText("The request's exact words").textContent ?? "";
+    const send = vi.spyOn(backend, "sendRequest");
+    const button = await within(offer).findByRole("button", { name: "Send to Claude Code" });
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await waitFor(() => expect(send).toHaveBeenCalledWith(words, null));
+    await screen.findByRole("region", { name: "Agent" });
+  });
+});
+
+describe("a workaround the new engine replaces", () => {
+  const offered = (backend: FixtureBackend) => {
+    const engine = backend.engine.bind(backend);
+    backend.engine = async () => {
+      const page = await engine();
+      if (page.status === "ok") {
+        page.value.replace_offer = {
+          why: "Use what engine 0.1.1 offers in place of 1 kept workarounds",
+          words: "This project now runs on engine 0.1.1, which fixes what these workarounds go around.",
+          parts: [
+            { who: "GameStudio16x", what: "the request, and where each workaround's lines are" },
+            { who: "the notes of engine 0.1.1", what: "what it adds" },
+          ],
+        };
+        page.value.workarounds[0]!.closable = true;
+      }
+      return page;
+    };
+    backend.closeWorkaround = (id) =>
+      Promise.resolve({
+        status: "ok",
+        value: `Workaround ${id} is closed: its lines are gone, the check finds no error, and its proof tests/needs.toml passes.`,
+      });
+  };
+
+  it("offers one request for the agent after the move, with who wrote which part", async () => {
+    const { view } = await openEngine({}, offered);
+    const offer = within(view).getAllByRole("region", { name: "A request for your agent" })[0]!;
+    expect(offer).toHaveTextContent("Use what engine 0.1.1 offers in place of 1 kept workarounds");
+    expect(within(offer).getByRole("list", { name: "Who wrote which part" })).toHaveTextContent("the notes of engine 0.1.1: what it adds");
+  });
+
+  it("closes a workaround whose lines are gone only on the producer's click, after its proof", async () => {
+    const { backend, view } = await openEngine({}, offered);
+    const close = vi.spyOn(backend, "closeWorkaround");
+    const workaround = within(view).getByRole("listitem", { name: "Workaround l-0001" });
+    expect(workaround).toHaveTextContent("Its lines are gone");
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.click(within(workaround).getByRole("button", { name: "Run its proof and close it" }));
+    await waitFor(() => expect(close).toHaveBeenCalledWith("l-0001"));
+    expect(await within(view).findByText(/Workaround l-0001 is closed: its lines are gone/)).toBeInTheDocument();
   });
 });

@@ -76,6 +76,8 @@ export function tauriBackend(): Backend {
     sendReport: (id, shown) => ask("send_report", { id, shown }),
     declineReport: (id) => ask("decline_report", { id }),
     recordIssue: (fingerprint, address) => ask("record_issue", { fingerprint, address }),
+    draftFromLimit: (id) => ask("draft_from_limit", { id }),
+    closeWorkaround: (id) => ask("close_workaround", { id }),
     moveEngine: () =>
       invoke<Answer<MoveOutcome> | null>("move_engine").catch(
         (error: unknown): Answer<MoveOutcome> => ({
