@@ -17,7 +17,7 @@ export function stateOf(state: AgentState): { sign: StateName; word: string } {
     case "ready":
       return { sign: "passed", word: "Ready" };
     case "working":
-      return { sign: "passed", word: "Working" };
+      return { sign: "working", word: "Working" };
     case "waiting_for_producer":
       return { sign: "waiting", word: "Waiting for you" };
     case "stopped":

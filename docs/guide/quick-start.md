@@ -59,17 +59,18 @@ folders beside it. The app is not signed.
 
 ## 4. Give it the engine
 
-Start the app. Home lists your projects and, below them, the engines.
+Start the app. The first time, Home says what it needs before you start: the engine. It is a separate program,
+which the studio does not include.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/home.png">
-  <img src="images/home-light.png" alt="Home: two buttons, Open a project folder and New project. A list of projects opened before: river-town, tiny-town and old-maze, whose folder is gone. Below, the way to build rwgpuengine, version 0.1.0, with a Change button.">
+  <img src="images/home-light.png" alt="Home: your projects, river-town (opened last), tiny-town, and old-maze, whose folder is gone, with the buttons Open a project folder and New project. Beside them, what you can do in each area, and the engine, rwgpuengine 0.1.0, ready, with a Change button.">
 </picture>
 
-*Home, on recorded answers: the projects in the list are made up.*
+*Home once the engine is chosen, on recorded answers: the projects in the list are made up.*
 
-Under **Ways to build, and their engines**, click **Choose the engine's program…** and pick the `rwgpu`
-program you built. Home then shows its version, `0.1.0`, and that it was chosen in Settings.
+Click **Choose the engine's program…** and pick the `rwgpu` program you built. Home then shows the engine
+under **Engine** with its version, `0.1.0`, and where it was chosen, and the projects you open come first.
 
 The studio looks for the engine in this order: the `GS16X_RWGPU` environment variable, then the program you
 chose, then `rwgpu` on your `PATH`.
