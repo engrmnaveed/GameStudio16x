@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from "react";
 
 import { AnswerView, AskAgent, Button, Mono, State, took } from "../../parts";
 import type { Answer, Playtest, Playtests } from "../../backend";
+import { useStudio } from "../../state/studio";
 import { PictureBlock } from "./PictureBlock";
 import { ProblemList } from "./ProblemList";
 import styles from "./playtests.module.css";
@@ -40,6 +41,25 @@ function OnItsOwn({ path, answer }: { path: string; answer: Answer<Playtests> })
       )}
       {diagnostics.length > 0 && <ProblemList diagnostics={diagnostics} />}
     </div>
+  );
+}
+
+/** A failed playtest, while changes wait for review: one step to them, where they can be put back. */
+function ChangesWaiting() {
+  const { changes, can, go } = useStudio();
+  if (!can("changes") || changes?.status !== "ok") return null;
+  const files = changes.value.groups.reduce((sum, group) => sum + group.files.length, 0);
+  if (files === 0) return null;
+  return (
+    <p className={styles.waiting}>
+      <State state="waiting">
+        {files} changed {files === 1 ? "file waits" : "files wait"} for your review
+      </State>{" "}
+      <span>The playtests before and after each change are there.</span>{" "}
+      <Button quiet onClick={() => go("changes")}>
+        Review the changes
+      </Button>
+    </p>
   );
 }
 
@@ -99,6 +119,8 @@ export function Detail({ ref, playtest, single, running, canRun, onRun, onWatch,
         {onWorld && <Button onClick={onWorld}>See the world at its last frame</Button>}
         <AskAgent about="playtest" />
       </div>
+
+      {!playtest.ok && <ChangesWaiting />}
 
       {single && !running && <OnItsOwn path={playtest.path} answer={single} />}
 

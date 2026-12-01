@@ -174,6 +174,11 @@ function StatusLine() {
   const studio = useStudio();
   const problems = studio.problems?.status === "ok" ? studio.problems.value : null;
   const playtests = studio.playtests?.status === "ok" ? studio.playtests.value : null;
+  const waiting =
+    studio.can("changes") && studio.changes?.status === "ok"
+      ? studio.changes.value.groups.reduce((sum, group) => sum + group.files.length, 0)
+      : 0;
+  const waitingClaim = waiting > 0 ? `${count(waiting, "changed file")} ${waiting === 1 ? "waits" : "wait"} for your review` : null;
 
   const playtestsClaim =
     studio.playtestsRunning && !playtests
@@ -195,7 +200,7 @@ function StatusLine() {
     <footer className={styles.status} aria-label="The project now">
       {/* Read out when a claim changes; the buttons below are not read again. */}
       <p role="status" className={styles.hidden}>
-        {playtestsClaim}. {problemsClaim}.
+        {playtestsClaim}. {problemsClaim}.{waitingClaim && ` ${waitingClaim}.`}
       </p>
       <button type="button" className={styles.statusItem} onClick={() => studio.go("playtests")}>
         <State
@@ -220,6 +225,11 @@ function StatusLine() {
           {problemsClaim}
         </State>
       </button>
+      {waitingClaim && (
+        <button type="button" className={styles.statusItem} onClick={() => studio.go("changes")}>
+          <State state="waiting">{waitingClaim}</State>
+        </button>
+      )}
       <span className={styles.statusSpacer} />
       {studio.lastChange && (
         <span className={styles.statusChange}>

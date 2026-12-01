@@ -374,12 +374,15 @@ export function Term({ name, children }: { name: TermName; children?: ReactNode 
  */
 export function Dialog({
   label,
+  labelledBy,
   onClose,
   children,
   initial,
   className,
 }: {
   label: string;
+  /** The id of the dialog's own heading, which then names it instead of `label`. */
+  labelledBy?: string;
   onClose: () => void;
   children: ReactNode;
   /** A selector inside the dialog for what has the focus first. Default: the first control. */
@@ -415,7 +418,11 @@ export function Dialog({
 
   return (
     <div className={styles.backdrop} onKeyDown={onKeyDown}>
-      <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`${styles.dialog} ${className ?? ""}`}>
+      <div ref={box} role="dialog"
+        aria-modal="true"
+        aria-label={labelledBy ? undefined : label}
+        aria-labelledby={labelledBy}
+        tabIndex={-1} className={`${styles.dialog} ${className ?? ""}`}>
         {children}
       </div>
     </div>
