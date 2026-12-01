@@ -10,8 +10,8 @@ macOS passes the studio's acceptance test. Windows and Linux have not run it yet
 
 ## Do I need a coding agent?
 
-No. In 0.1 the studio shows you the game, its problems, its playtests and its world. It does not talk to an
-agent. If an agent changes the files, whatever tool it runs in, the studio notices and checks again.
+No. In 0.1 the studio shows you the game, its problems, its playtests and its world. It cannot start an
+agent yet: the Agent area waits for the studio's bridge. If an agent changes the files, whatever tool it runs in, the studio notices and checks again.
 
 ## Does the studio change my files?
 

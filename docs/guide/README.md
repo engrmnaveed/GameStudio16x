@@ -6,8 +6,8 @@ not have to read the game's files or a terminal to follow the work.
 
 > **Status: early. There is nothing to download.** Version 0.1, "see and run", is being accepted: you build
 > the app from source. It passes its acceptance test on macOS; Windows and Linux have not run it yet. The
-> studio does not talk to your agent yet. [What comes next](how-it-works.md#what-comes-next) says what is
-> planned.
+> studio cannot start your agent yet: its Agent area is built, and waits for the studio's bridge.
+> [What comes next](how-it-works.md#what-comes-next) says what is planned.
 
 ## Start here
 
@@ -33,12 +33,13 @@ Then, when you want to know more:
 
 Open a project and the studio shows one window for it.
 
-![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, and Agent, Changes, Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
+![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, then Agent, and Changes, Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
 
 *Recorded answers: River Town, the engine's example game, after a colour was changed.*
 
-- **On the left, the areas.** Live view, Problems, Playtests and World work. Agent, Changes, Engine and
-  Timeline have their place and say "not yet". A number beside an area tells its state in words, such as
+- **On the left, the areas.** Live view, Problems, Playtests and World work. Agent lists the agents on this
+  machine and says whether each is installed and signed in. Changes, Engine and Timeline have their place
+  and say "not yet". A number beside an area tells its state in words, such as
   `4 fail`. Click **← All projects** to go back to Home.
 - **In the middle, the screen in view.**
 - **At the foot, one line of evidence:** how many playtests pass or fail, how many problems there are, and
