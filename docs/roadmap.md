@@ -351,6 +351,12 @@ On 2026-12-01, later the same day:
 - Commits carry the repository's configured identity only, with no co-author or "generated with" lines.
 - Do not build a screen that no accepted release needs. A place in the layout is not a screen.
 - Run the gate before every commit: `cargo xtask ci`.
+- `main` is protected (the owner's rulesets of 2026-12-01): it is never deleted, force-pushed, amended or
+  rebased; a mistake on it is fixed forward. A change reaches it by a pull request with a code owner's
+  review and `macos`, `windows`, `linux` green. The integrator opens one pull request per reviewed branch
+  (or one for a batch that belongs together) after the gate with and without the engine and the
+  acceptance run on its machine, and says in it what it checked; the owner approves and merges. No
+  session pushes to `main` directly.
 - A session's own ground is its own to change. The CI session's is tests, CI files and `xtask`; it may
   also fix alone a product fault that shows only on Windows or Linux when the change stays inside one
   crate, changes no type in `model.rs` and no behaviour on macOS, and is about 30 lines. Anything larger,
