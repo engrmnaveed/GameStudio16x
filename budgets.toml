@@ -5,13 +5,14 @@
 # what was built and fails when a number is over its limit. CI runs it on every push and pull request.
 #
 # Each budget has a limit and, beside it, the last measured number with its date. A budget with no limit
-# is "not set yet": the check says so and does not fail on it.
+# is "not set yet", or `watched = true` when its number is recorded and not limited. The check says which,
+# and does not fail on it.
 #
-# A limit is changed deliberately: in a change of its own, with the new measured number, and the reason it
-# moved, in the commit message. Never raise one only to make a failed run pass.
+# A limit moves only in the change that grows the size, and that change says what was added and the new
+# measured number. Never raise one only to make a failed run pass.
 #
-# A limit is the measured number with about 15 percent of room, rounded to a readable number.
-# Sizes are in bytes (not KB or MiB).
+# A limit is the measured number with some room, rounded to a readable number: about 10 percent for a
+# download and 15 for the screens. Sizes are in bytes (not KB or MiB).
 #
 # The numbers measured on 2026-12-01 were taken on the code of commit 6799ead (the core and the first
 # screens of 0.1), on an Apple M5 Pro with macOS 27.2.1, Rust 1.100.0, Node 26.13.1 and Tauri CLI 2.13.0.

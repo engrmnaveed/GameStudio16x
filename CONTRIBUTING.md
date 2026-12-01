@@ -65,9 +65,10 @@ not built is reported as "not built" and a budget without a limit as "not set ye
 the bundles on macOS, Windows and Linux and runs `cargo xtask budgets --require-bundles`, which also fails
 when something that system should have built is missing.
 
-To change a limit, make a change of its own that edits the limit, the measured number and its date, and say
-in the commit message what was measured and why the number moved. A limit is the measured number with about
-15 percent of room. Do not raise one only to make a failed run pass.
+A limit moves only in the change that grows the size. That change edits the limit, the measured number and
+its date, and says in its commit message what was added and what was measured. A limit is the measured
+number with about 10 percent of room for a download and 15 for the screens. A number can also be recorded
+without a limit, as `watched`. Do not raise a limit only to make a failed run pass.
 
 ## The engine for development
 
