@@ -1,0 +1,10 @@
+{
+  "kind": "limit",
+  "title": "A playtest that cannot load has no name and no reason of its own",
+  "need": "When a playtest cannot load, the studio shows which playtest it is and why, beside that playtest.",
+  "repro": "test",
+  "expected": "The entry of `tests/broken.toml` has its `name`, and the reasons it could not load (E0201 and E0202 in `scenes/broken.toml`) are tied to it, in the entry or by a field of each diagnostic.",
+  "actual": "The entry of `tests/broken.toml` has only `path`, `ok` and `loaded`. E0201 and E0202 come once, at the top of the answer, with the scene's file, and nothing says they are the reasons of this playtest; with several playtests on several broken scenes, whose reason is whose cannot be told.",
+  "workaround": "The studio names a playtest that did not load by its file's stem, and shows the answer's own diagnostics under no playtest.",
+  "notes": "Met while building version 0.1 of the studio. The small project is the starter project with one more scene, a copy of the main one whose door is written `dor`, and one more playtest on it."
+}

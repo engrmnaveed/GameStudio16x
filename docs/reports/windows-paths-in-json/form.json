@@ -1,0 +1,11 @@
+{
+  "kind": "limit",
+  "system": "windows-x86_64",
+  "title": "On Windows the JSON writes paths inside a project with backslashes",
+  "need": "A program reads the engine's JSON the same way on every system: a path inside the project names the same file on macOS, Linux and Windows.",
+  "repro": "test",
+  "expected": "On Windows, `test --json` writes the playtest's path as `tests/smoke.toml`, as it does on macOS and Linux, and so do every diagnostic's `file` and every picture's path.",
+  "actual": "On Windows the paths inside the project come with `\\` between their parts: `tests\\smoke.toml`, `tests\\refs\\hamlet.png`.",
+  "workaround": "The studio turns `\\` into `/` in those fields where the system's separator is `\\` (its workaround s-0001).",
+  "notes": "Seen in the studio's CI on Windows, on GitHub's runners, with River Town; the writer of this report did not run the small project on a Windows machine. On macOS this small project passes and its paths have `/`, so the command shows the fault only on Windows."
+}

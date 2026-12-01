@@ -108,9 +108,13 @@ Each package is one session on a branch of its own. Each writes the decision rec
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
 - [ ] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
       then the Changes screen.
-- [ ] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
+- [x] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
       and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
-      dry run of the handover's part 3.
+      dry run of the handover's part 3. On `work/reports`: `cargo xtask dry-run` passes its eight steps
+      (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
+      drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
+      and whether the drafts are filed. Left for the integrator: `Snapshots` to the changes package's
+      snapshots, `Desk::draft` to the bridge's `report_limit`, a workaround's replacement to the agent.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
