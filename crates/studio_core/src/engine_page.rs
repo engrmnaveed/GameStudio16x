@@ -33,6 +33,8 @@ pub struct EnginePage {
     /// A release newer than the engine of the project, when one is known.
     pub newer: Option<Newer>,
     pub workarounds: Vec<WorkaroundRow>,
+    /// The workarounds in the studio's own code for this engine.
+    pub in_studio: Vec<Workaround>,
     /// Reports waiting for the producer's Send or Cancel.
     pub waiting: Vec<ReportDraft>,
     /// Reports of this project the studio opened, filed or the producer declined.
@@ -132,6 +134,7 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
         releases,
         newer,
         workarounds: rows,
+        in_studio: channel.map(|channel| channel.in_the_studio()).unwrap_or_default(),
         waiting: desk.drafts(root),
         reports,
         engine_states: ENGINE_STATES.into(),

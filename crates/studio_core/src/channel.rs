@@ -148,6 +148,12 @@ pub trait Channel: Send + Sync {
     /// move to a newer engine calls it, on the producer's yes.
     fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure>;
 
+    /// The workarounds in the studio's own code for this engine, each with its place in the studio's
+    /// source and the test that proves it. They are recorded like a project's, marked the same way.
+    fn in_the_studio(&self) -> Vec<crate::workarounds::Workaround> {
+        Vec::new()
+    }
+
     /// Apply one migration a release names. A way that cannot says so, and the move stops.
     fn migrate(&self, _project: &Path, migration: &str) -> Result<(), Failure> {
         Err(Failure {

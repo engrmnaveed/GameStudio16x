@@ -17,6 +17,7 @@ use std::path::Path;
 use serde_json::Value;
 use studio_core::channel::{Channel, Kind, Marks, ReleaseNotes, Report, Repro, minor};
 use studio_core::model::{Failure, FailureKind};
+use studio_core::workarounds::Workaround;
 
 use super::{PROJECT_FILE, Rwgpuengine};
 
@@ -281,6 +282,21 @@ impl Channel for Rwgpuengine {
     /// `[project] engine` of `rwgpu.toml`, set to the version's minor (`"0.8"`), as the engine's own
     /// hint asks. The line is changed in place and the rest of the file is kept. A file without
     /// the key is refused: the studio adds no key to an engine file.
+    fn in_the_studio(&self) -> Vec<Workaround> {
+        vec![Workaround {
+            id: "s-0001".into(),
+            issue: String::new(),
+            fingerprint: String::new(),
+            what:
+                "On Windows the engine's JSON writes paths inside a project with `\\` between their parts; \
+                   the studio reads them with `/`, only where the system's separator is `\\`."
+                    .into(),
+            files: vec!["crates/ways/src/rwgpuengine/map.rs".into()],
+            proof: "a_windows_playtest_answer_reads_the_same_as_one_with_slashes".into(),
+            fixed_in: String::new(),
+        }]
+    }
+
     fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure> {
         let path = project.join(PROJECT_FILE);
         let io = |error: std::io::Error| Failure {
@@ -503,5 +519,18 @@ mod tests {
         assert_eq!(channel.issue_number("https://github.com/someone/test-engine/issues/4"), Some(4));
         assert_eq!(channel.issue_number("https://github.com/engrmnaveed/rwgpuengine/issues/4"), None);
         assert!(plain_repository("a/b") && !plain_repository("a/b/c") && !plain_repository("a/b?x"));
+    }
+
+    #[test]
+    fn the_studios_own_workarounds_are_marked_where_they_say() {
+        let source = include_str!("map.rs");
+        for workaround in Rwgpuengine::default().in_the_studio() {
+            assert_eq!(workaround.files, ["crates/ways/src/rwgpuengine/map.rs"]);
+            let begin = format!("// rwgpu-workaround {} begin", workaround.id);
+            let end = format!("// rwgpu-workaround {} end", workaround.id);
+            let (at_begin, at_end) = (source.find(&begin).unwrap(), source.find(&end).unwrap());
+            assert!(at_begin < at_end, "{}", workaround.id);
+            assert!(source.contains(&format!("fn {}()", workaround.proof)), "its proof is a test of map.rs");
+        }
     }
 }
