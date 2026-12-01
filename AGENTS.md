@@ -68,4 +68,7 @@ changed. Read [PRD.md](PRD.md) for the product and [docs/roadmap.md](docs/roadma
   repository's configured identity only: no co-author and no "generated with" lines.
 - Keep the roadmap's Progress current in the same change as the work, and add user-facing changes to
   `CHANGELOG.md`.
+- A change that alters a screen refreshes the guide's pictures in the same change
+  (`cargo xtask guide pictures`), and the words in `docs/guide/` when what the screen does has changed. The
+  gate fails when the pictures are older than the screens.
 - Keep dependencies few. Each new one is named in the change that adds it, with what it replaces.
