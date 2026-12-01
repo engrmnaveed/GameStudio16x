@@ -1,0 +1,64 @@
+# GameStudio16x's budgets.
+#
+# A budget is a limit on a number that grows by itself when nobody watches it: what a person downloads,
+# how long the first window takes, how much memory the app holds at rest. `cargo xtask budgets` measures
+# what was built and fails when a number is over its limit. CI runs it on every push and pull request.
+#
+# Each budget has a limit and, beside it, the last measured number with its date. A budget with no limit
+# is "not set yet": the check says so and does not fail on it.
+#
+# A limit is changed deliberately: in a change of its own, with the new measured number, and the reason it
+# moved, in the commit message. Never raise one only to make a failed run pass.
+#
+# A limit is the measured number with about 15 percent of room, rounded to a readable number.
+# Sizes are in bytes (not KB or MiB).
+#
+# The numbers measured on 2026-12-01 were taken at commit 98d21c9, which holds the first screens of 0.1, on
+# an Apple M5 Pro with macOS 27.2.1, Rust 1.100.0, Node 26.13.1 and Tauri CLI 2.13.0. The bundles were built
+# in `app/` with `CI=true npm run tauri build -- --bundles app,dmg -- --locked`, unsigned, for arm64.
+
+# The built screens, app/ui/dist: every file in it, the fonts included.
+[screens.total]
+limit = 555_000
+measured = 481_772
+on = "2026-12-01"
+
+# The JavaScript among them.
+[screens.javascript]
+limit = 330_000
+measured = 284_785
+on = "2026-12-01"
+
+# What a person downloads: macOS, the .dmg.
+[download.macos_dmg]
+limit = 3_700_000
+measured = 3_201_252
+on = "2026-12-01"
+
+# Windows, the NSIS installer. Not set yet: Windows is built only in CI. It gets a limit after the first CI
+# run, which prints the number.
+[download.windows_nsis]
+
+# Linux, the .deb. Not set yet: Linux is built only in CI. It gets a limit after the first CI run.
+[download.linux_deb]
+
+# Linux, the AppImage, which carries the web view inside it. Not set yet: it gets a limit after the first CI
+# run.
+[download.linux_appimage]
+
+# From starting the app to its first window, in milliseconds. Not set yet, on any system: these get limits
+# when the app's acceptance run exists and has measured them (roadmap C5 and D2). The 263 ms of decision
+# 0003 was a minimal app, not this one.
+[first_window.macos]
+
+[first_window.windows]
+
+[first_window.linux]
+
+# Memory at rest, every process of the app together, in MiB. Not set yet, on any system: these get limits
+# with the first window's. The 76.4 MiB of decision 0003 was a minimal app, not this one.
+[memory_at_rest.macos]
+
+[memory_at_rest.windows]
+
+[memory_at_rest.linux]
