@@ -41,6 +41,11 @@
   font-weight: var(--gs-weight-medium);
   line-height: var(--gs-leading-tight);
 }
+.offerTitle {
+  margin: 0;
+  font-size: var(--gs-text-l);
+  font-weight: var(--gs-weight-medium);
+}
 .label {
   color: var(--gs-text-muted);
   font-size: var(--gs-text-s);

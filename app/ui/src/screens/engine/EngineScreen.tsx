@@ -146,11 +146,11 @@ function SmallProjectFacts({ row, onOpen }: { row: WorkaroundRow; onOpen: (id: s
   return (
     <div className={styles.section}>
       {small.made ? (
-        <p className={styles.line}>
+        <p>
           <State state="passed">Made</State> Its small project is in <Mono>{small.folder}</Mono>.
         </p>
       ) : (
-        <p className={styles.line}>
+        <p>
           <State state="not_yet">Not made yet</State> A report needs a small project that shows the limit, in{" "}
           <Mono>{small.folder}</Mono>.
         </p>
@@ -269,8 +269,18 @@ function Workarounds({
                 ))
               )}
             </dd>
-            <dt>Its proof</dt>
-            <dd>{row.workaround.proof ? <Mono>{row.workaround.proof}</Mono> : <State state="failed">No proof: it cannot be removed safely</State>}</dd>
+            {row.workaround.files.length > 0 && (
+              <>
+                <dt>Its proof</dt>
+                <dd>
+                  {row.workaround.proof ? (
+                    <Mono>{row.workaround.proof}</Mono>
+                  ) : (
+                    <State state="failed">No proof: it cannot be removed safely</State>
+                  )}
+                </dd>
+              </>
+            )}
             <dt>Its report</dt>
             <dd className={styles.line}>
               <ReportState entry={row.report} />

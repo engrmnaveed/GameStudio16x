@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "7d45cefede9b1be2e27855b9838082a7d9ff884ecc36258ed2d36a9df6816104",
+    "combined": "9e5b6ceca7b95653fe1aae83b27bd678492789cc757b65cd4760ca690f277a96",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -39,11 +39,11 @@
       "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
       "app/ui/src/screens/changes/changes.module.css": "931e120eb80352cb",
       "app/ui/src/screens/changes/model.ts": "863e1ab04c443e91",
-      "app/ui/src/screens/engine/EngineScreen.tsx": "14ee380e6267a139",
+      "app/ui/src/screens/engine/EngineScreen.tsx": "8ce8e59906751a27",
       "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
-      "app/ui/src/screens/engine/OfferView.tsx": "3562e25cb57501e6",
+      "app/ui/src/screens/engine/OfferView.tsx": "29c5e60c07d79007",
       "app/ui/src/screens/engine/ReportView.tsx": "03d1a644c3d8597e",
-      "app/ui/src/screens/engine/engine.module.css": "5a0dee7bd1537f47",
+      "app/ui/src/screens/engine/engine.module.css": "1629a4e03d96c948",
       "app/ui/src/screens/home/Home.tsx": "995fc139adffeb18",
       "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
       "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
@@ -191,12 +191,12 @@
       "sha256": "dfa68b9e5f19070f"
     },
     "docs/guide/images/engine-request.png": {
-      "bytes": 61565,
-      "sha256": "c8c3ab0ca5ccde55"
+      "bytes": 60062,
+      "sha256": "d1353706348fcdf8"
     },
     "docs/guide/images/engine-workarounds.png": {
-      "bytes": 53343,
-      "sha256": "86aa3436fc574bb3"
+      "bytes": 52408,
+      "sha256": "3a8debcb34d2de11"
     },
     "docs/guide/images/engine.png": {
       "bytes": 53055,
@@ -259,8 +259,8 @@
       "sha256": "b7f983035af0f961"
     },
     "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 250433,
-      "sha256": "8560a7ef50c18436"
+      "bytes": 250434,
+      "sha256": "89b2ebe01a286c5d"
     },
     "docs/guide/clips/pick-in-world.png": {
       "bytes": 72549,
@@ -271,12 +271,12 @@
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 374962,
-      "sha256": "1240cc1b86cf9342"
+      "bytes": 376308,
+      "sha256": "2f6391594c052d23"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 78745,
-      "sha256": "2ca642279ba5f1e8"
+      "bytes": 78548,
+      "sha256": "241fc1c5fa0bf3f7"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,

@@ -63,12 +63,12 @@ export function OfferView({ offer }: { offer: AgentOffer }) {
 
   return (
     <section className={styles.card} aria-label="A request for your agent">
-      <h3 className={styles.cardTitle}>{offer.why}</h3>
+      <p className={styles.offerTitle}>{offer.why}</p>
       <p className={styles.quiet}>
         The studio prepared this request. It is sent only if you send it, and then runs as any request does: what the
         agent changes waits in Changes.
       </p>
-      <h4 className={styles.label}>Who wrote it</h4>
+      <p className={styles.label}>Who wrote it</p>
       <PartsList parts={offer.parts} />
       <pre className={styles.body} tabIndex={0} aria-label="The request's exact words">
         {offer.words}
