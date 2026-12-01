@@ -32,6 +32,7 @@
         "page": "https://github.com/engrmnaveed/rwgpuengine/releases/tag/v0.1.1"
       }
     },
+    "releases_over_network": false,
     "newer": {
       "notes": {
         "version": "0.1.1",

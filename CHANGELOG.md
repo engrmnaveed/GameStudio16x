@@ -35,6 +35,17 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   **Later**. A word of the studio's own can carry a **?** that explains it in one sentence.
 - Waiting is told: a sign that steps for work in progress (still under reduced motion), "Starting the
   game…" in Live view, "Opening…" on a project's row. A panel that has no answer leads with the reason.
+- One step between the screens: **Ask the agent about this** on a problem, a playtest, a picture's
+  difference and an entity opens Agent with it pointed at; a finished request opens its changes, and a file
+  the agent changed opens its change; a playtest in Changes opens in Playtests; a failed playtest, and the
+  line at the foot, say when changed files wait for review.
+- The first action of a view is told apart (Send, Allow, Accept all, Move, the first run's choice), and
+  dangerous ones have a sign of their own and stand apart: reject puts back, Stop stops. The question
+  before a reject keeps the focus on **Keep them** until it is answered.
+- Each screen says first what is true, with its sign, then the proof, smaller: Problems, Playtests,
+  Changes, Agent, Engine and World. In Changes, a group's playtests lead with the side after it. What a code
+  means reads as paragraphs at any width. A playtest's details lead with what it found; its facts follow.
+  The playtest cards move with the arrow keys.
 - **Releases**: downloads for macOS (one for Apple Silicon and Intel), Windows and Linux, a macOS install
   script, the engine built from its source at the commit the studio is tested with, the guide as a PDF and
   HTML, and a checksum beside each. Nothing is signed with a certificate yet; each release says how to open
@@ -80,6 +91,8 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   request for the agent to make its small project, writes the report when you ask, and says who wrote which
   part. After a move that kept a workaround, it offers one request for the agent to put the new engine's
   feature in its place, and closes the workaround after its proof. The studio never sends a request alone.
+- Asking for the engine's releases over the network is off until you turn it on, on the Engine screen. While
+  it is off, the studio asks only a source on this computer.
 
 - **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
   `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
@@ -94,6 +107,8 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 
 ### Changed
 
+- On Windows, a report whose address would be over 2,000 bytes opens with its title only, and its text goes
+  by the clipboard; Windows is known to cut longer addresses. Elsewhere the limit stays 8,192 bytes.
 - A call of the engine ends when the engine's program does. On macOS another program started at the same
   moment (the live view's game, an agent) could keep its output open, and the call then waited its whole
   limit: 30 seconds, or 10 minutes for the playtests.

@@ -36,6 +36,11 @@ export interface Targets {
   world?: { moment: Moment; entity?: string };
   /** What Live view should play. */
   live?: { ask: LiveRequest };
+  /** Agent was opened to ask about what was in view: the request box takes the focus. A new
+   *  number each time, so that each ask is acted on once. */
+  agent?: { ask: number };
+  /** The changes to bring into view: those of one request, or one file, opened. */
+  changes?: { request?: string; file?: string };
 }
 
 export interface StudioState {
@@ -95,6 +100,10 @@ export interface StudioState {
   go<A extends AreaId>(area: A, target?: A extends keyof Targets ? Targets[A] : never): void;
   /** Problems says which problem it shows selected. */
   selectProblem(problem: Diagnostic | null): void;
+  /** Open Agent to ask about what is in view now: it stays what the request points at. */
+  askAgent(): void;
+  /** True when the open project has this area. */
+  can(area: AreaId): boolean;
 }
 
 const StudioContext = createContext<StudioState | null>(null);
@@ -287,6 +296,14 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     if (target !== undefined) setTargets((old) => ({ ...old, [nextArea]: target }));
   }, []);
 
+  const asks = useRef(0);
+  const askAgent = useCallback(() => {
+    asks.current += 1;
+    go("agent", { ask: asks.current });
+  }, [go]);
+
+  const can = useCallback((wanted: AreaId) => project?.areas.includes(wanted) ?? false, [project]);
+
   const state = useMemo<StudioState>(
     () => ({
       backend,
@@ -317,6 +334,8 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       refreshChanges,
       go,
       selectProblem,
+      askAgent,
+      can,
     }),
     [
       backend,
@@ -347,6 +366,8 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       refreshChanges,
       go,
       selectProblem,
+      askAgent,
+      can,
     ],
   );
 

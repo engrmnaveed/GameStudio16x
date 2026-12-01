@@ -68,13 +68,6 @@ limit = 5_600_000
 measured = 5_094_788
 on = "2026-12-01"
 
-# Linux, the AppImage, which carries the web view inside it. Watched, not limited: nearly all of it is the web
-# view and libraries of the system that builds it. The number is from the same job as the .deb's.
-[download.linux_appimage]
-watched = true
-measured = 88_271_352
-on = "2026-12-01"
-
 # From starting the app to its first window, in milliseconds: from `cargo xtask accept` starting the built
 # program to the screens' first note, which they send once they have drawn. The median of 10 runs, with
 # the screen checked unlocked before and after each (a locked screen slows the web view about threefold).

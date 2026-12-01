@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Answer, EnginePage, MoveOutcome, ReportEntry, WorkaroundRow } from "../../backend";
-import { AnswerView, Button, count, Empty, Mono, State } from "../../parts";
+import { AnswerView, Button, count, Empty, Mono, State, Term } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./engine.module.css";
@@ -43,6 +43,50 @@ function Releases({ page }: { page: EnginePage }) {
       <State state={sign}>{word}</State> <span>{releases.words}</span>
       {releases.checked_at !== null && <span className={styles.quiet}> Last asked {when(releases.checked_at)}.</span>}
     </p>
+  );
+}
+
+/** Asking for the engine's releases over the network: off until the person turns it on (record 0009). */
+function OverNetwork({ page, onChanged }: { page: EnginePage; onChanged: () => void }) {
+  const { backend } = useStudio();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const on = page.releases_over_network;
+  const turn = async () => {
+    setBusy(true);
+    const answer = await backend.setReleasesOverNetwork(!on);
+    setBusy(false);
+    if (answer.status === "ok") {
+      setFailed(null);
+      onChanged();
+    } else {
+      setFailed(answer.status === "failed" ? answer.error.message : answer.reason);
+    }
+  };
+  return (
+    <div role="group" aria-label="Asking for releases over the network">
+      {on ? (
+        <p>
+          <State state="passed">On</State> The studio asks the engine's source of releases over the network for its latest one, at start
+          and once an hour, and sends nothing else.
+        </p>
+      ) : (
+        <p>
+          <State state="not_yet">Off</State> The studio asks for the engine's releases only from a source on this computer, so nothing
+          leaves it. Turn it on to let it ask the engine's source over the network, at start and once an hour.
+        </p>
+      )}
+      {failed && (
+        <p>
+          <State state="failed">Not changed</State> {failed}
+        </p>
+      )}
+      <div className={styles.buttons}>
+        <Button quiet={on} onClick={() => void turn()} disabled={busy}>
+          {on ? "Turn it off" : "Turn it on"}
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -96,7 +140,7 @@ function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void;
           or put back.
         </p>
         <div className={styles.buttons}>
-          <Button onClick={onMove} disabled={moving}>
+          <Button rank="primary" onClick={onMove} disabled={moving}>
             {moving ? "Moving…" : `Move this project to ${notes.version}…`}
           </Button>
         </div>
@@ -358,6 +402,7 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
           </p>
         )}
         <Releases page={page} />
+        <OverNetwork page={page} onChanged={onChanged} />
       </section>
 
       {move ? <MoveView answer={move} onClose={() => setMove(null)} /> : <Newer page={page} onMove={startMove} moving={moving} />}
@@ -393,7 +438,9 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
       </section>
 
       <section aria-label="Workarounds in this project" className={styles.section}>
-        <h2 className={styles.sectionTitle}>Workarounds in this project</h2>
+        <h2 className={styles.sectionTitle}>
+          <Term name="workaround">Workarounds</Term> in this project
+        </h2>
         {closed && (
           <p>
             <State state="passed">Closed</State> {closed}
@@ -492,17 +539,30 @@ export function EngineScreen() {
   return (
     <Screen
       title="Engine"
+      claim={
+        value === null ? undefined : value.waiting.length > 0 ? (
+          <State state="waiting">
+            {count(value.waiting.length, "report")} {value.waiting.length === 1 ? "waits" : "wait"} for you
+          </State>
+        ) : value.newer ? (
+          <State state="waiting">
+            <Mono>{value.newer.notes.version}</Mono>&nbsp;is out
+          </State>
+        ) : value.engine.status === "ok" && value.releases.state === "checked" ? (
+          // Only when the check ran and found nothing newer: an unchecked engine is not called up to date.
+          <State state="passed">Up to date</State>
+        ) : undefined
+      }
       summary={
         value?.engine.status === "ok" ? (
           <>
-            {value.engine.value.way.name} <Mono>{value.engine.value.version}</Mono>
-            {value.newer && (
+            runs on {value.engine.value.way.name} <Mono>{value.engine.value.version}</Mono>
+            {value.newer && value.waiting.length > 0 && (
               <>
                 {" "}
                 · <Mono>{value.newer.notes.version}</Mono> is out
               </>
             )}
-            {value.waiting.length > 0 && ` · ${count(value.waiting.length, "report")} waiting for you`}
           </>
         ) : undefined
       }

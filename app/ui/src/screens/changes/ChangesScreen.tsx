@@ -12,6 +12,7 @@ import { useStudio } from "../../state/studio";
 import styles from "./changes.module.css";
 import { Confirm } from "./Confirm";
 import { Group } from "./Group";
+import type { Wanted } from "./Group";
 import { filesOf, picksOf, sinceWords } from "./model";
 
 interface Done {
@@ -73,8 +74,11 @@ function List({
   busy,
   onAccept,
   onReject,
+  wanted,
 }: {
   changes: Changes;
+  /** What another screen asked to bring into view. */
+  wanted: Wanted;
   busy: boolean;
   onAccept: (files: FileChange[]) => void;
   onReject: (files: FileChange[]) => void;
@@ -89,7 +93,15 @@ function List({
   return (
     <>
       {changes.groups.map((group) => (
-        <Group key={group.id} group={group} groups={changes.groups} busy={busy} onAccept={onAccept} onReject={onReject} />
+        <Group
+          key={group.id}
+          group={group}
+          groups={changes.groups}
+          busy={busy}
+          onAccept={onAccept}
+          onReject={onReject}
+          wanted={wanted}
+        />
       ))}
       {changes.not_kept.length > 0 && (
         <section className={styles.notKept} aria-label="Files the studio does not keep">
@@ -108,7 +120,8 @@ function List({
 }
 
 export function ChangesScreen() {
-  const { backend, changes, refreshChanges } = useStudio();
+  const { backend, changes, refreshChanges, targets } = useStudio();
+  const wanted = targets.changes ?? {};
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<FileChange[] | null>(null);
   const [done, setDone] = useState<Done | null>(null);
@@ -131,27 +144,35 @@ export function ChangesScreen() {
     setBusy(false);
   };
 
+  const claim = value ? (
+    files.length === 0 ? (
+      <State state="passed">Nothing to review</State>
+    ) : (
+      <State state="waiting">
+        {files.length} {files.length === 1 ? "file waits" : "files wait"} for your review
+      </State>
+    )
+  ) : null;
   const summary = value ? (
     files.length === 0 ? (
       <>Nothing changed since {sinceWords(value.accepted)}</>
     ) : (
-      <>
-        <Mono>{files.length}</Mono> {files.length === 1 ? "file" : "files"} changed since {sinceWords(value.accepted)}
-      </>
+      <>changed since {sinceWords(value.accepted)}</>
     )
   ) : null;
 
   return (
     <Screen
       title="Changes"
+      claim={claim}
       summary={summary}
       tools={
         files.length > 0 && (
           <>
-            <Button disabled={busy} onClick={() => void act("accept", files)}>
+            <Button rank="primary" disabled={busy} onClick={() => void act("accept", files)}>
               Accept all
             </Button>
-            <Button disabled={busy} onClick={() => setAsking(files)}>
+            <Button rank="danger" sign="back" className={styles.apart} disabled={busy} onClick={() => setAsking(files)}>
               Reject all…
             </Button>
           </>
@@ -162,7 +183,13 @@ export function ChangesScreen() {
         {done && <DoneNote done={done} />}
         <AnswerView answer={changes} waiting="Comparing the files with what you accepted…">
           {(changes) => (
-            <List changes={changes} busy={busy} onAccept={(chosen) => void act("accept", chosen)} onReject={setAsking} />
+            <List
+              changes={changes}
+              busy={busy}
+              onAccept={(chosen) => void act("accept", chosen)}
+              onReject={setAsking}
+              wanted={wanted}
+            />
           )}
         </AnswerView>
       </div>

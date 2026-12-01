@@ -645,8 +645,10 @@ impl Store<'_> {
                     continue;
                 }
                 let Some(name) = words(relative) else {
-                    notes
-                        .push(note(&relative.to_string_lossy(), "Its name is not text the studio can keep."));
+                    notes.push(note(
+                        &relative.to_string_lossy().replace('\\', "/"),
+                        "Its name is not text the studio can keep.",
+                    ));
                     continue;
                 };
                 let Ok(kind) = entry.file_type() else { continue };
@@ -670,6 +672,9 @@ impl Store<'_> {
         let mut files = BTreeMap::new();
         let mut notes = Vec::new();
         visit(self, self.root, &mut files, &mut notes)?;
+        // A folder is read in the order its system gives, which Linux does not sort: the notes are
+        // put in the order of their paths, the same on every system.
+        in_path_order(&mut notes);
         let total: u64 = files.values().map(|(_, size)| *size).filter(|size| *size <= self.limits.file).sum();
         if total > self.limits.project {
             return Err(Halt::Unanswered(format!(
@@ -711,6 +716,8 @@ impl Store<'_> {
             };
             copy.files.insert(name, kept);
         }
+        // The notes of files too large to keep join the walk's: the whole list stays in path order.
+        in_path_order(&mut copy.notes);
         Ok(copy)
     }
 
@@ -1190,6 +1197,11 @@ fn words(relative: &Path) -> Option<String> {
         })
         .collect();
     parts.map(|parts| parts.join("/"))
+}
+
+/// Notes in the order of their paths, as the studio writes them: the same on every system.
+fn in_path_order(notes: &mut [FileNote]) {
+    notes.sort_by(|a, b| a.path.cmp(&b.path));
 }
 
 fn words_lossy(root: &Path, path: &Path) -> String {

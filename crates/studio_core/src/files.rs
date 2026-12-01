@@ -1,7 +1,8 @@
 //! The studio's own files.
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
-//! engine's program per way to build) and `projects.toml` (the folders opened
+//! engine's program per way to build, and whether the studio may ask for releases
+//! over the network) and `projects.toml` (the folders opened
 //! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
 //! way it is built and the exact engine version it last ran on, written only
 //! when that changes. The snapshots beside it are `snapshots`'s; a reject there
@@ -32,6 +33,10 @@ pub struct Settings {
     /// The engine's program for each way to build, by the way's id.
     #[serde(default)]
     pub engines: BTreeMap<String, PathBuf>,
+    /// Whether the studio may ask a source of the engines' releases that is not on this machine, at
+    /// start and once an hour. Off until the person turns it on (record 0009).
+    #[serde(default)]
+    pub releases_over_network: bool,
 }
 
 impl Settings {
@@ -244,6 +249,19 @@ mod tests {
         );
         Settings::default().apply(&ways);
         assert_eq!(*plain.program.lock().unwrap(), None);
+    }
+
+    #[test]
+    fn asking_for_releases_over_the_network_is_off_until_the_person_turns_it_on() {
+        let config = tempfile::tempdir().unwrap();
+        let files = StudioFiles::new(config.path());
+        assert!(!files.settings().unwrap().releases_over_network);
+        // Settings saved before the setting existed read as off.
+        std::fs::write(config.path().join(SETTINGS), "[engines]\n").unwrap();
+        assert!(!files.settings().unwrap().releases_over_network);
+        let settings = Settings { releases_over_network: true, ..Settings::default() };
+        files.save_settings(&settings).unwrap();
+        assert!(files.settings().unwrap().releases_over_network);
     }
 
     #[test]

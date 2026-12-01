@@ -143,7 +143,7 @@ function Draft({ draft, onDone }: { draft: ReportDraft; onDone: () => void }) {
         </p>
       )}
       <div className={`${styles.buttons} ${styles.actions}`}>
-        <Button onClick={() => void send()} disabled={busy || blocked}>
+        <Button rank="primary" onClick={() => void send()} disabled={busy || blocked}>
           Send
         </Button>
         <Button quiet onClick={() => void decline()} disabled={busy}>

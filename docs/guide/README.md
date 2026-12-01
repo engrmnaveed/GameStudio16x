@@ -46,7 +46,9 @@ Open a project and the studio shows one window for it.
   tells its state in words, such as `4 fail`, or beside Changes, how many files wait for your review. Point
   at an area to read what it holds. The arrow keys move between the areas, and `⌘1` to `⌘7` (`Ctrl+1` to
   `Ctrl+7` on Windows and Linux) show one. Click **← All projects** to go back to Home.
-- **In the middle, the screen in view.**
+- **In the middle, the screen in view.** Its title says first what is true, with its sign, such as
+  `✕ 3 errors` or `4 files wait for your review`, and then, smaller, the proof: how long the check took,
+  since when.
 - **At the foot, one line of evidence:** how many playtests pass or fail, how many problems there are, and
   the file that changed last. Click the first two to go to their screens.
 

@@ -145,6 +145,53 @@ fn a_text_too_long_for_the_address_goes_by_the_clipboard() {
 }
 
 #[test]
+fn the_address_limit_is_2000_bytes_on_windows_and_8192_elsewhere() {
+    assert_eq!((address_limit(true), address_limit(false)), (2_000, 8_192));
+    assert_eq!(ADDRESS_LIMIT, address_limit(cfg!(windows)));
+    // A report between the two: opened whole on macOS and Linux, by the clipboard on Windows. The
+    // gate runs this on all three systems.
+    let s = setup(DAY);
+    // The report of the other tests is short enough to open whole on every system.
+    let short = s.desk.draft_from(&s.root, &s.way, &s.small, &form(), &private(&s)).value().unwrap();
+    let page = s.way.new_issue_page(&short.title, &short.body, Kind::Limit);
+    assert!(page.len() <= address_limit(true), "{} bytes", page.len());
+    let mut middling = form();
+    middling.notes = "word ".repeat(300);
+    let private = private_of(&s.root, &s.way, &["moon_base".into()], &middling);
+    let draft = s.desk.draft_from(&s.root, &s.way, &s.small, &middling, &private).value().unwrap();
+    let whole = s.way.new_issue_page(&draft.title, &draft.body, Kind::Limit);
+    assert!((2_000..8_192).contains(&whole.len()), "{} bytes", whole.len());
+    assert_eq!(draft.fits_in_address, !cfg!(windows));
+    let kept = Kept(RefCell::new(Vec::new()));
+    let sent = s.desk.send(&draft.id, &draft.body, &s.way, &kept).value().unwrap();
+    assert_eq!(sent.paste, cfg!(windows));
+    let opened = kept.0.borrow()[0].clone();
+    assert!(opened.len() <= ADDRESS_LIMIT, "{} bytes", opened.len());
+    assert_eq!(opened == whole, !cfg!(windows));
+}
+
+#[test]
+fn a_desk_given_another_address_limit_drafts_and_sends_by_it() {
+    // On any system: the Windows limit and the limit of macOS and Linux, each held to by the draft
+    // and by the send.
+    for (limit, whole) in [(address_limit(true), false), (address_limit(false), true)] {
+        let Setup { _folders, root, small, desk, way } = setup(DAY);
+        let desk = desk.with_address_limit(limit);
+        let mut middling = form();
+        middling.notes = "word ".repeat(300);
+        let private = private_of(&root, &way, &["moon_base".into()], &middling);
+        let draft = desk.draft_from(&root, &way, &small, &middling, &private).value().unwrap();
+        assert_eq!(draft.fits_in_address, whole, "limit {limit}");
+        let kept = Kept(RefCell::new(Vec::new()));
+        let sent = desk.send(&draft.id, &draft.body, &way, &kept).value().unwrap();
+        assert_eq!(sent.paste, !whole, "limit {limit}");
+        let opened = kept.0.borrow()[0].clone();
+        assert_eq!(opened == way.new_issue_page(&draft.title, &draft.body, Kind::Limit), whole);
+        assert!(opened.len() <= limit, "{} bytes", opened.len());
+    }
+}
+
+#[test]
 fn a_body_over_the_limit_is_stopped() {
     let s = setup(DAY);
     let mut huge = form();
@@ -313,7 +360,8 @@ fn a_page_that_is_not_https_is_not_opened() {
     };
     let way = Scripted::default();
     let _ = Plain;
-    let filing = Filing { title: "t", body: "b", kind: Kind::Bug, channel: &way };
+    let filing =
+        Filing { title: "t", body: "b", kind: Kind::Bug, channel: &way, address_limit: ADDRESS_LIMIT };
     assert!(browser.send(&filing).is_ok());
     struct Http(Scripted);
     impl Channel for Http {
@@ -355,7 +403,8 @@ fn a_page_that_is_not_https_is_not_opened() {
         }
     }
     let http = Http(Scripted::default());
-    let filing = Filing { title: "t", body: "b", kind: Kind::Bug, channel: &http };
+    let filing =
+        Filing { title: "t", body: "b", kind: Kind::Bug, channel: &http, address_limit: ADDRESS_LIMIT };
     assert!(browser.send(&filing).is_err());
     assert_eq!(*opened.borrow(), 1);
 }

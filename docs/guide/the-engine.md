@@ -3,7 +3,7 @@
 **Engine** shows the engine your project runs on, the limits of the engine met in this project and how each
 is worked around, reports to the engine waiting for you to read, and a newer engine with what it fixes here.
 
-![The Engine screen of River Town: runs on rwgpuengine 0.1.0, a local build, and the project's files ask for 0.1; checked, the latest release is 0.1.1. A card: Engine 0.1.1 is out, it fixes issue 12, here that is workaround l-0001; state hashes stay the same, no files will be migrated; waiting for you, the question whether to move, and the button Move this project to 0.1.1. Below, one report waiting for you: A scene cannot say its mood.](images/engine.png)
+![The Engine screen of River Town: runs on rwgpuengine 0.1.0, a local build, and the project's files ask for 0.1; checked, the latest release is 0.1.1; asking for releases over the network is off, with the button Turn it on. A card: Engine 0.1.1 is out, it fixes issue 12, here that is workaround l-0001; state hashes stay the same, no files will be migrated; waiting for you, the question whether to move, and the button Move this project to 0.1.1. Below, one report waiting for you: A scene cannot say its mood.](images/engine.png)
 
 *Recorded answers: River Town with one workaround and one report waiting. The release 0.1.1 is made up and
 told by a stand-in: the engine has no releases yet.*
@@ -19,6 +19,11 @@ Below them, what the studio knows of the engine's releases. It asks for the late
 when you create a project, and once an hour while it runs: one small request that carries nothing about you
 or your project. **Today the engine has no releases, so the studio asks nothing**, the line says so, and the
 card of a newer engine never appears outside the recorded answers.
+
+**Asking over the network is off until you turn it on.** The line under it says so. While it is off, the
+studio asks only a source of releases on this computer, so nothing leaves it; **Turn it on** lets it ask the
+engine's source at start and once an hour, and asks at once. **Turn it off** stops it; what was learnt before
+stays on the screen. The choice is kept with the studio's settings.
 
 ## Limits and workarounds
 
@@ -84,8 +89,8 @@ waits, **Read the report** shows it:
 
 - **What will happen**, in words. **Send** opens the engine's page for a new issue in your browser with this
   exact text filled in, and you submit it there. Nothing leaves your computer before you press Send, and
-  nothing but that page leaves it then. A text too long for the page's address is also put on the clipboard,
-  for you to paste.
+  nothing but that page leaves it then. A text too long for the page's address (over 8,192 bytes of address,
+  or 2,000 on Windows) is also put on the clipboard, for you to paste.
 - **The exact text**, as it will be sent: a block the engine's tools read, the files of the small project,
   then words for people.
 - **Cancel** sends nothing. The workaround stays, and the studio does not ask about this fault again.

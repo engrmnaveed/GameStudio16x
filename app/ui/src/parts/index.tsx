@@ -10,6 +10,7 @@ import styles from "./parts.module.css";
 import { TERMS } from "./terms";
 import type { TermName } from "./terms";
 
+import { Icon } from "./icons";
 export { Icon } from "./icons";
 export type { IconName } from "./icons";
 export { TERMS } from "./terms";
@@ -354,9 +355,7 @@ export function Term({ name, children }: { name: TermName; children?: ReactNode 
             setOpen(false);
           }
         }}
-      >
-        ?
-      </button>
+      />
       {open && (
         <span id={id} role="note" className={styles.termNote}>
           {TERMS[name]}
@@ -373,12 +372,15 @@ export function Term({ name, children }: { name: TermName; children?: ReactNode 
  */
 export function Dialog({
   label,
+  labelledBy,
   onClose,
   children,
   initial,
   className,
 }: {
   label: string;
+  /** The id of the dialog's own heading, which then names it instead of `label`. */
+  labelledBy?: string;
   onClose: () => void;
   children: ReactNode;
   /** A selector inside the dialog for what has the focus first. Default: the first control. */
@@ -414,7 +416,11 @@ export function Dialog({
 
   return (
     <div className={styles.backdrop} onKeyDown={onKeyDown}>
-      <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`${styles.dialog} ${className ?? ""}`}>
+      <div ref={box} role="dialog"
+        aria-modal="true"
+        aria-label={labelledBy ? undefined : label}
+        aria-labelledby={labelledBy}
+        tabIndex={-1} className={`${styles.dialog} ${className ?? ""}`}>
         {children}
       </div>
     </div>
@@ -426,4 +432,19 @@ function focusables(root: HTMLElement | null): HTMLElement[] {
   return [
     ...root.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'),
   ];
+}
+
+/**
+ * "Ask the agent about this": opens Agent with what is in view pointed at (the same record an
+ * agent's `looking_at` gets), the request box ready. Nothing when the project has no Agent.
+ */
+export function AskAgent({ about, rank = "secondary" }: { about: string; rank?: Rank }) {
+  const { askAgent, can } = useStudio();
+  if (!can("agent")) return null;
+  return (
+    <Button rank={rank} onClick={askAgent}>
+      <Icon name="roof" />
+      Ask the agent about this {about}
+    </Button>
+  );
 }

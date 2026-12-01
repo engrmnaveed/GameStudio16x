@@ -76,7 +76,8 @@ packages need is under [Decided by the architect for 0.2](#decided-by-the-archit
       properties; a click on the picture selects the entity under it.
 - [x] C5 CI on macOS, Windows and Linux; `budgets.toml` checked by `cargo xtask budgets`. Green on the
       three systems (PR 2, run 46653894450, merged in `68b1bc0`); the Windows installer and the Linux
-      `.deb` have limits, the AppImage is watched; the acceptance run is on in CI for macOS (both parts)
+      `.deb` have limits; the AppImage is dropped, not postponed, until someone asks for one (its bundling
+      downloads tools that failed the build again and again); the acceptance run is on in CI for macOS (both parts)
       and off for Windows and Linux until a run by hand is seen to pass there.
 
 ### Phase D. Accept 0.1
@@ -152,9 +153,11 @@ Each package is one session on a branch of its own. Each writes the decision rec
       and whether the drafts are filed. The architect's conditions on the move are met: it saves with
       F3's snapshots, shows on Changes as the studio's own change, puts back every file byte for byte
       (tested), says the program serves every project of the way, and Home and Engine say when a
-      project asks for another engine version. The joins with F1 and F2 are on `work/joins`: a report from
-      a limit the bridge's `report_limit` recorded, and the workaround's replacement offered to the agent
-      as a request the producer sends (0009, amended). Not run with a real agent (F5).
+      project asks for another engine version. The joins with F1 and F2 are merged (`7bf9cdc`): a report
+      from a limit the bridge's `report_limit` recorded, and the workaround's replacement offered to the
+      agent as a request the producer sends (0009, amended). Not run with a real agent (F5). The audit's
+      R1 and R2 are fixed on `work/reports-audit`: on Windows an address over 2,000 bytes goes by the
+      clipboard, and the watch asks a source off this machine only once the person turns it on.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
