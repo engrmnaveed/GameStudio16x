@@ -1,7 +1,8 @@
 //! The studio's own files.
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
-//! engine's program per way to build) and `projects.toml` (the folders opened
+//! engine's program per way to build, and an agent's program the person chose)
+//! and `projects.toml` (the folders opened
 //! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
 //! way it is built and the exact engine version it last ran on, written only
 //! when that changes. The snapshots beside it are `snapshots`'s; a reject there

@@ -120,6 +120,10 @@ report drafts it, naming who wrote which part; the same limit gives one fingerpr
 and nothing is sent. At the end nothing of the app runs, the bridge is gone, and no file of the studio holds
 the bridge's token or a secret the agent printed. `--part 0.1` or `--part 0.2` runs one part alone.
 
+On macOS and Linux the run starts the app with a bare environment, as the Finder starts it: the system's
+short `PATH` and a few variables such as `HOME`, `SHELL` and `TMPDIR`, nothing of your terminal's. The agent
+must then have been given the `PATH` your login shell gives from that same bare start.
+
 The agent of the second part is the made-up agent of `crates/agents` (`src/bin/made_up_agent.rs`), built by
 the run and given to the app as Claude Code's program through `GS16X_ACCEPT_AGENT`, for that run only. The
 run says so in its output. The same chain with the real Claude Code and Codex waits for them to be installed
