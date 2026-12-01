@@ -1,0 +1,26 @@
+[package]
+name = "agents"
+description = "The agents GameStudio16x starts by their command lines: Claude Code and Codex. It names no engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = "1.0.154"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+# The made-up agent: a small program that speaks the same stream as Claude Code and as Codex, so
+# that the adapters are proven without either installed. Only the tests use it.
+[[bin]]
+name = "made-up-agent"
+path = "src/bin/made_up_agent.rs"
+test = false
+doc = false

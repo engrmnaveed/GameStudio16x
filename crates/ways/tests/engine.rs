@@ -34,7 +34,8 @@ fn river_town_opens_and_its_seven_playtests_pass_with_the_engines_own_state_hash
     assert_eq!(summary.engine_wanted.as_deref(), Some("0.1"));
     let engine = value(summary.engine);
     assert_eq!(engine.source, "a local build");
-    assert_eq!(summary.areas, ["live", "problems", "playtests", "world", "changes"]);
+    // The way fills four areas; the studio fills Agent and Changes itself.
+    assert_eq!(summary.areas, ["live", "problems", "playtests", "world", "agent", "changes"]);
 
     let playtests = value(project.playtests(None));
     assert!(playtests.ok);

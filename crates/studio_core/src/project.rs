@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::agent::AgentDesk;
 use crate::bridge::records::{BridgeCall, BridgeFile, LookingAt};
 use crate::bridge::{Bridge, Setup};
 use crate::files::{ProjectRecord, fnv1a, key_of, record_project};
@@ -48,6 +49,8 @@ pub struct OpenProject {
     pub(crate) limits: snapshots::Limits,
     /// The tool server an agent connects to, while the project is open.
     bridge: Mutex<Option<Bridge>>,
+    /// The agent the studio started in this project, if any. Closing the project stops it.
+    agent: AgentDesk,
 }
 
 impl OpenProject {
@@ -78,6 +81,7 @@ impl OpenProject {
             });
         };
         let cache = cache_root.join("projects").join(key_of(&root));
+        let agent = AgentDesk::new(&root, &cache.join("agents"));
         let project = OpenProject {
             root,
             way,
@@ -88,6 +92,7 @@ impl OpenProject {
             snapshots: Mutex::new(()),
             limits: snapshots::Limits::default(),
             bridge: Mutex::new(None),
+            agent,
         };
         project.record_engine();
         Ok(project)
@@ -112,14 +117,21 @@ impl OpenProject {
         &self.way
     }
 
-    /// What the project is, which engine answers for it and which areas it fills. Changes is the
-    /// studio's own, so every project fills it.
+    /// The agent of this project: the conversation with the agent the studio started here.
+    pub fn agent(&self) -> &AgentDesk {
+        &self.agent
+    }
+
+    /// What the project is, which engine answers for it and which areas it fills. Agent and
+    /// Changes are the studio's own, so every project fills them.
     pub fn project(&self) -> Answer<Project> {
         let engine = self.way.engine();
         self.way.facts(&self.root).map(|facts| {
             let mut areas = facts.areas;
-            if !areas.iter().any(|area| area == crate::areas::CHANGES) {
-                areas.push(crate::areas::CHANGES.into());
+            for own in [crate::areas::AGENT, crate::areas::CHANGES] {
+                if !areas.iter().any(|area| area == own) {
+                    areas.push(own.into());
+                }
             }
             Project {
                 name: facts.name,
@@ -386,7 +398,7 @@ impl OpenProject {
         self.bridge.lock().ok().and_then(|bridge| bridge.as_ref().map(Bridge::calls)).unwrap_or_default()
     }
 
-    /// Close the project: the bridge, the watcher and the live view stop. Dropping it does the same.
+    /// Close the project: the bridge, the watcher, the live view and the agent stop. Dropping it does the same.
     pub fn close(self) {}
 
     fn in_project(&self, path: &str) -> Result<Checked, Failure> {
@@ -404,6 +416,11 @@ impl OpenProject {
 
 impl Drop for OpenProject {
     fn drop(&mut self) {
+        // The agent first: it is connected to the bridge. A request it worked on ends with its
+        // snapshot, as the changes package asks when the studio closes while one runs.
+        if let Some(request) = self.agent.close() {
+            let _ = self.request_ended(&request);
+        }
         if let Ok(mut bridge) = self.bridge.lock() {
             drop(bridge.take());
         }
@@ -510,6 +527,11 @@ mod tests {
         let summary = project.project().value().unwrap();
         assert_eq!((summary.name.as_str(), summary.folder.as_str()), ("Tiny", "tiny"));
         assert_eq!(summary.way.id, "plain");
+        assert_eq!(
+            summary.areas,
+            ["problems", "agent", "changes"],
+            "the studio fills Agent and Changes itself"
+        );
         assert_eq!(summary.engine.value().unwrap().version, "1.2.3");
         let record = crate::files::project_record(&s.root).unwrap();
         assert_eq!((record.way.as_str(), record.engine.as_str()), ("plain", "1.2.3"));

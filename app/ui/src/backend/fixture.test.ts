@@ -38,8 +38,12 @@ describe("the recorded answers", () => {
   it("are all there", () => {
     expect(recordedNames().sort()).toEqual(
       [
+        "agents",
+        "agents.none",
         "answer.failed",
         "answer.unanswered",
+        "conversation.failed",
+        "conversation.waiting",
         "changes.clean",
         "changes.mistake",
         "changes.repaint",
@@ -74,9 +78,9 @@ describe("the recorded answers", () => {
     expect(recorded<KnownProject[]>("known-projects").some((project) => !project.present)).toBe(true);
   });
 
-  it("open a project that can fill four areas of the way's, and Changes, the studio's own", () => {
+  it("open a project that can fill four areas of the way's, and Agent and Changes, the studio's own", () => {
     const project = value(recorded<Answer<Project>>("project"));
-    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "changes"]);
+    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "agent", "changes"]);
   });
 
   it("hold what changed since the first open, by the request during which it changed", () => {

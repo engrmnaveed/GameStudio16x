@@ -1,0 +1,205 @@
+{
+  "agent": "claude-code",
+  "agent_name": "Claude Code",
+  "version": "2.1.330",
+  "state": {
+    "state": "waiting_for_producer"
+  },
+  "requests": [
+    {
+      "id": "req-1764556860000-1",
+      "words": "The houses in the valley look wrong. Find out why and fix it.",
+      "looking_at": {
+        "area": "playtests",
+        "problem": null,
+        "playtest": "tests/village.toml",
+        "moment": null,
+        "entity": null
+      },
+      "turns": [
+        {
+          "kind": "said",
+          "text": "I will run the playtests first, to see what fails."
+        },
+        {
+          "kind": "ran",
+          "id": "toolu_01",
+          "action": {
+            "tool": "mcp__gamestudio16x__test",
+            "ask": "use the studio's tool",
+            "did": "used the studio's tool",
+            "subject": "test",
+            "outside_project": false
+          },
+          "input": {},
+          "came_back": {
+            "ok": true,
+            "text": "{\"ok\": false, \"passed\": 6, \"failed\": 1, \"tests\": [\"…\"]}",
+            "summary": "1 of 7 playtests failed."
+          }
+        },
+        {
+          "kind": "ran",
+          "id": "toolu_02",
+          "action": {
+            "tool": "Read",
+            "ask": "read the file",
+            "did": "read the file",
+            "subject": "scenes/valley.toml",
+            "outside_project": false
+          },
+          "input": {
+            "file_path": "scenes/valley.toml"
+          },
+          "came_back": {
+            "ok": true,
+            "text": "[scene]\nname = \"valley\"\n…\nprefab = \"hause\"",
+            "summary": null
+          }
+        },
+        {
+          "kind": "said",
+          "text": "The scene asks for a prefab named `hause`, and the prefab is called `house`. I will fix the name."
+        },
+        {
+          "kind": "ran",
+          "id": "toolu_03",
+          "action": {
+            "tool": "Edit",
+            "ask": "change the file",
+            "did": "changed the file",
+            "subject": "scenes/valley.toml",
+            "outside_project": false
+          },
+          "input": {
+            "file_path": "scenes/valley.toml",
+            "old_string": "prefab = \"hause\"",
+            "new_string": "prefab = \"house\""
+          },
+          "came_back": {
+            "ok": true,
+            "text": "The file scenes/valley.toml has been updated.",
+            "summary": null
+          }
+        },
+        {
+          "kind": "asked",
+          "ask": {
+            "id": "req_7_3f2a9c01",
+            "action": {
+              "tool": "Edit",
+              "ask": "change the file",
+              "did": "changed the file",
+              "subject": "scenes/valley.toml",
+              "outside_project": false
+            },
+            "reason": "This changes a file of the project.",
+            "input": {
+              "file_path": "scenes/valley.toml",
+              "old_string": "prefab = \"hause\"",
+              "new_string": "prefab = \"house\""
+            },
+            "answer": "allowed"
+          }
+        },
+        {
+          "kind": "changed",
+          "files": [
+            "scenes/valley.toml"
+          ]
+        },
+        {
+          "kind": "ran",
+          "id": "toolu_04",
+          "action": {
+            "tool": "mcp__gamestudio16x__test",
+            "ask": "use the studio's tool",
+            "did": "used the studio's tool",
+            "subject": "test",
+            "outside_project": false
+          },
+          "input": {},
+          "came_back": {
+            "ok": true,
+            "text": "{\"ok\": true, \"passed\": 7, \"failed\": 0, \"tests\": [\"…\"]}",
+            "summary": "7 of 7 playtests pass."
+          }
+        },
+        {
+          "kind": "said",
+          "text": "The name is fixed. All seven playtests pass."
+        }
+      ],
+      "outcome": {
+        "outcome": "done"
+      }
+    },
+    {
+      "id": "req-1764556920000-2",
+      "words": "Clear out the old build output too.",
+      "looking_at": null,
+      "turns": [
+        {
+          "kind": "ran",
+          "id": "toolu_05",
+          "action": {
+            "tool": "Bash",
+            "ask": "run the command",
+            "did": "ran the command",
+            "subject": "rm -rf build",
+            "outside_project": false
+          },
+          "input": {
+            "command": "rm -rf build",
+            "description": "Remove the build folder"
+          },
+          "came_back": null
+        },
+        {
+          "kind": "asked",
+          "ask": {
+            "id": "req_9_3f2a9c01",
+            "action": {
+              "tool": "Bash",
+              "ask": "run the command",
+              "did": "ran the command",
+              "subject": "rm -rf build",
+              "outside_project": false
+            },
+            "reason": "This needs your approval.",
+            "input": {
+              "command": "rm -rf build",
+              "description": "Remove the build folder"
+            },
+            "answer": null
+          }
+        }
+      ],
+      "outcome": null
+    }
+  ],
+  "resumable": false,
+  "reported": [
+    {
+      "name": "total_cost_usd",
+      "value": "0.0421"
+    },
+    {
+      "name": "num_turns",
+      "value": "9"
+    },
+    {
+      "name": "duration_ms",
+      "value": "48210"
+    },
+    {
+      "name": "usage.input_tokens",
+      "value": "18240"
+    },
+    {
+      "name": "usage.output_tokens",
+      "value": "1312"
+    }
+  ],
+  "notes": []
+}

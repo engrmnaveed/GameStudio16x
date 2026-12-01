@@ -10,6 +10,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod accept;
+mod agent;
 mod bridge;
 mod commands;
 
@@ -91,6 +92,7 @@ fn main() {
             let (config, cache) = folders(app)?;
             app.manage(Shell::new(&config, &cache));
             app.manage(acceptance);
+            app.manage(agent::Agents::new());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -115,6 +117,13 @@ fn main() {
             commands::file_sides,
             commands::accept,
             commands::reject,
+            agent::agents,
+            agent::conversation,
+            agent::start_agent,
+            agent::send_request,
+            agent::answer_permission,
+            agent::stop_agent,
+            agent::resume_agent,
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_done,
