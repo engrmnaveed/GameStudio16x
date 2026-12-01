@@ -33,13 +33,13 @@
         "number": 5,
         "title": "Replace each workaround the release fixes, then run the check and its proof",
         "state": "done",
-        "said": "1 workaround replaced and removed; its proof passes."
+        "said": "0 workarounds removed, 1 kept."
       },
       {
         "number": 6,
         "title": "Tell the producer what was done",
         "state": "done",
-        "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
+        "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes."
       }
     ],
     "failed_at": null,
@@ -58,11 +58,14 @@
         }
       }
     ],
-    "removed": [
-      "l-0001"
+    "removed": [],
+    "kept": [
+      {
+        "id": "l-0001",
+        "why": "Nothing was given to put in its place yet. The Engine screen offers your agent a request to replace it."
+      }
     ],
-    "kept": [],
     "regression": false,
-    "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
+    "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes."
   }
 }

@@ -9,6 +9,7 @@ import { AnswerView, Button, Mono, State } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./engine.module.css";
+import { PartsList } from "./OfferView";
 
 /** What pressing Send does, in words. */
 function WhatHappens({ draft }: { draft: ReportDraft }) {
@@ -120,6 +121,12 @@ function Draft({ draft, onDone }: { draft: ReportDraft; onDone: () => void }) {
   return (
     <div className={styles.page}>
       <WhatHappens draft={draft} />
+      {draft.parts && draft.parts.length > 0 && (
+        <section aria-label="Who wrote it" className={styles.section}>
+          <h2 className={styles.sectionTitle}>Who wrote it</h2>
+          <PartsList parts={draft.parts} />
+        </section>
+      )}
       <Stops draft={draft} />
       <section aria-label="The report's exact text" className={styles.section}>
         <h2 className={styles.sectionTitle}>The exact text</h2>

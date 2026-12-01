@@ -51,6 +51,9 @@ pub struct Workaround {
     /// What the engine cannot do.
     #[serde(default)]
     pub limit: String,
+    /// Who recorded it, as it named itself: an agent through the bridge. Empty when not said.
+    #[serde(default)]
+    pub by: String,
 }
 
 impl From<&LimitClaim> for Workaround {
@@ -65,6 +68,7 @@ impl From<&LimitClaim> for Workaround {
             fixed_in: claim.fixed_in.clone(),
             need: claim.need.clone(),
             limit: claim.limit.clone(),
+            by: claim.by.clone(),
         }
     }
 }
@@ -86,6 +90,9 @@ pub struct NewWorkaround {
     /// The engine's version, when known.
     #[serde(default)]
     pub engine: String,
+    /// Who records it, as it names itself. Empty when the studio records it.
+    #[serde(default)]
+    pub by: String,
 }
 
 /// Where a workaround's lines are in one file.
@@ -142,7 +149,7 @@ pub fn add(project: &Path, new: NewWorkaround) -> Result<Workaround, Failure> {
     let claim = LimitClaim {
         id: all.next_id(),
         at: crate::bridge::text::now(),
-        by: String::new(),
+        by: new.by.trim().to_owned(),
         engine: new.engine,
         need: new.need.trim().to_owned(),
         limit: new.limit.trim().to_owned(),
@@ -182,6 +189,33 @@ pub fn link_issue(project: &Path, fingerprint: &str, issue: &str) -> Result<bool
         save(project, &all)?;
     }
     Ok(changed)
+}
+
+/// Write down the release that fixes a workaround's issue, after a move to it that kept the
+/// workaround: nothing was given yet to put in its place.
+pub fn set_fixed_in(project: &Path, id: &str, version: &str) -> Result<(), Failure> {
+    let mut all = load(project)?;
+    let Some(claim) = all.limits.iter_mut().find(|claim| claim.id == id) else {
+        return Err(bad(format!("There is no workaround `{id}`.")));
+    };
+    if claim.fixed_in == version {
+        return Ok(());
+    }
+    claim.fixed_in = version.to_owned();
+    save(project, &all)
+}
+
+/// True when a workaround names files and none of them holds its first mark any more: its lines
+/// were replaced, and its entry can go once its proof passes.
+pub fn marks_gone(project: &Path, workaround: &Workaround, marks: &Marks) -> bool {
+    let Ok(root) = project.canonicalize() else { return false };
+    !workaround.files.is_empty()
+        && workaround.files.iter().all(|file| {
+            paths::inside(&root, file)
+                .ok()
+                .and_then(|checked| std::fs::read_to_string(checked.file).ok())
+                .is_some_and(|text| !text.lines().any(|line| is_begin(line.trim(), &marks.begin_prefix)))
+        })
 }
 
 /// Tie a reported limit to the report written about it, by the fault's fingerprint. True when it
@@ -334,6 +368,7 @@ mod tests {
             need: "One rule for every tool.".into(),
             limit: "A rule cannot say \"not equal\".".into(),
             engine: String::new(),
+            by: String::new(),
             issue: String::new(),
             fingerprint: "sha256:f".into(),
             what: "Two rules in place of one.".into(),

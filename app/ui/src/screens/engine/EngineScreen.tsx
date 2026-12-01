@@ -12,6 +12,7 @@ import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./engine.module.css";
 import { MoveView } from "./MoveView";
+import { OfferView } from "./OfferView";
 import { ReportView } from "./ReportView";
 
 /** "on 2026-11-30": a day of the ledger. "10:00 UTC": when the studio last asked. */
@@ -131,7 +132,97 @@ function IssueAddress({ entry, onSaved }: { entry: ReportEntry; onSaved: () => v
   );
 }
 
-function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: () => void }) {
+/** A limit with no report yet: whether its small project is made, and what can be done next. */
+function SmallProjectFacts({ row, onOpen }: { row: WorkaroundRow; onOpen: (id: string) => void }) {
+  const { backend } = useStudio();
+  const [answer, setAnswer] = useState<Answer<unknown> | null>(null);
+  const small = row.small_project;
+  if (!small) return null;
+  const write = async () => {
+    const drafted = await backend.draftFromLimit(row.workaround.id);
+    setAnswer(drafted);
+    if (drafted.status === "ok") onOpen(drafted.value.id);
+  };
+  return (
+    <div className={styles.section}>
+      {small.made ? (
+        <p>
+          <State state="passed">Made</State> Its small project is in <Mono>{small.folder}</Mono>.
+        </p>
+      ) : (
+        <p>
+          <State state="not_yet">Not made yet</State> A report needs a small project that shows the limit, in{" "}
+          <Mono>{small.folder}</Mono>.
+        </p>
+      )}
+      {small.made && (
+        <div className={styles.buttons}>
+          <Button onClick={() => void write()}>Write the report</Button>
+        </div>
+      )}
+      {answer?.status === "unanswered" && (
+        <p>
+          <State state="not_yet">Not written</State> {answer.reason}
+        </p>
+      )}
+      {answer?.status === "failed" && (
+        <p>
+          <State state="failed">Not written</State> {answer.error.message}
+        </p>
+      )}
+      {small.request && <OfferView offer={small.request} />}
+    </div>
+  );
+}
+
+/** Its lines are gone: close it, after the studio runs the check and its proof. */
+function Close({ row, onClosed }: { row: WorkaroundRow; onClosed: (words: string) => void }) {
+  const { backend } = useStudio();
+  const [answer, setAnswer] = useState<Answer<string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const close = async () => {
+    setBusy(true);
+    const closed = await backend.closeWorkaround(row.workaround.id);
+    setBusy(false);
+    setAnswer(closed);
+    if (closed.status === "ok") onClosed(closed.value);
+  };
+  return (
+    <div className={styles.section}>
+      <p className={styles.line}>
+        <State state="waiting">Its lines are gone</State> Close it: the studio runs the check and its proof first, then
+        removes its entry.
+      </p>
+      <div className={styles.buttons}>
+        <Button onClick={() => void close()} disabled={busy}>
+          Run its proof and close it
+        </Button>
+      </div>
+      {answer?.status === "failed" && (
+        <p>
+          <State state="failed">Kept</State> {answer.error.message}
+        </p>
+      )}
+      {answer?.status === "unanswered" && (
+        <p>
+          <State state="not_yet">Kept</State> {answer.reason}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Workarounds({
+  rows,
+  onChanged,
+  onOpen,
+  onClosed,
+}: {
+  rows: WorkaroundRow[];
+  onChanged: () => void;
+  onOpen: (id: string) => void;
+  onClosed: (words: string) => void;
+}) {
   if (rows.length === 0) {
     return <p className={styles.quiet}>This project has no workaround of the engine.</p>;
   }
@@ -144,6 +235,12 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
             <span>{row.workaround.what || "No way around was found."}</span>
           </div>
           <dl className={styles.facts}>
+            {row.workaround.by && (
+              <>
+                <dt>Recorded by</dt>
+                <dd>{row.workaround.by}</dd>
+              </>
+            )}
             {row.workaround.limit && (
               <>
                 <dt>The limit</dt>
@@ -160,6 +257,8 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
             <dd>
               {row.problem ? (
                 <State state="failed">{row.problem}</State>
+              ) : row.closable ? (
+                <State state="waiting">Gone</State>
               ) : row.places.length === 0 ? (
                 <State state="not_yet">No marked lines</State>
               ) : (
@@ -170,8 +269,18 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
                 ))
               )}
             </dd>
-            <dt>Its proof</dt>
-            <dd>{row.workaround.proof ? <Mono>{row.workaround.proof}</Mono> : <State state="failed">No proof: it cannot be removed safely</State>}</dd>
+            {row.workaround.files.length > 0 && (
+              <>
+                <dt>Its proof</dt>
+                <dd>
+                  {row.workaround.proof ? (
+                    <Mono>{row.workaround.proof}</Mono>
+                  ) : (
+                    <State state="failed">No proof: it cannot be removed safely</State>
+                  )}
+                </dd>
+              </>
+            )}
             <dt>Its report</dt>
             <dd className={styles.line}>
               <ReportState entry={row.report} />
@@ -189,6 +298,16 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
             )}
           </dl>
           {row.report?.state === "opened" && !row.report.issue && <IssueAddress entry={row.report} onSaved={onChanged} />}
+          {row.draft && (
+            <p className={styles.line}>
+              <State state="waiting">A report waits for you</State>
+              <Button quiet onClick={() => onOpen(row.draft!)}>
+                Read the report
+              </Button>
+            </p>
+          )}
+          <SmallProjectFacts row={row} onOpen={onOpen} />
+          {row.closable && <Close row={row} onClosed={onClosed} />}
         </li>
       ))}
     </ul>
@@ -199,6 +318,7 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
   const { backend } = useStudio();
   const [move, setMove] = useState<Answer<MoveOutcome> | null>(null);
   const [moving, setMoving] = useState(false);
+  const [closed, setClosed] = useState<string | null>(null);
   const startMove = useCallback(() => {
     setMoving(true);
     void backend.moveEngine().then((answer) => {
@@ -242,6 +362,8 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
 
       {move ? <MoveView answer={move} onClose={() => setMove(null)} /> : <Newer page={page} onMove={startMove} moving={moving} />}
 
+      {page.replace_offer && <OfferView offer={page.replace_offer} />}
+
       <section aria-label="Reports waiting for you" className={styles.section}>
         <h2 className={styles.sectionTitle}>Reports waiting for you</h2>
         {page.waiting.length === 0 ? (
@@ -272,7 +394,20 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
 
       <section aria-label="Workarounds in this project" className={styles.section}>
         <h2 className={styles.sectionTitle}>Workarounds in this project</h2>
-        <Workarounds rows={page.workarounds} onChanged={onChanged} />
+        {closed && (
+          <p>
+            <State state="passed">Closed</State> {closed}
+          </p>
+        )}
+        <Workarounds
+          rows={page.workarounds}
+          onChanged={onChanged}
+          onOpen={onOpen}
+          onClosed={(words) => {
+            setClosed(words);
+            onChanged();
+          }}
+        />
       </section>
 
       {page.in_studio.length > 0 && (
