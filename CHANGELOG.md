@@ -32,6 +32,11 @@ project is not finished:
 - `cargo xtask fixtures` makes the recorded answers in `fixtures/ipc/` again from the real engine;
   `--check` fails when one differs.
 
+- **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
+  `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
+  project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
+  call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
+
 ### Changed
 
 - A playtest says whether it could be loaded (`loaded`); one that could not has no state hash.
