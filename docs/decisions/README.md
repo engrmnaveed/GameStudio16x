@@ -11,6 +11,9 @@ They are recorded in [PRD.md](../../PRD.md) with their dates, not here.
 |---|---|---|
 | [0001](0001-a-process-per-call.md) | The engine is started as a process per call | accepted |
 | [0002](0002-watching-files.md) | Watching the project's files: system notifications, a 50 ms quiet window | accepted |
+| [0003](0003-the-shell-is-tauri.md) | The shell is Tauri | accepted |
+| [0004](0004-the-live-view-is-the-web-player.md) | The live view is the engine's web player, in a frame of the studio's window | accepted |
+| [0005](0005-the-screens-are-react.md) | The screens are written in React and TypeScript | accepted |
 
 ## Form of a record
 

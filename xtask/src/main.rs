@@ -3,9 +3,10 @@
 //! `cargo xtask ci` is run before every commit and by CI. It fails on the first
 //! step that fails and says which.
 //!
-//! Steps: format, clippy with warnings denied, tests, the boundary check (only
-//! `crates/ways/` names the engine), the path check (no absolute path of
-//! anyone's machine in a file), and the screens' own checks when `app/ui` exists.
+//! Steps: format; the brand's check (contrast, and the screens' palette is the
+//! one the palette file gives); the screens' types, tests and build; clippy
+//! with warnings denied; tests; the boundary check (only `crates/ways/` names
+//! the engine); the path check (no absolute path of anyone's machine in a file).
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -41,6 +42,14 @@ fn root() -> PathBuf {
 
 fn ci(root: &Path) -> Result<(), String> {
     step("format", root, "cargo", &["fmt", "--all", "--check"])?;
+    step("brand", root, "node", &["Branding/generate.mjs", "--check"])?;
+    // The screens come before the Rust steps: the desktop shell holds the built screens inside it,
+    // so it compiles only when they are built.
+    let ui = root.join("app/ui");
+    if !ui.join("node_modules").is_dir() {
+        step("screens: install", &ui, npm(), &["ci"])?;
+    }
+    step("screens: types, tests, build", &ui, npm(), &["run", "check"])?;
     step(
         "clippy",
         root,
@@ -50,13 +59,6 @@ fn ci(root: &Path) -> Result<(), String> {
     step("tests", root, "cargo", &["test", "--workspace", "--locked", "--quiet"])?;
     named("boundary", boundary(root))?;
     named("paths", paths(root))?;
-    let ui = root.join("app/ui");
-    if ui.join("package.json").is_file() {
-        if !ui.join("node_modules").is_dir() {
-            step("ui install", &ui, npm(), &["ci"])?;
-        }
-        step("ui check", &ui, npm(), &["run", "check"])?;
-    }
     println!("xtask: ci ok");
     Ok(())
 }
@@ -143,11 +145,17 @@ fn boundary(root: &Path) -> Result<(), String> {
 
 /// No absolute path of anyone's machine in a file.
 fn paths(root: &Path) -> Result<(), String> {
-    // A home folder on macOS, Linux or Windows, followed by a name.
+    // A home folder on macOS, Linux or Windows, followed by a name. The folder must start the path:
+    // `./screens/home/Home` is a relative path that happens to have a folder called `home` in it.
     let has_home = |line: &str| {
         ["/Users/", "/home/", "\\Users\\"].iter().any(|start| {
             line.match_indices(start).any(|(at, _)| {
-                let rest = &line[at + start.len()..];
+                let before = line[..at].chars().next_back();
+                if before.is_some_and(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.')) {
+                    return false;
+                }
+                // In JSON and in source code the separator is written twice.
+                let rest = line[at + start.len()..].trim_start_matches('\\');
                 let name: String =
                     rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_' || *c == '-').collect();
                 // Words that stand for "some user" in documentation are not a real path.

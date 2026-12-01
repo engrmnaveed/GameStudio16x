@@ -1,0 +1,8 @@
+{
+  "name": "gamestudio16x-branding",
+  "private": true,
+  "description": "Draws the pictures in this folder from palette.json.",
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

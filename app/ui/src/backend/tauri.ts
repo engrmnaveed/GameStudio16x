@@ -1,0 +1,63 @@
+// The backend that talks to the desktop shell.
+//
+// Each method is one command of the shell (app/src-tauri/src/commands.rs),
+// with the same name in snake_case. The shell answers with the core's types as
+// JSON, so nothing is reshaped here.
+
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+
+import type { Backend, LoadedImage } from "./backend";
+import type { Answer, EngineInfo, ImageRef, KnownProject, ProjectChanged } from "./types";
+
+/** Ask a command whose answer is an `Answer`. If the shell itself fails, that is a failed answer too. */
+async function ask<T>(command: string, args?: Record<string, unknown>): Promise<Answer<T>> {
+  try {
+    return await invoke<Answer<T>>(command, args);
+  } catch (error) {
+    const message = typeof error === "string" ? error : error instanceof Error ? error.message : String(error);
+    return { status: "failed", error: { kind: "io", message, hint: null } };
+  }
+}
+
+export function tauriBackend(): Backend {
+  return {
+    studio: () => invoke("studio"),
+    knownProjects: () => invoke<KnownProject[]>("known_projects").catch(() => []),
+    chooseFolder: () => invoke<string | null>("choose_folder").catch(() => null),
+    chooseEngine: (wayId) => invoke<Answer<EngineInfo> | null>("choose_engine", { way: wayId }).catch(() => null),
+    openProject: (key) => ask("open_project", { key }),
+    newProject: (parentKey, name) => ask("new_project", { parent: parentKey, name }),
+    closeProject: () => invoke<void>("close_project").catch(() => undefined),
+    problems: () => ask("problems"),
+    explain: (topic) => ask("explain", { topic }),
+    playtests: (only) => ask("playtests", { only: only ?? null }),
+    world: (moment) => ask("world", { moment }),
+    picture: (moment) => ask("picture", { moment }),
+    live: (request) => ask("live", { ask: request }),
+    readFile: (path) => ask("read_file", { path }),
+
+    onProjectChanged(listener) {
+      let stopped = false;
+      let stop: (() => void) | undefined;
+      void listen<ProjectChanged>("project-changed", (event) => listener(event.payload)).then((unlisten) => {
+        if (stopped) unlisten();
+        else stop = unlisten;
+      });
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
+
+    async image(ref: ImageRef): Promise<LoadedImage | null> {
+      try {
+        const bytes = await invoke<ArrayBuffer>("image", { store: ref.store, path: ref.path });
+        const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+        return { url, release: () => URL.revokeObjectURL(url) };
+      } catch {
+        return null;
+      }
+    },
+  };
+}

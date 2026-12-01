@@ -1,0 +1,252 @@
+// What the core tells the screens. A hand-kept mirror of
+// crates/studio_core/src/model.rs: change the two together, with the recorded
+// answers in fixtures/ipc/. A test reads every recorded answer through these
+// types' checks (see fixture.test.ts).
+//
+// Nothing here names an engine. Every word a person reads about the game (a
+// group of files, an event's kind, a property) is a string the core gave.
+
+/** An answer to one of the studio's questions. Unanswered is not a failure and not an empty result. */
+export type Answer<T> =
+  | { status: "ok"; value: T }
+  | { status: "unanswered"; reason: string }
+  | { status: "failed"; error: Failure };
+
+export interface Failure {
+  kind: FailureKind;
+  /** One clear line for people. */
+  message: string;
+  /** What the person can do about it, when the studio knows. */
+  hint: string | null;
+}
+
+export type FailureKind =
+  | "engine_missing"
+  | "unknown_layout"
+  | "bad_answer"
+  | "not_a_project"
+  | "io"
+  | "bad_request"
+  | "refused";
+
+export interface WayInfo {
+  id: string;
+  name: string;
+}
+
+export interface EngineInfo {
+  way: WayInfo;
+  version: string;
+  /** Where it comes from, in words. Never a path. */
+  source: string;
+}
+
+export interface Studio {
+  name: string;
+  version: string;
+  ways: WayStatus[];
+}
+
+export interface WayStatus {
+  way: WayInfo;
+  engine: Answer<EngineInfo>;
+}
+
+export interface Project {
+  name: string;
+  /** The folder's last path component. */
+  folder: string;
+  way: WayInfo;
+  engine_wanted: string | null;
+  engine: Answer<EngineInfo>;
+  /** Ids of the areas this project can fill. See shell/areas.ts. */
+  areas: string[];
+}
+
+export interface KnownProject {
+  name: string;
+  /** The folder, shortened for people. */
+  place: string;
+  /** Opaque. Hand it back to open the project. */
+  key: string;
+  way: WayInfo | null;
+  engine_wanted: string | null;
+  /** False when the folder is gone or no longer a project. */
+  present: boolean;
+}
+
+export type Severity = "error" | "warning" | "note";
+
+/** One problem, as the engine reported it. Nothing is reworded. */
+export interface Diagnostic {
+  code: string;
+  severity: Severity;
+  message: string;
+  /** Relative to the project folder. */
+  file: string | null;
+  /** From 1. */
+  line: number | null;
+  /** From 1. */
+  column: number | null;
+  hint: string | null;
+  notes: string[];
+}
+
+export interface Group {
+  label: string;
+  items: string[];
+}
+
+export interface Problems {
+  ok: boolean;
+  errors: number;
+  warnings: number;
+  diagnostics: Diagnostic[];
+  contents: Group[];
+  took_ms: number;
+}
+
+export interface Explanation {
+  topic: string;
+  title: string | null;
+  text: string;
+}
+
+export interface ImageRef {
+  store: "project" | "cache";
+  path: string;
+}
+
+export interface Playtests {
+  ok: boolean;
+  passed: number;
+  failed: number;
+  playtests: Playtest[];
+  /** Problems that belong to no single playtest. */
+  diagnostics: Diagnostic[];
+  took_ms: number;
+}
+
+export interface Playtest {
+  name: string;
+  path: string;
+  ok: boolean;
+  /** False when the playtest could not be loaded, so it did not run; the reason is among the answer's diagnostics. */
+  loaded: boolean;
+  scene: string | null;
+  /** 0 when the playtest did not load. */
+  frames: number;
+  seed: number | null;
+  /** The state the run ended in. Two runs are the same when these are equal. Null when it did not load. */
+  state_hash: string | null;
+  /** 0 when the playtest did not load. */
+  expects: number;
+  pictures: PictureCheck[];
+  diagnostics: Diagnostic[];
+}
+
+export type PictureStatus = "match" | "mismatch" | "missing" | "other";
+
+export interface PictureCheck {
+  frame: number;
+  status: PictureStatus;
+  /** The engine's own word, shown when status is "other". */
+  status_word: string;
+  reference: ImageRef;
+  /** What the game draws now. Present when it differs from the reference. */
+  actual: ImageRef | null;
+  difference: ImageRef | null;
+  diff_pixels: number;
+  total_pixels: number;
+  allowed_diff_pixels: number;
+  image_hash: string | null;
+}
+
+/** A moment of a run: which scene, driven by which playtest's input, at which frame. */
+export interface Moment {
+  playtest: string | null;
+  scene: string | null;
+  frame: number | null;
+}
+
+export interface World {
+  frame: number;
+  state_hash: string;
+  scene: string | null;
+  playtest: string | null;
+  entities: Entity[];
+  /** Oldest first, each with its reason. */
+  events: WorldEvent[];
+  event_counts: Record<string, number>;
+  /** Everything else the engine says about this moment. Show it as a tree; assume nothing about its shape. */
+  more: Record<string, unknown>;
+  took_ms: number;
+}
+
+/** One thing in the world. Show `properties` as given: a position is not a cell. */
+export interface Entity {
+  id: string;
+  name: string | null;
+  kind: string | null;
+  enabled: boolean;
+  /** One line that says where it is, in the engine's terms. */
+  place: string | null;
+  properties: Record<string, unknown>;
+}
+
+export interface WorldEvent {
+  frame: number;
+  kind: string;
+  /** The entity it is about, in the engine's own words. */
+  entity_label: string | null;
+  /** The same entity by Entity.id, when it is among this answer's entities. */
+  entity: string | null;
+  message: string;
+  details: Record<string, unknown>;
+}
+
+export interface Picture {
+  image: ImageRef;
+  width: number;
+  height: number;
+  frame: number;
+  state_hash: string | null;
+  image_hash: string | null;
+  regions: Region[];
+  issues: Diagnostic[];
+  took_ms: number;
+}
+
+export interface Region {
+  /** Entity.id of the entity drawn here. */
+  entity: string;
+  label: string | null;
+  /** Left, top, width, height in pixels of the picture. */
+  rect: [number, number, number, number];
+  visible: number | null;
+  offscreen: boolean;
+  clipped: boolean;
+  covered_by: string[];
+}
+
+export interface LiveRequest {
+  playtest: string | null;
+  pause_at: number | null;
+}
+
+export interface LiveView {
+  /** A local address to show in a frame. The screens build no address of their own. */
+  url: string;
+}
+
+export interface FileText {
+  path: string;
+  text: string;
+}
+
+/** Sent when the project's files changed and were checked again. */
+export interface ProjectChanged {
+  files: string[];
+  problems: Answer<Problems>;
+  took_ms: number;
+}

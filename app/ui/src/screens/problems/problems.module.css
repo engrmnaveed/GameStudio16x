@@ -1,0 +1,330 @@
+/* Problems: a dense list to scan on the left, room to read on the right. */
+
+.mono {
+  font-family: var(--gs-font-mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.quiet {
+  color: var(--gs-text-muted);
+}
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(280px, 40%, 420px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* The list. */
+.list {
+  overflow: auto;
+  border-right: var(--gs-border) solid var(--gs-line);
+  background: var(--gs-surface);
+}
+.groupHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gs-space-3);
+  padding: var(--gs-space-2) var(--gs-space-3);
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  background: var(--gs-surface);
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.groupFile {
+  min-width: 0;
+}
+.groupCount {
+  flex: none;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--gs-space-2) var(--gs-space-3);
+  /* The selected row's mark is a bar and a ground of its own. Neither is a state's colour. */
+  border-left: 3px solid transparent;
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  cursor: pointer;
+  /* Room for the group's heading when a row is brought into view. */
+  scroll-margin-top: var(--gs-space-7);
+  transition: background var(--gs-move-fast) var(--gs-ease);
+}
+.row:hover {
+  background: var(--gs-raised);
+}
+.row[aria-selected="true"] {
+  border-left-color: var(--gs-text);
+  background: var(--gs-raised);
+}
+.row:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: -2px;
+}
+.rowHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  font-size: var(--gs-text-s);
+}
+.rowCode {
+  color: var(--gs-text-muted);
+}
+.rowAt {
+  margin-left: auto;
+  color: var(--gs-text-muted);
+  white-space: nowrap;
+}
+.rowMessage {
+  font-size: var(--gs-text-s);
+  line-height: var(--gs-leading);
+}
+
+/* A problem that is new since the last change marks itself once. */
+.fresh {
+  animation: arrive var(--gs-move) steps(3, end) 1;
+}
+@keyframes arrive {
+  from {
+    background: color-mix(in srgb, var(--gs-text) 28%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh {
+    animation: none;
+  }
+}
+
+/* The selected problem. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-5);
+  min-width: 0;
+  overflow: auto;
+  padding: var(--gs-space-5);
+}
+.detail > * {
+  flex-shrink: 0;
+}
+.detail:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: -2px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  min-width: 0;
+  user-select: text;
+}
+.asPrinted {
+  text-transform: none;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.message {
+  font-size: var(--gs-text-xl);
+  font-weight: var(--gs-weight-medium);
+  line-height: var(--gs-leading);
+}
+.where {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.hint {
+  padding: var(--gs-space-3) var(--gs-space-4);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-raised);
+}
+.hintText {
+  font-size: var(--gs-text-l);
+  line-height: var(--gs-leading-read);
+  white-space: pre-wrap;
+}
+.notes {
+  margin: 0;
+  padding-left: var(--gs-space-4);
+  font-size: var(--gs-text-s);
+  line-height: var(--gs-leading-read);
+}
+.notes li {
+  white-space: pre-wrap;
+}
+.meaningTitle {
+  font-weight: var(--gs-weight-medium);
+}
+.meaningText {
+  color: var(--gs-text);
+  font-size: var(--gs-text-s);
+  line-height: var(--gs-leading-read);
+  white-space: pre-wrap;
+}
+
+/* The place in the file. */
+.placeHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-3);
+  min-height: 28px;
+}
+.placeHead h3 {
+  flex: none;
+}
+.placeFile {
+  flex: 1;
+  min-width: 0;
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.code {
+  position: relative;
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-surface);
+}
+.code:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+}
+.lines {
+  /* As wide as the longest line, so that the marked one is tinted all the way. */
+  display: inline-block;
+  min-width: 100%;
+  padding: var(--gs-space-2) 0;
+  font-family: var(--gs-font-mono);
+  font-size: var(--gs-text-s);
+  font-variant-ligatures: none;
+  line-height: 1.6;
+  tab-size: 4;
+  vertical-align: top;
+  --mark: var(--gs-not-yet);
+}
+.lines[data-state="failed"] {
+  --mark: var(--gs-failed);
+}
+.lines[data-state="waiting"] {
+  --mark: var(--gs-waiting);
+}
+.line,
+.caretLine {
+  display: flex;
+  padding-right: var(--gs-space-3);
+}
+.line,
+.caretLine {
+  --ground: var(--gs-surface);
+  background: var(--ground);
+}
+.line[data-marked],
+.caretLine {
+  --ground: color-mix(in srgb, var(--mark) 14%, var(--gs-surface));
+}
+/* The line numbers stay in view when a long line is read sideways. */
+.gutter {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex: none;
+  background: var(--ground);
+}
+.sign {
+  flex: none;
+  width: var(--gs-space-4);
+  color: var(--mark);
+  text-align: center;
+  user-select: none;
+}
+.number {
+  flex: none;
+  box-sizing: content-box;
+  width: calc(var(--digits) * 1ch);
+  padding-right: var(--gs-space-3);
+  color: var(--gs-text-muted);
+  text-align: right;
+  user-select: none;
+}
+.line[data-marked] .number {
+  color: var(--gs-text);
+  font-weight: var(--gs-weight-medium);
+}
+.text {
+  white-space: pre;
+  cursor: text;
+}
+.caret {
+  color: var(--mark);
+  font-weight: var(--gs-weight-medium);
+}
+.forReaders {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Nothing is wrong. */
+.clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gs-space-3);
+  margin: auto;
+  padding: var(--gs-space-6);
+}
+.verdict > span {
+  gap: var(--gs-space-2);
+  font-size: var(--gs-text-xl);
+  font-weight: var(--gs-weight-strong);
+}
+.verdict svg {
+  width: var(--gs-text-xl);
+  height: var(--gs-text-xl);
+}
+.contents {
+  width: 280px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+}
+.contents > li + li {
+  border-top: var(--gs-border) solid var(--gs-line);
+}
+.contents summary {
+  padding: var(--gs-space-2) var(--gs-space-3);
+  cursor: pointer;
+}
+.contentCount {
+  display: inline-block;
+  min-width: 3ch;
+  margin-right: var(--gs-space-1);
+  text-align: right;
+}
+.items {
+  margin: 0;
+  padding: 0 var(--gs-space-3) var(--gs-space-3) var(--gs-space-6);
+  list-style: none;
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  line-height: 1.7;
+  user-select: text;
+}

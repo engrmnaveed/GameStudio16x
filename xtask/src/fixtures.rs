@@ -26,11 +26,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let mut differ = Vec::new();
     for (name, (value, text)) in &made.json {
         let path = ipc.join(name);
-        let old: Option<Value> =
-            std::fs::read_to_string(&path).ok().and_then(|text| serde_json::from_str(&text).ok());
+        let old_text = std::fs::read_to_string(&path).ok();
+        let old: Option<Value> = old_text.as_deref().and_then(|text| serde_json::from_str(text).ok());
         if old.map(|old| without_times(&old)) != Some(without_times(value)) {
             differ.push(name.clone());
             if !check {
+                // The screens' tests show the recorded times: a change elsewhere keeps them.
+                let text = old_text.map(|old| keep_times(text, &old)).unwrap_or_else(|| text.clone());
                 write(&path, text.as_bytes())?;
             }
         }
@@ -184,6 +186,24 @@ fn without_times(value: &Value) -> Value {
     }
 }
 
+/// `text` with the values of its `took_ms` lines taken from `old`, when both have as many of
+/// them: the same answer, in the same field order, with other fields changed.
+fn keep_times(text: &str, old: &str) -> String {
+    let is_time = |line: &str| line.trim_start().starts_with("\"took_ms\": ");
+    let old_times: Vec<&str> = old.lines().filter(|line| is_time(line)).collect();
+    if old_times.len() != text.lines().filter(|line| is_time(line)).count() {
+        return text.to_owned();
+    }
+    let mut old_times = old_times.into_iter();
+    let mut kept: String = text
+        .lines()
+        .map(|line| if is_time(line) { old_times.next().unwrap_or(line) } else { line })
+        .collect::<Vec<_>>()
+        .join("\n");
+    kept.push('\n');
+    kept
+}
+
 /// Every file under `folder`, relative to `base`, with `/` between parts.
 fn files_under(folder: &Path, base: &Path) -> Result<Vec<String>, String> {
     let mut found = Vec::new();
@@ -304,6 +324,15 @@ mod tests {
             return;
         }
         run(&root(), true).unwrap();
+    }
+
+    #[test]
+    fn a_rewritten_file_keeps_its_recorded_times() {
+        let old = "{\n  \"a\": 1,\n  \"took_ms\": 96.4\n}\n";
+        let new = "{\n  \"a\": 2,\n  \"took_ms\": 101.2\n}\n";
+        assert_eq!(keep_times(new, old), "{\n  \"a\": 2,\n  \"took_ms\": 96.4\n}\n");
+        let other = "{\n  \"took_ms\": 1.0,\n  \"b\": {\n    \"took_ms\": 2.0\n  }\n}\n";
+        assert_eq!(keep_times(other, old), other, "a different shape keeps its own times");
     }
 
     #[test]
