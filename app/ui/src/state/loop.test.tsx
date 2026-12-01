@@ -1,7 +1,7 @@
 // The loop, linked: from what is wrong to the agent, from the agent to what it changed, from a
 // change to its playtests, and from a failed playtest to the changes that wait.
 
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { App } from "../App";
@@ -9,11 +9,16 @@ import type { Answer, Changes } from "../backend";
 import { fixtureBackend, recorded } from "../backend/fixture";
 import type { FixtureBackend, Situation } from "../backend/fixture";
 
-async function open(situation: Situation = "clean", backend: FixtureBackend = fixtureBackend({ delay: 0, agent: "waiting" })) {
+/**
+ * Open River Town with the project's files already in `situation`. The situation is set before the
+ * project opens, not changed after the rail appears: the studio listens for changes from an effect
+ * that a slow machine can run after a change made that early, and the change would then be missed.
+ */
+async function open(situation: Situation = "clean", given?: FixtureBackend) {
+  const backend = given ?? fixtureBackend({ delay: 0, agent: "waiting", situation });
   render(<App backend={backend} />);
   (await screen.findByRole("button", { name: /river-town/ })).click();
   const rail = await screen.findByRole("navigation", { name: "Areas" });
-  if (situation !== "clean") act(() => backend.change(situation));
   return { backend, area: (name: string) => fireEvent.click(within(rail).getByRole("button", { name: new RegExp(`^${name}`) })) };
 }
 
