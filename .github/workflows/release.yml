@@ -14,9 +14,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-    # TEMPORARY, to be removed before the pull request is ready: `workflow_dispatch` starts a workflow only
-    # once it is on main, so a push to this branch runs it as a dry run until then.
-    branches: [work/release]
   workflow_dispatch:
     inputs:
       try_version:
@@ -38,8 +35,7 @@ env:
   # notes say to build the engine.
   ATTACH_ENGINE: "true"
   # The version a dry run tries. Empty for a tag, whose version is the workspace's.
-  # TEMPORARY with the trigger above: on this branch the dry run tries the pre-release's version.
-  TRY_VERSION: ${{ github.ref == 'refs/heads/work/release' && '0.2.0-beta.1' || github.event_name == 'workflow_dispatch' && inputs.try_version || '' }}
+  TRY_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.try_version || '' }}
   # How long the files stay with the run.
   KEEP_DAYS: ${{ startsWith(github.ref, 'refs/tags/') && '30' || '3' }}
 
