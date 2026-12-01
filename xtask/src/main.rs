@@ -19,6 +19,7 @@ mod drafts;
 mod dry_run;
 mod fixtures;
 mod guide;
+mod release;
 mod stand_in;
 
 fn main() -> ExitCode {
@@ -38,9 +39,10 @@ fn main() -> ExitCode {
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         Some("dry-run") => dry_run::run(&root, &args[1..]),
         Some("report-drafts") => drafts::run(&root),
+        Some("release") => release::run(&root, &args[1..]),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures [--all|NAME...]|build]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures [--all|NAME...]|build]|dry-run [--record]|report-drafts|release <version|app|engine|install-script|guide|notes|check>|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }
