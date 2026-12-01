@@ -444,11 +444,20 @@ fn a_tool_call_through_the_bridge(kind: Kind) {
     let came_back = heard
         .wait("what came back", |event| matches!(event, Event::CameBack { id: back, .. } if *back == id));
     let Event::CameBack { ok, text, .. } = came_back else { unreachable!() };
+    // An MCP client's exchange: `initialize`, `notifications/initialized`, then the call.
     let calls = stage.calls.lock().unwrap().clone();
     assert!(ok && text.contains("7 of 7 playtests pass."), "{text}\nthe bridge heard: {calls:?}");
-    assert_eq!(calls.len(), 1);
-    assert_eq!(calls[0].0, format!("Bearer {}", stage.token), "the bridge was given its token");
-    assert!(calls[0].1.contains("tools/call"));
+    let methods: Vec<String> = calls
+        .iter()
+        .map(|(_, body)| {
+            serde_json::from_str::<Value>(body).unwrap()["method"].as_str().unwrap_or("").to_owned()
+        })
+        .collect();
+    assert_eq!(methods, ["initialize", "notifications/initialized", "tools/call"]);
+    assert!(
+        calls.iter().all(|(authorization, _)| *authorization == format!("Bearer {}", stage.token)),
+        "the bridge was given its token on every request"
+    );
     let pid = session.pid();
     drop(session);
     gone(pid);

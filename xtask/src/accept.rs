@@ -15,6 +15,21 @@
 //! 4. The studio writes nothing into the project's engine files, and no file of
 //!    its own outside its folder.
 //!
+//!
+//! And the chain of 0.2, as a second part that runs after those or alone
+//! (`--part 0.2`), with the made-up agent of `crates/agents` given to the app
+//! as Claude Code's program, through the environment, for this run only:
+//!
+//! 5. The Agent screen starts the agent and sends a request; the agent calls the
+//!    real bridge of the running studio (`check`, `looking_at`), asks to change
+//!    a file of the game, and changes it once the screen's Allow is clicked.
+//! 6. Changes shows that change under the request, with the playtests before
+//!    and after. Reject puts the project back byte for byte. A second request is
+//!    accepted, and its change stays.
+//! 7. At the end no agent and no engine process runs, the bridge no longer
+//!    answers, and the studio's files hold neither the bridge's token nor a
+//!    secret the agent printed.
+//!
 //! It needs the engine (`GS16X_RWGPU`) and the built app. It prints one line
 //! per check and, with `--numbers FILE`, writes the times it measured.
 
@@ -40,14 +55,34 @@ const PREFAB: &str = "prefabs/house.toml";
 const COLOUR: &str = "color = \"#e8d8b0\"";
 const REPAINTED: &str = "color = \"#ff00ff\"";
 
+/// What the made-up agent appends to a file it is allowed to change (`play:studio-edit`).
+const AGENT_NOTE: &str = "\n# A note the made-up agent added.\n";
+/// The two requests of 0.2, as the screens send them: the first is rejected, the second accepted.
+const REQUESTS: [(&str, &str); 2] = [("scenes/valley.toml", "reject"), ("prefabs/house.toml", "accept")];
+
+/// Which parts of the run to walk.
+#[derive(Clone, Copy)]
+struct Parts {
+    first: bool,
+    agent: bool,
+}
+
 pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     let mut app: Option<PathBuf> = None;
     let mut numbers: Option<PathBuf> = None;
+    let mut parts = Parts { first: true, agent: true };
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         match arg.as_str() {
             "--app" => app = rest.next().map(PathBuf::from),
             "--numbers" => numbers = rest.next().map(PathBuf::from),
+            "--part" => {
+                parts = match rest.next().map(String::as_str) {
+                    Some("0.1") => Parts { first: true, agent: false },
+                    Some("0.2") => Parts { first: false, agent: true },
+                    other => return Err(format!("accept: --part is 0.1 or 0.2, not {other:?}")),
+                }
+            }
             other => return Err(format!("accept: unknown argument `{other}`")),
         }
     }
@@ -61,7 +96,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     };
 
     let work = std::env::temp_dir().join(format!("gs16x-accept-{}-{}", std::process::id(), now_ms()));
-    let outcome = accept(root, &engine, &app, &work, numbers.as_deref());
+    let outcome = accept(root, &engine, &app, &work, numbers.as_deref(), parts);
     // The run's folder is removed whether it passed or not; a failure has said what it saw.
     let _ = std::fs::remove_dir_all(&work);
     outcome
@@ -83,7 +118,14 @@ fn built_app(root: &Path) -> Result<PathBuf, String> {
         })
 }
 
-fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&Path>) -> Result<(), String> {
+fn accept(
+    root: &Path,
+    engine: &Path,
+    app: &Path,
+    work: &Path,
+    numbers: Option<&Path>,
+    parts: Parts,
+) -> Result<(), String> {
     let source = root.join("fixtures/projects/river_town");
     let project = work.join("river_town");
     let pristine = work.join("pristine");
@@ -95,14 +137,22 @@ fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&
     let expected = engine_hashes(engine, &pristine)?;
     println!("accept: the engine reports {} playtests", expected.len());
 
+    // 0.2's agent: the made-up agent, as a program called `claude`, with a decoy secret it prints.
+    let agent = if parts.agent { Some(made_up_agent(root, work, engine)?) } else { None };
+
     let before = snapshot(&project)?;
     let home = work.join("home");
     let report = work.join("notes.jsonl");
     let started_ms = now_ms();
-    let mut child = Command::new(app)
+    let mut command = Command::new(app);
+    command
         .env("GS16X_HOME", &home)
         .env("GS16X_ACCEPT_PROJECT", &project)
-        .env("GS16X_ACCEPT_REPORT", &report)
+        .env("GS16X_ACCEPT_REPORT", &report);
+    if let Some(agent) = &agent {
+        command.env("GS16X_ACCEPT_AGENT", &agent.program);
+    }
+    let mut child = command
         .stdin(Stdio::null())
         // The app must not hold this task's output open after the task has ended.
         .stdout(Stdio::null())
@@ -110,8 +160,20 @@ fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&
         .spawn()
         .map_err(|error| format!("accept: could not start {}: {error}", app.display()))?;
 
+    // Every program the app starts but the engine and the agent, seen while it runs (a browser's opener).
+    let watching = agent.as_ref().map(|agent| watch_children(child.id(), engine, &agent.folder));
     let mut notes = Notes { report: report.clone(), read: 0 };
-    let outcome = walk(&mut notes, &mut child, &project, &expected, started_ms);
+    let mut bridge: Option<(String, String)> = None;
+    let outcome = walk(&mut notes, &mut child, &project, &expected, started_ms, parts).and_then(|measured| {
+        let Some(agent) = &agent else { return Ok(measured) };
+        bridge = Some(bridge_of(&project)?);
+        walk_agent(&mut notes, &mut child, &project, agent, &report)?;
+        Ok(measured)
+    });
+
+    let others = watching.map(Watching::finish).unwrap_or_default();
+    // The app's own processes of the engine and the agent, seen before it is asked to quit.
+    let children = agent.as_ref().map(|agent| app_children(child.id(), engine, agent)).unwrap_or_default();
 
     // The app is asked to quit the way a person quits it, whatever happened.
     let mut stop = report.clone().into_os_string();
@@ -139,19 +201,40 @@ fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&
         println!("accept: ok  the live view's game stopped with the app");
     }
 
-    // 4. Nothing changed in the project outside the studio's folder and the engine's own output.
+    // 7. With 0.2: no agent and no engine left, the bridge gone, no token or secret kept.
+    if let (Some(agent), Some((url, token))) = (&agent, &bridge) {
+        after_agent(&project, &home, agent, &children, url, token)?;
+        nothing_sent(&home, &others)?;
+    }
+
+    // 4. Nothing changed in the project outside the studio's folder and the engine's own output, but
+    // the change the producer accepted in 0.2.
+    let accepted: Vec<&str> = if agent.is_some() {
+        REQUESTS.iter().filter(|(_, then)| *then == "accept").map(|(file, _)| *file).collect()
+    } else {
+        Vec::new()
+    };
     let after = snapshot(&project)?;
     let changed = changes(&before, &after);
     let foreign: Vec<&String> = changed
         .iter()
-        .filter(|path| !path.starts_with(".gamestudio16x/") && !path.starts_with("out/"))
+        .filter(|path| {
+            !path.starts_with(".gamestudio16x/")
+                && !path.starts_with("out/")
+                && !accepted.contains(&path.as_str())
+        })
         .collect();
     if !foreign.is_empty() {
         return Err(format!("accept: the project's own files changed: {foreign:?}"));
     }
     println!(
-        "accept: ok  the project's own files are as they were ({} files changed, all under .gamestudio16x/ or the engine's out/)",
-        changed.len()
+        "accept: ok  the project's own files are as they were ({} files changed, all under .gamestudio16x/ or the engine's out/{})",
+        changed.len(),
+        if accepted.is_empty() {
+            String::new()
+        } else {
+            format!(", or accepted in 0.2: {}", accepted.join(", "))
+        }
     );
     let stray: Vec<String> = std::fs::read_dir(&home)
         .map(|entries| {
@@ -167,7 +250,12 @@ fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&
         let text = serde_json::to_string_pretty(&measured).map_err(|error| error.to_string())?;
         std::fs::write(path, text + "\n").map_err(|error| format!("accept: {}: {error}", path.display()))?;
     }
-    println!("accept: 0.1 is accepted on this system");
+    if parts.first {
+        println!("accept: 0.1 is accepted on this system");
+    }
+    if agent.is_some() {
+        println!("accept: 0.2's chain passes on this system, with the made-up agent");
+    }
     println!("accept: numbers {measured}");
     Ok(())
 }
@@ -179,6 +267,7 @@ fn walk(
     project: &Path,
     expected: &BTreeMap<String, String>,
     started_ms: u64,
+    parts: Parts,
 ) -> Result<Value, String> {
     // The window.
     let window = notes.next(child, "the window", |note| matches!(step(note), "window" | "refused"))?;
@@ -198,6 +287,15 @@ fn walk(
         return Err(format!("accept: the project did not open: {}", opened["answer"]));
     }
     let opened_ms = at(&opened).saturating_sub(started_ms);
+    if !parts.first {
+        // 0.2 alone: the screens are ready for it once they watch the files.
+        notes.next(child, "the screens to settle", |note| step(note) == "watching")?;
+        return Ok(json!({
+            "system": format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH),
+            "first_window_ms": first_window_ms,
+            "project_open_and_walked_ms": opened_ms,
+        }));
+    }
     if opened["problems"]["errors"] != json!(0) {
         return Err(format!("accept: a clean project shows problems: {}", opened["problems"]));
     }
@@ -334,6 +432,576 @@ fn walk(
         "fix_to_problems_ms": fix_ms,
         "live_address": live_address,
     }))
+}
+
+/// The made-up agent of 0.2, as the app is given it.
+struct Agent {
+    /// The program, called `claude` so that it plays Claude Code.
+    program: PathBuf,
+    /// Its folder: its settings, and its records of how it was started and what the bridge answered.
+    folder: PathBuf,
+    /// A secret it prints when asked whether it is signed in. The studio must never keep it.
+    secret: String,
+}
+
+/// Build the made-up agent and put it in a folder of the run's own, as `claude`.
+fn made_up_agent(root: &Path, work: &Path, engine: &Path) -> Result<Agent, String> {
+    let built = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
+        .args(["build", "--quiet", "--package", "agents", "--bin", "made-up-agent"])
+        .current_dir(root)
+        .status()
+        .map_err(|error| format!("accept: could not build the made-up agent: {error}"))?;
+    if !built.success() {
+        return Err("accept: the made-up agent did not build".into());
+    }
+    let suffix = std::env::consts::EXE_SUFFIX;
+    let source = root.join("target/debug").join(format!("made-up-agent{suffix}"));
+    let folder = work.join("agent");
+    std::fs::create_dir_all(&folder).map_err(|error| format!("accept: {error}"))?;
+    let program = folder.join(format!("claude{suffix}"));
+    std::fs::copy(&source, &program).map_err(|error| format!("accept: {}: {error}", source.display()))?;
+    let secret = format!("made-up-secret-{}-{}", std::process::id(), now_ms());
+    let small = small_project(engine, &folder)?;
+    write(&folder.join("made-up.json"), &json!({ "secret": secret, "small_project": small }).to_string())?;
+    Ok(Agent { program, folder, secret })
+}
+
+/// The small project the made-up agent copies when the studio asks it for one: a new project made by
+/// the engine, nothing of the game in it, whose scene says a mood, which the engine refuses (`E0103`).
+fn small_project(engine: &Path, folder: &Path) -> Result<PathBuf, String> {
+    let small = folder.join("small-project");
+    let made = Command::new(engine)
+        .args(["new", &small.to_string_lossy(), "--name", "small-limit", "--json"])
+        .output()
+        .map_err(|error| format!("accept: could not start the engine: {error}"))?;
+    if !made.status.success() {
+        return Err(format!(
+            "accept: the engine did not make the small project: {}",
+            String::from_utf8_lossy(&made.stdout)
+        ));
+    }
+    for extra in ["CLAUDE.md", "AGENTS.md", ".gitignore"] {
+        let _ = std::fs::remove_file(small.join(extra));
+    }
+    let scene = small.join("scenes/main.toml");
+    let text = read(&scene)?;
+    if !text.contains("[scene]\n") {
+        return Err("accept: the engine's new scene has no [scene] table to give a mood".into());
+    }
+    write(&scene, &text.replacen("[scene]\n", "[scene]\nmood = \"calm\"\n", 1))?;
+    Ok(small)
+}
+
+/// Where the running studio's bridge is, and its token, from the file it writes into the project.
+fn bridge_of(project: &Path) -> Result<(String, String), String> {
+    let file = project.join(".gamestudio16x/bridge.json");
+    let bridge: Value = serde_json::from_str(&read(&file)?)
+        .map_err(|error| format!("accept: {} is not JSON: {error}", file.display()))?;
+    match (bridge["url"].as_str(), bridge["token"].as_str()) {
+        (Some(url), Some(token)) if answers(url) => Ok((url.to_owned(), token.to_owned())),
+        _ => Err(format!("accept: the studio's bridge does not answer where its file says: {bridge}")),
+    }
+}
+
+/// Every file of the game, with its bytes: the project but the studio's folder and the engine's output.
+fn game_files(folder: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
+    let mut files = BTreeMap::new();
+    for name in snapshot(folder)?.into_keys() {
+        if !name.starts_with(".gamestudio16x/") && !name.starts_with("out/") {
+            let bytes =
+                std::fs::read(folder.join(&name)).map_err(|error| format!("accept: {name}: {error}"))?;
+            files.insert(name, bytes);
+        }
+    }
+    Ok(files)
+}
+
+/// The run of 0.2, while the app runs: two requests through the Agent screen, a reject and an accept.
+fn walk_agent(
+    notes: &mut Notes,
+    child: &mut Child,
+    project: &Path,
+    agent: &Agent,
+    report: &Path,
+) -> Result<(), String> {
+    println!(
+        "accept: note  0.2 runs with the made-up agent of crates/agents as Claude Code, not with Claude Code or \
+         Codex: the proof with them waits for the owner (F5, docs/agents-checklist.md)"
+    );
+    let failed = |note: &Value| {
+        format!(
+            "accept: 0.2 stopped: {}\n  the screen showed:\n{}",
+            note["why"].as_str().unwrap_or_default(),
+            note["screen"].as_str().unwrap_or_default()
+        )
+    };
+    let before = game_files(project)?;
+    // The cue: the screens walk 0.2 from here.
+    let mut cue = report.to_path_buf().into_os_string();
+    cue.push(".cue");
+    write(&PathBuf::from(cue), "agent")?;
+
+    let started = notes
+        .next(child, "the agent to start", |note| matches!(step(note), "agent-started" | "agent-failed"))?;
+    if step(&started) == "agent-failed" {
+        return Err(failed(&started));
+    }
+    let screen = started["screen"].as_str().unwrap_or_default();
+    if !screen.contains("Claude Code") || !screen.contains("2.1.330") {
+        return Err(format!("accept: the Agent screen does not show the agent it started:\n{screen}"));
+    }
+    println!("accept: ok  the Agent screen starts the agent (the made-up one, as Claude Code 2.1.330)");
+
+    for (index, (file, then)) in REQUESTS.iter().enumerate() {
+        let n = index as u64 + 1;
+        let this = |note: &Value, wanted: &str| {
+            step(note) == "agent-failed" || (step(note) == wanted && note["request"] == json!(n))
+        };
+        let asks =
+            notes.next(child, &format!("request {n} to ask permission"), |note| this(note, "agent-asks"))?;
+        if step(&asks) == "agent-failed" {
+            return Err(failed(&asks));
+        }
+        let card = asks["card"].as_str().unwrap_or_default();
+        let action = format!("Claude Code asks to change the file {file}.");
+        if !card.contains(&action) || !card.contains("Allow") || !card.contains("Do not allow") {
+            return Err(format!(
+                "accept: request {n}'s permission is not a button with the exact action `{action}`:\n{card}"
+            ));
+        }
+        let done = notes.next(child, &format!("request {n} to end"), |note| this(note, "agent-done"))?;
+        if step(&done) == "agent-failed" {
+            return Err(failed(&done));
+        }
+        let text = done["request_text"].as_str().unwrap_or_default();
+        for words in [
+            "Claude Code used the studio's tool check",
+            "Claude Code used the studio's tool looking_at",
+            &format!("Claude Code changed {file}."),
+            "You allowed it.",
+            "Claude Code finished this request.",
+        ] {
+            if !text.contains(words) {
+                return Err(format!("accept: request {n} does not show `{words}`:\n{text}"));
+            }
+        }
+        let calls = done["bridge"].as_str().unwrap_or_default();
+        if !calls.contains("check") || !calls.contains("looking_at") || !calls.contains("made-up-agent") {
+            return Err(format!("accept: the bridge's calls by the agent are not shown:\n{calls}"));
+        }
+        real_bridge_answered(&agent.folder, n)?;
+        let now = read(&project.join(file))?;
+        let was = String::from_utf8_lossy(&before[*file]).into_owned();
+        if now != format!("{was}{AGENT_NOTE}") {
+            return Err(format!("accept: request {n} did not change {file} as the agent was allowed to"));
+        }
+        println!(
+            "accept: ok  request {n}: the agent called the real bridge (check, looking_at), asked to change {file} as a button with that action, and changed it once allowed"
+        );
+
+        let shown =
+            notes.next(child, &format!("Changes to show request {n}"), |note| this(note, "changes-shown"))?;
+        if step(&shown) == "agent-failed" {
+            return Err(failed(&shown));
+        }
+        let group = shown["group"].as_str().unwrap_or_default();
+        let words = done["words"].as_str().unwrap_or_default();
+        for expected in ["You asked", words, file, "Before:", "After:"] {
+            if !group.contains(expected) {
+                return Err(format!(
+                    "accept: Changes does not show `{expected}` in request {n}'s group:\n{group}"
+                ));
+            }
+        }
+        println!("accept: ok  Changes shows {file} under request {n}, with the playtests before and after");
+
+        if *then == "reject" {
+            let rejected = notes.next(child, "the reject", |note| this(note, "rejected"))?;
+            if step(&rejected) == "agent-failed" {
+                return Err(failed(&rejected));
+            }
+            let after = game_files(project)?;
+            if after != before {
+                let differ: Vec<&String> = after
+                    .keys()
+                    .chain(before.keys())
+                    .filter(|name| after.get(*name) != before.get(*name))
+                    .collect();
+                return Err(format!("accept: Reject did not put the project back byte for byte: {differ:?}"));
+            }
+            println!(
+                "accept: ok  Reject, through the screen's question, puts the project back byte for byte"
+            );
+        } else {
+            let accepted = notes.next(child, "the accept", |note| this(note, "accepted"))?;
+            if step(&accepted) == "agent-failed" {
+                return Err(failed(&accepted));
+            }
+            if read(&project.join(file))? != format!("{was}{AGENT_NOTE}") {
+                return Err(format!("accept: the accepted change to {file} did not stay"));
+            }
+            println!("accept: ok  Accept keeps request {n}'s change to {file}, and Changes is empty again");
+        }
+    }
+    walk_reports(notes, child, project, &failed)?;
+    let walked = notes
+        .next(child, "the end of 0.2's walk", |note| matches!(step(note), "agent-walked" | "agent-failed"))?;
+    if step(&walked) == "agent-failed" {
+        return Err(failed(&walked));
+    }
+    Ok(())
+}
+
+/// F4's first join, walked twice for the same limit: the agent records it through the bridge, the Engine
+/// screen shows who recorded it, the studio's prepared request has the agent make its small project, and
+/// Write the report drafts it. The two drafts have one fingerprint, and one report waits.
+fn walk_reports(
+    notes: &mut Notes,
+    child: &mut Child,
+    project: &Path,
+    failed: &dyn Fn(&Value) -> String,
+) -> Result<(), String> {
+    let mut fingerprints = Vec::new();
+    for round in 1..=2 {
+        let id = format!("l-000{round}");
+        let this = |note: &Value, wanted: &str| {
+            step(note) == "agent-failed" || (step(note) == wanted && note["id"] == id.as_str())
+        };
+        let recorded =
+            notes.next(child, &format!("the agent to record {id}"), |note| this(note, "limit-recorded"))?;
+        if step(&recorded) == "agent-failed" {
+            return Err(failed(&recorded));
+        }
+        let text = recorded["request_text"].as_str().unwrap_or_default();
+        for words in [
+            "Claude Code used the studio's tool report_limit",
+            "Recorded.",
+            "Claude Code finished this request.",
+        ] {
+            if !text.contains(words) {
+                return Err(format!(
+                    "accept: the request that records {id} does not show `{words}`:\n{text}"
+                ));
+            }
+        }
+        let row = notes
+            .next(child, &format!("the Engine screen to show {id}"), |note| this(note, "engine-limit"))?;
+        if step(&row) == "agent-failed" {
+            return Err(failed(&row));
+        }
+        let row = row["row"].as_str().unwrap_or_default();
+        for words in ["Recorded by", "made-up-agent", "A scene cannot say its mood", "Not made yet"] {
+            if !row.contains(words) {
+                return Err(format!(
+                    "accept: the Engine screen's row of {id} does not show `{words}`:\n{row}"
+                ));
+            }
+        }
+        let offer =
+            notes.next(child, &format!("the request prepared for {id}"), |note| this(note, "offer-shown"))?;
+        if step(&offer) == "agent-failed" {
+            return Err(failed(&offer));
+        }
+        let offer = offer["offer"].as_str().unwrap_or_default();
+        let folder = format!(".gamestudio16x/reports/{id}/");
+        for words in [
+            "Make the smallest project that shows a limit",
+            folder.as_str(),
+            "GameStudio16x",
+            "made-up-agent",
+        ] {
+            if !offer.contains(words) {
+                return Err(format!(
+                    "accept: the request prepared for {id} does not show `{words}`:\n{offer}"
+                ));
+            }
+        }
+        let action = format!("Claude Code asks to write the file {folder}rwgpu.toml.");
+        let asks = notes.next(child, &format!("the agent to ask to make {id}'s small project"), |note| {
+            step(note) == "agent-failed"
+                || (step(note) == "agent-asks"
+                    && note["card"].as_str().is_some_and(|card| card.contains(&folder)))
+        })?;
+        if step(&asks) == "agent-failed" {
+            return Err(failed(&asks));
+        }
+        if !asks["card"].as_str().unwrap_or_default().contains(&action) {
+            return Err(format!(
+                "accept: the permission for {id}'s small project is not `{action}`:\n{}",
+                asks["card"]
+            ));
+        }
+        let drafted =
+            notes.next(child, &format!("the report of {id}"), |note| this(note, "report-drafted"))?;
+        if step(&drafted) == "agent-failed" {
+            return Err(failed(&drafted));
+        }
+        if !project.join(&folder).join("rwgpu.toml").is_file() {
+            return Err(format!("accept: the small project of {id} is not in {folder}"));
+        }
+        let who = drafted["who"].as_str().unwrap_or_default();
+        let body = drafted["text"].as_str().unwrap_or_default();
+        if !who.contains("made-up-agent") || !who.contains("GameStudio16x") {
+            return Err(format!("accept: the report of {id} does not name who wrote which part:\n{who}"));
+        }
+        for words in ["A scene cannot say its mood", "E0103", "Recorded by made-up-agent"] {
+            if !body.contains(words) {
+                return Err(format!("accept: the report of {id} does not hold `{words}`:\n{body}"));
+            }
+        }
+        let fingerprint = body
+            .split("Fingerprint ")
+            .nth(1)
+            .and_then(|rest| rest.split(|c: char| c.is_whitespace() || c == '.').next())
+            .unwrap_or_default()
+            .to_owned();
+        if fingerprint.is_empty() {
+            return Err(format!("accept: the report of {id} shows no fingerprint:\n{body}"));
+        }
+        println!(
+            "accept: ok  {id}: recorded by the agent through the bridge, shown as Recorded by it, its small project made on the studio's request, and its report written naming who wrote which part"
+        );
+        fingerprints.push(fingerprint);
+    }
+    let walked = notes
+        .next(child, "the reports waiting", |note| matches!(step(note), "reports-walked" | "agent-failed"))?;
+    if step(&walked) == "agent-failed" {
+        return Err(failed(&walked));
+    }
+    if fingerprints[0] != fingerprints[1] {
+        return Err(format!("accept: the same limit recorded twice gave two fingerprints: {fingerprints:?}"));
+    }
+    if walked["count"] != json!(1) {
+        return Err(format!(
+            "accept: the same limit recorded twice left {} reports waiting:\n{}",
+            walked["count"], walked["waiting"]
+        ));
+    }
+    let limits =
+        studio_core::workarounds::read(project).map_err(|error| format!("accept: {}", error.message))?;
+    let both = ["l-0001", "l-0002"].iter().all(|id| {
+        limits.iter().any(|limit| {
+            limit.id == *id && limit.by.starts_with("made-up-agent") && limit.fingerprint == fingerprints[0]
+        })
+    });
+    if !both {
+        let held: Vec<(&str, &str, &str)> = limits
+            .iter()
+            .map(|limit| (limit.id.as_str(), limit.by.as_str(), limit.fingerprint.as_str()))
+            .collect();
+        return Err(format!(
+            "accept: limits.toml does not hold both limits, by the agent, with the report's fingerprint: {held:?}"
+        ));
+    }
+    println!(
+        "accept: ok  the same limit recorded twice gives one fingerprint ({}) and one report waiting",
+        fingerprints[0]
+    );
+    Ok(())
+}
+
+/// The made-up agent's own record of request `n`'s exchange with the bridge: the real one answered.
+fn real_bridge_answered(folder: &Path, n: u64) -> Result<(), String> {
+    let mut exchanges = Vec::new();
+    for entry in std::fs::read_dir(folder).map_err(|error| format!("accept: {error}"))?.flatten() {
+        if entry.file_name().to_string_lossy().starts_with("bridge-") {
+            let text = read(&entry.path())?;
+            exchanges.extend(serde_json::from_str::<Vec<Value>>(&text).unwrap_or_default());
+        }
+    }
+    let initialized = exchanges.iter().any(|exchange| {
+        exchange["method"] == "initialize"
+            && exchange["status"] == json!(200)
+            && exchange["server"] == "GameStudio16x"
+            && exchange["session"].as_str().is_some_and(|session| session.len() == 32)
+    });
+    let called = |tool: &str| {
+        exchanges.iter().filter(|exchange| exchange["tool"] == tool && exchange["ok"] == json!(true)).count()
+            as u64
+    };
+    if !initialized || called("check") < n || called("looking_at") < n {
+        return Err(format!(
+            "accept: the agent's exchange with the bridge is not what the studio's bridge answers: {}",
+            Value::Array(exchanges)
+        ));
+    }
+    Ok(())
+}
+
+/// Every process: its id, its parent's id, and its command line, as the system lists them.
+fn processes() -> Vec<(u32, u32, String)> {
+    let listed = if cfg!(windows) {
+        Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }",
+            ])
+            .output()
+    } else {
+        Command::new("ps").args(["-axo", "pid=,ppid=,command="]).output()
+    };
+    let text = listed.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default();
+    text.lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            let pid = words.next()?.parse().ok()?;
+            let parent = words.next()?.parse().ok()?;
+            Some((pid, parent, words.collect::<Vec<_>>().join(" ")))
+        })
+        .collect()
+}
+
+/// The app's own processes of the engine and of the agent, while it runs. Other programs on the machine
+/// may run the same engine (another session's tests): only the app's children are this run's.
+fn app_children(app: u32, engine: &Path, agent: &Agent) -> Vec<(u32, String)> {
+    let (engine, folder) = (engine.to_string_lossy(), agent.folder.to_string_lossy());
+    processes()
+        .into_iter()
+        .filter(|(_, parent, line)| {
+            *parent == app && (line.contains(engine.as_ref()) || line.contains(folder.as_ref()))
+        })
+        .map(|(pid, _, line)| (pid, line))
+        .collect()
+}
+
+/// The programs the app starts while it runs, but the engine and the agent.
+struct Watching {
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Watching {
+    fn finish(self) -> Vec<String> {
+        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        let _ = self.thread.join();
+        self.seen.lock().map(|seen| seen.clone()).unwrap_or_default()
+    }
+}
+
+/// Look at the app's children every 50 ms, keeping each that is neither the engine nor the agent.
+fn watch_children(app: u32, engine: &Path, agent: &Path) -> Watching {
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let engine_name = engine.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    let (engine, agent) = (engine.to_string_lossy().into_owned(), agent.to_string_lossy().into_owned());
+    // A process that is ending is listed by its bare name, `(rwgpu)`, or as `<defunct>` once it has
+    // ended: the engine's and the agent's own short calls, not counted.
+    let ending =
+        move |line: &str| line == "<defunct>" || line == format!("({engine_name})") || line == "(claude)";
+    let (stopping, keeping) = (stop.clone(), seen.clone());
+    let thread = std::thread::spawn(move || {
+        while !stopping.load(std::sync::atomic::Ordering::SeqCst) {
+            for (pid, parent, line) in processes() {
+                if parent == app
+                    && !line.contains(&engine)
+                    && !line.contains(&agent)
+                    && !ending(&line)
+                    && let Ok(mut kept) = keeping.lock()
+                    && !kept.iter().any(|old: &String| old.starts_with(&format!("{pid} ")))
+                {
+                    kept.push(format!("{pid} {line}"));
+                }
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    });
+    Watching { stop, seen, thread }
+}
+
+/// Nothing was sent: the app started no program but the engine and the agent (no browser's opener), and
+/// the studio's ledger of reports holds none opened in a browser or filed.
+fn nothing_sent(home: &Path, others: &[String]) -> Result<(), String> {
+    if !others.is_empty() {
+        return Err(format!(
+            "accept: the app started other programs than the engine and the agent:\n  {}",
+            others.join("\n  ")
+        ));
+    }
+    let ledger = studio_core::reports::ledger::Ledger::new(&home.join("config"));
+    let entries =
+        ledger.entries().map_err(|error| format!("accept: the reports' ledger: {}", error.message))?;
+    if !entries.is_empty() {
+        let states: Vec<String> =
+            entries.iter().map(|entry| format!("{} {:?}", entry.title, entry.state)).collect();
+        return Err(format!("accept: the reports' ledger holds what was sent or declined: {states:?}"));
+    }
+    println!(
+        "accept: ok  nothing was sent: no report in the ledger, and the app started no program but the engine and the agent (looked at every 50 ms)"
+    );
+    Ok(())
+}
+
+/// The checks of 0.2 once the app has quit.
+fn after_agent(
+    project: &Path,
+    home: &Path,
+    agent: &Agent,
+    children: &[(u32, String)],
+    url: &str,
+    token: &str,
+) -> Result<(), String> {
+    // None of the app's processes of the engine or the agent left, and nothing that holds the agent's
+    // folder (it is this run's own), given a few seconds to end after the app.
+    if children.is_empty() {
+        return Err("accept: the app had no process of the agent or the engine before it quit: the check would prove nothing".into());
+    }
+    let folder = agent.folder.to_string_lossy().into_owned();
+    let left = || -> Vec<String> {
+        processes()
+            .into_iter()
+            .filter(|(pid, _, line)| children.iter().any(|(child, _)| child == pid) || line.contains(&folder))
+            .map(|(pid, parent, line)| format!("{pid} (parent {parent}) {line}"))
+            .collect()
+    };
+    let start = Instant::now();
+    let mut still = left();
+    while !still.is_empty() && start.elapsed() < Duration::from_secs(5) {
+        std::thread::sleep(Duration::from_millis(100));
+        still = left();
+    }
+    if !still.is_empty() {
+        return Err(format!(
+            "accept: the app's processes were left running after it quit:\n  {}",
+            still.join("\n  ")
+        ));
+    }
+    println!(
+        "accept: ok  none of the app's {} processes of the agent and the engine is left running",
+        children.len()
+    );
+
+    if answers(url) || project.join(".gamestudio16x/bridge.json").exists() {
+        return Err(format!(
+            "accept: the bridge still answers at {url}, or its file is still in the project"
+        ));
+    }
+    println!("accept: ok  the bridge no longer answers, and its file is gone");
+
+    // The studio's own files: its config and cache, and its folder in the project.
+    let mut kept = Vec::new();
+    for folder in [home.to_path_buf(), project.join(".gamestudio16x")] {
+        if folder.exists() {
+            for name in snapshot(&folder)?.into_keys() {
+                let bytes = std::fs::read(folder.join(&name)).unwrap_or_default();
+                let holds =
+                    |needle: &str| bytes.windows(needle.len()).any(|window| window == needle.as_bytes());
+                if holds(token) || holds(&agent.secret) {
+                    kept.push(folder.join(&name).display().to_string());
+                }
+            }
+        }
+    }
+    if !kept.is_empty() {
+        return Err(format!(
+            "accept: the studio's files hold the bridge's token or the agent's secret: {kept:?}"
+        ));
+    }
+    println!(
+        "accept: ok  the studio's files hold neither the bridge's token nor the secret the agent printed"
+    );
+    Ok(())
 }
 
 /// The notes the app has written, read as they come.
