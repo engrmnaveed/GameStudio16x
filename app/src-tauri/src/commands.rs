@@ -8,8 +8,9 @@ use std::sync::Arc;
 
 use studio_core::files::key_of;
 use studio_core::model::{
-    Answer, EngineInfo, Explanation, Failure, FailureKind, FileText, ImageRef, ImageStore, KnownProject,
-    LiveRequest, LiveView, Moment, Picture, Playtests, Problems, Project, Studio, World,
+    Answer, Changes, EngineInfo, Explanation, Failure, FailureKind, FileSides, FileText, ImageRef,
+    ImageStore, KnownProject, LiveRequest, LiveView, Moment, Outcome, Pick, Picture, Playtests, Problems,
+    Project, Studio, World,
 };
 use studio_core::project::OpenProject;
 use tauri::{AppHandle, Emitter, State};
@@ -102,6 +103,12 @@ fn open(app: &AppHandle, shell: &Shell, folder: &Path) -> Answer<Project> {
     });
     crate::bridge::start(app, &project);
     let summary = project.project();
+    // The first time a project is opened, its accepted state is taken from the folder as it is.
+    // It runs the playtests, so it runs beside the window, not before the project shows.
+    let first = project.clone();
+    let _ = std::thread::Builder::new().name("gs16x-accepted".into()).spawn(move || {
+        let _ = first.ensure_accepted();
+    });
     if let Ok(mut open) = shell.open.lock() {
         *open = Some(project);
     }
@@ -188,6 +195,30 @@ pub fn live(shell: State<'_, Shell>, ask: LiveRequest) -> Answer<LiveView> {
 #[tauri::command(async)]
 pub fn read_file(shell: State<'_, Shell>, path: String) -> Answer<FileText> {
     asked(&shell, |project| project.file(&path))
+}
+
+/// What changed since the producer last accepted, grouped by request.
+#[tauri::command(async)]
+pub fn changes(shell: State<'_, Shell>) -> Answer<Changes> {
+    asked(&shell, |project| project.changes())
+}
+
+/// One changed file, as accepted and now.
+#[tauri::command(async)]
+pub fn file_sides(shell: State<'_, Shell>, path: String) -> Answer<FileSides> {
+    asked(&shell, |project| project.file_sides(&path))
+}
+
+/// Accept these files as they are now.
+#[tauri::command(async)]
+pub fn accept(shell: State<'_, Shell>, picks: Vec<Pick>) -> Answer<Outcome> {
+    asked(&shell, |project| project.accept(&picks))
+}
+
+/// Put these files back as they were accepted. Only ever called from the producer's click.
+#[tauri::command(async)]
+pub fn reject(shell: State<'_, Shell>, picks: Vec<Pick>) -> Answer<Outcome> {
+    asked(&shell, |project| project.reject(&picks))
 }
 
 /// The bytes of a picture, as they are. The core checks that the path stays where it belongs.

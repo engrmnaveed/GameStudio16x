@@ -5,7 +5,20 @@
 import { describe, expect, it } from "vitest";
 
 import { fixtureBackend, recorded, recordedNames } from "./fixture";
-import type { Answer, Diagnostic, KnownProject, Picture, Playtests, Problems, Project, ProjectChanged, Studio, World } from "./types";
+import type {
+  Answer,
+  Changes,
+  Diagnostic,
+  FileSides,
+  KnownProject,
+  Picture,
+  Playtests,
+  Problems,
+  Project,
+  ProjectChanged,
+  Studio,
+  World,
+} from "./types";
 
 function value<T>(answer: Answer<T>): T {
   if (answer.status !== "ok") throw new Error(`expected an answer, got ${answer.status}`);
@@ -27,6 +40,10 @@ describe("the recorded answers", () => {
       [
         "answer.failed",
         "answer.unanswered",
+        "changes.clean",
+        "changes.mistake",
+        "changes.repaint",
+        "changes.review",
         "explain.E0201",
         "file.scenes-valley",
         "known-projects",
@@ -34,10 +51,16 @@ describe("the recorded answers", () => {
         "playtests.fail",
         "playtests.mistake",
         "playtests.pass",
+        "playtests.review",
         "problems.clean",
         "problems.mistake",
         "project-changed.mistake",
         "project",
+        "sides.notes",
+        "sides.prefabs-house",
+        "sides.scenes-valley",
+        "sides.tests-catalog",
+        "sides.tests-refs-hamlet",
         "studio",
         "world.hamlet",
       ].sort(),
@@ -51,9 +74,54 @@ describe("the recorded answers", () => {
     expect(recorded<KnownProject[]>("known-projects").some((project) => !project.present)).toBe(true);
   });
 
-  it("open a project that can fill four areas", () => {
+  it("open a project that can fill four areas of the way's, and Changes, the studio's own", () => {
     const project = value(recorded<Answer<Project>>("project"));
-    expect(project.areas).toEqual(["live", "problems", "playtests", "world"]);
+    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "changes"]);
+  });
+
+  it("hold what changed since the first open, by the request during which it changed", () => {
+    const clean = value(recorded<Answer<Changes>>("changes.clean"));
+    expect(clean.groups).toEqual([]);
+    expect(clean.accepted).toMatchObject({ id: "1", kind: "first_open", files: 27 });
+
+    const review = value(recorded<Answer<Changes>>("changes.review"));
+    expect(review.accepted.id).toBe("1");
+    const [asked, byHand] = review.groups;
+    expect(asked?.request?.words).toMatch(/magenta/);
+    expect(asked?.files.map((file) => `${file.change} ${file.kind} ${file.path}`)).toEqual([
+      "changed text prefabs/house.toml",
+      "removed text tests/catalog.toml",
+      "changed picture tests/refs/hamlet.png",
+    ]);
+    expect(asked?.to_ms).not.toBeNull();
+    expect(value(asked!.before!)).toMatchObject({ passed: 7, failed: 0 });
+    expect(value(asked!.after!)).toMatchObject({ passed: 4, failed: 2 });
+    expect(byHand).toMatchObject({ request: null, known: true, to_ms: null, after: null });
+    expect(byHand?.files.map((file) => file.path)).toEqual(["notes.md"]);
+    // A file's version is opaque, and absent for a removed one.
+    expect(asked?.files.map((file) => file.version === null)).toEqual([false, true, false]);
+
+    for (const situation of ["mistake", "repaint"]) {
+      const changes = value(recorded<Answer<Changes>>(`changes.${situation}`));
+      expect(changes.groups).toHaveLength(1);
+      expect(changes.groups[0]).toMatchObject({ request: null, known: true });
+    }
+  });
+
+  it("hold both sides of each changed file", () => {
+    const house = value(recorded<Answer<FileSides>>("sides.prefabs-house"));
+    if (house.sides.kind !== "text") throw new Error("text");
+    const marked = house.sides.lines.filter((line) => line.change !== "same");
+    expect(marked.map((line) => `${line.change} ${line.text}`)).toEqual(['removed color = "#e8d8b0"', 'added color = "#ff00ff"']);
+    const hamlet = value(recorded<Answer<FileSides>>("sides.tests-refs-hamlet"));
+    expect(hamlet.sides).toEqual({
+      kind: "picture",
+      before: { store: "snapshot", path: "1/tests/refs/hamlet.png" },
+      after: { store: "project", path: "tests/refs/hamlet.png" },
+    });
+    const removed = value(recorded<Answer<FileSides>>("sides.tests-catalog"));
+    if (removed.sides.kind !== "text") throw new Error("text");
+    expect(removed.sides.lines.every((line) => line.change === "removed" && line.after === null)).toBe(true);
   });
 
   it("hold a clean project and one with a mistake", () => {
@@ -140,6 +208,46 @@ describe("the backend of recorded answers", () => {
     }
     expect(await backend.image(value(await backend.picture({ playtest: null, scene: null, frame: null })).image)).not.toBeNull();
     expect(await backend.image({ store: "project", path: "../outside.png" })).toBeNull();
+  });
+
+  it("gives the pictures of both sides, from the snapshots and from the review", async () => {
+    const backend = fixtureBackend({ delay: 0, situation: "review" });
+    await backend.openProject("k1");
+    const changes = value(await backend.changes());
+    const refs = changes.groups
+      .flatMap((group) => [group.before, group.after])
+      .flatMap((answer) => (answer?.status === "ok" ? answer.value.playtests : []))
+      .flatMap((playtest) => playtest.pictures)
+      .flatMap((check) => [check.reference, check.actual, check.difference]);
+    for (const ref of refs) {
+      if (ref) expect(await backend.image(ref), `${ref.store}/${ref.path}`).not.toBeNull();
+    }
+    const hamlet = value(await backend.fileSides("tests/refs/hamlet.png"));
+    if (hamlet.sides.kind !== "picture") throw new Error("picture");
+    const before = await backend.image(hamlet.sides.before!);
+    const after = await backend.image(hamlet.sides.after!);
+    expect(before?.url).not.toBe(after?.url);
+    // The same path in the clean project is the picture as accepted.
+    backend.change("clean");
+    expect((await backend.image({ store: "project", path: "tests/refs/hamlet.png" }))?.url).toBe(before?.url);
+  });
+
+  it("accepts and rejects as if files were put back", async () => {
+    const backend = fixtureBackend({ delay: 0, situation: "review" });
+    await backend.openProject("k1");
+    const seen: ProjectChanged[] = [];
+    backend.onProjectChanged((change) => seen.push(change));
+    const [asked, byHand] = value(await backend.changes()).groups;
+    const accepted = value(await backend.accept(byHand!.files.map((file) => ({ path: file.path, version: file.version }))));
+    expect(accepted).toMatchObject({ done: ["notes.md"], snapshot: { kind: "accepted_in_part" } });
+    const stale = value(await backend.reject([{ path: "prefabs/house.toml", version: "seen before" }]));
+    expect(stale.left[0]?.reason).toMatch(/changed again/);
+    const rejected = value(await backend.reject(asked!.files.map((file) => ({ path: file.path, version: file.version }))));
+    expect(rejected.done).toEqual(["prefabs/house.toml", "tests/catalog.toml", "tests/refs/hamlet.png"]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(backend.situation()).toBe("clean");
+    expect(seen.length).toBe(1);
+    expect(value(await backend.changes()).groups).toEqual([]);
   });
 
   it("does not open a project whose folder is gone, and says why", async () => {

@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "value": {
+    "path": "notes.md",
+    "change": "added",
+    "sides": {
+      "kind": "text",
+      "lines": [
+        {
+          "change": "added",
+          "before": null,
+          "after": 1,
+          "text": "# Ideas"
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 2,
+          "text": ""
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 3,
+          "text": "- A bridge over the river, lit at night."
+        }
+      ]
+    }
+  }
+}

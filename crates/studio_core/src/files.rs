@@ -2,9 +2,10 @@
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
 //! engine's program per way to build) and `projects.toml` (the folders opened
-//! before, newest first). Inside a project, only `.gamestudio16x/project.toml`:
-//! the way it is built and the exact engine version it last ran on, written
-//! only when that changes. Nothing else is ever written into a project.
+//! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
+//! way it is built and the exact engine version it last ran on, written only
+//! when that changes. The snapshots beside it are `snapshots`'s; a reject there
+//! is the only other write into a project, and only on the producer's click.
 //!
 //! What a project is called and which engine it asks for are read from its own
 //! files each time; the list keeps only where it is.
