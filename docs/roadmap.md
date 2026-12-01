@@ -388,6 +388,12 @@ On 2026-12-01, at night:
 | The lead does the audit of 0.1 and 0.2. | `docs/audits/0.2.md`; G1. |
 | The owner tests the pre-release, then re-aligns the vision and the roadmap. | G6, G7. |
 
+On 2026-12-02:
+
+| direction | what it changes |
+|---|---|
+| A Homebrew cask for the Mac app, in the owner's tap (`engrmnaveed/homebrew-tap`). | `Casks/gamestudio16x.rb` for each release, by hand for now ([releasing.md](releasing.md), step 8); the README and the quick start name it beside the install command. |
+
 ## Waiting for the owner
 
 | question | recommendation | needed for |

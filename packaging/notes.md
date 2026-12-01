@@ -25,6 +25,10 @@ If you download the `.dmg` in a browser instead, drag the app to Applications an
 click **Done**, not **Move to Trash**. Then open **System Settings → Privacy & Security**, scroll to
 **Security** and click **Open Anyway**. The app has an ad-hoc signature only and is not notarised by Apple.
 
+With Homebrew, after `brew tap engrmnaveed/tap` and `brew trust engrmnaveed/tap` once:
+`brew install --cask engrmnaveed/tap/gamestudio16x`. What Homebrew downloads carries the download mark, so
+the first launch takes the same steps as a browser's download.
+
 **Windows.** Run the installer. If Windows shows **Windows protected your PC**, click **More info**, then
 **Run anyway**. It installs for your user only. If your system lacks the WebView2 runtime, the installer
 fetches it from Microsoft.
