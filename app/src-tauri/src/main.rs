@@ -48,9 +48,12 @@ impl Shell {
     fn new(config: &Path, cache: &Path) -> Shell {
         let ways = ways::all();
         let files = StudioFiles::new(config);
-        // The engine the person chose for each way to build, if they chose one.
+        let newer = Arc::new(Watch::new(config));
+        // The engine the person chose for each way to build, if they chose one, and whether the
+        // studio may ask for releases over the network: off unless they turned it on.
         if let Ok(settings) = files.settings() {
             settings.apply(&ways);
+            newer.allow_network(settings.releases_over_network);
         }
         Shell {
             ways,
@@ -59,7 +62,7 @@ impl Shell {
             open: Mutex::new(None),
             chosen: Mutex::new(BTreeMap::new()),
             reports: Desk::new(config),
-            newer: Arc::new(Watch::new(config)),
+            newer,
         }
     }
 
@@ -130,6 +133,7 @@ fn main() {
             engine::move_engine,
             engine::draft_from_limit,
             engine::close_workaround,
+            engine::set_releases_over_network,
             bridge::looking_at,
             bridge::bridge_calls,
             commands::changes,

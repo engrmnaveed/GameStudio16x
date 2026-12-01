@@ -64,6 +64,12 @@ impl Fetch for LocalHttp {
     }
 }
 
+/// Whether an address is on this machine: plain HTTP to `127.0.0.1`, `localhost` or `[::1]`. The
+/// watch asks any other source only when the person turned on asking over the network.
+pub fn on_this_machine(address: &str) -> bool {
+    local(address).is_ok()
+}
+
 /// `host:port` and the path of a local address. Anything else is refused.
 fn local(address: &str) -> Result<(String, String), Failure> {
     let refused = || Failure {

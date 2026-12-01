@@ -34,6 +34,9 @@ pub struct EnginePage {
     /// Where reports go, in words. None when the way has no channel.
     pub channel: Option<String>,
     pub releases: ReleaseCheck,
+    /// Whether the person allows the studio to ask a source of releases that is not on this machine.
+    /// Off until they turn it on.
+    pub releases_over_network: bool,
     /// A release newer than the engine of the project, when one is known.
     pub newer: Option<Newer>,
     pub workarounds: Vec<WorkaroundRow>,
@@ -192,6 +195,7 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
         engine_wanted: wanted,
         channel: channel.map(|channel| channel.name()),
         releases,
+        releases_over_network: watch.network_allowed(),
         newer,
         workarounds: rows,
         replace_offer,

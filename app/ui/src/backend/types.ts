@@ -649,6 +649,8 @@ export interface EnginePage {
   mismatch: string | null;
   channel: string | null;
   releases: ReleaseCheck;
+  /** Whether the person allows asking a source of releases that is not on this machine. Off until they turn it on. */
+  releases_over_network: boolean;
   newer: NewerEngine | null;
   workarounds: WorkaroundRow[];
   /** After a move that kept workarounds the release fixes: one request for the agent. */
