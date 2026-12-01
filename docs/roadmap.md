@@ -23,10 +23,13 @@ screens from the dev server's address; that was why the window never sent its fi
 build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
 pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
 request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
-clips, the README, and a gate step that fails when the pictures are older than the screens. D2 waits for
-an unlocked screen: a locked one slows the web view (the walk through the screens took 6.3 s locked,
-1.9 s unlocked), so its times would not be the app's. The packages of phases E and F below are each a session's work; every decision they
-need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
+(2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
+frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
+budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. F1, the bridge, is
+merged (`bb3052d`), so F2 can build on it; F3, changes, is merged (`4c8b5c6`). The packages of phase F below are each a session's work; every
+decision they need is under
+[Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -68,13 +71,16 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 ### Phase D. Accept 0.1
 
 - [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It passes on macOS**
-      (2026-12-01): window 787 ms after the start, a mistake in Problems in 78 ms, the fix in 67 ms. The
+      (2026-12-01): a mistake in Problems in 72 to 88 ms, the fix in about 70 ms (the first window: D2). The
       window had been loading the dev server's address: a plain `cargo build` leaves out Tauri's
       `custom-protocol`, so the screens were never inside the program. Three races in the run's own
       checks were behind it and are fixed. Left: the run on Windows, through CI.
-- [ ] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
+- [x] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
       They become budgets. Also take what phase A left: the pace of frames in Live view, and input
-      reaching the game in the frame.
+      reaching the game in the frame. First window 346.5 ms (median of 10, limit 400), memory at rest
+      205.6 MiB with River Town open (median of 3, limit 240), Live view about 60 frames a second, and a
+      click and a key reach the game in the frame once the window is in front. Method in
+      [0003](decisions/0003-the-shell-is-tauri.md). Nothing checks these two limits yet.
 - [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
 - [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing.
 
@@ -102,12 +108,16 @@ Words for the people who use the studio, kept current by a pipeline and not by h
 
 Each package is one session on a branch of its own. Each writes the decision record its row names.
 
-- [ ] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
-      looking at".
+- [x] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
+      looking at". On `main` (`bb3052d`): MCP written here, both eras of the protocol, nine tools, the
+      pass-through, the call log. Not yet walked with the Claude desktop app or Claude Code, nor on
+      Windows and Linux. Reference: [bridge.md](bridge.md).
 - [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
-- [ ] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
-      then the Changes screen.
+- [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
+      then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
+      Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package
+      calls `OpenProject::request_started` and `request_ended`.
 - [x] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
       and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
       dry run of the handover's part 3. On `work/reports`: `cargo xtask dry-run` passes its eight steps
@@ -216,7 +226,8 @@ Accepted when, on macOS and Windows:
 - [ ] The studio writes nothing into the project's engine files, and no file of its own outside its
       folder.
 - [ ] No code outside the boundary names the engine's command.
-- [ ] Numbers are recorded for the download, the first window and memory at rest, and are the budgets.
+- [x] Numbers are recorded for the download, the first window and memory at rest, and are the budgets
+      (macOS; Windows and Linux have their downloads from CI and the rest not yet).
 
 ## 0.2: agents built in, review, and reports
 

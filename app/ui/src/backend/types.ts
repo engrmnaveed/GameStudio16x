@@ -113,7 +113,8 @@ export interface Explanation {
 }
 
 export interface ImageRef {
-  store: "project" | "cache";
+  /** "snapshot": a picture as one of the studio's snapshots keeps it; `path` is the snapshot's id, then the path. */
+  store: "project" | "cache" | "snapshot";
   path: string;
 }
 
@@ -248,6 +249,132 @@ export interface FileText {
 export interface ProjectChanged {
   files: string[];
   problems: Answer<Problems>;
+  took_ms: number;
+}
+
+// Changes: what changed since the producer last accepted the project (record 0008).
+
+/** A request to an agent, as the studio records it beside its snapshots. */
+export interface Request {
+  id: string;
+  /** The words the producer asked, as they were sent. */
+  words: string;
+  /** Milliseconds since 1970-01-01 UTC. */
+  at_ms: number;
+}
+
+export type SnapshotKind = "first_open" | "accepted" | "accepted_in_part" | "request_started" | "request_ended";
+
+/** One of the studio's snapshots, without its files. */
+export interface SnapshotInfo {
+  /** Growing: a later snapshot has a larger number. */
+  id: string;
+  kind: SnapshotKind;
+  at_ms: number;
+  /** The request that was running once it was taken. */
+  request: Request | null;
+  engine: string | null;
+  files: number;
+  /** The bytes it added to the studio's store. */
+  added_bytes: number;
+  took_ms: number;
+}
+
+/** The answer to "what changed since I last accepted?". */
+export interface Changes {
+  accepted: SnapshotInfo;
+  /** Oldest first. Empty when nothing changed. */
+  groups: ChangeGroup[];
+  /** Files the studio does not keep or compare, each with why. */
+  not_kept: FileNote[];
+  took_ms: number;
+}
+
+/** The files that changed during one request, or while no request ran. */
+export interface ChangeGroup {
+  /** Opaque. */
+  id: string;
+  /** Null for changes made while no request ran (by hand, or outside the studio), and when not `known`. */
+  request: Request | null;
+  /** False when the studio let go of the snapshots that would say during which request these files changed. */
+  known: boolean;
+  /** True while the request still runs. */
+  running: boolean;
+  /** Null when older than every snapshot kept. */
+  from_ms: number | null;
+  /** Null: until now. */
+  to_ms: number | null;
+  /** The playtests when it began, as recorded then. */
+  before: Answer<Playtests> | null;
+  /** The playtests when it ended, as recorded then. Null when it runs to now: the latest run is the evidence. */
+  after: Answer<Playtests> | null;
+  files: FileChange[];
+}
+
+export type ChangeKind = "added" | "removed" | "changed";
+
+export type FileKind = "text" | "picture" | "other";
+
+/** One file that differs from the accepted state. */
+export interface FileChange {
+  path: string;
+  change: ChangeKind;
+  kind: FileKind;
+  size_before: number | null;
+  size_after: number | null;
+  /** Opaque. Hand it back to accept or reject the file. Null when it was removed. */
+  version: string | null;
+  /** Other groups that changed it since it was as accepted, oldest first, by id. */
+  earlier: string[];
+  /** False when the accepted version was too large to keep. */
+  can_put_back: boolean;
+}
+
+/** A file, and one line in words about it. */
+export interface FileNote {
+  path: string;
+  reason: string;
+}
+
+/** Both sides of one changed file: as accepted, and now. */
+export interface FileSides {
+  path: string;
+  change: ChangeKind;
+  sides: Sides;
+}
+
+export type Sides =
+  | { kind: "text"; lines: DiffLine[] }
+  | { kind: "picture"; before: ImageRef | null; after: ImageRef | null }
+  | { kind: "other"; reason: string };
+
+export type LineChange = "same" | "added" | "removed";
+
+export interface DiffLine {
+  change: LineChange;
+  /** From 1. Null for an added line. */
+  before: number | null;
+  /** From 1. Null for a removed line. */
+  after: number | null;
+  text: string;
+}
+
+/** A file the producer accepts or rejects: its path, and the version they saw. */
+export interface Pick {
+  path: string;
+  version: string | null;
+}
+
+/** What accepting or rejecting did. */
+export interface Outcome {
+  /** After accepting: the new accepted state. */
+  snapshot: SnapshotInfo | null;
+  /** The files accepted, or put back as they were accepted. */
+  done: string[];
+  /** After rejecting: the files added since, removed. */
+  removed: string[];
+  /** The files left as they are, each with why. */
+  left: FileNote[];
   took_ms: number;
 }
 

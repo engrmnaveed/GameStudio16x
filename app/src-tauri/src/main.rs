@@ -10,6 +10,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod accept;
+mod bridge;
 mod commands;
 mod engine;
 
@@ -84,6 +85,10 @@ fn folders(app: &tauri::App) -> Result<(PathBuf, PathBuf), tauri::Error> {
 }
 
 fn main() {
+    // Started by an agent as its tool server: pass messages on, and open no window.
+    if let Some(code) = bridge::pass_through() {
+        std::process::exit(code);
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -121,6 +126,12 @@ fn main() {
             engine::decline_report,
             engine::record_issue,
             engine::move_engine,
+            bridge::looking_at,
+            bridge::bridge_calls,
+            commands::changes,
+            commands::file_sides,
+            commands::accept,
+            commands::reject,
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_done,

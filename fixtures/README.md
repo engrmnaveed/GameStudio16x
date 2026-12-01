@@ -11,7 +11,7 @@ between the two sides, written down:
 
 The types are in `crates/studio_core/src/model.rs`, mirrored by hand in `app/ui/src/backend/types.ts`.
 
-## The project and the four situations
+## The project and the five situations
 
 The project is River Town, the second reference game of
 [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine) (`examples/river_town`, Apache-2.0), recorded with
@@ -26,8 +26,13 @@ the engine writes its output into the project it is given.
 |---|---|---|
 | **clean** | the example as it is | `project.json`, `problems.clean.json`, `playtests.pass.json`, `world.hamlet.json`, `picture.hamlet.json`, `explain.E0201.json` |
 | **mistake** | in `scenes/valley.toml`, every `prefab = "house"` becomes `prefab = "hause"` | `problems.mistake.json`, `project-changed.mistake.json`, `playtests.mistake.json`, `file.scenes-valley.json` |
-| **repaint** | in `prefabs/house.toml`, the first `color = "#e8d8b0"` becomes `color = "#ff00ff"` | `playtests.fail.json`, and the pictures under `ipc/images/project/` |
+| **repaint** | in `prefabs/house.toml`, the first `color = "#e8d8b0"` becomes `color = "#ff00ff"` | `playtests.fail.json`, `changes.repaint.json`, `sides.prefabs-house.json`, and the pictures under `ipc/images/project/` |
+| **review** | from clean: a request `r1` starts (snapshot 2); the repaint; the playtests run; the picture the engine drew of the hamlet replaces `tests/refs/hamlet.png`; `tests/catalog.toml` is removed; the request ends (snapshot 3); then `notes.md` is added by hand | `changes.review.json`, `playtests.review.json`, `sides.tests-refs-hamlet.json`, `sides.tests-catalog.json`, `sides.notes.json` |
 | **engine** | the lines `[camera]` and `zoom = 0.85` of `scenes/rules.toml` become workaround `w-0001` of issue 12, between its two marks, with `tests/needs.toml` as its proof; its report is filed; a small project in `.gamestudio16x/reports/mood/` (a new project whose scene says `mood = "calm"`, a key the engine refuses) is drafted as a report; a local stand-in tells of a release 0.1.1 that fixes issue 12. The clock (2026-12-01 10:00 UTC) and the system (`macos-aarch64`) are fixed. | `engine.json`, `report-draft.json`, `report-sent.json` |
+
+Snapshot 1 is the first open, in the clean situation: `changes.clean.json`. The mistake's and the repaint's
+changes are counted from it too: `changes.mistake.json` with `sides.scenes-valley.json`. A `sides.…` file is
+named after the changed file's path, `/` turned into `-` and the extension left out.
 
 The release 0.1.1 of the engine situation is made up: the engine has no releases yet. So is the filed
 issue 12. Everything else in it is what the studio's code answered.
@@ -45,3 +50,8 @@ last frame, 71, with the event log.
 | `move.ok.json`, `move.failed.json` | A move to a newer engine that passes, and one put back because the new engine's playtests fail. A move needs two engines, so these come from the dry run of the channel for reports (`cargo xtask dry-run --record`, made-up engines 0.8.1 and 0.8.2 over the real one), not from `cargo xtask fixtures`; the gate only reads them into the model. |
 | `images/project/…` | A picture of the project, by its path in the project. |
 | `images/cache/…` | A picture the studio made for itself, by its name in the cache: the playtest's or scene's name, the frame, and a short hash of the moment's paths. |
+| `images/snapshot/<id>/…` | A picture as snapshot `<id>` keeps it, by its path in the project. Recorded only where it differs from the picture of the same path in `images/project/`, where the screens look next. |
+| `images/review/project/…` | A picture of the project in the review situation, where it differs from `images/project/`. |
+
+Times (every key that ends in `_ms`) are left out when the answers are compared, and kept as they were
+when a file is written again.

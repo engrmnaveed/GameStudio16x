@@ -8,6 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import type { Backend, LoadedImage } from "./backend";
+import type { BridgeCall } from "./bridge";
 import type { Answer, EngineInfo, ImageRef, KnownProject, MoveOutcome, ProjectChanged } from "./types";
 
 /** Ask a command whose answer is an `Answer`. If the shell itself fails, that is a failed answer too. */
@@ -36,6 +37,26 @@ export function tauriBackend(): Backend {
     picture: (moment) => ask("picture", { moment }),
     live: (request) => ask("live", { ask: request }),
     readFile: (path) => ask("read_file", { path }),
+    changes: () => ask("changes"),
+    fileSides: (path) => ask("file_sides", { path }),
+    accept: (picks) => ask("accept", { picks }),
+    reject: (picks) => ask("reject", { picks }),
+
+    lookingAt: (look) => invoke<void>("looking_at", { look }).catch(() => undefined),
+    bridgeCalls: () => ask("bridge_calls"),
+
+    onBridgeCall(listener) {
+      let stopped = false;
+      let stop: (() => void) | undefined;
+      void listen<BridgeCall>("bridge-call", (event) => listener(event.payload)).then((unlisten) => {
+        if (stopped) unlisten();
+        else stop = unlisten;
+      });
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
     engine: () => ask("engine_page"),
     reportDraft: (id) => ask("report_draft", { id }),
     sendReport: (id, shown) => ask("send_report", { id, shown }),

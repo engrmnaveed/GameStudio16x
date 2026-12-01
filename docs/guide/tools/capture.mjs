@@ -4,7 +4,7 @@
 //   cargo xtask guide pictures
 //
 // The screens run on the answers recorded from a real engine (fixtures/ipc/),
-// in the situations clean, mistake and repaint. Live view plays a copy of
+// in the situations clean, mistake, repaint and review. Live view plays a copy of
 // River Town served by the engine named by GS16X_RWGPU. Needs Node, ffmpeg,
 // the engine, and Chromium for Playwright. See README.md in this folder.
 //
@@ -199,6 +199,29 @@ const PICTURES = [
       await page.getByRole("combobox", { name: "Playtest" }).selectOption(HAMLET.path);
       await page.getByRole("tab", { name: /^Events/ }).click();
       await page.getByRole("button", { name: /^skipped/ }).click();
+      await settle(page);
+    },
+  },
+  {
+    name: "changes",
+    theme: "dark",
+    async steps(p) {
+      await p.open();
+      await p.change("review");
+      await p.area("Changes");
+    },
+  },
+  {
+    name: "changes-file",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.change("review");
+      await p.area("Changes");
+      const file = page.getByRole("button", { name: /changed\s*prefabs\/house\.toml/ });
+      await file.click();
+      await page.getByRole("table", { name: "Lines as accepted and now" }).waitFor();
+      await file.evaluate((element) => element.scrollIntoView({ block: "start" }));
       await settle(page);
     },
   },

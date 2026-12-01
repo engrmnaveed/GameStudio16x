@@ -1,10 +1,11 @@
 //! `cargo xtask fixtures [--check]`: the recorded answers in `fixtures/ipc/`, made again.
 //!
 //! Every answer is produced from the real engine (`GS16X_RWGPU`) and a copy of River Town,
-//! through the studio's own code (`studio_core` and `ways`), in the three situations that
+//! through the studio's own code (`studio_core` and `ways`), in the four situations that
 //! `fixtures/README.md` describes. Without `--check` the files that differ are written; with
-//! it, nothing is written and a file that differs fails, `took_ms` aside. The made-up files
-//! (`known-projects.json`, `answer.*.json`) are not produced, only read into the model.
+//! it, nothing is written and a file that differs fails, times (every `…_ms`) aside. The
+//! made-up files (`known-projects.json`, `answer.*.json`) are not produced, only read into the
+//! model.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -13,7 +14,10 @@ use std::time::Duration;
 
 use serde::Serialize;
 use serde_json::Value;
-use studio_core::model::{Answer, ImageRef, KnownProject, Moment, Playtests, Project, ProjectChanged};
+use studio_core::model::{
+    Answer, Changes, FileSides, ImageRef, ImageStore, KnownProject, Moment, Playtests, Project,
+    ProjectChanged, Request, Sides,
+};
 use studio_core::project::OpenProject;
 
 /// The made-up files: each must read into the model all the same.
@@ -104,6 +108,11 @@ fn make(root: &Path) -> Result<Made, String> {
     }
     put(&mut made, "picture.hamlet.json", &picture)?;
     put(&mut made, "explain.E0201.json", &project.explain("E0201"))?;
+    // The first time the project is opened, its accepted state is the folder as it is: snapshot 1.
+    if let Answer::Failed { error } = project.ensure_accepted() {
+        return Err(error.message);
+    }
+    put(&mut made, "changes.clean.json", &project.changes())?;
 
     // Mistake: every `prefab = "house"` of the valley becomes `prefab = "hause"`, told by the watcher.
     let valley = project_folder.join("scenes/valley.toml");
@@ -128,6 +137,8 @@ fn make(root: &Path) -> Result<Made, String> {
     put(&mut made, "problems.mistake.json", &project.problems())?;
     put(&mut made, "playtests.mistake.json", &project.playtests(None))?;
     put(&mut made, "file.scenes-valley.json", &project.file("scenes/valley.toml"))?;
+    put(&mut made, "changes.mistake.json", &project.changes())?;
+    put(&mut made, "sides.scenes-valley.json", &project.file_sides("scenes/valley.toml"))?;
     project.close();
     write(&valley, good.as_bytes())?;
 
@@ -143,6 +154,53 @@ fn make(root: &Path) -> Result<Made, String> {
         }
     }
     put(&mut made, "playtests.fail.json", &fail)?;
+    let changes = project.changes();
+    keep_pictures(&mut made, &project, &changes_pictures(&changes), None)?;
+    put(&mut made, "changes.repaint.json", &changes)?;
+    put(&mut made, "sides.prefabs-house.json", &project.file_sides("prefabs/house.toml"))?;
+    project.close();
+    write(&house, text.as_bytes())?;
+
+    // Review: a request to an agent repaints the house, puts the picture the engine drew of the
+    // hamlet in place of its reference and removes the catalog's playtest; then a note is
+    // added by hand.
+    let project = OpenProject::open(&project_folder, &ways, &cache).map_err(|error| error.message)?;
+    let asked = Request {
+        id: "r1".into(),
+        words: "Paint the houses magenta, and make the playtests pass again.".into(),
+        at_ms: now_ms(),
+    };
+    if let Answer::Failed { error } = project.request_started(&asked) {
+        return Err(error.message);
+    }
+    write(&house, text.replacen("color = \"#e8d8b0\"", "color = \"#ff00ff\"", 1).as_bytes())?;
+    project.playtests(None);
+    let drawn = std::fs::read(project_folder.join("out/tests/hamlet_f71.png"))
+        .map_err(|error| format!("out/tests/hamlet_f71.png: {error}"))?;
+    write(&project_folder.join("tests/refs/hamlet.png"), &drawn)?;
+    std::fs::remove_file(project_folder.join("tests/catalog.toml")).map_err(|error| error.to_string())?;
+    if let Answer::Failed { error } = project.request_ended("r1") {
+        return Err(error.message);
+    }
+    write(&project_folder.join("notes.md"), b"# Ideas\n\n- A bridge over the river, lit at night.\n")?;
+    let changes = project.changes();
+    let mut pictures = changes_pictures(&changes);
+    if let Answer::Ok { value } = &changes {
+        for file in value.groups.iter().flat_map(|group| &group.files) {
+            let sides = project.file_sides(&file.path);
+            if let Answer::Ok { value: FileSides { sides: Sides::Picture { before, after }, .. } } = &sides {
+                pictures.extend(before.iter().chain(after).cloned());
+            }
+            put(&mut made, &format!("sides.{}.json", stem(&file.path)), &sides)?;
+        }
+    }
+    let review = project.playtests(None);
+    if let Answer::Ok { value } = &review {
+        pictures.extend(pictures_of(value).into_iter().cloned());
+    }
+    keep_pictures(&mut made, &project, &pictures, Some("review"))?;
+    put(&mut made, "changes.review.json", &changes)?;
+    put(&mut made, "playtests.review.json", &review)?;
     project.close();
 
     engine(root, &work.0, &mut made)?;
@@ -245,6 +303,68 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     Ok(())
 }
 
+/// Every picture the playtests on both sides of each group name.
+fn changes_pictures(changes: &Answer<Changes>) -> Vec<ImageRef> {
+    let Answer::Ok { value } = changes else { return Vec::new() };
+    value
+        .groups
+        .iter()
+        .flat_map(|group| [&group.before, &group.after])
+        .flatten()
+        .filter_map(|answer| match answer {
+            Answer::Ok { value } => Some(pictures_of(value).into_iter().cloned().collect::<Vec<_>>()),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+/// Record the pictures an answer names, each where the screens' recorded answers look for it:
+/// `images/<store>/<path>`, or for a situation's own picture of the project,
+/// `images/<situation>/project/<path>`. A picture whose bytes are already recorded where the
+/// screens look next (a snapshot's picture in `images/project/`, a situation's in
+/// `images/project/`) is not recorded twice.
+fn keep_pictures(
+    made: &mut Made,
+    project: &OpenProject,
+    images: &[ImageRef],
+    situation: Option<&str>,
+) -> Result<(), String> {
+    for image in images {
+        let bytes = bytes(project, image)?;
+        let (name, fallback) = match (image.store, situation) {
+            (ImageStore::Snapshot, _) => {
+                let inside = image.path.split_once('/').map_or(image.path.as_str(), |(_, rest)| rest);
+                (format!("images/snapshot/{}", image.path), Some(format!("images/project/{inside}")))
+            }
+            (ImageStore::Project, Some(situation)) => (
+                format!("images/{situation}/project/{}", image.path),
+                Some(format!("images/project/{}", image.path)),
+            ),
+            (ImageStore::Project, None) => (format!("images/project/{}", image.path), None),
+            (ImageStore::Cache, _) => (format!("images/cache/{}", image.path), None),
+        };
+        if fallback.is_some_and(|fallback| made.images.get(&fallback) == Some(&bytes)) {
+            continue;
+        }
+        made.images.insert(name, bytes);
+    }
+    Ok(())
+}
+
+/// A file's recorded name: `scenes/valley.toml` is `scenes-valley`.
+fn stem(path: &str) -> String {
+    let without = path.rsplit_once('.').map_or(path, |(stem, _)| stem);
+    without.replace('/', "-")
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|time| time.as_millis() as u64)
+        .unwrap_or(0)
+}
+
 fn pictures_of(playtests: &Playtests) -> Vec<&ImageRef> {
     playtests
         .playtests
@@ -278,13 +398,14 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The same value with every `took_ms` taken out, at any depth.
+/// The same value with every time (`took_ms`, `at_ms`, `from_ms`, `to_ms`: every key that ends
+/// in `_ms`) taken out, at any depth.
 fn without_times(value: &Value) -> Value {
     match value {
         Value::Object(fields) => Value::Object(
             fields
                 .iter()
-                .filter(|(key, _)| *key != "took_ms")
+                .filter(|(key, _)| !key.ends_with("_ms"))
                 .map(|(key, value)| (key.clone(), without_times(value)))
                 .collect(),
         ),
@@ -293,10 +414,14 @@ fn without_times(value: &Value) -> Value {
     }
 }
 
-/// `text` with the values of its `took_ms` lines taken from `old`, when both have as many of
-/// them: the same answer, in the same field order, with other fields changed.
+/// `text` with the values of its time lines (every key that ends in `_ms`) taken from `old`,
+/// when both have as many of them: the same answer, in the same field order, with other fields
+/// changed.
 fn keep_times(text: &str, old: &str) -> String {
-    let is_time = |line: &str| line.trim_start().starts_with("\"took_ms\": ");
+    let is_time = |line: &str| {
+        let line = line.trim_start();
+        line.starts_with('"') && line.split_once("\": ").is_some_and(|(key, _)| key.ends_with("_ms"))
+    };
     let old_times: Vec<&str> = old.lines().filter(|line| is_time(line)).collect();
     if old_times.len() != text.lines().filter(|line| is_time(line)).count() {
         return text.to_owned();
@@ -413,6 +538,13 @@ mod tests {
         reads::<Answer<studio_core::engine_page::EnginePage>>(&ipc, "engine.json");
         reads::<Answer<studio_core::reports::ReportDraft>>(&ipc, "report-draft.json");
         reads::<Answer<studio_core::reports::Sent>>(&ipc, "report-sent.json");
+        reads::<Answer<Playtests>>(&ipc, "playtests.review.json");
+        for situation in ["clean", "mistake", "repaint", "review"] {
+            reads::<Answer<Changes>>(&ipc, &format!("changes.{situation}.json"));
+        }
+        for file in ["scenes-valley", "prefabs-house", "tests-refs-hamlet", "tests-catalog", "notes"] {
+            reads::<Answer<FileSides>>(&ipc, &format!("sides.{file}.json"));
+        }
         // Every picture an answer names is recorded beside it.
         let picture: Answer<Picture> =
             serde_json::from_str(&std::fs::read_to_string(ipc.join("picture.hamlet.json")).unwrap()).unwrap();
@@ -423,6 +555,38 @@ mod tests {
         for image in pictures_of(&fail.value().unwrap()) {
             assert!(ipc.join("images/project").join(&image.path).is_file(), "{}", image.path);
         }
+        // A picture of a snapshot, or of the review, is recorded where the screens look first or next.
+        let found = |image: &ImageRef, situation: &str| {
+            let inside = image.path.split_once('/').map_or(image.path.as_str(), |(_, rest)| rest);
+            let places = match image.store {
+                ImageStore::Snapshot => {
+                    [format!("images/snapshot/{}", image.path), format!("images/project/{inside}")]
+                }
+                _ => [
+                    format!("images/{situation}/project/{}", image.path),
+                    format!("images/project/{}", image.path),
+                ],
+            };
+            places.iter().any(|place| ipc.join(place).is_file())
+        };
+        for situation in ["mistake", "repaint", "review"] {
+            let changes: Answer<Changes> = serde_json::from_str(
+                &std::fs::read_to_string(ipc.join(format!("changes.{situation}.json"))).unwrap(),
+            )
+            .unwrap();
+            for image in changes_pictures(&changes) {
+                assert!(found(&image, situation), "{situation}: {}", image.path);
+            }
+        }
+        let sides: Answer<FileSides> =
+            serde_json::from_str(&std::fs::read_to_string(ipc.join("sides.tests-refs-hamlet.json")).unwrap())
+                .unwrap();
+        let Some(FileSides { sides: Sides::Picture { before: Some(before), after: Some(after) }, .. }) =
+            sides.value()
+        else {
+            panic!("the hamlet's reference is a picture on both sides")
+        };
+        assert!(found(&before, "review") && found(&after, "review"));
     }
 
     #[test]
@@ -443,6 +607,9 @@ mod tests {
         assert_eq!(keep_times(new, old), "{\n  \"a\": 2,\n  \"took_ms\": 96.4\n}\n");
         let other = "{\n  \"took_ms\": 1.0,\n  \"b\": {\n    \"took_ms\": 2.0\n  }\n}\n";
         assert_eq!(keep_times(other, old), other, "a different shape keeps its own times");
+        let old = "{\n  \"at_ms\": 17,\n  \"to_ms\": null\n}\n";
+        let new = "{\n  \"at_ms\": 99,\n  \"to_ms\": 100\n}\n";
+        assert_eq!(keep_times(new, old), old, "every time is kept");
     }
 
     #[test]
@@ -452,5 +619,7 @@ mod tests {
         assert_eq!(without_times(&one), without_times(&two));
         let three: Value = serde_json::json!({"took_ms": 9.0, "value": {"ok": false}});
         assert_ne!(without_times(&one), without_times(&three));
+        let four: Value = serde_json::json!({"at_ms": 1, "from_ms": null, "to_ms": 3, "id": "2"});
+        assert_eq!(without_times(&four), serde_json::json!({"id": "2"}));
     }
 }

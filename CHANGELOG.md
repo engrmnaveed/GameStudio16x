@@ -8,6 +8,8 @@ differences, and look at the world at a frame. The plan and its progress are in
 
 Built so far. The screens were built against answers recorded from the engine; the desktop app connects
 them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
+Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
+206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.
@@ -28,7 +30,7 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
   Every path a screen sends must stay inside the project.
 - Problems update by themselves: a changed file is checked again and told to the screens in about 75 ms.
 - Home's list of projects and the settings live in the app's config folder. Inside a project the studio
-  writes only `.gamestudio16x/project.toml`.
+  writes only under `.gamestudio16x/`: `project.toml`, and its snapshots for Changes.
 - `cargo xtask accept` runs 0.1's acceptance test on the built app with a copy of River Town: it opens,
   plays, shows the engine's state hashes, shows a mistake in Problems within a second and clears it, shows
   the pictures of a failed playtest, and writes nothing into the project's own files. It needs the app as
@@ -47,6 +49,17 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
   a newer engine runs every playtest with both engines and puts everything back if a step fails. The
   engine has no releases yet, so the studio asks for none. `cargo xtask dry-run` runs the whole loop
   against made-up engines and a local stand-in.
+
+- **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
+  `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
+  project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
+  call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
+- **Changes** (0.2): what changed since you last accepted the project, grouped by the request to an agent
+  during which it changed (or "by hand"), with the playtests before and after and each file's two sides:
+  the text with its changed lines marked, or the two pictures. Accept a group or everything; reject one
+  file, a group or everything, after one question that names every file. The studio keeps its own
+  snapshots in `.gamestudio16x/snapshots/`, never git; a reject is the one time it writes a project's own
+  files (record 0008).
 
 ### Changed
 

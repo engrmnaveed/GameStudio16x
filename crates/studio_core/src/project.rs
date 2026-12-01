@@ -4,17 +4,24 @@
 //! it from background threads. Each question is asked of the project's way; the
 //! core adds only what a way should not have to know: which way, where the
 //! studio's cache is, and that every path a screen sends stays inside its root.
+//!
+//! It also keeps the studio's snapshots of the project (`snapshots`): what was
+//! accepted, what changed since, and putting files back.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::bridge::records::{BridgeCall, BridgeFile, LookingAt};
+use crate::bridge::{Bridge, Setup};
 use crate::files::{ProjectRecord, fnv1a, key_of, record_project};
 use crate::model::{
-    Answer, Explanation, Failure, FailureKind, FileText, ImageRef, ImageStore, LiveRequest, LiveView, Moment,
-    Picture, Playtests, Problems, Project, ProjectChanged, World,
+    Answer, Changes, Explanation, Failure, FailureKind, FileSides, FileText, ImageRef, ImageStore,
+    LiveRequest, LiveView, Moment, Outcome, Pick, Picture, Playtests, Problems, Project, ProjectChanged,
+    Request, SnapshotInfo, World,
 };
 use crate::paths::{self, Checked};
+use crate::snapshots::{self, Store};
 use crate::watch::Watching;
 use crate::way::{Live, Way};
 
@@ -32,6 +39,14 @@ pub struct OpenProject {
     cache: PathBuf,
     live: Mutex<Option<Box<dyn Live>>>,
     watching: Mutex<Option<Watching>>,
+    /// Held while the playtests run: one run at a time, so a snapshot keeps the pictures of its own run.
+    testing: Mutex<()>,
+    /// Held while the snapshots are read or written: one at a time.
+    snapshots: Mutex<()>,
+    /// The limits the snapshots keep to.
+    pub(crate) limits: snapshots::Limits,
+    /// The tool server an agent connects to, while the project is open.
+    bridge: Mutex<Option<Bridge>>,
 }
 
 impl OpenProject {
@@ -62,7 +77,17 @@ impl OpenProject {
             });
         };
         let cache = cache_root.join("projects").join(key_of(&root));
-        let project = OpenProject { root, way, cache, live: Mutex::new(None), watching: Mutex::new(None) };
+        let project = OpenProject {
+            root,
+            way,
+            cache,
+            live: Mutex::new(None),
+            watching: Mutex::new(None),
+            testing: Mutex::new(()),
+            snapshots: Mutex::new(()),
+            limits: snapshots::Limits::default(),
+            bridge: Mutex::new(None),
+        };
         project.record_engine();
         Ok(project)
     }
@@ -86,16 +111,27 @@ impl OpenProject {
         &self.way
     }
 
-    /// What the project is, which engine answers for it and which areas it fills.
+    /// What the project is, which engine answers for it and which areas it fills. Changes is the
+    /// studio's own, so every project fills it.
     pub fn project(&self) -> Answer<Project> {
         let engine = self.way.engine();
-        self.way.facts(&self.root).map(|facts| Project {
-            name: facts.name,
-            folder: self.root.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
-            way: self.way.info(),
-            engine_wanted: facts.engine_wanted,
-            engine,
-            areas: facts.areas,
+        self.way.facts(&self.root).map(|facts| {
+            let mut areas = facts.areas;
+            if !areas.iter().any(|area| area == crate::areas::CHANGES) {
+                areas.push(crate::areas::CHANGES.into());
+            }
+            Project {
+                name: facts.name,
+                folder: self
+                    .root
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+                way: self.way.info(),
+                engine_wanted: facts.engine_wanted,
+                engine,
+                areas,
+            }
         })
     }
 
@@ -103,8 +139,9 @@ impl OpenProject {
         self.way.problems(&self.root)
     }
 
-    /// The playtests, all of them or those whose name contains `only`.
+    /// The playtests, all of them or those whose name contains `only`. One run at a time.
     pub fn playtests(&self, only: Option<&str>) -> Answer<Playtests> {
+        let _running = self.testing.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         self.way.playtests(&self.root, only)
     }
 
@@ -205,9 +242,17 @@ impl OpenProject {
         }
     }
 
-    /// The bytes of a picture: a file of the project, or one the studio drew into its cache.
+    /// The bytes of a picture: a file of the project, one the studio drew into its cache, or one
+    /// a snapshot keeps.
     pub fn image(&self, image: &ImageRef) -> Answer<Vec<u8>> {
+        if image.store == ImageStore::Snapshot {
+            return match self.store().image(&image.path) {
+                Ok(bytes) => Answer::ok(bytes),
+                Err(error) => Answer::Failed { error },
+            };
+        }
         let checked = match image.store {
+            ImageStore::Snapshot => unreachable!("answered above"),
             ImageStore::Project => self.in_project(&image.path),
             ImageStore::Cache => self
                 .cache
@@ -245,7 +290,97 @@ impl OpenProject {
         }
     }
 
-    /// Close the project: the watcher and the live view stop. Dropping it does the same.
+    // The studio's snapshots: what was accepted, what changed since, and putting files back.
+
+    fn store(&self) -> Store<'_> {
+        Store { root: &self.root, way: self.way.as_ref(), testing: &self.testing, limits: self.limits }
+    }
+
+    /// Ask the snapshots, one question at a time.
+    fn snapshots<T>(&self, ask: impl FnOnce(&Store<'_>) -> Result<T, snapshots::Halt>) -> Answer<T> {
+        let _held = self.snapshots.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        snapshots::answer(ask(&self.store()))
+    }
+
+    /// The accepted state, taken from the folder now the first time a project is opened. The
+    /// shell calls this right after opening, off the window's thread: it runs the playtests.
+    pub fn ensure_accepted(&self) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.ensure_accepted())
+    }
+
+    /// A request to an agent begins. Call it before the agent is given the request: the snapshot
+    /// is the folder as it was before the agent touched it, with its playtests.
+    pub fn request_started(&self, request: &Request) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.request_started(request))
+    }
+
+    /// A request to an agent has ended. Call it however the request ended: done, failed or
+    /// stopped, and when the studio closes while one runs. Changes made after it are by hand.
+    pub fn request_ended(&self, request_id: &str) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.request_ended(request_id))
+    }
+
+    /// What changed since the producer last accepted, grouped by request.
+    pub fn changes(&self) -> Answer<Changes> {
+        self.snapshots(|store| store.changes())
+    }
+
+    /// One changed file, as accepted and now.
+    pub fn file_sides(&self, path: &str) -> Answer<FileSides> {
+        self.snapshots(|store| store.sides(path))
+    }
+
+    /// Accept these files as they are now.
+    pub fn accept(&self, picks: &[Pick]) -> Answer<Outcome> {
+        self.snapshots(|store| store.accept(picks))
+    }
+
+    /// Put these files back as they were accepted, on the producer's click. The one time the
+    /// studio writes a project's own files.
+    pub fn reject(&self, picks: &[Pick]) -> Answer<Outcome> {
+        self.snapshots(|store| store.reject(picks))
+    }
+
+    /// Start the bridge for this project and write `.gamestudio16x/bridge.json`. `on_call` hears
+    /// of every tool call an agent makes, on the thread that served it. Starting again replaces
+    /// the bridge before, with a new port and token.
+    pub fn start_bridge(&self, on_call: impl Fn(BridgeCall) + Send + Sync + 'static) -> Answer<BridgeFile> {
+        let Ok(mut bridge) = self.bridge.lock() else {
+            return Answer::failed(
+                FailureKind::Io,
+                "The bridge is in a broken state; close the project and open it again.",
+            );
+        };
+        drop(bridge.take());
+        let setup = Setup { root: self.root.clone(), way: self.way.clone(), cache: self.cache.clone() };
+        match Bridge::start(setup, on_call) {
+            Ok(started) => {
+                let file = started.file().clone();
+                *bridge = Some(started);
+                Answer::ok(file)
+            }
+            Err(error) => Answer::Failed { error },
+        }
+    }
+
+    /// Where the bridge is and its token, while it runs.
+    pub fn bridge_file(&self) -> Option<BridgeFile> {
+        self.bridge.lock().ok()?.as_ref().map(|bridge| bridge.file().clone())
+    }
+
+    /// What the producer is looking at now, for the agent's `looking_at`.
+    pub fn look(&self, at: LookingAt) {
+        if let Some(bridge) = self.bridge.lock().ok().as_ref().and_then(|bridge| bridge.as_ref()) {
+            bridge.look(at);
+        }
+    }
+
+    /// The tool calls agents made since the bridge started, oldest first.
+    pub fn bridge_calls(&self) -> Vec<BridgeCall> {
+        self.bridge.lock().ok().and_then(|bridge| bridge.as_ref().map(Bridge::calls)).unwrap_or_default()
+    }
+
+    /// Close the project: the bridge, the watcher and the live view stop. Dropping it does the same.
     pub fn close(self) {}
 
     fn in_project(&self, path: &str) -> Result<Checked, Failure> {
@@ -263,6 +398,9 @@ impl OpenProject {
 
 impl Drop for OpenProject {
     fn drop(&mut self) {
+        if let Ok(mut bridge) = self.bridge.lock() {
+            drop(bridge.take());
+        }
         if let Ok(mut watching) = self.watching.lock() {
             drop(watching.take());
         }

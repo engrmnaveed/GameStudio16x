@@ -15,6 +15,7 @@ pub const WORLD: &str = "world";
 
 /// Areas the studio fills itself in a later release. Shown as "not yet".
 pub const AGENT: &str = "agent";
+/// What changed since the producer accepted. The studio fills it for every project.
 pub const CHANGES: &str = "changes";
 pub const ENGINE: &str = "engine";
 pub const TIMELINE: &str = "timeline";

@@ -2,9 +2,10 @@
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
 //! engine's program per way to build) and `projects.toml` (the folders opened
-//! before, newest first). Inside a project, only `.gamestudio16x/project.toml`:
-//! the way it is built and the exact engine version it last ran on, written
-//! only when that changes. Nothing else is ever written into a project.
+//! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
+//! way it is built and the exact engine version it last ran on, written only
+//! when that changes. The snapshots beside it are `snapshots`'s; a reject there
+//! is the only other write into a project, and only on the producer's click.
 //!
 //! What a project is called and which engine it asks for are read from its own
 //! files each time; the list keeps only where it is.
@@ -169,7 +170,7 @@ pub fn record_project(project: &Path, record: &ProjectRecord) -> Result<bool, Fa
     Ok(true)
 }
 
-fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
+pub(crate) fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -183,7 +184,7 @@ fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Fai
 }
 
 /// Write a file whole: into a file beside it, then renamed over it, so a reader never sees half.
-fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
+pub(crate) fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
     let body = toml::to_string(value).map_err(|error| io(path, &error.to_string()))?;
     let folder = path.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(folder).map_err(|error| io(path, &error.to_string()))?;

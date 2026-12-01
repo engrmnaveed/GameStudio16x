@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "value": {
+    "accepted": {
+      "id": "1",
+      "kind": "first_open",
+      "at_ms": 1796094271507,
+      "request": null,
+      "engine": "0.1.0",
+      "files": 27,
+      "added_bytes": 352892,
+      "took_ms": 120.7
+    },
+    "groups": [],
+    "not_kept": [],
+    "took_ms": 2.9
+  }
+}
