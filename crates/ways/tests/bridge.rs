@@ -150,7 +150,7 @@ fn every_tool_through_the_bridge_gives_what_the_engine_prints() {
     let out = printed["path"].as_str().unwrap().to_owned();
     assert!(
         Path::new(&out).starts_with(copy.cache.path().canonicalize().unwrap())
-            || out.contains("bridge/shot-"),
+            || out.replace('\\', "/").contains("bridge/shot-"),
         "{out}"
     );
     assert!(!Path::new(&out).starts_with(&copy.root), "a picture never goes into the project");

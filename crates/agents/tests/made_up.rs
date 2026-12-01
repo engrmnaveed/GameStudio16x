@@ -69,11 +69,17 @@ fn fake_bridge(token: &str) -> (String, Calls) {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let Ok(mut stream) = stream else { continue };
+            // A caller that says nothing more must not hold the next one.
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
             let mut reader = BufReader::new(stream.try_clone().unwrap());
             let (mut authorization, mut length) = (String::new(), 0usize);
             loop {
                 let mut line = String::new();
-                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                let read = reader.read_line(&mut line).unwrap_or_else(|error| {
+                    eprintln!("the fake bridge could not read a header: {error}");
+                    0
+                });
+                if read == 0 || line == "\r\n" {
                     break;
                 }
                 let lower = line.to_lowercase();
@@ -85,7 +91,9 @@ fn fake_bridge(token: &str) -> (String, Calls) {
                 }
             }
             let mut body = vec![0; length];
-            let _ = reader.read_exact(&mut body);
+            if let Err(error) = reader.read_exact(&mut body) {
+                eprintln!("the fake bridge could not read the body of {length} bytes: {error}");
+            }
             let (status, answer) = if authorization == wanted {
                 (
                     "200 OK",
@@ -95,11 +103,16 @@ fn fake_bridge(token: &str) -> (String, Calls) {
                 ("401 Unauthorized", r#"{"error":"wrong token"}"#)
             };
             kept.lock().unwrap().push((authorization, String::from_utf8_lossy(&body).into_owned()));
-            let _ = write!(
-                stream,
+            let reply = format!(
                 "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
                 answer.len()
             );
+            let _ = stream.write_all(reply.as_bytes());
+            // Say that nothing more comes, then wait for the caller to close. Closing while bytes of
+            // its request are unread or on the way resets the connection, and Windows then drops the
+            // answer.
+            let _ = stream.shutdown(std::net::Shutdown::Write);
+            let _ = std::io::copy(&mut reader, &mut std::io::sink());
         }
     });
     (url, calls)
@@ -431,8 +444,8 @@ fn a_tool_call_through_the_bridge(kind: Kind) {
     let came_back = heard
         .wait("what came back", |event| matches!(event, Event::CameBack { id: back, .. } if *back == id));
     let Event::CameBack { ok, text, .. } = came_back else { unreachable!() };
-    assert!(ok && text.contains("7 of 7 playtests pass."), "{text}");
     let calls = stage.calls.lock().unwrap().clone();
+    assert!(ok && text.contains("7 of 7 playtests pass."), "{text}\nthe bridge heard: {calls:?}");
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].0, format!("Bearer {}", stage.token), "the bridge was given its token");
     assert!(calls[0].1.contains("tools/call"));

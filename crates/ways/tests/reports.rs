@@ -5,6 +5,9 @@
 //! newer; the broken one also changes every state hash its playtests print. Both are POSIX shell,
 //! so these two tests run on macOS and Linux and say so on Windows.
 
+// The moves need a POSIX shell. Where there is none, what only they use is not used.
+#![cfg_attr(not(unix), allow(unused_imports, dead_code))]
+
 mod common;
 
 use std::path::{Path, PathBuf};
