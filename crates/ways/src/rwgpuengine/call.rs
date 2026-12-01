@@ -11,7 +11,7 @@ use std::ffi::OsString;
 use std::io::Read;
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -28,6 +28,12 @@ pub const LAYOUT: u64 = 2;
 pub const LIMIT_PROBE: Duration = Duration::from_secs(5);
 pub const LIMIT_QUESTION: Duration = Duration::from_secs(30);
 pub const LIMIT_PLAYTESTS: Duration = Duration::from_secs(600);
+
+/// How long a pipe of a program that has exited may stay quiet before what it gave is taken as
+/// all of it. Everything a program wrote is in its pipes when it exits, so its readers have it
+/// within a moment; the end of the pipe can still be far off, because another program may hold
+/// its write end (see `run`).
+const QUIET: Duration = Duration::from_millis(250);
 
 /// A JSON answer whose envelope was checked.
 #[derive(Debug, Clone)]
@@ -91,22 +97,41 @@ pub fn run(
         }
     })?;
 
-    let stdout = drain(child.stdout.take());
-    let stderr = drain(child.stderr.take());
+    let mut stdout = Drain::start(child.stdout.take());
+    let stderr = Drain::start(child.stderr.take());
     let deadline = started + limit;
 
-    // Standard output closes when the program exits (or closes it); until then, wait for it.
-    let Ok(stdout) = stdout.recv_timeout(deadline.saturating_duration_since(Instant::now())) else {
-        stop(&mut child);
-        return Err(too_long(command, limit));
-    };
-    let Some(status) = wait_until(&mut child, deadline) else {
-        stop(&mut child);
-        return Err(too_long(command, limit));
+    // The program's exit says the call is over, not the end of its pipes. On macOS a pipe is made
+    // before it is marked close-on-exec, so a program started at that moment by another thread
+    // (the live view's game, an agent, another call) can inherit the write end of this one's
+    // output and keep it open long after this program has exited. Waiting for the end of the
+    // pipe would then wait for that other program, up to the whole limit. Most often the output
+    // ends as the program exits, so that end is waited for, and the program looked at between
+    // the waits.
+    let mut pause = Duration::from_micros(200);
+    let status = loop {
+        if stdout.wait_end(pause) {
+            // The output ended: the program has exited or closed it.
+            match wait_until(&mut child, deadline) {
+                Some(status) => break status,
+                None => {
+                    stop(&mut child);
+                    return Err(too_long(command, limit));
+                }
+            }
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => pause = (pause * 2).min(Duration::from_millis(10)),
+            _ => {
+                stop(&mut child);
+                return Err(too_long(command, limit));
+            }
+        }
     };
     let took_ms = tenths(started.elapsed());
-    // A program that exited has closed its standard error too, unless it left a child behind.
-    let stderr = stderr.recv_timeout(Duration::from_millis(200)).unwrap_or_default();
+    let stdout = stdout.finish(deadline);
+    let stderr = stderr.finish(deadline);
     Ok(Output { code: status.code(), stdout, stderr, took_ms })
 }
 
@@ -209,19 +234,63 @@ pub fn tenths(elapsed: Duration) -> f64 {
     (elapsed.as_secs_f64() * 10_000.0).round() / 10.0
 }
 
-fn drain(pipe: Option<impl Read + Send + 'static>) -> mpsc::Receiver<Vec<u8>> {
-    let (send, receive) = mpsc::channel();
-    if let Some(mut pipe) = pipe {
-        thread::spawn(move || {
-            let mut bytes = Vec::new();
-            // A read error leaves what was read so far; the answer is checked after.
-            let _ = pipe.read_to_end(&mut bytes);
-            let _ = send.send(bytes);
-        });
-    } else {
-        let _ = send.send(Vec::new());
+/// A pipe read on a thread of its own, into a buffer that can be taken before the pipe ends.
+struct Drain {
+    bytes: Arc<Mutex<Vec<u8>>>,
+    /// Hears once, when the pipe has ended or failed.
+    ended: mpsc::Receiver<()>,
+    /// The end was heard.
+    done: bool,
+}
+
+impl Drain {
+    fn start(pipe: Option<impl Read + Send + 'static>) -> Drain {
+        let bytes = Arc::new(Mutex::new(Vec::new()));
+        let (send, ended) = mpsc::channel();
+        if let Some(mut pipe) = pipe {
+            let into = bytes.clone();
+            thread::spawn(move || {
+                let mut chunk = [0u8; 64 * 1024];
+                // A read error leaves what was read so far; the answer is checked after.
+                while let Ok(read @ 1..) = pipe.read(&mut chunk) {
+                    if let Ok(mut bytes) = into.lock() {
+                        bytes.extend_from_slice(&chunk[..read]);
+                    }
+                }
+                let _ = send.send(());
+            });
+        } else {
+            let _ = send.send(());
+        }
+        Drain { bytes, ended, done: false }
     }
-    receive
+
+    /// True once the pipe has ended, waiting for that at most `wait`.
+    fn wait_end(&mut self, wait: Duration) -> bool {
+        if !self.done {
+            self.done = !matches!(self.ended.recv_timeout(wait), Err(mpsc::RecvTimeoutError::Timeout));
+        }
+        self.done
+    }
+
+    /// What the pipe gave, once its program has exited: all of it when the pipe ends, or what
+    /// it gave before it went quiet for `QUIET`, if another program keeps it open. A reader left
+    /// waiting on such a pipe ends when that program closes it.
+    fn finish(mut self, deadline: Instant) -> Vec<u8> {
+        let mut seen = self.length();
+        while !self.wait_end(QUIET.min(deadline.saturating_duration_since(Instant::now()))) {
+            let now = self.length();
+            if now == seen || Instant::now() >= deadline {
+                break;
+            }
+            seen = now;
+        }
+        self.bytes.lock().map(|mut bytes| std::mem::take(&mut *bytes)).unwrap_or_default()
+    }
+
+    fn length(&self) -> usize {
+        self.bytes.lock().map(|bytes| bytes.len()).unwrap_or(0)
+    }
 }
 
 fn wait_until(child: &mut Child, deadline: Instant) -> Option<ExitStatus> {
@@ -404,7 +473,9 @@ mod tests {
     #[test]
     fn a_program_that_closes_its_output_and_hangs_is_stopped_too() {
         let folder = tempfile::tempdir().unwrap();
-        let program = script(folder.path(), "exec 1>&- 2>&-; sleep 30");
+        // `exec`, so that stopping the program stops the sleep too: a sleep left behind would hold
+        // whatever pipes it inherited from the other tests, for 30 s.
+        let program = script(folder.path(), "exec 1>&- 2>&-; exec sleep 30");
         let started = Instant::now();
         let failure = call(&program, None, "check", &[], Duration::from_millis(300)).unwrap_err();
         assert!(started.elapsed() < Duration::from_secs(5));
@@ -423,5 +494,99 @@ mod tests {
         assert_eq!(reply.json["args"], "check . --json");
         let here = folder.path().canonicalize().unwrap();
         assert_eq!(reply.json["here"], here.to_string_lossy().as_ref());
+    }
+
+    /// A program that exits while another process holds its output open. On macOS that other
+    /// process is one that another thread started while this call's pipe was being made, and it
+    /// inherited the pipe's write end; here the program leaves it behind itself, which is the
+    /// same to the reader. The call ends when the program does, not when the pipe does.
+    #[cfg(unix)]
+    #[test]
+    fn a_program_whose_output_another_holds_open_is_answered_when_it_exits() {
+        let folder = tempfile::tempdir().unwrap();
+        let holder = folder.path().join("holder.pid");
+        let program = script(
+            folder.path(),
+            &format!(
+                r#"printf '{{"format": 2, "command": "%s", "ok": true}}' "$1"; sleep 30 & echo $! > "{}""#,
+                holder.display()
+            ),
+        );
+        let started = Instant::now();
+        let answered = call(&program, None, "check", &[], Duration::from_secs(10));
+        let took = started.elapsed();
+        // Stop what the script left behind, whatever the call gave.
+        if let Ok(pid) = std::fs::read_to_string(&holder) {
+            let _ = std::process::Command::new("kill").arg(pid.trim()).status();
+        }
+        let reply = answered.unwrap();
+        assert!(reply.ok);
+        // About 0.8 s here: the new script's first run (0.3 s on macOS), then a quiet moment on each
+        // of the two pipes. Up to 1.8 s with 32 runs at once on 15 cores. Without the fix the call
+        // waits its whole limit, 10 s.
+        assert!(took < Duration::from_secs(5), "took {took:?}");
+    }
+
+    /// The race itself, by hand: `cargo test -p ways -- --ignored many_calls_beside_programs`.
+    /// Calls run on eight threads while eight others start programs that leave a `sleep` behind
+    /// for 3 s; on macOS some of those inherit a call's output. No call may wait for them.
+    /// `GS16X_STRESS_SECONDS` sets how long it runs (default 30).
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "a stress run of 30 s, by hand"]
+    fn many_calls_beside_programs_that_start_and_linger() {
+        use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+        let seconds =
+            std::env::var("GS16X_STRESS_SECONDS").ok().and_then(|text| text.parse().ok()).unwrap_or(30);
+        let folder = tempfile::tempdir().unwrap();
+        let program =
+            Arc::new(script(folder.path(), r#"printf '{"format": 2, "command": "%s", "ok": true}' "$1""#));
+        let stopping = Arc::new(AtomicBool::new(false));
+        let (calls, slow, lingered) =
+            (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)));
+        let mut threads = Vec::new();
+        for _ in 0..8 {
+            let (program, stopping, calls, slow, lingered) =
+                (program.clone(), stopping.clone(), calls.clone(), slow.clone(), lingered.clone());
+            threads.push(thread::spawn(move || {
+                while !stopping.load(Ordering::SeqCst) {
+                    let started = Instant::now();
+                    let reply = call(&program, None, "check", &[], Duration::from_secs(10));
+                    let took = started.elapsed();
+                    assert!(reply.is_ok_and(|reply| reply.ok), "a call failed");
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    if took > Duration::from_secs(1) {
+                        slow.fetch_add(1, Ordering::SeqCst);
+                    } else if took >= QUIET {
+                        lingered.fetch_add(1, Ordering::SeqCst);
+                    }
+                }
+            }));
+        }
+        for _ in 0..8 {
+            let stopping = stopping.clone();
+            threads.push(thread::spawn(move || {
+                while !stopping.load(Ordering::SeqCst) {
+                    let mut child = std::process::Command::new("/bin/sh")
+                        .args(["-c", "exec 1>&- 2>&-; sleep 3"])
+                        .stdin(std::process::Stdio::null())
+                        .stdout(std::process::Stdio::piped())
+                        .stderr(std::process::Stdio::piped())
+                        .spawn()
+                        .unwrap();
+                    thread::sleep(Duration::from_millis(20));
+                    stop(&mut child);
+                }
+            }));
+        }
+        thread::sleep(Duration::from_secs(seconds));
+        stopping.store(true, Ordering::SeqCst);
+        threads.into_iter().for_each(|thread| thread.join().unwrap());
+        let (calls, slow, lingered) =
+            (calls.load(Ordering::SeqCst), slow.load(Ordering::SeqCst), lingered.load(Ordering::SeqCst));
+        println!(
+            "{calls} calls in {seconds} s; {lingered} met a held pipe and ended in under 1 s; {slow} took longer"
+        );
+        assert_eq!(slow, 0);
     }
 }
