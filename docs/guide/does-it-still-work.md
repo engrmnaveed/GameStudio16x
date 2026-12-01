@@ -32,8 +32,9 @@ code means the game ended differently.
 
 ## One playtest
 
-Click a card. You get its file, scene, seed (the starting number for anything random), frames, how many
-things it expects and its state hash, and these buttons:
+Click a card. Its details lead with what it found (its problems, and its pictures with the difference), and
+end with its facts: file, scene, seed (the starting number for anything random), frames, how many things it
+expects and its state hash. The arrow keys move between the cards. These buttons come first:
 
 - **Run this playtest** runs it alone.
 - **Watch in Live view** [plays it in the window](see-the-game-run.md#replay-a-playtest).

@@ -42,6 +42,10 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - The first action of a view is told apart (Send, Allow, Accept all, Move, the first run's choice), and
   dangerous ones have a sign of their own and stand apart: reject puts back, Stop stops. The question
   before a reject keeps the focus on **Keep them** until it is answered.
+- Each screen says first what is true, with its sign, then the proof, smaller: Problems, Playtests,
+  Changes, Agent, Engine and World. In Changes, a group's playtests lead with the side after it. What a code
+  means reads as paragraphs at any width. A playtest's details lead with what it found; its facts follow.
+  The playtest cards move with the arrow keys.
 
 - The app carries the licences of the others' work in it (`THIRD-PARTY-NOTICES.txt`, in the app's
   resources): the Rust crates, the packages in the screens and the two fonts.
