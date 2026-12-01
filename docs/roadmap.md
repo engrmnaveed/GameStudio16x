@@ -32,8 +32,7 @@ limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is prov
 only and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
 owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
 backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
-process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's `ask()` has the same
-fault and is with the agents session. Every decision the
+process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
