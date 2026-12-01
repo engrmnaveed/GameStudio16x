@@ -1,7 +1,7 @@
 // The window of an open project: the rail of areas, the area in view, and the
 // line of evidence at the foot.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
 import { Button, count, Icon, Mono, State } from "../parts";
@@ -241,11 +241,15 @@ function StatusLine() {
   );
 }
 
-/** Ctrl or ⌘ with a digit shows the area of that number, as the rail lists them. */
+/**
+ * Ctrl or ⌘ with a digit shows the area of that number, as the rail lists them. The keys are
+ * listened to from the same commit that shows the rail: a passive effect could run later, on a
+ * slow machine after the producer has already pressed them.
+ */
 function useAreaKeys() {
   const studio = useStudio();
   const { project, go } = studio;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!project) return;
     const ready = railAreas(project.areas)
       .filter((section) => !section.later)
