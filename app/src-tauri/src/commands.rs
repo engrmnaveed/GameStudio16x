@@ -100,6 +100,7 @@ fn open(app: &AppHandle, shell: &Shell, folder: &Path) -> Answer<Project> {
     let watching = project.watch(move |change| {
         let _ = window.emit(PROJECT_CHANGED, change);
     });
+    crate::bridge::start(app, &project);
     let summary = project.project();
     if let Ok(mut open) = shell.open.lock() {
         *open = Some(project);

@@ -12,6 +12,7 @@
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
 
 import type { Backend, LoadedImage } from "./backend";
+import type { BridgeCall, LookingAt } from "./bridge";
 import type {
   Answer,
   EngineInfo,
@@ -70,11 +71,14 @@ export interface FixtureBackend extends Backend {
   /** Move to a situation as if the project's files had changed. */
   change(situation: Situation): void;
   situation(): Situation;
+  /** What the screens last said the producer is looking at. */
+  looked(): LookingAt | null;
 }
 
 export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let situation: Situation = options.situation ?? "clean";
   let open = false;
+  let looked: LookingAt | null = null;
   const listeners = new Set<(change: ProjectChanged) => void>();
   const delay = options.delay ?? 60;
 
@@ -91,6 +95,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
 
   return {
     situation: () => situation,
+    looked: () => looked,
 
     change(next) {
       situation = next;
@@ -191,5 +196,15 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
           : { status: "failed", error: { kind: "io", message: `The recorded answers have no file ${path}.`, hint: null } },
       );
     },
+
+    lookingAt(look) {
+      looked = look;
+      return later(undefined);
+    },
+
+    // The recorded answers hold no agent: no call arrives.
+    bridgeCalls: () => later<Answer<BridgeCall[]>>(open ? { status: "ok", value: [] } : notOpen<BridgeCall[]>()),
+
+    onBridgeCall: () => () => undefined,
   };
 }
