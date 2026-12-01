@@ -30,7 +30,8 @@ CI (D4). Next: D3, the audit. Phase F's four packages are on `main`: F1, the bri
 changes (`4c8b5c6`), F2, the agents (`2034f10`), and F4, reports (`d91ddd2`, with the screens' JavaScript
 limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is proven against a made-up agent
 only, now also end to end in the built app through the real bridge by the acceptance run's second part
-(`cargo xtask accept --part 0.2`, see CONTRIBUTING), and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
+(`cargo xtask accept --part 0.2`, see CONTRIBUTING; since `fe00f27` it also covers F4's first join: a
+limit the agent records, its small project, its draft, one per fingerprint, nothing sent), and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
 owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
 backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
 process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
