@@ -13,12 +13,14 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phases C and D. On `main`: the foundation (B1 to B5), the desktop shell with one
-command, the four screens of 0.1 built against the recorded answers (C2, C3, C4), and the decision records
-0001 and 0003 to 0005. The owner approved pushing on 2026-12-01. Still in sessions of their own, each in a
-worktree under `.claude/worktrees/` on a branch `work/<name>`: the boundary and the core (C1, `core`), CI
-and the budgets (C5, `ci`). Next for the architect: merge C1, wire the shell's commands to the core, merge
-C5 and see it run on three systems, then the acceptance run (D1).
+**Resume here** — Phase D, with phases E and F started beside it (the owner's direction of 2026-12-01:
+do not stop at 0.1; guides, clips and the README in advance; use the other models for the building).
+On `main` and pushed: everything of phases A to C, the shell's commands on the core, CI and the budgets,
+and the acceptance run (`cargo xtask accept`), **which does not pass yet**: the built app's window never
+sends its first note, so the screens are not running inside the app, and nobody has seen them there (D1).
+That is the first thing to fix. CI's first run on GitHub started with the push of 2026-12-01 and has not
+been read yet (C5). The packages of phases E and F below are each a session's work; every decision they
+need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -53,15 +55,51 @@ C5 and see it run on three systems, then the acceptance run (D1).
       difference marked. Run one, run all.
 - [x] C4 World and Live view: the game playable in the window; the entities at a frame with their
       properties; a click on the picture selects the entity under it.
-- [~] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
-      project by itself and writes down what it showed, for the acceptance test.
+- [~] C5 CI on macOS, Windows and Linux; `budgets.toml` checked by `cargo xtask budgets`. Written and
+      merged; its first run on GitHub is not read yet. Left: make it green on the three systems, set the
+      Windows and Linux download budgets from that run, run the acceptance test in it.
 
 ### Phase D. Accept 0.1
 
-- [ ] D1 Wire the screens to the core. Run the acceptance test below on macOS, and on Windows through CI.
-- [ ] D2 Record the download, the first window and memory at rest. They become the budgets.
+- [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It fails at its first
+      step on macOS**: the app's window is on screen and sends no note. Fix that, look at every screen in
+      the real window, then pass the run on macOS and, through CI, on Windows.
+- [ ] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
+      They become budgets. Also take what phase A left: the pace of frames in Live view, and input
+      reaching the game in the frame.
 - [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
-- [ ] D4 Changelog for 0.1.0. Report to the owner. Propose 0.2.
+- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing.
+
+### Phase E. Guides, pictures, clips, README
+
+Words for the people who use the studio, kept current by a pipeline and not by hand.
+
+- [ ] E1 The user guide: Markdown under `docs/guide/` that reads well on GitHub. A quick start, then one
+      page per job of the producer (see the game run, what is wrong, does it still work, why did it do
+      that), then "how it works" and common questions. Says only what the built app does.
+- [ ] E2 One script builds the guide's HTML and PDF from the same Markdown.
+- [ ] E3 Pictures and short clips of the screens, made by a script that drives the screens on the recorded
+      answers in a headless browser. Never taken by hand. Captions as text beside each clip.
+- [ ] E4 The README with pictures, a short "how it looks", and the guide linked near the top.
+- [ ] E5 The pipeline: the gate fails when a picture or a built page is stale against the screens; a
+      change that alters a screen refreshes the guide in the same change (a rule in `AGENTS.md`).
+
+### Phase F. 0.2: agents built in, review, reports
+
+Each package is one session on a branch of its own. Each writes the decision record its row names.
+
+- [ ] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
+      looking at".
+- [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
+      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
+- [ ] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
+      then the Changes screen.
+- [ ] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
+      and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
+      dry run of the handover's part 3.
+- [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
+      report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
+      report by opening the browser with the text filled in.
 
 ## What phase A found
 
@@ -119,6 +157,9 @@ package below runs as a session of its own, on the model that fits the work, all
 | C5 CI, budgets, the run for acceptance | Sonnet 5.5 | Configuration and scripts on three systems. |
 | D1, D2, D4 integration | the architect | The pieces meet here. |
 | D3 audit | Opus 5.5 | Fresh eyes on the acceptance test before 0.1 is called done. |
+| D1, D2 and the merging of every later package | Opus 5.5, one session that stays | From 2026-12-01 the owner asks that the building and the merging run on the other models, and that the architect only decides. |
+| E1 to E5 the guide, its pictures and clips, the README | Sonnet 5.5 | Careful writing and a script; the screens already run on recorded answers. |
+| F1 the bridge, F2 the agents, F3 changes, F4 reports | Opus 5.5, one session each | New ground with failure cases; each on its own branch. |
 
 ## Shape of the code
 
@@ -161,13 +202,40 @@ Accepted when, on macOS and Windows:
 
 ## 0.2: agents built in, review, and reports
 
-The bridge (a small MCP server hosted by the studio, eight tools at most). Claude Code and Codex by their
-command lines. The Claude desktop app through the bridge. The Agent and Changes screens. Reports to the
-engine, workarounds, the update prompt. Its acceptance test is the handover's, part 2 and the dry run of
-part 3. Planned in detail when 0.1 is accepted.
+The bridge. Claude Code and Codex by their command lines. The Claude desktop app through the bridge. The
+Agent and Changes screens. Reports to the engine, workarounds, the update prompt. Its acceptance test is
+the handover's: part 2, "0.2", and the dry run of part 3.
 
-It needs from the owner: `claude` and `codex` installed and signed in on the build machine, and the
-answer to how a report proves its channel (the handover's Q22, with a GitHub App to set up).
+### Decided by the architect for 0.2
+
+Decided on 2026-12-01 from what phases A to C measured and built. Each package confirms its row with
+numbers in its decision record, and says so plainly if the numbers disagree.
+
+| | decision | why, and what to measure |
+|---|---|---|
+| **The bridge** (0006) | The running studio hosts it: an MCP server over HTTP on 127.0.0.1, on a port the studio picks, with a token made at each start. `.gamestudio16x/bridge.json` in the open project tells an agent where it is. For an agent that only speaks standard input and output, `gamestudio16x --bridge PROJECT` is a small server in the same program that passes everything on to the studio's. | The studio must know what the agent does and must answer "what is the producer looking at", so the server lives where the window lives. Measure: steps for a producer to connect the Claude desktop app; time of one tool call against the engine's own time. |
+| **Its tools** | Nine at most, named in plain words, each a thin cover over one command of the way to build: `check`, `run`, `test`, `shot`, `inspect`, `explain`, `docs`, `report_limit`, and `looking_at`. A tool returns the engine's JSON as it is. The way to build lists its tools with their descriptions and input, and runs them; the bridge names no engine. | Every tool definition costs the agent context: measure the size of the list in tokens. It reaches only the open project's folder and has no network tool. |
+| **The protocol's code** | Measure the official Rust SDK for MCP against a small server written here (initialize, list tools, call a tool): crates added, build time, size. Take the smaller unless it is wrong. | Dependencies are kept few. |
+| **Agents** (0007) | Started by their command lines and read as a stream, never through a key of the studio's own. An adapter does six things: is it installed and which version, is it signed in, start it in the project with the bridge connected and no other server, send a message, read what it says and does, pass a request for permission to the producer and the answer back, stop and resume. It asks the installed command what it offers and refuses a version it does not know with one clear line. | Neither agent is installed on the build machine. Build against a made-up agent that speaks the same stream, kept in the tests; verify with the real ones when the owner has installed them. |
+| **Changes** (0008) | The studio's own snapshots under `.gamestudio16x/snapshots/`: the files the way to build says concern the game, stored by their content, with the playtests' results of that moment. Never git, and no git word on any screen. A snapshot is taken when the producer accepts, and at the start of each request to an agent. Changes are the files that differ from the last accepted snapshot, grouped by request. Accept makes a new snapshot. Reject puts the files back: the one time the studio writes a project's own files, and only on the producer's click. | A producer who has never used git must never meet it, and Windows may not have it. Measure: time and bytes of a snapshot of River Town; time to list changes. |
+| **Reports** (0009) | As the handover's part 3 describes the studio's side. The way to build writes the report's text; the core computes the fingerprint, keeps the limits (a few a day, never one fingerprint twice, never without the producer's yes on the exact text) and the workarounds file. Until the engine's channel exists, a report is sent by opening the engine's new-issue page in the browser with the text filled in. Signing a report waits for the owner's answer. | The dry run of part 3 is the acceptance test: a test repository and a made-up engine release. |
+| **Order** | F1 first to its interface, then F2 on it. F3 and F4 beside them. Each package adds its own files and changes shared ones (the model, the screens' state, the areas) as little as it can. | Four sessions at once must merge. |
+
+### For the engine: what to report when 0.2 can report
+
+Met while building 0.1. Each is a report of its own, with the smallest project that shows it.
+
+1. The web player tells a page that embeds it nothing: not its frame, not its state. And it has no way to
+   show only the game, without its own lists of problems and events.
+2. `serve` has no `--json` and no sign that it is ready; with `--port 0` the port is told only in text.
+3. A playtest that cannot load has no name and no reason of its own; the reasons come once per playtest
+   at the top of the answer, with nothing saying whose they are.
+4. Nothing answers "which entity is drawn at this pixel"; the studio guesses from rectangles.
+5. `check FOLDER` looks up through parent folders for a project, so it can answer for an enclosing one.
+6. `explain` of a topic it does not know exits with 2, the code for a bad command line.
+7. A refusal because the project has errors has no field of its own.
+8. No `--` separator: a value that starts with `-` cannot be passed safely.
+9. A diagnostic's `column` does not say whether it counts characters or bytes.
 
 ## 0.3: templates and several engines
 
@@ -186,12 +254,22 @@ On 2026-12-01, asked by the architect after the plan was written:
 | The credit line. | The form DiskUse16x uses, as it stands in the README. |
 | Push under the name GameStudio16x, after the name check? (Asked the same day, with the check's result.) | Yes. The exact names were free everywhere the check looked, and no trademark holds the full name. It also found that "Game Studio" already names game-making software (Conitec's Gamestudio, the editor of the Stride engine, a plugin for Codex by OpenAI) and that another maker of developer tools uses "16x". It was a search and not legal advice, and some registers were not searched. |
 
+On 2026-12-01, later the same day:
+
+| direction | what it changes |
+|---|---|
+| Do not stop at 0.1: keep building. | 0.2 starts beside the acceptance of 0.1 (phase F). |
+| Guides as Markdown, HTML and PDF, short clips of the studio in use, a better README, each kept current by a pipeline. | Phase E. |
+| The architect decides; the building and the merging run on the other models. | The table under "Who builds what". |
+
 ## Waiting for the owner
 
 | question | recommendation | needed for |
 |---|---|---|
-| How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | 0.2 |
-| `claude` and `codex` installed and signed in on the build machine. | Install both before 0.2 starts. | 0.2 |
+| `claude` and `codex` installed and signed in on the build machine. | Install both. | F2's proof with the real agents |
+| How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
+| Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
+| A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
 
 ## Working agreement
 
