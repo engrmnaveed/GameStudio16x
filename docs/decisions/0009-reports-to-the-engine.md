@@ -226,6 +226,28 @@ agent desk with a fake agent; on the screens; in the dry run, whose step 7 now k
 the offered request (a script plays the agent) and closes the workaround after its proof. Not run: the
 made-up agent program or a real agent with a prepared request.
 
+## Amended 2026-12-01: two findings of the audit of 0.2
+
+The audit (`docs/audits/0.2.md`, R1 and R2) found two places where this record promised less than the code
+could do.
+
+- **R1. The address on Windows.** The studio opened up to 8,192 bytes of address on every system, and on
+  Windows it opens the address through `rundll32 url.dll,FileProtocolHandler`, whose shell is known to cut
+  one near 2,000 characters. The three drafts in `docs/reports/` are 6,364, 6,640 and 8,835 bytes as an
+  address. Now `reports::address_limit` is 2,000 bytes on Windows and 8,192 elsewhere: on Windows, a longer
+  text goes by the clipboard path above. The draft and the sender use the same number, so the screen copies
+  the text exactly when the page asks for a paste. A test of the threshold runs on all three systems in CI.
+  Not tried on a Windows machine: a run by hand there may show that a higher number is safe.
+- **R2. Asking the network for releases.** The watch asks at start and once an hour. Today the way names no
+  source and the client speaks only to this machine, so nothing is asked; but the day a source exists, an
+  hourly request to a server would leave the machine without the person's yes. Now a setting,
+  `releases_over_network` in the studio's `settings.toml`, is off until the person turns it on. The watch
+  checks it before asking any source that is not on this machine (plain HTTP to `127.0.0.1`, `localhost` or
+  `[::1]`); while it is off, such a source is not asked, and the line of releases says why, keeping what was
+  learnt before. The Engine screen says that it is off and that **Turn it on** lets the studio ask at start
+  and once an hour; turned on, it asks at once. A local source (the dry run's stand-in, the recorded
+  answers) is asked either way: nothing leaves the machine.
+
 ## What would change it
 
 - The engine's first release: choose the HTTPS client with numbers, and check the release's notes block and
@@ -233,5 +255,6 @@ made-up agent program or a real agent with a prepared request.
 - The owner's yes on the GitHub App: a second `Sender` that files through it, the device flow, a key in the
   keychain, and `[channel]` in the block.
 - The engine's intake: read each report's labels and show the engine's states on the Engine screen.
-- The real agents (F5): run the two prepared requests below with Claude Code and Codex, not only a fake agent.
+- The real agents (F5): run the two prepared requests of the joins with Claude Code and Codex, not only a fake agent.
+- A run by hand on Windows that opens a longer address whole: then its limit rises to what was shown.
 - Reports refused at the 8,192-byte line in practice, or GitHub documenting another limit.

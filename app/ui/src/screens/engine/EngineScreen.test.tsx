@@ -57,10 +57,10 @@ describe("the Engine screen", () => {
     const group = () => within(view).getByRole("group", { name: "Asking for releases over the network" });
     expect(recordedPage().releases_over_network).toBe(false);
     expect(group()).toHaveTextContent(
-      "Off Asking for the engine's releases over the network. The studio asks only a source on this computer, so nothing leaves it. Turn it on",
+      "Off The studio asks for the engine's releases only from a source on this computer, so nothing leaves it. Turn it on",
     );
     fireEvent.click(within(group()).getByRole("button", { name: "Turn it on" }));
-    await waitFor(() => expect(group()).toHaveTextContent("On Asking for the engine's releases over the network: at start and once an hour"));
+    await waitFor(() => expect(group()).toHaveTextContent("On The studio asks the engine's source of releases over the network"));
     fireEvent.click(within(group()).getByRole("button", { name: "Turn it off" }));
     await waitFor(() => expect(within(group()).getByRole("button", { name: "Turn it on" })).toBeInTheDocument());
   });

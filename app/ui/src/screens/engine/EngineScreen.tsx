@@ -67,13 +67,13 @@ function OverNetwork({ page, onChanged }: { page: EnginePage; onChanged: () => v
     <div role="group" aria-label="Asking for releases over the network">
       {on ? (
         <p>
-          <State state="passed">On</State> Asking for the engine's releases over the network: at start and once an hour, the studio asks
-          the engine's source of releases for its latest one, and sends nothing else.
+          <State state="passed">On</State> The studio asks the engine's source of releases over the network for its latest one, at start
+          and once an hour, and sends nothing else.
         </p>
       ) : (
         <p>
-          <State state="not_yet">Off</State> Asking for the engine's releases over the network. The studio asks only a source on this
-          computer, so nothing leaves it. Turn it on to let the studio ask the engine's source of releases at start and once an hour.
+          <State state="not_yet">Off</State> The studio asks for the engine's releases only from a source on this computer, so nothing
+          leaves it. Turn it on to let it ask the engine's source over the network, at start and once an hour.
         </p>
       )}
       {failed && (
