@@ -188,9 +188,14 @@ and saying so. Nothing is tagged until the architect says so.
       already done by UX stage 1 (`build.rs` stamps the commit). R3: the number is in the changelog's
       section, which the release's text begins with. R4 is not done: the notes say the acceptance run
       passed on macOS only.
-- [ ] G5 The release checklist on this machine: the gate, both parts of the acceptance run, and
+- [x] G5 The release checklist on this machine: the gate, both parts of the acceptance run, and
       `cargo xtask accept --numbers` with the screen unlocked (asked of the owner under
       [Waiting for the owner](#waiting-for-the-owner)); no release over the first window's or memory's limit.
+      Done on 2026-12-02 on the release's branch (`3610139`), the screen unlocked before and after every
+      run: the gate with and without the engine (170 screen tests); `release version --tag` and the tagged
+      notes; both parts of the acceptance run on the app as it ships (27 checks, the bare start included);
+      first window 347.5 ms (the median of 10, 332 to 374; limit 400); memory at rest 198.1 MiB with River
+      Town open (the median of 3, 197.5 to 220.1; limit 240), 102.1 MiB at Home.
 - [ ] G6 The integrator tells the architect G1 to G5 are done; the architect says tag; the tag
       `v0.2.0-beta.1` makes the draft; the architect reads it and publishes it as a pre-release; the owner
       tests it.
@@ -391,7 +396,6 @@ On 2026-12-01, at night:
 | File the three report drafts in [`docs/reports/`](reports/README.md) on the engine's repository (the web player tells a page nothing; a playtest that cannot load has no name; Windows paths in JSON)? Each has its smallest project and its exact text; nothing was filed. | Yes, by hand, after the architect reads them: they are the first test of the report's form on the engine's side. | the engine's fixes for 0.2's workarounds |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
 | Signing and notarising a release download. | Decided on 2026-12-01 at night: unsigned for now, said plainly; a Mac certificate later; Windows unsigned. | G7, for the stable release on macOS |
-| The screen unlocked for about ten minutes on the build machine, for the release checklist's `cargo xtask accept --numbers` (a locked screen slows the web view about threefold). | Say when; the integrator runs it then. | G5 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
 | Publish the user guide's HTML as a site (GitHub Pages)? Today `guide.yml` builds the HTML and PDF on each push to `main` and keeps them with the run; nothing is published. To switch it on: Pages' source "GitHub Actions" and the repository variable `GUIDE_PAGES=true`. | The architect's to recommend; the guide says only what the built app does, and its status lines name what has not passed yet. | E, nothing in the code |
 

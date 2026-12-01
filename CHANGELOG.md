@@ -16,9 +16,10 @@ What is proven, and where. The screens were built against answers recorded from 
 connects them to a real project and passes both parts of its acceptance run on macOS, the second with a
 made-up agent. Windows and Linux build, pass the tests and make their downloads in CI, but have not run the
 acceptance run, and nobody has installed their downloads yet. Claude Code and Codex have not been run in the
-studio. Measured on an M5 Pro: the window shows the screens about 0.35 s after the start (347 ms, the median
-of 10 runs), the app holds about 206 MiB at rest with a project open (97 MiB at Home), most of it the web
-view drawing the game, and Live view plays at about 60 frames a second. Not measured on Windows or Linux.
+studio. Measured on an M5 Pro, on this version: the window shows the screens about 0.35 s after the start
+(347.5 ms, the median of 10 runs), the app holds about 198 MiB at rest with a project open (the median of 3;
+102 MiB at Home), most of it the web view drawing the game, and Live view plays at about 60 frames a second.
+Not measured on Windows or Linux.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.
