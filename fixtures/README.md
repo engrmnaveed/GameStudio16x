@@ -34,7 +34,8 @@ changes are counted from it too: `changes.mistake.json` with `sides.scenes-valle
 named after the changed file's path, `/` turned into `-` and the extension left out.
 
 `world.hamlet.json` and `picture.hamlet.json` are the moment of the playtest `tests/hamlet.toml` at its
-last frame, 71, with the event log.
+last frame, 71, with the event log. The recorded backend answers them for that moment only; any other is
+unanswered, so that nothing is shown under another playtest's name.
 
 ## The other files
 
