@@ -7,13 +7,16 @@
 //! layout (`areas`), an open project and what the screens ask of it
 //! (`project`, with `paths` checking every path a screen sends and `watch`
 //! turning changed files into fresh problems), the studio's own files
-//! (`files`) and what the studio is (`studio`).
+//! (`files`), what the studio is (`studio`), and the conversation with an agent
+//! the studio started in a project (`agent`, on the adapters of the `agents`
+//! crate).
 //!
 //! It has no window and no async runtime. The shell calls it from background
 //! threads and passes in the ways to build it knows.
 //!
 //! It names no engine. Everything that knows one is in the `ways` crate.
 
+pub mod agent;
 pub mod areas;
 pub mod files;
 pub mod model;

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::agent::AgentDesk;
 use crate::files::{ProjectRecord, fnv1a, key_of, record_project};
 use crate::model::{
     Answer, Explanation, Failure, FailureKind, FileText, ImageRef, ImageStore, LiveRequest, LiveView, Moment,
@@ -32,6 +33,8 @@ pub struct OpenProject {
     cache: PathBuf,
     live: Mutex<Option<Box<dyn Live>>>,
     watching: Mutex<Option<Watching>>,
+    /// The agent the studio started in this project, if any. Closing the project stops it.
+    agent: AgentDesk,
 }
 
 impl OpenProject {
@@ -62,7 +65,9 @@ impl OpenProject {
             });
         };
         let cache = cache_root.join("projects").join(key_of(&root));
-        let project = OpenProject { root, way, cache, live: Mutex::new(None), watching: Mutex::new(None) };
+        let agent = AgentDesk::new(&root, &cache.join("agents"));
+        let project =
+            OpenProject { root, way, cache, live: Mutex::new(None), watching: Mutex::new(None), agent };
         project.record_engine();
         Ok(project)
     }
@@ -86,16 +91,32 @@ impl OpenProject {
         &self.way
     }
 
-    /// What the project is, which engine answers for it and which areas it fills.
+    /// The agent of this project: the conversation with it, and the calls through the bridge.
+    pub fn agent(&self) -> &AgentDesk {
+        &self.agent
+    }
+
+    /// What the project is, which engine answers for it and which areas it fills. The studio
+    /// itself fills the Agent area, in every project.
     pub fn project(&self) -> Answer<Project> {
         let engine = self.way.engine();
-        self.way.facts(&self.root).map(|facts| Project {
-            name: facts.name,
-            folder: self.root.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
-            way: self.way.info(),
-            engine_wanted: facts.engine_wanted,
-            engine,
-            areas: facts.areas,
+        self.way.facts(&self.root).map(|facts| {
+            let mut areas = facts.areas;
+            if !areas.iter().any(|area| area == crate::areas::AGENT) {
+                areas.push(crate::areas::AGENT.into());
+            }
+            Project {
+                name: facts.name,
+                folder: self
+                    .root
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+                way: self.way.info(),
+                engine_wanted: facts.engine_wanted,
+                engine,
+                areas,
+            }
         })
     }
 
@@ -245,7 +266,7 @@ impl OpenProject {
         }
     }
 
-    /// Close the project: the watcher and the live view stop. Dropping it does the same.
+    /// Close the project: the watcher, the live view and the agent stop. Dropping it does the same.
     pub fn close(self) {}
 
     fn in_project(&self, path: &str) -> Result<Checked, Failure> {
@@ -267,6 +288,7 @@ impl Drop for OpenProject {
             drop(watching.take());
         }
         self.stop_live();
+        self.agent.close();
     }
 }
 
@@ -366,6 +388,7 @@ mod tests {
         let summary = project.project().value().unwrap();
         assert_eq!((summary.name.as_str(), summary.folder.as_str()), ("Tiny", "tiny"));
         assert_eq!(summary.way.id, "plain");
+        assert_eq!(summary.areas, ["problems", "agent"], "the studio fills the Agent area itself");
         assert_eq!(summary.engine.value().unwrap().version, "1.2.3");
         let record = crate::files::project_record(&s.root).unwrap();
         assert_eq!((record.way.as_str(), record.engine.as_str()), ("plain", "1.2.3"));

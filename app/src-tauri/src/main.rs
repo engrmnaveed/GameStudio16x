@@ -10,6 +10,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod accept;
+mod agent;
 mod commands;
 
 use std::collections::BTreeMap;
@@ -81,6 +82,7 @@ fn main() {
             let (config, cache) = folders(app)?;
             app.manage(Shell::new(&config, &cache));
             app.manage(accept::Acceptance::from_environment());
+            app.manage(agent::Agents::new());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +101,14 @@ fn main() {
             commands::image,
             commands::live,
             commands::read_file,
+            agent::agents,
+            agent::conversation,
+            agent::start_agent,
+            agent::send_request,
+            agent::answer_permission,
+            agent::stop_agent,
+            agent::resume_agent,
+            agent::bridge_calls,
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_done,

@@ -13,8 +13,10 @@ pub const PLAYTESTS: &str = "playtests";
 /// The world at a frame.
 pub const WORLD: &str = "world";
 
-/// Areas the studio fills itself in a later release. Shown as "not yet".
+/// The conversation with an agent. The studio fills it itself, in every project (0.2).
 pub const AGENT: &str = "agent";
+
+/// Areas the studio fills itself in a later release. Shown as "not yet".
 pub const CHANGES: &str = "changes";
 pub const ENGINE: &str = "engine";
 pub const TIMELINE: &str = "timeline";

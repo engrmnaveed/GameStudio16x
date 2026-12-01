@@ -1,0 +1,71 @@
+{
+  "agent": "codex",
+  "agent_name": "Codex",
+  "version": "0.162.1",
+  "state": {
+    "state": "failed",
+    "reason": "Codex stopped with exit code 1. It last wrote: error: stream disconnected before completion"
+  },
+  "requests": [
+    {
+      "id": "r1",
+      "words": "Put a bridge over the river where this house is.",
+      "looking_at": {
+        "area": "world",
+        "selected": {
+          "entity": "12",
+          "frame": "71",
+          "playtest": "tests/hamlet.toml"
+        }
+      },
+      "turns": [
+        {
+          "kind": "ran",
+          "id": "item_1",
+          "action": {
+            "tool": "commandExecution",
+            "ask": "run the command",
+            "did": "ran the command",
+            "subject": "ls scenes prefabs",
+            "outside_project": false
+          },
+          "input": {
+            "id": "item_1",
+            "type": "commandExecution",
+            "command": "ls scenes prefabs",
+            "status": "inProgress"
+          },
+          "came_back": {
+            "ok": true,
+            "text": "scenes:\nvalley.toml\nprefabs:\nhouse.toml\n(exit code 0)",
+            "summary": null
+          }
+        },
+        {
+          "kind": "said",
+          "text": "I will add a bridge prefab and place it on the river, next to entity 12."
+        },
+        {
+          "kind": "note",
+          "text": "Codex is trying again after an error: stream disconnected before completion"
+        }
+      ],
+      "outcome": {
+        "outcome": "failed",
+        "reason": "Codex stopped with exit code 1. It last wrote: error: stream disconnected before completion"
+      }
+    }
+  ],
+  "resumable": true,
+  "reported": [
+    {
+      "name": "tokenUsage.total.inputTokens",
+      "value": "9120"
+    },
+    {
+      "name": "tokenUsage.total.outputTokens",
+      "value": "402"
+    }
+  ],
+  "notes": []
+}
