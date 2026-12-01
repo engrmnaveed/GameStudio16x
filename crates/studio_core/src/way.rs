@@ -8,7 +8,9 @@
 //! Every method is called off the window's thread and may start a program.
 
 use std::path::Path;
+use std::sync::Arc;
 
+use crate::channel::Channel;
 use crate::model::{
     Answer, EngineInfo, Explanation, LiveRequest, Moment, Picture, Playtests, Problems, WayInfo, World,
 };
@@ -73,4 +75,17 @@ pub trait Way: Send + Sync {
     /// Does a change to this file, relative to the project folder, change the game?
     /// False for the engine's own output and for the studio's folder.
     fn concerns(&self, relative: &Path) -> bool;
+
+    // Reports to the engine, workarounds and moving to a newer engine (record 0009).
+
+    /// The way's channel to its engine, if it has one.
+    fn channel(&self) -> Option<&dyn Channel> {
+        None
+    }
+
+    /// The same way, always running this engine's program, whatever the settings and the
+    /// environment say. The move to a newer engine runs the old and the new side by side.
+    fn pinned(&self, _program: &Path) -> Option<Arc<dyn Way>> {
+        None
+    }
 }

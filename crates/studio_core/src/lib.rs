@@ -15,14 +15,23 @@
 //! It names no engine. Everything that knows one is in the `ways` crate.
 
 pub mod areas;
+pub mod channel;
+pub mod engine_page;
 pub mod files;
 pub mod model;
+pub mod newer;
 pub mod paths;
 pub mod project;
+pub mod reports;
 pub mod studio;
 pub mod watch;
 pub mod way;
+pub mod workarounds;
 
+mod toml_file;
+
+#[cfg(test)]
+mod test_channel;
 #[cfg(test)]
 mod testing;
 

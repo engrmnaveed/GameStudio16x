@@ -7,9 +7,11 @@
 //!
 //! This module is the one place in the studio that knows any of that:
 //! `program` finds the engine, `call` runs it, `map` reads its answers,
-//! `serve` runs the game for Live view.
+//! `serve` runs the game for Live view, `channel` writes reports to it and
+//! reads its releases.
 
 mod call;
+mod channel;
 mod map;
 mod program;
 mod serve;
@@ -19,6 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
 use studio_core::areas;
+use studio_core::channel::Channel;
 use studio_core::model::{
     Answer, EngineInfo, Explanation, Failure, FailureKind, Moment, Picture, Playtests, Problems, WayInfo,
     World,
@@ -41,10 +44,16 @@ pub fn way() -> Arc<dyn Way> {
 struct Rwgpuengine {
     /// The program the studio's settings name.
     settings: RwLock<Option<PathBuf>>,
+    /// The program this way always runs, whatever the settings and the environment say: the old
+    /// and the new engine of a move side by side.
+    pinned: Option<PathBuf>,
 }
 
 impl Rwgpuengine {
     fn program(&self) -> Result<program::Program, Failure> {
+        if let Some(pinned) = &self.pinned {
+            return program::pinned(pinned);
+        }
         let settings = self.settings.read().map(|chosen| chosen.clone()).unwrap_or(None);
         program::find(settings.as_deref())
     }
@@ -181,6 +190,14 @@ impl Way for Rwgpuengine {
         let first = relative.components().next().and_then(|part| part.as_os_str().to_str());
         !matches!(first, Some(OUTPUT_FOLDER | ".git") | None) && first != Some(studio_core::PROJECT_FOLDER)
     }
+
+    fn channel(&self) -> Option<&dyn Channel> {
+        Some(self)
+    }
+
+    fn pinned(&self, program: &Path) -> Option<Arc<dyn Way>> {
+        Some(Arc::new(Rwgpuengine { settings: RwLock::new(None), pinned: Some(program.to_path_buf()) }))
+    }
 }
 
 /// The project's name and the engine version its files ask for, from `rwgpu.toml` read by its
@@ -214,7 +231,7 @@ fn facts(project: &Path) -> Result<ProjectFacts, Failure> {
 
 /// The areas a project of this engine can fill today.
 fn areas_today() -> Vec<String> {
-    [areas::LIVE, areas::PROBLEMS, areas::PLAYTESTS, areas::WORLD].map(String::from).to_vec()
+    [areas::LIVE, areas::PROBLEMS, areas::PLAYTESTS, areas::WORLD, areas::ENGINE].map(String::from).to_vec()
 }
 
 /// A value from a screen given to the engine as an argument. One that starts with `-` would be
@@ -285,7 +302,7 @@ mod tests {
         assert!(way.is_project(&project));
         let facts = way.facts(&project).value().unwrap();
         assert_eq!((facts.name.as_str(), facts.engine_wanted.as_deref()), ("Maze", Some("0.1")));
-        assert_eq!(facts.areas, ["live", "problems", "playtests", "world"]);
+        assert_eq!(facts.areas, ["live", "problems", "playtests", "world", "engine"]);
 
         std::fs::write(project.join(PROJECT_FILE), "[project\nname = ").unwrap();
         let facts = way.facts(&project).value().unwrap();

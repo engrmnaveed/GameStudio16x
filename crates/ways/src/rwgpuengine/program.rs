@@ -22,6 +22,8 @@ pub enum Source {
     Environment,
     Settings,
     SearchPath,
+    /// Given for one task: the old or the new engine of a move.
+    Pinned,
 }
 
 impl Source {
@@ -30,6 +32,7 @@ impl Source {
             Source::Environment => "a local build",
             Source::Settings => "chosen in Settings",
             Source::SearchPath => "found on PATH",
+            Source::Pinned => "chosen for this move",
         }
     }
 }
@@ -79,6 +82,18 @@ pub fn find_in(
         "No engine is set up for rwgpuengine.".into(),
         "Choose the engine's program in Settings, or put it on PATH.".into(),
     ))
+}
+
+/// A program given for one task. It must be there.
+pub fn pinned(path: &Path) -> Result<Program, Failure> {
+    if path.is_file() {
+        Ok(Program { path: path.to_path_buf(), source: Source::Pinned })
+    } else {
+        Err(missing(
+            "The engine's program given for this move is not there.".into(),
+            "Choose the program of the new engine again.".into(),
+        ))
+    }
 }
 
 fn on_search_path(search_path: &OsStr) -> Option<PathBuf> {
@@ -156,7 +171,7 @@ mod tests {
 
     #[test]
     fn the_words_for_a_source_hold_no_path() {
-        for source in [Source::Environment, Source::Settings, Source::SearchPath] {
+        for source in [Source::Environment, Source::Settings, Source::SearchPath, Source::Pinned] {
             assert!(!source.words().contains('/') && !source.words().contains('\\'));
         }
     }
