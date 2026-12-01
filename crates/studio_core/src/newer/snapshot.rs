@@ -2,7 +2,8 @@
 //!
 //! The move to a newer engine needs only two things: save the state, and put it back. That is this
 //! trait. The app saves with the studio's own snapshots (record 0008, `StudioSnapshots`): the move
-//! is a request in Changes, named in words, so what it changed is shown there to accept or reject,
+//! is the studio's own change in Changes, named in words, so what it changed is shown there to
+//! accept or reject,
 //! and a failed step puts every file of the game back as the request's first snapshot holds it.
 //! `CopyAside`, a plain copy to a folder of the studio's cache, serves where no project is open.
 
@@ -69,7 +70,7 @@ impl Snapshots for StudioSnapshots<'_> {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|since| since.as_millis() as u64)
             .unwrap_or(0);
-        let request = Request { id: format!("move-{at_ms}"), words: why.to_owned(), at_ms };
+        let request = Request { id: format!("move-{at_ms}"), words: why.to_owned(), at_ms, by_studio: true };
         let info = match self.project.request_started(&request) {
             Answer::Ok { value } => value,
             Answer::Unanswered { reason } => return Err(failed(reason)),
@@ -298,10 +299,9 @@ mod tests {
             .groups
             .iter()
             .find(|group| {
-                group
-                    .request
-                    .as_ref()
-                    .is_some_and(|request| request.words == "Move this project to engine 0.8.2.")
+                group.request.as_ref().is_some_and(|request| {
+                    request.by_studio && request.words == "Moved this project to engine 0.8.2."
+                })
             })
             .expect("the move's group");
         assert_eq!(group.files.iter().map(|file| file.path.as_str()).collect::<Vec<_>>(), ["game.toml"]);

@@ -19,7 +19,12 @@ fn value<T: std::fmt::Debug>(answer: Answer<T>) -> T {
 }
 
 fn request(id: &str) -> Request {
-    Request { id: id.into(), words: "Paint the houses magenta.".into(), at_ms: 1_764_590_000_000 }
+    Request {
+        id: id.into(),
+        words: "Paint the houses magenta.".into(),
+        at_ms: 1_764_590_000_000,
+        by_studio: false,
+    }
 }
 
 /// The files outside the studio's folder and the engine's output.

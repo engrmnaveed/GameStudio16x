@@ -368,9 +368,10 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
     outcome
 }
 
-/// What the move is called where the studio lists what changed, as the request the producer made.
+/// What the move is called where the studio lists what changed: the studio's own change, made on
+/// the producer's click.
 pub fn words(version: &str) -> String {
-    format!("Move this project to engine {version}.")
+    format!("Moved this project to engine {version}.")
 }
 
 /// "1 playtest passes", "7 playtests pass".

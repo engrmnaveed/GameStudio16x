@@ -9,7 +9,7 @@ import { App } from "../../App";
 import type { Answer, Changes, Outcome } from "../../backend";
 import { fixtureBackend, recorded } from "../../backend/fixture";
 import type { FixtureBackend, Situation } from "../../backend/fixture";
-import { comparePlaytests, fold, when } from "./model";
+import { comparePlaytests, fold, groupTime, groupTitle, when } from "./model";
 
 function backendIn(situation: Situation = "review") {
   return fixtureBackend({ delay: 0, situation });
@@ -261,5 +261,25 @@ describe("what the screen derives", () => {
     const now = new Date(2026, 11, 1, 15, 0).getTime();
     expect(when(new Date(2026, 11, 1, 14, 2).getTime(), now)).toBe("14:02");
     expect(when(new Date(2026, 10, 30, 9, 5).getTime(), now)).toBe("30 Nov, 09:05");
+  });
+});
+
+describe("the studio's own change", () => {
+  it("is named as the studio's, with its words, and never as a request of yours", () => {
+    const at = new Date(2026, 11, 1, 14, 2).getTime();
+    const group = {
+      id: "g",
+      request: { id: "move-1", words: "Moved this project to engine 0.8.2.", at_ms: at, by_studio: true },
+      known: true,
+      running: false,
+      from_ms: at,
+      to_ms: at,
+      before: null,
+      after: null,
+      files: [],
+    };
+    expect(groupTitle(group)).toBe("The studio's own change");
+    expect(groupTime(group)).toMatch(/^On your click at /);
+    expect(groupTitle({ ...group, request: { ...group.request, by_studio: undefined } })).toBe("You asked");
   });
 });

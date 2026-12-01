@@ -263,6 +263,9 @@ export interface Request {
   words: string;
   /** Milliseconds since 1970-01-01 UTC. */
   at_ms: number;
+  /** True when the studio itself made the change on the producer's click (a move to a newer engine).
+   *  Absent when false. */
+  by_studio?: boolean;
 }
 
 export type SnapshotKind = "first_open" | "accepted" | "accepted_in_part" | "request_started" | "request_ended";

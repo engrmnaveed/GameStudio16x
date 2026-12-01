@@ -314,7 +314,7 @@ impl AgentDesk {
             // group changes by it.
             let at_ms = now_ms();
             let id = format!("req-{at_ms}-{}", talk.sent);
-            (Request { id, words: words.to_owned(), at_ms }, talk.hooks.clone(), name)
+            (Request { id, words: words.to_owned(), at_ms, by_studio: false }, talk.hooks.clone(), name)
         };
         // The snapshot before the agent touches anything. It may run the playtests.
         if let Err(reason) = hooks.request_started(&request) {

@@ -173,6 +173,7 @@ fn make(root: &Path) -> Result<Made, String> {
         id: "r1".into(),
         words: "Paint the houses magenta, and make the playtests pass again.".into(),
         at_ms: now_ms(),
+        by_studio: false,
     };
     if let Answer::Failed { error } = project.request_started(&asked) {
         return Err(error.message);

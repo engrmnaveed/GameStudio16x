@@ -109,7 +109,7 @@ fn failure<T: std::fmt::Debug>(answer: Answer<T>) -> crate::model::Failure {
 }
 
 fn request(id: &str, words: &str) -> Request {
-    Request { id: id.into(), words: words.into(), at_ms: 1_764_590_000_000 }
+    Request { id: id.into(), words: words.into(), at_ms: 1_764_590_000_000, by_studio: false }
 }
 
 fn write(root: &Path, path: &str, text: impl AsRef<[u8]>) {
