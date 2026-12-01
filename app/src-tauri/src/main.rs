@@ -144,6 +144,7 @@ fn main() {
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_cue,
+            accept::acceptance_pause,
             accept::acceptance_done,
         ])
         .build(tauri::generate_context!())

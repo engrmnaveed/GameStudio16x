@@ -42,7 +42,9 @@ function note(step: string, more: Record<string, unknown> = {}): Promise<void> {
   return invoke("acceptance_note", { note: { step, ...more } });
 }
 
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// The walk's waits sleep on the shell's side: the page's own timers can be slowed or stopped while
+// the window cannot be seen (a locked screen), which stalled the run.
+const pause = (ms: number) => invoke<void>("acceptance_pause", { ms });
 
 /** What a person could read in the area in view. */
 function shownText(): string {

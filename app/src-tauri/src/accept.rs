@@ -115,6 +115,16 @@ pub fn acceptance(
     Some(Run { key, agent: acceptance.agent.is_some() })
 }
 
+/// Wait on the shell's side, at most 5 s. The screens' own timers can be slowed or stopped while
+/// the window cannot be seen (a locked screen, another window over it), and a run must not stall
+/// on them: the walk's waits come here.
+#[tauri::command(async)]
+pub fn acceptance_pause(acceptance: State<'_, Acceptance>, ms: u64) {
+    if acceptance.run.is_some() {
+        std::thread::sleep(Duration::from_millis(ms.min(5000)));
+    }
+}
+
 /// The part the run asks the screens to walk next, once its cue file has appeared: one word.
 #[tauri::command(async)]
 pub fn acceptance_cue(acceptance: State<'_, Acceptance>) -> Option<String> {
