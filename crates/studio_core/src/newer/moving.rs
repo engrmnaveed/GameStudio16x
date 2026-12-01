@@ -195,8 +195,7 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
             after: None,
         })
         .collect();
-    steps
-        .done(2, format!("{} playtests pass on {}; every state hash recorded.", before.passed, outcome.from));
+    steps.done(2, format!("{} on {}; every state hash recorded.", pass(before.passed), outcome.from));
 
     // 3. The engine version, and migrations.
     let Some(channel) = ask.new.channel() else {
@@ -281,9 +280,9 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
     steps.done(
         4,
         if differ.is_empty() {
-            format!("{} playtests pass on {}, every state hash the same.", after.passed, ask.notes.version)
+            format!("{} on {}, every state hash the same.", pass(after.passed), ask.notes.version)
         } else {
-            format!("{} playtests pass; {}, as the release says it may.", after.passed, differ.join("; "))
+            format!("{}; {}, as the release says it may.", pass(after.passed), differ.join("; "))
         },
     );
 
@@ -338,6 +337,7 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
         5,
         match (outcome.removed.len(), outcome.kept.len()) {
             (0, 0) => "The release fixes no workaround of this project.".to_owned(),
+            (1, 0) => "1 workaround replaced and removed; its proof passes.".to_owned(),
             (removed, 0) => format!("{removed} workarounds replaced and removed; each proof passes."),
             (removed, kept) => format!("{removed} workarounds removed, {kept} kept."),
         },
@@ -350,19 +350,25 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
     );
     outcome.ok = true;
     outcome.said = format!(
-        "The project moved from {} to {}. {} playtests pass before and after{}.{}",
+        "The project moved from {} to {}. {} before and after{}.{}",
         outcome.from,
         outcome.to,
-        after.passed,
+        pass(after.passed),
         if differ.is_empty() { ", with the same state hashes" } else { "" },
         match outcome.removed.len() {
             0 => String::new(),
+            1 => format!(" Workaround {} is gone.", outcome.removed.join(", ")),
             n => format!(" {n} workarounds are gone: {}.", outcome.removed.join(", ")),
         }
     );
     steps.done(6, outcome.said.clone());
     outcome.steps = steps.steps;
     outcome
+}
+
+/// "1 playtest passes", "7 playtests pass".
+fn pass(n: u32) -> String {
+    if n == 1 { "1 playtest passes".into() } else { format!("{n} playtests pass") }
 }
 
 /// The check has no errors and every playtest passes, or the reason in words.
@@ -552,7 +558,7 @@ mod tests {
         assert!(
             outcome
                 .said
-                .starts_with("The project moved from 0.8.1 to 0.8.2. 1 playtests pass before and after"),
+                .starts_with("The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after"),
             "{}",
             outcome.said
         );

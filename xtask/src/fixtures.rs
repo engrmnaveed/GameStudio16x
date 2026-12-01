@@ -19,6 +19,10 @@ use studio_core::project::OpenProject;
 /// The made-up files: each must read into the model all the same.
 const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "answer.failed.json"];
 
+/// The answers of a move, which needs two engines: written by `cargo xtask dry-run --record`, and here
+/// only read into the model.
+const BY_THE_DRY_RUN: [&str; 2] = ["move.ok.json", "move.failed.json"];
+
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let ipc = root.join("fixtures/ipc");
     read_made_up(&ipc)?;
@@ -160,7 +164,13 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     let at = UNIX_EPOCH + Duration::from_secs(1_796_119_200); // 2026-12-01 10:00 UTC
     let repository = "engrmnaveed/rwgpuengine";
     let stand_in = crate::stand_in::StandIn::start(repository)?;
-    stand_in.publish(repository, "0.1.1", &[12], &["A scene can frame itself: `[camera] fit = true`."], false);
+    stand_in.publish(
+        repository,
+        "0.1.1",
+        &[12],
+        &["A scene can frame itself: `[camera] fit = true`."],
+        false,
+    );
     let way = ways::with_test_sources(None, Some(&stand_in.releases)).ok_or("the way with a test source")?;
     let ways = vec![way.clone()];
     let channel = way.channel().ok_or("the way has no channel")?;
@@ -210,7 +220,8 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     }
     let scene = small.join("scenes/main.toml");
     write(&scene, read(&scene)?.replacen("[scene]\n", "[scene]\nmood = \"calm\"\n", 1).as_bytes())?;
-    let project = OpenProject::open(&folder, &ways, &work.join("engine").join("cache")).map_err(|error| error.message)?;
+    let project = OpenProject::open(&folder, &ways, &work.join("engine").join("cache"))
+        .map_err(|error| error.message)?;
     let form = ReportForm {
         kind: Kind::Limit,
         title: "A scene cannot say its mood".into(),
@@ -259,6 +270,10 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", MADE_UP[0]))?;
     for name in &MADE_UP[1..] {
         serde_json::from_str::<Answer<Project>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in BY_THE_DRY_RUN {
+        serde_json::from_str::<Answer<studio_core::newer::moving::MoveOutcome>>(&text(name)?)
+            .map_err(|error| format!("{name}: {error}"))?;
     }
     Ok(())
 }
@@ -395,6 +410,9 @@ mod tests {
         reads::<Answer<Picture>>(&ipc, "picture.hamlet.json");
         reads::<Answer<Explanation>>(&ipc, "explain.E0201.json");
         reads::<Answer<FileText>>(&ipc, "file.scenes-valley.json");
+        reads::<Answer<studio_core::engine_page::EnginePage>>(&ipc, "engine.json");
+        reads::<Answer<studio_core::reports::ReportDraft>>(&ipc, "report-draft.json");
+        reads::<Answer<studio_core::reports::Sent>>(&ipc, "report-sent.json");
         // Every picture an answer names is recorded beside it.
         let picture: Answer<Picture> =
             serde_json::from_str(&std::fs::read_to_string(ipc.join("picture.hamlet.json")).unwrap()).unwrap();
