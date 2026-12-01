@@ -188,7 +188,7 @@ mod tests {
         let cache = tempfile::tempdir().unwrap();
         let root = test_channel::project(games.path(), "moon");
         let way = Scripted { releases: Some("http://127.0.0.1:9/latest".into()), ..Scripted::default() };
-        let marks = way.marks("w-0001", Some(12));
+        let marks = way.marks("l-0001", Some(12));
         std::fs::write(
             root.join("scenes/main.toml"),
             format!("[scene]\n{}", workarounds::marked(&marks, "notes = 1")),
@@ -197,6 +197,9 @@ mod tests {
         workarounds::add(
             &root,
             NewWorkaround {
+                need: "The producer's need, in words.".into(),
+                limit: "What the engine cannot do, in words.".into(),
+                engine: String::new(),
                 issue: "https://example.org/engine/issues/12".into(),
                 fingerprint: "sha256:12".into(),
                 what: "notes".into(),
@@ -220,10 +223,10 @@ mod tests {
         watch.check(ways[0].as_ref(), &Notes, std::time::SystemTime::now());
         let after = page(&project, &desk, &watch).value().unwrap();
         let newer = after.newer.clone().unwrap();
-        assert_eq!(newer.fixes_here, ["w-0001"]);
+        assert_eq!(newer.fixes_here, ["l-0001"]);
         assert_eq!(
             newer.prompt,
-            "Move this project from 0.8.1 to 0.8.2? It fixes what this project works around: w-0001 (issue 12). \
+            "Move this project from 0.8.1 to 0.8.2? It fixes what this project works around: l-0001 (issue 12). \
              State hashes stay the same. No files will be migrated."
         );
         assert_eq!(after.workarounds[0].fixed_by.as_deref(), Some("0.8.2"));

@@ -56,19 +56,21 @@ describe("the Engine screen", () => {
     const { view } = await openEngine();
     const newer = within(view).getByRole("region", { name: "A newer engine" });
     expect(newer).toHaveTextContent("Engine 0.1.1 is out");
-    expect(newer).toHaveTextContent("1 issue: 12. Here that is workaround w-0001.");
+    expect(newer).toHaveTextContent("1 issue: 12. Here that is workaround l-0001.");
     expect(newer).toHaveTextContent("State hashes stay the same");
     expect(newer).toHaveTextContent("No files will be migrated");
     expect(within(newer).getByText("Waiting for you").closest("[data-state]")).toHaveAttribute("data-state", "waiting");
     expect(newer).toHaveTextContent(
-      "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: w-0001 (issue 12). State hashes stay the same. No files will be migrated.",
+      "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: l-0001 (issue 12). State hashes stay the same. No files will be migrated.",
     );
   });
 
   it("lists each workaround with its marked lines, its proof, its report and the release that fixes it", async () => {
     const { view } = await openEngine();
-    const row = within(view).getByRole("listitem", { name: "Workaround w-0001" });
+    const row = within(view).getByRole("listitem", { name: "Workaround l-0001" });
     expect(row).toHaveTextContent("The rules scene sets its camera by hand");
+    expect(row).toHaveTextContent(/The limit\s*A scene cannot frame itself: its camera's zoom is set by hand./);
+    expect(row).toHaveTextContent(/The need\s*The rules scene shows the whole small valley./);
     expect(row).toHaveTextContent("scenes/rules.toml lines 5 to 8");
     expect(row).toHaveTextContent("tests/needs.toml");
     expect(row).toHaveTextContent("Filed on 2026-11-30");
@@ -92,7 +94,7 @@ describe("the Engine screen", () => {
     expect(within(outcome).getAllByText("Done")).toHaveLength(6);
     const rows = within(outcome).getAllByRole("row");
     expect(rows[1]).toHaveTextContent(/smoke.*passed [0-9a-f]{16}.*passed [0-9a-f]{16}/);
-    expect(outcome).toHaveTextContent("Workarounds removed: w-0001.");
+    expect(outcome).toHaveTextContent("Workarounds removed: l-0001.");
   });
 
   it("says which step failed, that everything was put back, and that it is a regression", async () => {

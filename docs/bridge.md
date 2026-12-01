@@ -156,7 +156,7 @@ With engine 0.1.0:
 | `explain` | `explain` | `topic` | nothing |
 | `docs` | `docs` | `agents` | nothing |
 | `looking_at` | none: the studio's own | none | nothing |
-| `report_limit` | none: the studio's own | `need`, `limit`, `workaround`, `files` | `.gamestudio16x/limits.toml` |
+| `report_limit` | none: the studio's own | `need`, `limit`, `workaround`, `files`, `proof` | `.gamestudio16x/limits.toml`, also the project's record of the workaround (record 0009) |
 
 Every path is relative to the project folder. What each input may hold:
 

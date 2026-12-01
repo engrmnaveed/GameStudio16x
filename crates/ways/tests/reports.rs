@@ -64,7 +64,7 @@ fn made_up(folder: &Path, real_version: &str, version: &str, breaks: bool) -> Pa
 /// River Town with a workaround of issue 12 around its rules scene's camera, proven by `needs`.
 fn with_workaround(root: &Path, way: &dyn Way) -> Workaround {
     let channel = way.channel().unwrap();
-    let marks = channel.marks("w-0001", Some(12));
+    let marks = channel.marks("l-0001", Some(12));
     let scene = root.join("scenes/rules.toml");
     let text = std::fs::read_to_string(&scene).unwrap();
     let camera = "[camera]\nzoom = 0.85\n";
@@ -73,6 +73,9 @@ fn with_workaround(root: &Path, way: &dyn Way) -> Workaround {
     workarounds::add(
         root,
         NewWorkaround {
+            need: "The producer's need, in words.".into(),
+            limit: "What the engine cannot do, in words.".into(),
+            engine: String::new(),
             issue: channel.issue_address(12),
             fingerprint: "sha256:12".into(),
             what: "The camera is set by hand.".into(),
@@ -116,6 +119,7 @@ fn a_report_of_a_refused_key_carries_the_engines_code_and_a_small_project() {
         workaround: None,
         notes: String::new(),
         template: None,
+        limit: None,
     };
     let config = tempfile::tempdir().unwrap();
     let desk = Desk::with(config.path(), studio_core::reports::system_clock(), Installation::here());
@@ -175,7 +179,7 @@ fn the_move_forwards_on_river_town_keeps_every_state_hash_and_removes_the_workar
     }
     let town = outcome.playtests.iter().find(|row| row.name == "town").unwrap();
     assert_eq!(town.after.as_ref().unwrap().state_hash.as_deref(), Some("7641be113609588e"));
-    assert_eq!(outcome.removed, ["w-0001"]);
+    assert_eq!(outcome.removed, ["l-0001"]);
     let scene = std::fs::read_to_string(copy.root.join("scenes/rules.toml")).unwrap();
     assert!(!scene.contains("rwgpu-workaround") && scene.contains("[camera]\nzoom = 0.85\n"));
     assert!(workarounds::read(&copy.root).unwrap().is_empty());

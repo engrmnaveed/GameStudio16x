@@ -467,6 +467,10 @@ export interface Workaround {
   /** The playtest (or, in the studio, the test) that proves it. */
   proof: string;
   fixed_in: string;
+  /** What the producer needed. */
+  need: string;
+  /** What the engine cannot do. */
+  limit: string;
 }
 
 export interface WorkaroundPlace {

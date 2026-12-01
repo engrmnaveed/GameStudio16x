@@ -17,6 +17,7 @@ fn form() -> ReportForm {
         workaround: Some("The mood is written in the scene's notes.".into()),
         notes: "Found while building a level.".into(),
         template: None,
+        limit: None,
     }
 }
 
@@ -213,6 +214,9 @@ fn a_declined_fault_is_not_asked_about_again_and_a_filed_one_is_not_filed_twice(
     crate::workarounds::add(
         &s.root,
         crate::workarounds::NewWorkaround {
+            need: "The producer's need, in words.".into(),
+            limit: "What the engine cannot do, in words.".into(),
+            engine: String::new(),
             issue: String::new(),
             fingerprint: draft.fingerprint.clone(),
             what: "notes".into(),
@@ -243,6 +247,41 @@ fn a_declined_fault_is_not_asked_about_again_and_a_filed_one_is_not_filed_twice(
     );
     assert!(matches!(s.desk.send(&filed.id, &filed.body, &s.way, &kept), Answer::Failed { .. }));
     assert_eq!(kept.0.borrow().len(), 1, "opened once, never again");
+}
+
+#[test]
+fn a_report_about_a_reported_limit_ties_the_limit_to_its_fingerprint_and_then_its_issue() {
+    let s = setup(DAY);
+    let limit = crate::workarounds::add(
+        &s.root,
+        crate::workarounds::NewWorkaround {
+            need: "Each level sets a mood.".into(),
+            limit: "A scene cannot say its mood.".into(),
+            engine: "0.8.1".into(),
+            issue: String::new(),
+            fingerprint: String::new(),
+            what: "notes".into(),
+            files: vec!["scenes/main.toml".into()],
+            proof: "tests/walk.toml".into(),
+        },
+    )
+    .unwrap();
+    let about = ReportForm { limit: Some(limit.id.clone()), ..form() };
+    let private = private_of(&s.root, &s.way, &["moon_base".into()], &about);
+    let draft = s.desk.draft_from(&s.root, &s.way, &s.small, &about, &private).value().unwrap();
+    assert_eq!(crate::workarounds::read(&s.root).unwrap()[0].fingerprint, draft.fingerprint);
+    let kept = Kept(RefCell::new(Vec::new()));
+    s.desk.send(&draft.id, &draft.body, &s.way, &kept).value().unwrap();
+    s.desk
+        .record_issue(&s.root, &s.way, &draft.fingerprint, "https://example.org/engine/issues/7")
+        .value()
+        .unwrap();
+    assert_eq!(crate::workarounds::read(&s.root).unwrap()[0].issue, "https://example.org/engine/issues/7");
+    let nothing = ReportForm { limit: Some("l-0099".into()), ..form() };
+    let Answer::Failed { error } = s.desk.draft_from(&s.root, &s.way, &s.small, &nothing, &private) else {
+        panic!()
+    };
+    assert_eq!(error.message, "There is no reported limit `l-0099`.");
 }
 
 #[test]

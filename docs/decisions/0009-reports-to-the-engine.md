@@ -100,9 +100,19 @@ text exactly.
 
 ### Workarounds
 
-`.gamestudio16x/workarounds.toml` and the marks of part 3. Adding an entry requires a proof and files inside
-the project, and gives the next id. Finding the marked lines again reads only. Replacing them happens only in
-the move. A workaround in the studio's own code is recorded the same way: the boundary's reading of Windows
+Part 3 names a file of the studio's for them, "for example `.gamestudio16x/workarounds.toml`". The bridge
+(record 0006) had already made `.gamestudio16x/limits.toml`, where its `report_limit` tool keeps each limit
+an agent reports: the need, the limit, what the agent did instead, the files. That is the same fact, so it is
+one file: each entry of `limits.toml` is also the project's record of the workaround, and gains the fields
+part 3 adds (`proof`, `issue`, `fingerprint`, `fixed_in`, empty until known); `report_limit` takes a
+`proof`. A workaround's marks are named by the entry's id (`l-0007`). Ids are one more than the highest,
+so a removed entry's id is never used again (the bridge counted entries, which would repeat one). A report
+names the limit it is about (`ReportForm.limit`), and drafting it writes the fault's fingerprint into that
+entry; the issue's address follows when it is known.
+
+Adding an entry requires the need, the limit, a proof and files inside the project. Finding the marked lines
+again reads only. Replacing them happens only in the move, which removes the entry of each workaround it
+replaces. A workaround in the studio's own code is recorded the same way: the boundary's reading of Windows
 paths (`30ed337`) is `s-0001`, marked `// rwgpu-workaround s-0001 begin` and `end` in `map.rs`, listed with
 its proof (a test), shown on the Engine screen.
 
@@ -181,6 +191,6 @@ system's keychain). Nothing of the App, the device flow, signing or the keychain
   keychain, and `[channel]` in the block.
 - The engine's intake: read each report's labels and show the engine's states on the Engine screen.
 - The changes package's snapshots: they replace `CopyAside`.
-- The agent package: it offers the replacement of a workaround's lines in step 5, and calls `Desk::draft`
-  from the bridge's `report_limit` tool.
+- The agent package: it offers the replacement of a workaround's lines in step 5, and a way to draft a report
+  about a limit `report_limit` recorded (`Desk::draft` with `ReportForm.limit`).
 - Reports refused at the 8,192-byte line in practice, or GitHub documenting another limit.

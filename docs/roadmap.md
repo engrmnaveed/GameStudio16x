@@ -125,7 +125,9 @@ Each package is one session on a branch of its own. Each writes the decision rec
       (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
       drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
       and whether the drafts are filed. Left for the integrator: `Snapshots` to the changes package's
-      snapshots, `Desk::draft` to the bridge's `report_limit`, a workaround's replacement to the agent.
+      snapshots, a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
+      `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
+      workaround's replacement to the agent.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.

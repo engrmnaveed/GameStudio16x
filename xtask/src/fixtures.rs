@@ -235,7 +235,7 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     let folder = work.join("engine").join("river_town");
     copy_folder(&root.join("fixtures/projects/river_town"), &folder)?;
 
-    let marks = channel.marks("w-0001", Some(12));
+    let marks = channel.marks("l-0001", Some(12));
     let rules = folder.join("scenes/rules.toml");
     let camera = "[camera]\nzoom = 0.85\n";
     write(&rules, read(&rules)?.replacen(camera, &workarounds::marked(&marks, camera), 1).as_bytes())?;
@@ -249,6 +249,9 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     workarounds::add(
         &folder,
         NewWorkaround {
+            need: "The rules scene shows the whole small valley.".into(),
+            limit: "A scene cannot frame itself: its camera's zoom is set by hand.".into(),
+            engine: engine.clone(),
             issue: channel.issue_address(12),
             fingerprint: fingerprint.clone(),
             what: "The rules scene sets its camera by hand: a scene cannot frame itself.".into(),
@@ -290,6 +293,7 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
         workaround: Some("The mood is written in the scene's `doc`.".into()),
         notes: "Met while building the levels of a game.".into(),
         template: None,
+        limit: None,
     };
     let draft = desk.draft(&project, "mood", &form);
     let watch = studio_core::newer::Watch::new(&config);

@@ -140,13 +140,27 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
         <li key={row.workaround.id} className={styles.row} aria-label={`Workaround ${row.workaround.id}`}>
           <div className={styles.rowHead}>
             <Mono>{row.workaround.id}</Mono>
-            <span>{row.workaround.what}</span>
+            <span>{row.workaround.what || "No way around was found."}</span>
           </div>
           <dl className={styles.facts}>
+            {row.workaround.limit && (
+              <>
+                <dt>The limit</dt>
+                <dd>{row.workaround.limit}</dd>
+              </>
+            )}
+            {row.workaround.need && (
+              <>
+                <dt>The need</dt>
+                <dd>{row.workaround.need}</dd>
+              </>
+            )}
             <dt>Its lines</dt>
             <dd>
               {row.problem ? (
                 <State state="failed">{row.problem}</State>
+              ) : row.places.length === 0 ? (
+                <State state="not_yet">No marked lines</State>
               ) : (
                 row.places.map((place) => (
                   <span key={`${place.file}:${place.begin}`}>
@@ -267,6 +281,12 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
                   <span>{workaround.what}</span>
                 </div>
                 <dl className={styles.facts}>
+                  {workaround.limit && (
+                    <>
+                      <dt>The limit</dt>
+                      <dd>{workaround.limit}</dd>
+                    </>
+                  )}
                   <dt>Its place</dt>
                   <dd>
                     <Mono>{workaround.files.join(", ")}</Mono>

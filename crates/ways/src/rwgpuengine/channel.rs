@@ -279,24 +279,24 @@ impl Channel for Rwgpuengine {
         })
     }
 
-    /// `[project] engine` of `rwgpu.toml`, set to the version's minor (`"0.8"`), as the engine's own
-    /// hint asks. The line is changed in place and the rest of the file is kept. A file without
-    /// the key is refused: the studio adds no key to an engine file.
+    /// The studio's own workaround of this engine: its reading of Windows paths in `map.rs`.
     fn in_the_studio(&self) -> Vec<Workaround> {
         vec![Workaround {
             id: "s-0001".into(),
             issue: String::new(),
             fingerprint: String::new(),
-            what:
-                "On Windows the engine's JSON writes paths inside a project with `\\` between their parts; \
-                   the studio reads them with `/`, only where the system's separator is `\\`."
-                    .into(),
+            what: "The studio reads those paths with `/`, only where the system's separator is `\\`.".into(),
             files: vec!["crates/ways/src/rwgpuengine/map.rs".into()],
             proof: "a_windows_playtest_answer_reads_the_same_as_one_with_slashes".into(),
             fixed_in: String::new(),
+            need: "The studio reads the engine's JSON the same way on every system.".into(),
+            limit: "On Windows the JSON writes paths inside a project with `\\` between their parts.".into(),
         }]
     }
 
+    /// `[project] engine` of `rwgpu.toml`, set to the version's minor (`"0.8"`), as the engine's own
+    /// hint asks. The line is changed in place and the rest of the file is kept. A file without
+    /// the key is refused: the studio adds no key to an engine file.
     fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure> {
         let path = project.join(PROJECT_FILE);
         let io = |error: std::io::Error| Failure {

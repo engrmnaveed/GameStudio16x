@@ -71,6 +71,10 @@ pub struct ReportForm {
     pub notes: String,
     #[serde(default)]
     pub template: Option<String>,
+    /// The reported limit the report is about, by its id in `.gamestudio16x/limits.toml`. Drafting
+    /// the report ties that entry to it by the fault's fingerprint.
+    #[serde(default)]
+    pub limit: Option<String>,
 }
 
 /// Who writes the report: the studio's version and the system it runs on.
@@ -449,6 +453,11 @@ impl Desk {
             before,
         };
         if let Err(error) = self.judge(&mut draft) {
+            return Answer::Failed { error };
+        }
+        if let Some(limit) = &form.limit
+            && let Err(error) = workarounds::link_report(root, limit, &draft.fingerprint)
+        {
             return Answer::Failed { error };
         }
         if let Ok(mut pending) = self.pending.lock() {

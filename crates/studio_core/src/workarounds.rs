@@ -1,8 +1,10 @@
 //! Workarounds that can be found again.
 //!
 //! When the studio, or the agent working through it, goes around a limit of the engine, it says so
-//! in `.gamestudio16x/workarounds.toml`, the studio's own file inside the project, and the lines
-//! of the workaround in a project file sit between two comments that the engine ignores (their
+//! in `.gamestudio16x/limits.toml`, the file in which the bridge's `report_limit` keeps each limit an
+//! agent reported (`crate::bridge::records::LimitClaim`): one entry per limit is also the project's
+//! record of its workaround, as the handover's part 3 describes it. The lines of the workaround in
+//! a project file sit between two comments that the engine ignores, named by the entry's id (their
 //! words are the way's: `Channel::marks`). Every workaround has a proof: a playtest that shows the
 //! producer's need is met, which must pass before and after the workaround is removed.
 //!
@@ -14,15 +16,16 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::bridge::records::{LimitClaim, Limits};
+use crate::bridge::{LIMITS_FILE, LIMITS_HEADING};
 use crate::channel::Marks;
 use crate::model::{Failure, FailureKind};
 use crate::{paths, toml_file};
 
-pub const FILE: &str = "workarounds.toml";
-
+/// A workaround as the studio shows and moves it: an entry of `limits.toml`, by its part 3 names.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Workaround {
-    /// `w-0007`: unique in the project, never reused.
+    /// `l-0007`: unique in the project, never reused.
     pub id: String,
     /// The issue behind it, by its address. Empty when there is none yet, or the producer declined
     /// to report the fault.
@@ -31,7 +34,7 @@ pub struct Workaround {
     /// The fingerprint of the fault.
     #[serde(default)]
     pub fingerprint: String,
-    /// What it does instead, in words.
+    /// What it does instead, in words. Empty when no way around was found.
     pub what: String,
     /// The project files that hold its marked lines.
     #[serde(default)]
@@ -42,11 +45,37 @@ pub struct Workaround {
     /// The release that fixes its issue, once one does.
     #[serde(default)]
     pub fixed_in: String,
+    /// What the producer needed.
+    #[serde(default)]
+    pub need: String,
+    /// What the engine cannot do.
+    #[serde(default)]
+    pub limit: String,
+}
+
+impl From<&LimitClaim> for Workaround {
+    fn from(claim: &LimitClaim) -> Workaround {
+        Workaround {
+            id: claim.id.clone(),
+            issue: claim.issue.clone(),
+            fingerprint: claim.fingerprint.clone(),
+            what: claim.workaround.clone(),
+            files: claim.files.clone(),
+            proof: claim.proof.clone(),
+            fixed_in: claim.fixed_in.clone(),
+            need: claim.need.clone(),
+            limit: claim.limit.clone(),
+        }
+    }
 }
 
 /// What is asked to add a workaround. The id is given by the studio.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NewWorkaround {
+    /// What the producer needed.
+    pub need: String,
+    /// What the engine cannot do.
+    pub limit: String,
     #[serde(default)]
     pub issue: String,
     #[serde(default)]
@@ -54,6 +83,9 @@ pub struct NewWorkaround {
     pub what: String,
     pub files: Vec<String>,
     pub proof: String,
+    /// The engine's version, when known.
+    #[serde(default)]
+    pub engine: String,
 }
 
 /// Where a workaround's lines are in one file.
@@ -68,35 +100,32 @@ pub struct Place {
     pub lines: String,
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
-struct WorkaroundsFile {
-    #[serde(default, rename = "workaround")]
-    workarounds: Vec<Workaround>,
-}
-
 fn path_of(project: &Path) -> PathBuf {
-    project.join(crate::PROJECT_FOLDER).join(FILE)
+    project.join(crate::PROJECT_FOLDER).join(LIMITS_FILE)
 }
 
-/// Every workaround of the project, in the order of the file.
+fn load(project: &Path) -> Result<Limits, Failure> {
+    Ok(toml_file::read::<Limits>(&path_of(project))?.unwrap_or_default())
+}
+
+fn save(project: &Path, limits: &Limits) -> Result<(), Failure> {
+    toml_file::write(&path_of(project), limits, LIMITS_HEADING)
+}
+
+/// Every workaround of the project, in the order of the file: every limit reported, with what was
+/// done instead.
 pub fn read(project: &Path) -> Result<Vec<Workaround>, Failure> {
-    Ok(toml_file::read::<WorkaroundsFile>(&path_of(project))?.unwrap_or_default().workarounds)
+    Ok(load(project)?.limits.iter().map(Workaround::from).collect())
 }
 
-fn write(project: &Path, workarounds: Vec<Workaround>) -> Result<(), Failure> {
-    toml_file::write(
-        &path_of(project),
-        &WorkaroundsFile { workarounds },
-        "# GameStudio16x: the workarounds in this project, each with the issue behind it and its proof.\n\
-         # The lines of each sit between two comments in the files it names.\n\n",
-    )
-}
-
-/// Add a workaround to the file, with the next free id. Its files and proof must be files of the
-/// project; it must have a proof.
+/// Add a workaround to the file, with the next free id, as the bridge's `report_limit` does for an
+/// agent. Its files and proof must be files of the project; it must have a proof.
 pub fn add(project: &Path, new: NewWorkaround) -> Result<Workaround, Failure> {
     let root =
         project.canonicalize().map_err(|error| bad(format!("The project could not be read: {error}.")))?;
+    if new.need.trim().is_empty() || new.limit.trim().is_empty() {
+        return Err(bad("A workaround says what the producer needed and what the engine cannot do.".into()));
+    }
     if new.proof.trim().is_empty() {
         return Err(bad("A workaround needs a proof: a playtest that shows the need is met.".into()));
     }
@@ -109,45 +138,65 @@ pub fn add(project: &Path, new: NewWorkaround) -> Result<Workaround, Failure> {
         .map(|file| paths::inside(&root, file).map(|checked| checked.relative))
         .collect::<Result<Vec<_>, _>>()?;
     let proof = paths::inside(&root, &new.proof)?.relative;
-    let mut all = read(project)?;
-    let next = all.iter().filter_map(|w| w.id.strip_prefix("w-")?.parse::<u32>().ok()).max().unwrap_or(0) + 1;
-    let workaround = Workaround {
-        id: format!("w-{next:04}"),
-        issue: new.issue,
-        fingerprint: new.fingerprint,
-        what: new.what,
+    let mut all = load(project)?;
+    let claim = LimitClaim {
+        id: all.next_id(),
+        at: crate::bridge::text::now(),
+        by: String::new(),
+        engine: new.engine,
+        need: new.need.trim().to_owned(),
+        limit: new.limit.trim().to_owned(),
+        workaround: new.what,
         files,
         proof,
+        issue: new.issue,
+        fingerprint: new.fingerprint,
         fixed_in: String::new(),
     };
-    all.push(workaround.clone());
-    write(project, all)?;
+    let workaround = Workaround::from(&claim);
+    all.limits.push(claim);
+    save(project, &all)?;
     Ok(workaround)
 }
 
 /// Take a workaround's entry out of the file.
 pub fn remove(project: &Path, id: &str) -> Result<(), Failure> {
-    let mut all = read(project)?;
-    let before = all.len();
-    all.retain(|workaround| workaround.id != id);
-    if all.len() == before {
+    let mut all = load(project)?;
+    let before = all.limits.len();
+    all.limits.retain(|claim| claim.id != id);
+    if all.limits.len() == before {
         return Err(bad(format!("There is no workaround `{id}`.")));
     }
-    write(project, all)
+    save(project, &all)
 }
 
 /// Set the issue of every workaround of a fault whose issue is not known yet. True when one changed.
 pub fn link_issue(project: &Path, fingerprint: &str, issue: &str) -> Result<bool, Failure> {
-    let mut all = read(project)?;
+    let mut all = load(project)?;
     let mut changed = false;
-    for workaround in all.iter_mut().filter(|w| w.fingerprint == fingerprint && w.issue.is_empty()) {
-        workaround.issue = issue.to_owned();
+    for claim in all.limits.iter_mut().filter(|c| c.fingerprint == fingerprint && c.issue.is_empty()) {
+        claim.issue = issue.to_owned();
         changed = true;
     }
     if changed {
-        write(project, all)?;
+        save(project, &all)?;
     }
     Ok(changed)
+}
+
+/// Tie a reported limit to the report written about it, by the fault's fingerprint. True when it
+/// changed.
+pub fn link_report(project: &Path, id: &str, fingerprint: &str) -> Result<bool, Failure> {
+    let mut all = load(project)?;
+    let Some(claim) = all.limits.iter_mut().find(|claim| claim.id == id) else {
+        return Err(bad(format!("There is no reported limit `{id}`.")));
+    };
+    if claim.fingerprint == fingerprint {
+        return Ok(false);
+    }
+    claim.fingerprint = fingerprint.to_owned();
+    save(project, &all)?;
+    Ok(true)
 }
 
 /// The lines of a workaround with its two marks around them, to be written into a project file.
@@ -216,7 +265,7 @@ fn places_in(text: &str, marks: &Marks) -> Vec<(u32, Option<u32>)> {
     found
 }
 
-/// The prefix ends the id: `… w-0007 begin` is not the start of `… w-00071 begin`.
+/// The prefix ends the id: `… l-0007 begin` is not the start of `… l-00071 begin`.
 fn is_begin(line: &str, prefix: &str) -> bool {
     line.strip_prefix(prefix.trim()).is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
 }
@@ -282,6 +331,9 @@ mod tests {
 
     fn new(files: &[&str]) -> NewWorkaround {
         NewWorkaround {
+            need: "One rule for every tool.".into(),
+            limit: "A rule cannot say \"not equal\".".into(),
+            engine: String::new(),
             issue: String::new(),
             fingerprint: "sha256:f".into(),
             what: "Two rules in place of one.".into(),
@@ -297,19 +349,36 @@ mod tests {
         assert!(read(folder.path()).unwrap().is_empty());
         let one = add(folder.path(), new(&["scenes/a.toml"])).unwrap();
         let two = add(folder.path(), new(&["./scenes/a.toml"])).unwrap();
-        assert_eq!((one.id.as_str(), two.id.as_str()), ("w-0001", "w-0002"));
+        assert_eq!((one.id.as_str(), two.id.as_str()), ("l-0001", "l-0002"));
         assert_eq!(two.files, ["scenes/a.toml"]);
-        remove(folder.path(), "w-0001").unwrap();
+        remove(folder.path(), "l-0001").unwrap();
         let three = add(folder.path(), new(&["scenes/a.toml"])).unwrap();
-        assert_eq!(three.id, "w-0003");
+        assert_eq!(three.id, "l-0003");
         assert_eq!(
             read(folder.path()).unwrap().iter().map(|w| w.id.as_str()).collect::<Vec<_>>(),
-            ["w-0002", "w-0003"]
+            ["l-0002", "l-0003"]
         );
+        // An id is never used twice: with the highest gone, the next is still one more than any left.
+        remove(folder.path(), "l-0003").unwrap();
+        assert_eq!(add(folder.path(), new(&["scenes/a.toml"])).unwrap().id, "l-0003");
+        remove(folder.path(), "l-0003").unwrap();
         assert!(link_issue(folder.path(), "sha256:f", "https://example.org/issues/12").unwrap());
         assert!(read(folder.path()).unwrap().iter().all(|w| w.issue == "https://example.org/issues/12"));
-        let text = std::fs::read_to_string(folder.path().join(".gamestudio16x/workarounds.toml")).unwrap();
-        assert!(text.contains("[[workaround]]") && text.contains("id = \"w-0002\""), "{text}");
+        assert!(link_report(folder.path(), "l-0002", "sha256:g").unwrap());
+        assert!(!link_report(folder.path(), "l-0002", "sha256:g").unwrap());
+        let text = std::fs::read_to_string(folder.path().join(".gamestudio16x/limits.toml")).unwrap();
+        assert!(
+            text.contains("[[limit]]")
+                && text.contains("id = \"l-0002\"")
+                && text.contains("proof = \"tests/proof.toml\""),
+            "{text}"
+        );
+        // The bridge reads the same entries.
+        let claims = crate::bridge::limits(folder.path()).unwrap();
+        assert_eq!(
+            (claims[0].id.as_str(), claims[0].workaround.as_str()),
+            ("l-0002", "Two rules in place of one.")
+        );
     }
 
     #[test]
@@ -318,6 +387,9 @@ mod tests {
         let mut no_proof = new(&["tests/proof.toml"]);
         no_proof.proof = " ".into();
         assert!(add(folder.path(), no_proof).unwrap_err().message.contains("needs a proof"));
+        let mut no_limit = new(&["tests/proof.toml"]);
+        no_limit.limit = String::new();
+        assert!(add(folder.path(), no_limit).unwrap_err().message.contains("what the engine cannot do"));
         assert_eq!(add(folder.path(), new(&["../outside.toml"])).unwrap_err().kind, FailureKind::BadRequest);
         assert_eq!(add(folder.path(), new(&["scenes/none.toml"])).unwrap_err().kind, FailureKind::BadRequest);
         assert!(read(folder.path()).unwrap().is_empty());
@@ -326,7 +398,7 @@ mod tests {
     #[test]
     fn marked_lines_are_found_again_and_replaced_marks_and_all() {
         let folder = project();
-        let m = marks("w-0001");
+        let m = marks("l-0001");
         let text = format!("[scene]\nname = \"a\"\n{}after = 1\n", marked(&m, "one = 1\ntwo = 2"));
         std::fs::write(folder.path().join("scenes/a.toml"), &text).unwrap();
         let w = add(folder.path(), new(&["scenes/a.toml"])).unwrap();
@@ -337,7 +409,7 @@ mod tests {
         );
         // Another workaround whose id starts the same is not this one.
         assert!(
-            find(folder.path(), &Workaround { id: "w-00011".into(), ..w.clone() }, &marks("w-00011"))
+            find(folder.path(), &Workaround { id: "l-00011".into(), ..w.clone() }, &marks("l-00011"))
                 .is_err()
         );
         replace(folder.path(), &places[0], &m, "both = 3\n").unwrap();
@@ -351,10 +423,10 @@ mod tests {
     #[test]
     fn a_mark_that_never_ends_is_told_with_its_line() {
         let folder = project();
-        let m = marks("w-0001");
+        let m = marks("l-0001");
         std::fs::write(folder.path().join("scenes/a.toml"), format!("a = 1\n{}\nb = 2\n", m.begin)).unwrap();
         let w = add(folder.path(), new(&["scenes/a.toml"])).unwrap();
         let failure = find(folder.path(), &w, &m).unwrap_err();
-        assert_eq!(failure.message, "In `scenes/a.toml`, workaround w-0001 begins at line 2 and never ends.");
+        assert_eq!(failure.message, "In `scenes/a.toml`, workaround l-0001 begins at line 2 and never ends.");
     }
 }

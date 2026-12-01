@@ -45,14 +45,14 @@
         "page": "https://github.com/engrmnaveed/rwgpuengine/releases/tag/v0.1.1"
       },
       "fixes_here": [
-        "w-0001"
+        "l-0001"
       ],
-      "prompt": "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: w-0001 (issue 12). State hashes stay the same. No files will be migrated."
+      "prompt": "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: l-0001 (issue 12). State hashes stay the same. No files will be migrated."
     },
     "workarounds": [
       {
         "workaround": {
-          "id": "w-0001",
+          "id": "l-0001",
           "issue": "https://github.com/engrmnaveed/rwgpuengine/issues/12",
           "fingerprint": "sha256:e15910cd964417de3426f1851f974289587a0a1d7b17e3fb2fb9b6ea63376688",
           "what": "The rules scene sets its camera by hand: a scene cannot frame itself.",
@@ -60,7 +60,9 @@
             "scenes/rules.toml"
           ],
           "proof": "tests/needs.toml",
-          "fixed_in": ""
+          "fixed_in": "",
+          "need": "The rules scene shows the whole small valley.",
+          "limit": "A scene cannot frame itself: its camera's zoom is set by hand."
         },
         "issue_number": 12,
         "places": [
@@ -88,12 +90,14 @@
         "id": "s-0001",
         "issue": "",
         "fingerprint": "",
-        "what": "On Windows the engine's JSON writes paths inside a project with `\\` between their parts; the studio reads them with `/`, only where the system's separator is `\\`.",
+        "what": "The studio reads those paths with `/`, only where the system's separator is `\\`.",
         "files": [
           "crates/ways/src/rwgpuengine/map.rs"
         ],
         "proof": "a_windows_playtest_answer_reads_the_same_as_one_with_slashes",
-        "fixed_in": ""
+        "fixed_in": "",
+        "need": "The studio reads the engine's JSON the same way on every system.",
+        "limit": "On Windows the JSON writes paths inside a project with `\\` between their parts."
       }
     ],
     "waiting": [

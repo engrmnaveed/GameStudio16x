@@ -479,12 +479,15 @@ mod tests {
         let cache = tempfile::tempdir().unwrap();
         let root = test_channel::project(games.path(), "moon");
         let way = Scripted::default();
-        let marks = way.channel().unwrap().marks("w-0001", Some(12));
+        let marks = way.channel().unwrap().marks("l-0001", Some(12));
         let scene = format!("[scene]\nsize = 4\n{}", workarounds::marked(&marks, "notes = \"mood: calm\""));
         std::fs::write(root.join("scenes/main.toml"), scene).unwrap();
         workarounds::add(
             &root,
             NewWorkaround {
+                need: "The producer's need, in words.".into(),
+                limit: "What the engine cannot do, in words.".into(),
+                engine: String::new(),
                 issue: "https://example.org/engine/issues/12".into(),
                 fingerprint: "sha256:12".into(),
                 what: "The mood is written in the notes.".into(),
@@ -521,7 +524,7 @@ mod tests {
 
     fn files(root: &Path) -> std::collections::BTreeMap<String, String> {
         let mut found = std::collections::BTreeMap::new();
-        for entry in ["game.toml", "scenes/main.toml", "tests/walk.toml", ".gamestudio16x/workarounds.toml"] {
+        for entry in ["game.toml", "scenes/main.toml", "tests/walk.toml", ".gamestudio16x/limits.toml"] {
             found.insert(entry.to_owned(), std::fs::read_to_string(root.join(entry)).unwrap_or_default());
         }
         found
@@ -532,7 +535,7 @@ mod tests {
         let s = setup();
         let (old, new) = (pinned(&s, "0.8.1", false, false), pinned(&s, "0.8.2", false, false));
         let replace = |w: &Workaround, place: &Place| {
-            assert_eq!((w.id.as_str(), place.lines.as_str()), ("w-0001", "notes = \"mood: calm\"\n"));
+            assert_eq!((w.id.as_str(), place.lines.as_str()), ("l-0001", "notes = \"mood: calm\"\n"));
             Some("notes = \"\"\n".to_owned())
         };
         let notes = notes("0.8.2", &[12]);
@@ -548,7 +551,7 @@ mod tests {
         assert_eq!((outcome.from.as_str(), outcome.to.as_str()), ("0.8.1", "0.8.2"));
         assert!(outcome.steps.iter().all(|step| step.state == StepState::Done), "{:#?}", outcome.steps);
         assert_eq!(outcome.steps.len(), 6);
-        assert_eq!(outcome.removed, ["w-0001"]);
+        assert_eq!(outcome.removed, ["l-0001"]);
         let row = &outcome.playtests[0];
         assert_eq!(row.before.as_ref().unwrap().state_hash, row.after.as_ref().unwrap().state_hash);
         let scene = std::fs::read_to_string(s.root.join("scenes/main.toml")).unwrap();
@@ -644,7 +647,7 @@ mod tests {
         assert_eq!(
             outcome.kept,
             [KeptWorkaround {
-                id: "w-0001".into(),
+                id: "l-0001".into(),
                 why: "Nothing was given to put in its place yet. Ask your agent to replace it.".into()
             }]
         );
@@ -667,7 +670,7 @@ mod tests {
             replace: &bad,
         });
         assert_eq!((outcome.failed_at, outcome.restored, outcome.regression), (Some(5), true, false));
-        assert_eq!(outcome.steps[4].said, "With w-0001 replaced, the check finds 1 errors.");
+        assert_eq!(outcome.steps[4].said, "With l-0001 replaced, the check finds 1 errors.");
         assert_eq!(files(&s.root), before);
     }
 

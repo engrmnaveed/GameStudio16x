@@ -21,7 +21,7 @@ pub trait Snapshots: Send + Sync {
 }
 
 /// The studio's records inside a project that the move may change.
-const RECORDS: [&str; 2] = ["workarounds.toml", "project.toml"];
+const RECORDS: [&str; 2] = [crate::bridge::LIMITS_FILE, "project.toml"];
 
 /// A plain copy aside, in a folder of the studio's cache.
 pub struct CopyAside {
@@ -126,7 +126,7 @@ mod tests {
         let cache = tempfile::tempdir().unwrap();
         let root = test_channel::project(games.path(), "moon");
         std::fs::create_dir_all(root.join(".gamestudio16x")).unwrap();
-        std::fs::write(root.join(".gamestudio16x/workarounds.toml"), "# w\n").unwrap();
+        std::fs::write(root.join(".gamestudio16x/limits.toml"), "# w\n").unwrap();
         std::fs::create_dir_all(root.join("out")).unwrap();
         std::fs::write(root.join("out/picture.png"), "old").unwrap();
         let way = Scripted::default();
@@ -136,7 +136,7 @@ mod tests {
         std::fs::write(root.join("game.toml"), "changed").unwrap();
         std::fs::write(root.join("scenes/new.toml"), "made since").unwrap();
         std::fs::remove_file(root.join("tests/walk.toml")).unwrap();
-        std::fs::write(root.join(".gamestudio16x/workarounds.toml"), "# changed\n").unwrap();
+        std::fs::write(root.join(".gamestudio16x/limits.toml"), "# changed\n").unwrap();
         std::fs::write(root.join("out/picture.png"), "new").unwrap();
         aside.restore(&root, &way, &saved).unwrap();
 
@@ -146,7 +146,7 @@ mod tests {
         );
         assert!(!root.join("scenes/new.toml").exists());
         assert!(root.join("tests/walk.toml").is_file());
-        assert_eq!(std::fs::read_to_string(root.join(".gamestudio16x/workarounds.toml")).unwrap(), "# w\n");
+        assert_eq!(std::fs::read_to_string(root.join(".gamestudio16x/limits.toml")).unwrap(), "# w\n");
         assert_eq!(
             std::fs::read_to_string(root.join("out/picture.png")).unwrap(),
             "new",

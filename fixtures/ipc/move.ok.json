@@ -39,7 +39,7 @@
         "number": 6,
         "title": "Tell the producer what was done",
         "state": "done",
-        "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround w-0001 is gone."
+        "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
       }
     ],
     "failed_at": null,
@@ -59,10 +59,10 @@
       }
     ],
     "removed": [
-      "w-0001"
+      "l-0001"
     ],
     "kept": [],
     "regression": false,
-    "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround w-0001 is gone."
+    "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
   }
 }

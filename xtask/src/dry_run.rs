@@ -112,6 +112,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
         workaround: Some("The mood is written in the scene's `doc`.".into()),
         notes: "Made up by the dry run of the channel for reports.".into(),
         template: None,
+        limit: None,
     };
     let draft = answer(desk.draft(&project, "mood", &form))?;
     expect(
@@ -145,6 +146,9 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     let workaround = workarounds::add(
         &game,
         NewWorkaround {
+            need: "Each level is calm or tense, and its scene says which.".into(),
+            limit: format!("`{KEY}` in [scene] is refused: {} {}.", refused.code, refused.message),
+            engine: "0.8.1".into(),
             issue: issue_address.clone(),
             fingerprint: draft.fingerprint.clone(),
             what: "The mood is written in the scene's `doc`.".into(),
