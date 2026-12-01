@@ -20,9 +20,8 @@ and the acceptance run (`cargo xtask accept`), **which passes on macOS** (2026-1
 it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamestudio16x --features
 tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
 screens from the dev server's address; that was why the window never sent its first note, and such a
-build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
-pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
-request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
+build now refuses the run in one line. Left for D1: the run on Windows through CI (CI runs the acceptance
+on macOS only, until a run by hand passes on Windows). CI is green on the three systems (C5, `68b1bc0`). Phase E is merged (`b2100ec`): the user guide, its pictures and
 clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
@@ -74,9 +73,10 @@ packages need is under [Decided by the architect for 0.2](#decided-by-the-archit
       difference marked. Run one, run all.
 - [x] C4 World and Live view: the game playable in the window; the entities at a frame with their
       properties; a click on the picture selects the entity under it.
-- [~] C5 CI on macOS, Windows and Linux; `budgets.toml` checked by `cargo xtask budgets`. Written and
-      merged; its first run on GitHub is not read yet. Left: make it green on the three systems, set the
-      Windows and Linux download budgets from that run, run the acceptance test in it.
+- [x] C5 CI on macOS, Windows and Linux; `budgets.toml` checked by `cargo xtask budgets`. Green on the
+      three systems (PR 2, run 46653894450, merged in `68b1bc0`); the Windows installer and the Linux
+      `.deb` have limits, the AppImage is watched; the acceptance run is on in CI for macOS (both parts)
+      and off for Windows and Linux until a run by hand is seen to pass there.
 
 ### Phase D. Accept 0.1
 
