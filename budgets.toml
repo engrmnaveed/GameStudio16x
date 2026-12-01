@@ -13,26 +13,27 @@
 # A limit is the measured number with about 15 percent of room, rounded to a readable number.
 # Sizes are in bytes (not KB or MiB).
 #
-# The numbers measured on 2026-12-01 were taken at commit 98d21c9, which holds the first screens of 0.1, on
-# an Apple M5 Pro with macOS 27.2.1, Rust 1.100.0, Node 26.13.1 and Tauri CLI 2.13.0. The bundles were built
-# in `app/` with `CI=true npm run tauri build -- --bundles app,dmg -- --locked`, unsigned, for arm64.
+# The numbers measured on 2026-12-01 were taken on the code of commit 6799ead (the core and the first
+# screens of 0.1), on an Apple M5 Pro with macOS 27.2.1, Rust 1.100.0, Node 26.13.1 and Tauri CLI 2.13.0.
+# The bundles were built in `app/`, unsigned, for arm64, with
+# `CI=true npm run tauri build -- --bundles app,dmg -- --locked`.
 
 # The built screens, app/ui/dist: every file in it, the fonts included.
 [screens.total]
 limit = 555_000
-measured = 481_772
+measured = 481_861
 on = "2026-12-01"
 
 # The JavaScript among them.
 [screens.javascript]
 limit = 330_000
-measured = 284_785
+measured = 284_874
 on = "2026-12-01"
 
 # What a person downloads: macOS, the .dmg.
 [download.macos_dmg]
-limit = 3_700_000
-measured = 3_201_252
+limit = 3_900_000
+measured = 3_372_353
 on = "2026-12-01"
 
 # Windows, the NSIS installer. Not set yet: Windows is built only in CI. It gets a limit after the first CI
