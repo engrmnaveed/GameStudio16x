@@ -48,9 +48,10 @@ The picture knows things as rectangles, so a click can miss where they overlap. 
 The studio does not accept new pictures. [Update the reference with the
 engine](does-it-still-work.md#if-the-change-is-what-you-wanted) once you have looked at the difference.
 
-## Why do some areas say "not yet"?
+## What is under "Later" in the list of areas?
 
-They are planned for later versions. See [what comes next](how-it-works.md#what-comes-next).
+Areas planned for later versions, such as Timeline. Their place is kept, so that nothing moves when they
+arrive. See [what comes next](how-it-works.md#what-comes-next).
 
 ## Can I use another engine?
 
