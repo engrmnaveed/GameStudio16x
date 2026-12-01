@@ -105,12 +105,12 @@ export function PictureBlock({ playtest, run, check }: { playtest: string; run: 
         <State state={state}>
           <span>{words}</span>
         </State>
+        {check.status === "mismatch" && <AskAgent about="difference" rank="quiet" />}
         {canFlip && (
           <Button className={styles.flip} aria-pressed={flipped} onClick={() => setFlipped(!flipped)}>
             {flipped ? "Flipped: put them back" : "Flip Reference and Now"}
           </Button>
         )}
-        {check.status === "mismatch" && <AskAgent about="difference" rank="quiet" />}
       </header>
       {pictures.length > 0 && (
         <div className={pictures.length === 1 ? styles.alone : styles.sideBySide}>
