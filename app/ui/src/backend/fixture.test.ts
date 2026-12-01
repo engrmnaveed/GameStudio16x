@@ -74,7 +74,7 @@ describe("the recorded answers", () => {
   it("hold playtests that pass and playtests that fail with their pictures", () => {
     const pass = value(recorded<Answer<Playtests>>("playtests.pass"));
     expect(pass).toMatchObject({ ok: true, passed: 7, failed: 0 });
-    expect(pass.playtests.every((playtest) => /^[0-9a-f]{16}$/.test(playtest.state_hash))).toBe(true);
+    expect(pass.playtests.every((playtest) => /^[0-9a-f]{16}$/.test(playtest.state_hash ?? ""))).toBe(true);
 
     const fail = value(recorded<Answer<Playtests>>("playtests.fail"));
     expect(fail.failed).toBeGreaterThan(0);

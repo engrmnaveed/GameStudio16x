@@ -13,3 +13,8 @@ workspace = true
 
 [dependencies]
 studio_core = { path = "../studio_core" }
+serde_json = "1.0.154"
+toml = "1.2.3"
+
+[dev-dependencies]
+tempfile = "3.27.0"

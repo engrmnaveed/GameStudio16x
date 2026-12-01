@@ -1,7 +1,7 @@
 // The few parts every screen uses. A screen builds from these and from the
 // tokens, so that the studio reads as one thing.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import type { Answer, Failure, ImageRef } from "../backend";
@@ -108,34 +108,52 @@ export function AnswerView<T>({
   return <>{children(answer.value)}</>;
 }
 
-/** The address of a picture, asked of the core. Null while loading; false when it cannot be had. */
+/**
+ * The address of a picture, asked of the core. Null while loading; false when it cannot be had.
+ *
+ * The same name can hold a new picture after a run of the playtests or a change of the files,
+ * so the picture is asked for again then. The one before stays on screen until the new one is
+ * here; a picture under another name does not.
+ */
 export function useImage(ref: ImageRef | null | undefined): string | null | false {
-  const { backend } = useStudio();
+  const { backend, picturesEpoch } = useStudio();
   const [url, setUrl] = useState<string | null | false>(null);
+  const held = useRef<{ name: string; release: () => void } | null>(null);
   const store = ref?.store;
   const path = ref?.path;
 
   useEffect(() => {
+    const letGo = () => {
+      held.current?.release();
+      held.current = null;
+    };
     if (!store || !path) {
+      letGo();
       setUrl(false);
       return;
     }
+    const name = `${store}/${path}`;
+    if (held.current?.name !== name) {
+      letGo();
+      setUrl(null);
+    }
     let gone = false;
-    let release: (() => void) | undefined;
-    setUrl(null);
     void backend.image({ store, path }).then((loaded) => {
       if (gone) {
         loaded?.release();
         return;
       }
-      release = loaded?.release;
+      letGo();
+      if (loaded) held.current = { name, release: loaded.release };
       setUrl(loaded ? loaded.url : false);
     });
     return () => {
       gone = true;
-      release?.();
     };
-  }, [backend, store, path]);
+  }, [backend, store, path, picturesEpoch]);
+
+  // The last picture is let go when its place on screen is.
+  useEffect(() => () => held.current?.release(), []);
 
   return url;
 }

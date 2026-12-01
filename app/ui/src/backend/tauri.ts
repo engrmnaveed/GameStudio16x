@@ -8,24 +8,34 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import type { Backend, LoadedImage } from "./backend";
-import type { ImageRef, ProjectChanged } from "./types";
+import type { Answer, EngineInfo, ImageRef, KnownProject, ProjectChanged } from "./types";
+
+/** Ask a command whose answer is an `Answer`. If the shell itself fails, that is a failed answer too. */
+async function ask<T>(command: string, args?: Record<string, unknown>): Promise<Answer<T>> {
+  try {
+    return await invoke<Answer<T>>(command, args);
+  } catch (error) {
+    const message = typeof error === "string" ? error : error instanceof Error ? error.message : String(error);
+    return { status: "failed", error: { kind: "io", message, hint: null } };
+  }
+}
 
 export function tauriBackend(): Backend {
   return {
     studio: () => invoke("studio"),
-    knownProjects: () => invoke("known_projects"),
-    chooseFolder: () => invoke("choose_folder"),
-    chooseEngine: (wayId) => invoke("choose_engine", { way: wayId }),
-    openProject: (key) => invoke("open_project", { key }),
-    newProject: (parentKey, name) => invoke("new_project", { parent: parentKey, name }),
-    closeProject: () => invoke("close_project"),
-    problems: () => invoke("problems"),
-    explain: (topic) => invoke("explain", { topic }),
-    playtests: (only) => invoke("playtests", { only: only ?? null }),
-    world: (moment) => invoke("world", { moment }),
-    picture: (moment) => invoke("picture", { moment }),
-    live: (ask) => invoke("live", { ask }),
-    readFile: (path) => invoke("read_file", { path }),
+    knownProjects: () => invoke<KnownProject[]>("known_projects").catch(() => []),
+    chooseFolder: () => invoke<string | null>("choose_folder").catch(() => null),
+    chooseEngine: (wayId) => invoke<Answer<EngineInfo> | null>("choose_engine", { way: wayId }).catch(() => null),
+    openProject: (key) => ask("open_project", { key }),
+    newProject: (parentKey, name) => ask("new_project", { parent: parentKey, name }),
+    closeProject: () => invoke<void>("close_project").catch(() => undefined),
+    problems: () => ask("problems"),
+    explain: (topic) => ask("explain", { topic }),
+    playtests: (only) => ask("playtests", { only: only ?? null }),
+    world: (moment) => ask("world", { moment }),
+    picture: (moment) => ask("picture", { moment }),
+    live: (request) => ask("live", { ask: request }),
+    readFile: (path) => ask("read_file", { path }),
 
     onProjectChanged(listener) {
       let stopped = false;

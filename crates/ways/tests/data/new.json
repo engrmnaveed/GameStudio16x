@@ -1,0 +1,12 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "new",
+  "ok": true,
+  "root": "newp",
+  "name": "My Game",
+  "files": ["rwgpu.toml", "scenes/main.toml", "prefabs/player.toml", "prefabs/wall.toml", "prefabs/crate.toml", "prefabs/door.toml", "prefabs/plate.toml", "tests/smoke.toml", ".gitignore", "CLAUDE.md", "AGENTS.md"],
+  "errors": 0,
+  "warnings": 0,
+  "diagnostics": []
+}

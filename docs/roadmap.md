@@ -13,18 +13,20 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phases B and C. The base is on `main`: the repository (B1), the contract with its recorded
-answers (B2), the base of the screens (B3) and the standard files (B5). Running in sessions of their own,
-each in a worktree under `.claude/worktrees/` on a branch `work/<name>`: the shell's measurements (A2), the
-name check (A3), the branding script (B4), the boundary and the core (C1). Next for the architect: the
-decision records from A2, the desktop shell, then the briefs of C2 to C5. Nothing is pushed until the name
-check is clean.
+**Resume here** — Phases C and D. On `main`: the foundation (B1 to B5), the desktop shell with one
+command, the four screens of 0.1 built against the recorded answers (C2, C3, C4), and the decision records
+0001 and 0003 to 0005. The owner approved pushing on 2026-12-01. Still in sessions of their own, each in a
+worktree under `.claude/worktrees/` on a branch `work/<name>`: the boundary and the core (C1, `core`), CI
+and the budgets (C5, `ci`). Next for the architect: merge C1, wire the shell's commands to the core, merge
+C5 and see it run on three systems, then the acceptance run (D1).
 
 ### Phase A. Study and measure
 
 - [x] A1 Read the handover. Build the engine from source and run its examples with `--json`.
-- [~] A2 Measure the shell, the live view and the UI framework. Session `shell-spike`.
-- [~] A3 Check the name on GitHub, the registries, the stores, domains and trademarks. Session `name-check`.
+- [x] A2 Measure the shell, the live view and the UI framework. Records 0003, 0004, 0005. Left for the
+      acceptance run, because the machine's screen was locked: the pace of frames and input in the frame.
+- [x] A3 Check the name on GitHub, the registries, the stores, domains and trademarks. Result under
+      [Waiting for the owner](#waiting-for-the-owner).
 - [x] A4 Measure how the engine is started: a process per call.
 - [x] A5 The owner's decisions of 2026-12-01, recorded in [PRD.md](../PRD.md) and under
       [Decided by the owner](#decided-by-the-owner).
@@ -37,20 +39,21 @@ check is clean.
       answers as types, and the same answers recorded as files that the screens are built against.
 - [x] B3 The base of the screens: the layout with every area in its place, the colours and type of the
       brand as tokens tested for contrast, the few shared parts every screen uses.
-- [~] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
+- [x] B4 `Branding/`: one script that draws the icon, the lockup and the social preview.
 - [x] B5 The files every open-source app of the firm has: security page, contributing page, issue forms.
 
 ### Phase C. Build 0.1, see and run
 
-- [~] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
+- [x] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
       refuse another with a clear line), turn a changed file into fresh problems in under a second, start
-      and stop the live view.
-- [ ] C2 Home and Problems. A click on a problem opens the file at the line, to read.
-- [ ] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
+      and stop the live view. A mistake reaches the callback in 74 ms median, 79 ms p95
+      ([0002](decisions/0002-watching-files.md)).
+- [x] C2 Home and Problems. A click on a problem opens the file at the line, to read.
+- [x] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
       difference marked. Run one, run all.
-- [ ] C4 World and Live view: the game playable in the window; the entities at a frame with their
+- [x] C4 World and Live view: the game playable in the window; the entities at a frame with their
       properties; a click on the picture selects the entity under it.
-- [ ] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
+- [~] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
       project by itself and writes down what it showed, for the acceptance test.
 
 ### Phase D. Accept 0.1
@@ -119,14 +122,13 @@ package below runs as a session of its own, on the model that fits the work, all
 
 ## Shape of the code
 
-To be confirmed by A2. The handover's starting point is Tauri, the engine's web player in its web view, a
-process per call. If the numbers say otherwise, this section changes with the decision record.
+Tauri, the engine's web player in a frame of the window, a process per call: records 0001, 0003, 0004.
 
 ```text
 crates/studio_core/   the studio's own model: projects, problems, playtests, the world at a frame.
                       It asks a way to build its questions. It names no engine.
 crates/ways/          the boundary of "ways to build". The one place that names the engine.
-app/shell/            the desktop shell: the window, the commands the screens call, the file watcher.
+app/src-tauri/        the desktop shell: the window, and the commands the screens call.
 app/ui/               the screens.
 Branding/             the script and the pictures it draws.
 docs/                 this roadmap, the decision records, the measurements.
@@ -182,6 +184,7 @@ On 2026-12-01, asked by the architect after the plan was written:
 | Who is the producer, which systems first, what may a person edit by hand, does the studio run an agent with a key of its own? | As the handover recommends. They are written into [PRD.md](../PRD.md). |
 | How far does this run go? | 0.1 complete and audited, then a stop for the owner's review before 0.2. |
 | The credit line. | The form DiskUse16x uses, as it stands in the README. |
+| Push under the name GameStudio16x, after the name check? (Asked the same day, with the check's result.) | Yes. The exact names were free everywhere the check looked, and no trademark holds the full name. It also found that "Game Studio" already names game-making software (Conitec's Gamestudio, the editor of the Stride engine, a plugin for Codex by OpenAI) and that another maker of developer tools uses "16x". It was a search and not legal advice, and some registers were not searched. |
 
 ## Waiting for the owner
 

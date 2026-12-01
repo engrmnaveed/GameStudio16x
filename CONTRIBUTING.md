@@ -13,7 +13,7 @@ GameStudio16x is written in Rust. Install Rust through [rustup](https://rustup.r
 toolchain in [rust-toolchain.toml](rust-toolchain.toml), and rustup installs that version the first time you
 run a cargo command in the repository.
 
-The screens, in `app/ui`, need Node.js 22 or later. The gate installs their packages the first time it runs.
+The gate needs Node.js. Its brand check runs with Node alone. The screens, in `app/ui`, need Node.js 22 or later, and when `app/ui/node_modules` is missing the gate runs `npm ci` there first.
 
 The folders and their roles:
 
@@ -27,7 +27,7 @@ The folders and their roles:
 | `xtask/` | The gate and the other automation. |
 | `Branding/` | The script that draws the pictures. |
 | `fixtures/` | The recorded answers of the engine. The screens are built and tested against them. |
-| `docs/` | The roadmap, the decision records and the measurements. |
+| `docs/` | The roadmap and the decision records, with the measurements they cite. |
 
 ## The gate
 
@@ -35,12 +35,13 @@ Run `cargo xtask ci` before every commit. It runs these steps in order, stops at
 and says which one failed:
 
 1. **format**: `cargo fmt --all --check`.
-2. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
-3. **tests**: `cargo test --workspace --locked`.
-4. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
+2. **brand**: `node Branding/generate.mjs --check`: the contrast of each colour pair, and that the screens' palette file is up to date.
+3. **screens**: in `app/ui`, `npm run check`: types, tests and a build. This step comes before the Rust steps, because the desktop shell holds the built screens inside it.
+4. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
+5. **tests**: `cargo test --workspace --locked`.
+6. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
    comment. Documentation, `xtask/`, `fixtures/` and `.github/` are outside this rule.
-5. **paths**: no absolute path of anyone's machine in a file.
-6. **screens**: the check of `app/ui`, `npm run check`: types, tests and a build.
+7. **paths**: no absolute path of anyone's machine in a file.
 
 The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
 
@@ -73,7 +74,7 @@ in the commit message what was measured and why the number moved. A limit is the
 The studio's first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), a program
 that the studio starts as a separate process. Tests that need a real engine read the path of its program from
 the environment variable `GS16X_RWGPU`. Without the variable, those tests are skipped, and they say so. The
-first of them arrives with the boundary, step C1 in the [roadmap](docs/roadmap.md).
+first of them arrives with the boundary, step C1 in the [roadmap](docs/roadmap.md), which is in progress.
 
 To get an engine today, clone the engine, build its release program and point the variable at it:
 
@@ -84,8 +85,8 @@ cargo xtask dist
 export GS16X_RWGPU="$PWD/target/release/rwgpu"
 ```
 
-On Windows the program is `target/release/rwgpu.exe`. Run the export in the clone's folder, and run the gate
-from the same shell. The measurements in the roadmap were taken with engine 0.1.0 at commit `a9a9524`. Check
+On Windows the program is `target/release/rwgpu.exe`. Run the `export` line in the clone's folder, in the same
+shell that runs the gate. The measurements in the roadmap were taken with engine 0.1.0 at commit `a9a9524`. Check
 out that commit in the clone to repeat them.
 
 Never write the path of your engine into a file of this repository or into a commit message.

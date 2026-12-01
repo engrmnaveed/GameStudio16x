@@ -226,12 +226,18 @@ pub struct Playtest {
     /// The playtest's file, relative to the project folder.
     pub path: String,
     pub ok: bool,
+    /// False when the playtest could not be loaded (its scene or a prefab has an error), so
+    /// it did not run: it has no state, frames or expectations, and the reason is among the
+    /// answer's own diagnostics.
+    pub loaded: bool,
     pub scene: Option<String>,
+    /// 0 when the playtest did not load.
     pub frames: u64,
     pub seed: Option<u64>,
     /// The state the run ended in. Two runs are the same when these are equal.
-    pub state_hash: String,
-    /// How many things the playtest expects to be true.
+    /// Absent when the playtest did not load.
+    pub state_hash: Option<String>,
+    /// How many things the playtest expects to be true. 0 when it did not load.
     pub expects: u32,
     pub pictures: Vec<PictureCheck>,
     /// The problems this playtest raised: failed expectations, pictures that differ.

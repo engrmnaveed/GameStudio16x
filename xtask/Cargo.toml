@@ -11,3 +11,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+# `cargo xtask fixtures` makes the recorded answers through the studio's own code.
+studio_core = { path = "../crates/studio_core" }
+ways = { path = "../crates/ways" }
+serde = "1.0.229"
+serde_json = "1.0.154"

@@ -1,0 +1,3147 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "shot",
+  "ok": true,
+  "root": ".",
+  "path": "charter.png",
+  "frame": 800,
+  "width": 960,
+  "height": 540,
+  "image_hash": "4c263ac1a8859c17",
+  "state_hash": "a5b95b54d48e60a1",
+  "scene": "scenes/valley.toml",
+  "input": "tests/charter.toml",
+  "report": {
+    "frame": 800,
+    "width": 960,
+    "height": 540,
+    "image_hash": "4c263ac1a8859c17",
+    "ground_cells": 1120,
+    "entities": [
+      {
+        "entity": "#19 (road)",
+        "id": 19,
+        "parts": ["box"],
+        "cell": [14, 12],
+        "rect": [384, 508, 64, 34],
+        "drawn_px": 1144,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "btn_bridge",
+            "pixels": 1024
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 120
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1144,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#20 (road)",
+        "id": 20,
+        "parts": ["box"],
+        "cell": [15, 12],
+        "rect": [352, 492, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_bridge",
+            "pixels": 1120
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 32
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#21 (road)",
+        "id": 21,
+        "parts": ["box"],
+        "cell": [16, 12],
+        "rect": [320, 476, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_well",
+            "pixels": 391
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 391
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 370
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#22 (road)",
+        "id": 22,
+        "parts": ["box"],
+        "cell": [17, 12],
+        "rect": [288, 460, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_house",
+            "pixels": 416
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 389
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 347
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#23 (road)",
+        "id": 23,
+        "parts": ["box"],
+        "cell": [18, 12],
+        "rect": [256, 444, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 2,
+        "visible": 0.002,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_house",
+            "pixels": 1002
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 142
+          },
+          {
+            "entity": "#28 (house)",
+            "pixels": 6
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 2
+          }
+        ]
+      },
+      {
+        "entity": "#24 (road)",
+        "id": 24,
+        "parts": ["box"],
+        "cell": [19, 12],
+        "rect": [224, 428, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 15,
+        "visible": 0.013,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#29 (house)",
+            "pixels": 320
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 312
+          },
+          {
+            "entity": "#28 (house)",
+            "pixels": 297
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 200
+          },
+          {
+            "entity": "banner",
+            "pixels": 8
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 15
+          }
+        ]
+      },
+      {
+        "entity": "#25 (road)",
+        "id": 25,
+        "parts": ["box"],
+        "cell": [20, 12],
+        "rect": [192, 412, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 13,
+        "visible": 0.011,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#29 (house)",
+            "pixels": 963
+          },
+          {
+            "entity": "banner",
+            "pixels": 176
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 13
+          }
+        ]
+      },
+      {
+        "entity": "#26 (road)",
+        "id": 26,
+        "parts": ["box"],
+        "cell": [21, 12],
+        "rect": [160, 396, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 447,
+        "visible": 0.388,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#29 (house)",
+            "pixels": 672
+          },
+          {
+            "entity": "banner",
+            "pixels": 33
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 447
+          }
+        ]
+      },
+      {
+        "entity": "#27 (house)",
+        "id": 27,
+        "parts": ["box", "roof"],
+        "cell": [14, 10],
+        "rect": [291, 464, 122, 106],
+        "drawn_px": 6276,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "btn_bridge",
+            "pixels": 5305
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 2855
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 948
+          },
+          {
+            "entity": "btn_market",
+            "pixels": 903
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 111
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 5076,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#28 (house)",
+        "id": 28,
+        "parts": ["box", "roof"],
+        "cell": [16, 10],
+        "rect": [227, 432, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 299,
+        "visible": 0.038,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_house",
+            "pixels": 5765
+          },
+          {
+            "entity": "btn_market",
+            "pixels": 2554
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 2265
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 565
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 288
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 239
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 60
+          }
+        ]
+      },
+      {
+        "entity": "#29 (house)",
+        "id": 29,
+        "parts": ["box", "roof"],
+        "cell": [18, 10],
+        "rect": [163, 400, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 2541,
+        "visible": 0.32,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_house",
+            "pixels": 4698
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 1513
+          },
+          {
+            "entity": "#28 (house)",
+            "pixels": 519
+          },
+          {
+            "entity": "banner",
+            "pixels": 421
+          },
+          {
+            "entity": "btn_market",
+            "pixels": 162
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 2234
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 307
+          }
+        ]
+      },
+      {
+        "entity": "#32 (farm)",
+        "id": 32,
+        "parts": ["box", "roof"],
+        "cell": [20, 9],
+        "rect": [67, 394, 151, 94],
+        "drawn_px": 7833,
+        "visible_px": 3556,
+        "visible": 0.454,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_road",
+            "pixels": 2164
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 1807
+          },
+          {
+            "entity": "#29 (house)",
+            "pixels": 1203
+          },
+          {
+            "entity": "banner",
+            "pixels": 907
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 465
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 5042,
+            "visible_px": 225
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 3252,
+            "visible_px": 2671
+          },
+          {
+            "kind": "box",
+            "drawn_px": 3912,
+            "visible_px": 52
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 726,
+            "visible_px": 4
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 196
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 408
+          }
+        ]
+      },
+      {
+        "entity": "#33 (house)",
+        "id": 33,
+        "parts": ["box", "roof"],
+        "cell": [14, 13],
+        "rect": [387, 416, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 1338,
+        "visible": 0.168,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_well",
+            "pixels": 5115
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 2501
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 1081
+          },
+          {
+            "entity": "btn_farm",
+            "pixels": 969
+          },
+          {
+            "entity": "btn_workshop",
+            "pixels": 56
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 1030
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 308
+          }
+        ]
+      },
+      {
+        "entity": "#34 (well)",
+        "id": 34,
+        "parts": ["cylinder", "box", "roof"],
+        "cell": [16, 13],
+        "rect": [363, 432, 42, 53],
+        "drawn_px": 1162,
+        "visible_px": 223,
+        "visible": 0.192,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_well",
+            "pixels": 1332
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 206
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 564,
+            "visible_px": 0
+          },
+          {
+            "kind": "cylinder",
+            "drawn_px": 384,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 190,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 191,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 458,
+            "visible_px": 223
+          }
+        ]
+      },
+      {
+        "entity": "#35 (road)",
+        "id": 35,
+        "parts": ["box"],
+        "cell": [22, 12],
+        "rect": [128, 380, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1088,
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#26 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1088
+          }
+        ]
+      },
+      {
+        "entity": "#36 (road)",
+        "id": 36,
+        "parts": ["box"],
+        "cell": [23, 12],
+        "rect": [96, 364, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 802,
+        "visible": 0.696,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#46 (house)",
+            "pixels": 286
+          },
+          {
+            "entity": "#35 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 802
+          }
+        ]
+      },
+      {
+        "entity": "#37 (road)",
+        "id": 37,
+        "parts": ["box"],
+        "cell": [24, 12],
+        "rect": [64, 348, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 40,
+        "visible": 0.035,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#46 (house)",
+            "pixels": 1092
+          },
+          {
+            "entity": "#36 (road)",
+            "pixels": 20
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 40
+          }
+        ]
+      },
+      {
+        "entity": "#38 (road)",
+        "id": 38,
+        "parts": ["box"],
+        "cell": [25, 12],
+        "rect": [32, 332, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 16,
+        "visible": 0.014,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#46 (house)",
+            "pixels": 1136
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 16
+          }
+        ]
+      },
+      {
+        "entity": "#39 (road)",
+        "id": 39,
+        "parts": ["box"],
+        "cell": [26, 12],
+        "rect": [0, 316, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1,
+        "visible": 0.001,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#46 (house)",
+            "pixels": 705
+          },
+          {
+            "entity": "#53 (house)",
+            "pixels": 446
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1
+          }
+        ]
+      },
+      {
+        "entity": "#40 (road)",
+        "id": 40,
+        "parts": ["box"],
+        "cell": [20, 13],
+        "rect": [224, 396, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1045,
+        "visible": 0.907,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "banner",
+            "pixels": 52
+          },
+          {
+            "entity": "#29 (house)",
+            "pixels": 42
+          },
+          {
+            "entity": "#25 (road)",
+            "pixels": 13
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1045
+          }
+        ]
+      },
+      {
+        "entity": "#41 (road)",
+        "id": 41,
+        "parts": ["box"],
+        "cell": [20, 14],
+        "rect": [256, 380, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 842,
+        "visible": 0.731,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#44 (house)",
+            "pixels": 246
+          },
+          {
+            "entity": "#40 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 842
+          }
+        ]
+      },
+      {
+        "entity": "#42 (road)",
+        "id": 42,
+        "parts": ["box"],
+        "cell": [20, 15],
+        "rect": [288, 364, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 360,
+        "visible": 0.313,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#44 (house)",
+            "pixels": 705
+          },
+          {
+            "entity": "#55 (mill)",
+            "pixels": 51
+          },
+          {
+            "entity": "#41 (road)",
+            "pixels": 36
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 360
+          }
+        ]
+      },
+      {
+        "entity": "#43 (road)",
+        "id": 43,
+        "parts": ["box"],
+        "cell": [20, 16],
+        "rect": [320, 348, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 23,
+        "visible": 0.02,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#55 (mill)",
+            "pixels": 1106
+          },
+          {
+            "entity": "#44 (house)",
+            "pixels": 14
+          },
+          {
+            "entity": "#42 (road)",
+            "pixels": 9
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 23
+          }
+        ]
+      },
+      {
+        "entity": "#44 (house)",
+        "id": 44,
+        "parts": ["box", "roof"],
+        "cell": [17, 13],
+        "rect": [291, 368, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 6204,
+        "visible": 0.78,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_well",
+            "pixels": 818
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 634
+          },
+          {
+            "entity": "#34 (well)",
+            "pixels": 223
+          },
+          {
+            "entity": "#33 (house)",
+            "pixels": 65
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 6
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 1710
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4132
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 362
+          }
+        ]
+      },
+      {
+        "entity": "#45 (house)",
+        "id": 45,
+        "parts": ["box", "roof"],
+        "cell": [21, 13],
+        "rect": [163, 304, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 7950,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 3456
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4132
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 362
+          }
+        ]
+      },
+      {
+        "entity": "#46 (house)",
+        "id": 46,
+        "parts": ["box", "roof"],
+        "cell": [23, 10],
+        "rect": [3, 320, 122, 106],
+        "drawn_px": 7950,
+        "visible_px": 7633,
+        "visible": 0.96,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#32 (farm)",
+            "pixels": 307
+          },
+          {
+            "entity": "banner",
+            "pixels": 10
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 3139
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4132
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 362
+          }
+        ]
+      },
+      {
+        "entity": "#50 (bridge)",
+        "id": 50,
+        "parts": ["wedge", "box"],
+        "cell": [20, 17],
+        "rect": [355, 327, 58, 38],
+        "drawn_px": 1102,
+        "visible_px": 420,
+        "visible": 0.381,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#55 (mill)",
+            "pixels": 1039
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "wedge",
+            "drawn_px": 400,
+            "visible_px": 218
+          },
+          {
+            "kind": "box",
+            "drawn_px": 681,
+            "visible_px": 98
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 234,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 131,
+            "visible_px": 104
+          },
+          {
+            "kind": "box",
+            "drawn_px": 139,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#51 (bridge)",
+        "id": 51,
+        "parts": ["wedge", "box"],
+        "cell": [20, 18],
+        "rect": [387, 311, 58, 38],
+        "drawn_px": 1102,
+        "visible_px": 394,
+        "visible": 0.358,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#55 (mill)",
+            "pixels": 928
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "wedge",
+            "drawn_px": 400,
+            "visible_px": 24
+          },
+          {
+            "kind": "box",
+            "drawn_px": 681,
+            "visible_px": 161
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 234,
+            "visible_px": 54
+          },
+          {
+            "kind": "box",
+            "drawn_px": 131,
+            "visible_px": 19
+          },
+          {
+            "kind": "box",
+            "drawn_px": 139,
+            "visible_px": 136
+          }
+        ]
+      },
+      {
+        "entity": "#53 (house)",
+        "id": 53,
+        "parts": ["box", "roof"],
+        "cell": [25, 10],
+        "rect": [-61, 281, 122, 113],
+        "drawn_px": 4518,
+        "visible_px": 2438,
+        "visible": 0.54,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "#46 (house)",
+            "pixels": 2676
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 3375,
+            "visible_px": 281
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 2664,
+            "visible_px": 2017
+          },
+          {
+            "kind": "box",
+            "drawn_px": 276,
+            "visible_px": 140
+          }
+        ]
+      },
+      {
+        "entity": "#54 (market)",
+        "id": 54,
+        "parts": ["box", "wedge"],
+        "cell": [23, 13],
+        "rect": [70, 257, 180, 122],
+        "drawn_px": 13499,
+        "visible_px": 10589,
+        "visible": 0.784,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#45 (house)",
+            "pixels": 3586
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 8550,
+            "visible_px": 2738
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 278
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 287
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 155
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2728,
+            "visible_px": 2392
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2730,
+            "visible_px": 2377
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2068,
+            "visible_px": 1060
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2059,
+            "visible_px": 1302
+          }
+        ]
+      },
+      {
+        "entity": "#55 (mill)",
+        "id": 55,
+        "parts": ["box", "roof", "cylinder", "cone"],
+        "cell": [18, 15],
+        "rect": [323, 303, 99, 124],
+        "drawn_px": 7301,
+        "visible_px": 5114,
+        "visible": 0.7,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#44 (house)",
+            "pixels": 2333
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 4450,
+            "visible_px": 434
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 2553,
+            "visible_px": 2407
+          },
+          {
+            "kind": "cylinder",
+            "drawn_px": 2936,
+            "visible_px": 1254
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 1019,
+            "visible_px": 1019
+          }
+        ]
+      },
+      {
+        "entity": "#56 (road)",
+        "id": 56,
+        "parts": ["box"],
+        "cell": [13, 12],
+        "rect": [416, 524, 64, 34],
+        "drawn_px": 512,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "toolbar",
+            "pixels": 312
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 200
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 512,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#57 (road)",
+        "id": 57,
+        "parts": ["box"],
+        "cell": [12, 12],
+        "rect": [448, 540, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#58 (road)",
+        "id": 58,
+        "parts": ["box"],
+        "cell": [11, 12],
+        "rect": [480, 556, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#59 (road)",
+        "id": 59,
+        "parts": ["box"],
+        "cell": [10, 12],
+        "rect": [512, 572, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#60 (house)",
+        "id": 60,
+        "parts": ["box", "roof"],
+        "cell": [12, 10],
+        "rect": [355, 489, 122, 113],
+        "drawn_px": 3094,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "btn_bridge",
+            "pixels": 3601
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 1381
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 2
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1620,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 2812,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#61 (house)",
+        "id": 61,
+        "parts": ["box", "roof"],
+        "cell": [10, 10],
+        "rect": [419, 521, 122, 113],
+        "drawn_px": 480,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "toolbar",
+            "pixels": 389
+          },
+          {
+            "entity": "btn_workshop",
+            "pixels": 101
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 218,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 272,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#62 (house)",
+        "id": 62,
+        "parts": ["box", "roof"],
+        "cell": [12, 13],
+        "rect": [451, 441, 122, 113],
+        "drawn_px": 7894,
+        "visible_px": 48,
+        "visible": 0.006,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "btn_workshop",
+            "pixels": 4230
+          },
+          {
+            "entity": "btn_farm",
+            "pixels": 3996
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 2558
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 494
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 132
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6412,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 48
+          }
+        ]
+      },
+      {
+        "entity": "#63 (house)",
+        "id": 63,
+        "parts": ["box", "roof"],
+        "cell": [10, 13],
+        "rect": [515, 473, 122, 113],
+        "drawn_px": 4830,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "btn_workshop",
+            "pixels": 6229
+          },
+          {
+            "entity": "toolbar",
+            "pixels": 1438
+          },
+          {
+            "entity": "btn_farm",
+            "pixels": 389
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 3348,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4156,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#64 (farm)",
+        "id": 64,
+        "parts": ["box", "roof"],
+        "cell": [7, 11],
+        "rect": [518, 548, 180, 119],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#65 (road)",
+        "id": 65,
+        "parts": ["box"],
+        "cell": [27, 12],
+        "rect": [-32, 300, 64, 34],
+        "drawn_px": 576,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "#53 (house)",
+            "pixels": 576
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 576,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#66 (road)",
+        "id": 66,
+        "parts": ["box"],
+        "cell": [28, 12],
+        "rect": [-64, 284, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#67 (road)",
+        "id": 67,
+        "parts": ["box"],
+        "cell": [29, 12],
+        "rect": [-96, 268, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#68 (road)",
+        "id": 68,
+        "parts": ["box"],
+        "cell": [30, 12],
+        "rect": [-128, 252, 64, 34],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#69 (house)",
+        "id": 69,
+        "parts": ["box", "roof"],
+        "cell": [27, 10],
+        "rect": [-125, 249, 122, 113],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#70 (house)",
+        "id": 70,
+        "parts": ["box", "roof"],
+        "cell": [29, 10],
+        "rect": [-189, 217, 122, 113],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#71 (house)",
+        "id": 71,
+        "parts": ["box", "roof"],
+        "cell": [26, 13],
+        "rect": [3, 217, 122, 113],
+        "drawn_px": 8232,
+        "visible_px": 6451,
+        "visible": 0.784,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#54 (market)",
+            "pixels": 1224
+          },
+          {
+            "entity": "#53 (house)",
+            "pixels": 616
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 1772
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4371
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 308
+          }
+        ]
+      },
+      {
+        "entity": "#74 (road)",
+        "id": 74,
+        "parts": ["box"],
+        "cell": [20, 21],
+        "rect": [480, 268, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 123,
+        "visible": 0.107,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#80 (workshop)",
+            "pixels": 1029
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 123
+          }
+        ]
+      },
+      {
+        "entity": "#75 (road)",
+        "id": 75,
+        "parts": ["box"],
+        "cell": [20, 22],
+        "rect": [512, 252, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 112,
+        "visible": 0.097,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#80 (workshop)",
+            "pixels": 1035
+          },
+          {
+            "entity": "#74 (road)",
+            "pixels": 5
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 112
+          }
+        ]
+      },
+      {
+        "entity": "#76 (road)",
+        "id": 76,
+        "parts": ["box"],
+        "cell": [20, 23],
+        "rect": [544, 236, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 127,
+        "visible": 0.11,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#80 (workshop)",
+            "pixels": 1020
+          },
+          {
+            "entity": "#75 (road)",
+            "pixels": 5
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 127
+          }
+        ]
+      },
+      {
+        "entity": "#77 (road)",
+        "id": 77,
+        "parts": ["box"],
+        "cell": [20, 24],
+        "rect": [576, 220, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 591,
+        "visible": 0.513,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#89 (workshop)",
+            "pixels": 377
+          },
+          {
+            "entity": "#80 (workshop)",
+            "pixels": 167
+          },
+          {
+            "entity": "#76 (road)",
+            "pixels": 17
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 591
+          }
+        ]
+      },
+      {
+        "entity": "#80 (workshop)",
+        "id": 80,
+        "parts": ["box", "wedge", "cylinder"],
+        "cell": [18, 20],
+        "rect": [483, 239, 154, 108],
+        "drawn_px": 10767,
+        "visible_px": 10767,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 9956,
+            "visible_px": 4514
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 6253,
+            "visible_px": 5841
+          },
+          {
+            "kind": "cylinder",
+            "drawn_px": 862,
+            "visible_px": 412
+          }
+        ]
+      },
+      {
+        "entity": "#81 (tree)",
+        "id": 81,
+        "parts": ["cylinder", "cone"],
+        "cell": [24, 22],
+        "rect": [399, 154, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#91 (hall)",
+            "pixels": 1074
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 0
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#82 (tree)",
+        "id": 82,
+        "parts": ["cylinder", "cone"],
+        "cell": [24, 21],
+        "rect": [367, 170, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 559,
+        "visible": 0.586,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#91 (hall)",
+            "pixels": 429
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 39
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 520
+          }
+        ]
+      },
+      {
+        "entity": "#83 (tree)",
+        "id": 83,
+        "parts": ["cylinder", "cone"],
+        "cell": [24, 20],
+        "rect": [335, 186, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 954,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 54
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 900
+          }
+        ]
+      },
+      {
+        "entity": "#84 (tree)",
+        "id": 84,
+        "parts": ["cylinder", "cone"],
+        "cell": [23, 23],
+        "rect": [463, 154, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 387,
+        "visible": 0.406,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#91 (hall)",
+            "pixels": 687
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 0
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 387
+          }
+        ]
+      },
+      {
+        "entity": "#85 (tree)",
+        "id": 85,
+        "parts": ["cylinder", "cone"],
+        "cell": [22, 23],
+        "rect": [495, 170, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 387,
+        "visible": 0.406,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#91 (hall)",
+            "pixels": 687
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 0
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 387
+          }
+        ]
+      },
+      {
+        "entity": "#88 (house)",
+        "id": 88,
+        "parts": ["box", "roof"],
+        "cell": [28, 13],
+        "rect": [-61, 192, 122, 106],
+        "drawn_px": 3834,
+        "visible_px": 2453,
+        "visible": 0.64,
+        "offscreen": false,
+        "clipped": true,
+        "covered_by": [
+          {
+            "entity": "#71 (house)",
+            "pixels": 1285
+          },
+          {
+            "entity": "#53 (house)",
+            "pixels": 96
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 3375,
+            "visible_px": 357
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 1830,
+            "visible_px": 1792
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 304
+          }
+        ]
+      },
+      {
+        "entity": "#89 (workshop)",
+        "id": 89,
+        "parts": ["box", "wedge", "cylinder"],
+        "cell": [17, 24],
+        "rect": [611, 172, 154, 127],
+        "drawn_px": 12596,
+        "visible_px": 12343,
+        "visible": 0.98,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#80 (workshop)",
+            "pixels": 253
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 9956,
+            "visible_px": 4261
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 8017,
+            "visible_px": 7642
+          },
+          {
+            "kind": "cylinder",
+            "drawn_px": 860,
+            "visible_px": 440
+          }
+        ]
+      },
+      {
+        "entity": "#90 (farm)",
+        "id": 90,
+        "parts": ["box", "roof"],
+        "cell": [31, 11],
+        "rect": [-250, 164, 180, 119],
+        "drawn_px": 0,
+        "visible_px": 0,
+        "visible": 0.0,
+        "offscreen": true,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 0,
+            "visible_px": 0
+          }
+        ]
+      },
+      {
+        "entity": "#91 (hall)",
+        "id": 91,
+        "parts": ["box", "roof", "cone"],
+        "cell": [21, 20],
+        "rect": [379, 150, 157, 136],
+        "drawn_px": 13752,
+        "visible_px": 13752,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 11381,
+            "visible_px": 3901
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 6851,
+            "visible_px": 4502
+          },
+          {
+            "kind": "box",
+            "drawn_px": 4896,
+            "visible_px": 4122
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 1227,
+            "visible_px": 1227
+          }
+        ]
+      },
+      {
+        "entity": "#92 (tree)",
+        "id": 92,
+        "parts": ["cylinder", "cone"],
+        "cell": [21, 23],
+        "rect": [527, 186, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 931,
+        "visible": 0.976,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#91 (hall)",
+            "pixels": 23
+          }
+        ],
+        "text": null,
+        "turn": 180,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 54
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 877
+          }
+        ]
+      },
+      {
+        "entity": "#93 (bridge)",
+        "id": 93,
+        "parts": ["wedge", "box"],
+        "cell": [20, 19],
+        "rect": [419, 295, 58, 38],
+        "drawn_px": 1102,
+        "visible_px": 1084,
+        "visible": 0.984,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#51 (bridge)",
+            "pixels": 18
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "wedge",
+            "drawn_px": 400,
+            "visible_px": 382
+          },
+          {
+            "kind": "box",
+            "drawn_px": 681,
+            "visible_px": 378
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 234,
+            "visible_px": 54
+          },
+          {
+            "kind": "box",
+            "drawn_px": 131,
+            "visible_px": 131
+          },
+          {
+            "kind": "box",
+            "drawn_px": 139,
+            "visible_px": 139
+          }
+        ]
+      },
+      {
+        "entity": "#94 (road)",
+        "id": 94,
+        "parts": ["box"],
+        "cell": [20, 25],
+        "rect": [608, 204, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 25,
+        "visible": 0.022,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#89 (workshop)",
+            "pixels": 1116
+          },
+          {
+            "entity": "#77 (road)",
+            "pixels": 11
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 25
+          }
+        ]
+      },
+      {
+        "entity": "#95 (market)",
+        "id": 95,
+        "parts": ["box", "wedge"],
+        "cell": [21, 25],
+        "rect": [518, 97, 180, 122],
+        "drawn_px": 13499,
+        "visible_px": 13057,
+        "visible": 0.967,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#89 (workshop)",
+            "pixels": 442
+          }
+        ],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 8550,
+            "visible_px": 4642
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 278
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 0
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 290
+          },
+          {
+            "kind": "box",
+            "drawn_px": 346,
+            "visible_px": 278
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2728,
+            "visible_px": 2392
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2730,
+            "visible_px": 2730
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2068,
+            "visible_px": 1060
+          },
+          {
+            "kind": "wedge",
+            "drawn_px": 2059,
+            "visible_px": 1387
+          }
+        ]
+      },
+      {
+        "entity": "#96 (tree)",
+        "id": 96,
+        "parts": ["cylinder", "cone"],
+        "cell": [16, 22],
+        "rect": [655, 282, 34, 55],
+        "drawn_px": 954,
+        "visible_px": 954,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "turn": 90,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 174,
+            "visible_px": 54
+          },
+          {
+            "kind": "cone",
+            "drawn_px": 900,
+            "visible_px": 900
+          }
+        ]
+      },
+      {
+        "entity": "town",
+        "id": 0,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [10, 10, 330, 48],
+        "drawn_px": 15840,
+        "visible_px": 15840,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Coins: 0\nTool: clear, facing 90"
+      },
+      {
+        "entity": "card_town",
+        "id": 4,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [774, 10, 176, 128],
+        "drawn_px": 22528,
+        "visible_px": 22528,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Town\nHouses 16/16\nFarms  3/3\nWorkshops 2/2\nHall   1/1\nTrees  7/6"
+      },
+      {
+        "entity": "banner",
+        "id": 5,
+        "parts": ["label"],
+        "cell": null,
+        "rect": [20, 418, 250, 16],
+        "drawn_px": 780,
+        "visible_px": 780,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "River Town is a town!"
+      },
+      {
+        "entity": "toolbar",
+        "id": 6,
+        "parts": ["sprite"],
+        "cell": null,
+        "rect": [0, 446, 960, 94],
+        "drawn_px": 90240,
+        "visible_px": 23664,
+        "visible": 0.262,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_road",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_farm",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_tree",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_turn",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_mill",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_market",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_workshop",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_hall",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_clear",
+            "pixels": 5548
+          }
+        ],
+        "text": null
+      },
+      {
+        "entity": "btn_road",
+        "id": 7,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [12, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Road 1"
+      },
+      {
+        "entity": "btn_house",
+        "id": 8,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [169, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "House 4"
+      },
+      {
+        "entity": "btn_well",
+        "id": 9,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [326, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Well 3"
+      },
+      {
+        "entity": "btn_farm",
+        "id": 10,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [483, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Farm 8"
+      },
+      {
+        "entity": "btn_tree",
+        "id": 11,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [640, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Tree 1"
+      },
+      {
+        "entity": "btn_turn",
+        "id": 12,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [797, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Turn 90"
+      },
+      {
+        "entity": "btn_mill",
+        "id": 13,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [12, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Mill 12"
+      },
+      {
+        "entity": "btn_market",
+        "id": 14,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [169, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Market 15"
+      },
+      {
+        "entity": "btn_bridge",
+        "id": 15,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [326, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Bridge 3"
+      },
+      {
+        "entity": "btn_workshop",
+        "id": 16,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [483, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Workshop 8"
+      },
+      {
+        "entity": "btn_hall",
+        "id": 17,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [640, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Hall 25"
+      },
+      {
+        "entity": "btn_clear",
+        "id": 18,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [797, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Clear"
+      }
+    ],
+    "issues": [
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#19 (road) is partly off-screen at [384, 508, 64, 34] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#27 (house) is partly off-screen at [291, 464, 122, 106] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#53 (house) is partly off-screen at [-61, 281, 122, 113] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#56 (road) is partly off-screen at [416, 524, 64, 34] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#57 (road) is drawn entirely off-screen at [448, 540, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#58 (road) is drawn entirely off-screen at [480, 556, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#59 (road) is drawn entirely off-screen at [512, 572, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#60 (house) is partly off-screen at [355, 489, 122, 113] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#61 (house) is partly off-screen at [419, 521, 122, 113] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#62 (house) is partly off-screen at [451, 441, 122, 113] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#63 (house) is partly off-screen at [515, 473, 122, 113] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#64 (farm) is drawn entirely off-screen at [518, 548, 180, 119]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#65 (road) is partly off-screen at [-32, 300, 64, 34] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#66 (road) is drawn entirely off-screen at [-64, 284, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#67 (road) is drawn entirely off-screen at [-96, 268, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#68 (road) is drawn entirely off-screen at [-128, 252, 64, 34]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#69 (house) is drawn entirely off-screen at [-125, 249, 122, 113]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#70 (house) is drawn entirely off-screen at [-189, 217, 122, 113]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      },
+      {
+        "code": "W0303",
+        "severity": "warning",
+        "message": "#88 (house) is partly off-screen at [-61, 192, 122, 106] (frame 960x540)",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": null,
+        "notes": []
+      },
+      {
+        "code": "W0301",
+        "severity": "warning",
+        "message": "#90 (farm) is drawn entirely off-screen at [-250, 164, 180, 119]",
+        "file": null,
+        "line": null,
+        "column": null,
+        "hint": "move it or the camera ([camera] center in the scene)",
+        "notes": []
+      }
+    ]
+  },
+  "errors": 0,
+  "warnings": 20,
+  "diagnostics": [
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#19 (road) is partly off-screen at [384, 508, 64, 34] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#27 (house) is partly off-screen at [291, 464, 122, 106] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#53 (house) is partly off-screen at [-61, 281, 122, 113] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#56 (road) is partly off-screen at [416, 524, 64, 34] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#57 (road) is drawn entirely off-screen at [448, 540, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#58 (road) is drawn entirely off-screen at [480, 556, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#59 (road) is drawn entirely off-screen at [512, 572, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#60 (house) is partly off-screen at [355, 489, 122, 113] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#61 (house) is partly off-screen at [419, 521, 122, 113] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#62 (house) is partly off-screen at [451, 441, 122, 113] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#63 (house) is partly off-screen at [515, 473, 122, 113] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#64 (farm) is drawn entirely off-screen at [518, 548, 180, 119]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#65 (road) is partly off-screen at [-32, 300, 64, 34] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#66 (road) is drawn entirely off-screen at [-64, 284, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#67 (road) is drawn entirely off-screen at [-96, 268, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#68 (road) is drawn entirely off-screen at [-128, 252, 64, 34]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#69 (house) is drawn entirely off-screen at [-125, 249, 122, 113]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#70 (house) is drawn entirely off-screen at [-189, 217, 122, 113]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    },
+    {
+      "code": "W0303",
+      "severity": "warning",
+      "message": "#88 (house) is partly off-screen at [-61, 192, 122, 106] (frame 960x540)",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": null,
+      "notes": []
+    },
+    {
+      "code": "W0301",
+      "severity": "warning",
+      "message": "#90 (farm) is drawn entirely off-screen at [-250, 164, 180, 119]",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "move it or the camera ([camera] center in the scene)",
+      "notes": []
+    }
+  ]
+}

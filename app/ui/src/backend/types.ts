@@ -131,11 +131,15 @@ export interface Playtest {
   name: string;
   path: string;
   ok: boolean;
+  /** False when the playtest could not be loaded, so it did not run; the reason is among the answer's diagnostics. */
+  loaded: boolean;
   scene: string | null;
+  /** 0 when the playtest did not load. */
   frames: number;
   seed: number | null;
-  /** The state the run ended in. Two runs are the same when these are equal. */
-  state_hash: string;
+  /** The state the run ended in. Two runs are the same when these are equal. Null when it did not load. */
+  state_hash: string | null;
+  /** 0 when the playtest did not load. */
   expects: number;
   pictures: PictureCheck[];
   diagnostics: Diagnostic[];

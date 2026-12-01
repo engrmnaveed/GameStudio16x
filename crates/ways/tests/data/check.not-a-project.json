@@ -1,0 +1,20 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "check",
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "diagnostics": [
+    {
+      "code": "E0002",
+      "severity": "error",
+      "message": "no rwgpu.toml in `empty` or any parent folder",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "run inside a project, pass the project folder, or create one with `rwgpu new <path>`",
+      "notes": []
+    }
+  ]
+}

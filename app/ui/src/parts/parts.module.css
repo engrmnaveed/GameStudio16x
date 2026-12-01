@@ -4,8 +4,6 @@
   font-family: var(--gs-font-mono);
   font-size: 0.94em;
   font-variant-ligatures: none;
-  user-select: text;
-  cursor: text;
 }
 
 /* A state: a sign and a word, in the state's colour. Never a control. */

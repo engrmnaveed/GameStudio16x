@@ -1,0 +1,234 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "test",
+  "ok": false,
+  "root": ".",
+  "passed": 3,
+  "failed": 4,
+  "tests": [
+    {
+      "name": "catalog",
+      "path": "tests/catalog.toml",
+      "ok": false,
+      "scene": "scenes/catalog.toml",
+      "frames": 2,
+      "seed": 1,
+      "state_hash": "a49c8a2d91d83f9a",
+      "expects": 10,
+      "shots": [
+        {
+          "reference": "tests/refs/catalog_iso.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 4991,
+          "total_pixels": 518400,
+          "max_delta": 173,
+          "same_size": true,
+          "diff_image": "out/tests/catalog_f0.diff.png",
+          "status": "mismatch",
+          "frame": 0,
+          "image_hash": "73ae5ac79339a84f",
+          "actual_image": "out/tests/catalog_f0.png"
+        },
+        {
+          "reference": "tests/refs/catalog_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 7556,
+          "total_pixels": 518400,
+          "max_delta": 173,
+          "same_size": true,
+          "diff_image": "out/tests/catalog_f1.diff.png",
+          "status": "mismatch",
+          "frame": 1,
+          "image_hash": "b134a0ba2c720fa9",
+          "actual_image": "out/tests/catalog_f1.png"
+        }
+      ]
+    },
+    {
+      "name": "charter",
+      "path": "tests/charter.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 800,
+      "seed": 1,
+      "state_hash": "de9ff7f0868e5149",
+      "expects": 122,
+      "shots": []
+    },
+    {
+      "name": "hamlet",
+      "path": "tests/hamlet.toml",
+      "ok": false,
+      "scene": "scenes/valley.toml",
+      "frames": 71,
+      "seed": 1,
+      "state_hash": "aab20e1724de2620",
+      "expects": 13,
+      "shots": [
+        {
+          "reference": "tests/refs/hamlet.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 10777,
+          "total_pixels": 518400,
+          "max_delta": 173,
+          "same_size": true,
+          "diff_image": "out/tests/hamlet_f71.diff.png",
+          "status": "mismatch",
+          "frame": 71,
+          "image_hash": "8cf7e508739d059e",
+          "actual_image": "out/tests/hamlet_f71.png"
+        }
+      ]
+    },
+    {
+      "name": "needs",
+      "path": "tests/needs.toml",
+      "ok": true,
+      "scene": "scenes/rules.toml",
+      "frames": 170,
+      "seed": 1,
+      "state_hash": "22fdbf1d0ea1a16f",
+      "expects": 22,
+      "shots": []
+    },
+    {
+      "name": "town",
+      "path": "tests/town.toml",
+      "ok": false,
+      "scene": "scenes/valley.toml",
+      "frames": 349,
+      "seed": 1,
+      "state_hash": "c59de2b5d5f5ad46",
+      "expects": 21,
+      "shots": [
+        {
+          "reference": "tests/refs/town_iso.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 13727,
+          "total_pixels": 518400,
+          "max_delta": 173,
+          "same_size": true,
+          "diff_image": "out/tests/town_f346.diff.png",
+          "status": "mismatch",
+          "frame": 346,
+          "image_hash": "f29adf1e5a415d69",
+          "actual_image": "out/tests/town_f346.png"
+        },
+        {
+          "reference": "tests/refs/town_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 8800,
+          "total_pixels": 518400,
+          "max_delta": 173,
+          "same_size": true,
+          "diff_image": "out/tests/town_f348.diff.png",
+          "status": "mismatch",
+          "frame": 348,
+          "image_hash": "706c6decb1b3e8f7",
+          "actual_image": "out/tests/town_f348.png"
+        }
+      ]
+    },
+    {
+      "name": "turn_and_clear",
+      "path": "tests/turn_and_clear.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 226,
+      "seed": 1,
+      "state_hash": "7b23f3f7d2f84202",
+      "expects": 28,
+      "shots": []
+    },
+    {
+      "name": "village",
+      "path": "tests/village.toml",
+      "ok": false,
+      "scene": "scenes/valley.toml",
+      "frames": 178,
+      "seed": 1,
+      "state_hash": "8abe6fb78121de96",
+      "expects": 25,
+      "shots": [
+        {
+          "reference": "tests/refs/village_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 13705,
+          "total_pixels": 518400,
+          "max_delta": 140,
+          "same_size": true,
+          "diff_image": "out/tests/village_f178.diff.png",
+          "status": "mismatch",
+          "frame": 178,
+          "image_hash": "8186a3afaa6ccbb7",
+          "actual_image": "out/tests/village_f178.png"
+        }
+      ]
+    }
+  ],
+  "errors": 6,
+  "warnings": 0,
+  "diagnostics": [
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "4991 of 518400 pixels differ from `tests/refs/catalog_iso.png` (allowed: 0)",
+      "file": "tests/catalog.toml",
+      "line": 7,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/catalog.toml --frame 0 --report`; if the change is intended: `rwgpu test --filter catalog --update-refs`",
+      "notes": ["changed pixels are red in out/tests/catalog_f0.diff.png"]
+    },
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "7556 of 518400 pixels differ from `tests/refs/catalog_perspective.png` (allowed: 0)",
+      "file": "tests/catalog.toml",
+      "line": 16,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/catalog.toml --frame 1 --report`; if the change is intended: `rwgpu test --filter catalog --update-refs`",
+      "notes": ["changed pixels are red in out/tests/catalog_f1.diff.png"]
+    },
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "10777 of 518400 pixels differ from `tests/refs/hamlet.png` (allowed: 0)",
+      "file": "tests/hamlet.toml",
+      "line": 147,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/hamlet.toml --frame 71 --report`; if the change is intended: `rwgpu test --filter hamlet --update-refs`",
+      "notes": ["changed pixels are red in out/tests/hamlet_f71.diff.png"]
+    },
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "13727 of 518400 pixels differ from `tests/refs/town_iso.png` (allowed: 0)",
+      "file": "tests/town.toml",
+      "line": 488,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/town.toml --frame 346 --report`; if the change is intended: `rwgpu test --filter town --update-refs`",
+      "notes": ["changed pixels are red in out/tests/town_f346.diff.png"]
+    },
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "8800 of 518400 pixels differ from `tests/refs/town_perspective.png` (allowed: 0)",
+      "file": "tests/town.toml",
+      "line": 492,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/town.toml --frame 348 --report`; if the change is intended: `rwgpu test --filter town --update-refs`",
+      "notes": ["changed pixels are red in out/tests/town_f348.diff.png"]
+    },
+    {
+      "code": "E0402",
+      "severity": "error",
+      "message": "13705 of 518400 pixels differ from `tests/refs/village_perspective.png` (allowed: 0)",
+      "file": "tests/village.toml",
+      "line": 334,
+      "column": null,
+      "hint": "to see what is drawn where in this frame: `rwgpu shot --input tests/village.toml --frame 178 --report`; if the change is intended: `rwgpu test --filter village --update-refs`",
+      "notes": ["changed pixels are red in out/tests/village_f178.diff.png"]
+    }
+  ]
+}

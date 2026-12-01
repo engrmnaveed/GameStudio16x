@@ -1,0 +1,12 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "version",
+  "ok": true,
+  "version": "0.1.0",
+  "json_format": 2,
+  "diagnostic_codes": 49,
+  "errors": 0,
+  "warnings": 0,
+  "diagnostics": []
+}

@@ -1,0 +1,20 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "explain",
+  "ok": false,
+  "errors": 1,
+  "warnings": 0,
+  "diagnostics": [
+    {
+      "code": "E0003",
+      "severity": "error",
+      "message": "nothing to explain for `nonsense_xyz`",
+      "file": null,
+      "line": null,
+      "column": null,
+      "hint": "try a code like E0201, a component like sprite, or a command like shot",
+      "notes": []
+    }
+  ]
+}

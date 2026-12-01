@@ -54,8 +54,12 @@ export interface StudioState {
   /** The last run of the playtests. Null until the first run ends. */
   playtests: Answer<Playtests> | null;
   playtestsRunning: boolean;
-  /** True when files changed after the last run started: its result is about older files. */
+  /** True from a change of the files until a run of the playtests on those files has ended:
+   *  the result on screen is about older files. */
   playtestsStale: boolean;
+  /** Grows whenever pictures on disk may have changed under the same names: after a run of
+   *  the playtests and after a change of the files. A shown picture is asked for again. */
+  picturesEpoch: number;
 
   area: AreaId;
   targets: Targets;
@@ -94,6 +98,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
   const [playtests, setPlaytests] = useState<Answer<Playtests> | null>(null);
   const [playtestsRunning, setPlaytestsRunning] = useState(false);
   const [playtestsStale, setPlaytestsStale] = useState(false);
+  const [picturesEpoch, setPicturesEpoch] = useState(0);
   const [area, setArea] = useState<AreaId>("live");
   const [targets, setTargets] = useState<Targets>({});
 
@@ -121,10 +126,12 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     try {
       do {
         run.current.again = false;
-        setPlaytestsStale(false);
         const answer = await backend.playtests();
         if (run.current.project !== opened) return;
         setPlaytests(answer);
+        setPicturesEpoch((epoch) => epoch + 1);
+        // The result is about the files as they are only if nothing changed while it ran.
+        if (!run.current.again) setPlaytestsStale(false);
       } while (run.current.again);
     } finally {
       run.current.running = false;
@@ -197,6 +204,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       setLastChange(change);
       setProblems(change.problems);
       setPlaytestsStale(true);
+      setPicturesEpoch((epoch) => epoch + 1);
       void runPlaytests();
     });
   }, [backend, project, runPlaytests]);
@@ -219,6 +227,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       playtests,
       playtestsRunning,
       playtestsStale,
+      picturesEpoch,
       area,
       targets,
       open,
@@ -242,6 +251,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       playtests,
       playtestsRunning,
       playtestsStale,
+      picturesEpoch,
       area,
       targets,
       open,

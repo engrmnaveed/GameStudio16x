@@ -3,9 +3,10 @@
 `ipc/` holds the answers the core gives the screens, recorded from a real engine. They are the contract
 between the two sides, written down:
 
-- The core's tests produce each answer again from a real engine and compare it with the file here (the
-  times in `took_ms` aside). A difference is a change to the contract and is made on purpose, in the same
-  change as the screens that read it.
+- `cargo xtask fixtures` produces each answer again from a real engine, through the core's own code, and
+  writes the files that differ; `cargo xtask fixtures --check`, also a test when `GS16X_RWGPU` is set,
+  fails when a file differs (the times in `took_ms` aside). A difference is a change to the contract and is
+  made on purpose, in the same change as the screens that read it.
 - The screens are built and tested against these files, and run in a plain browser from them.
 
 The types are in `crates/studio_core/src/model.rs`, mirrored by hand in `app/ui/src/backend/types.ts`.
@@ -38,4 +39,4 @@ last frame, 71, with the event log.
 | `known-projects.json` | Home's list: two projects that are there and one whose folder is gone. Made up. |
 | `answer.unanswered.json`, `answer.failed.json` | The two other states every answer can have. Made up. |
 | `images/project/…` | A picture of the project, by its path in the project. |
-| `images/cache/…` | A picture the studio made for itself, by its name in the cache. |
+| `images/cache/…` | A picture the studio made for itself, by its name in the cache: the playtest's or scene's name, the frame, and a short hash of the moment's paths. |
