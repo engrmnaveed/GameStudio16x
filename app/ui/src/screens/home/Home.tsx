@@ -8,6 +8,7 @@ import type { EngineInfo, Answer, KnownProject, WayInfo } from "../../backend";
 import { Button, Icon, Mono, State, Term } from "../../parts";
 import type { IconName } from "../../parts";
 import { useStudio } from "../../state/studio";
+import { AboutButton, usePage } from "../about/About";
 import styles from "./home.module.css";
 
 /** The mark: a block just placed, its top face lit. Its tones are the palette's. */
@@ -72,10 +73,15 @@ function NewProject({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** A first run: the engine of a way to build is missing. What it is, how to get going, and the one step to take. */
+/**
+ * A first run: the engine of a way to build is missing. What it is, where it is got (each release
+ * of the studio carries the engine's own build per system as a download of its own), and the one
+ * step to take.
+ */
 function Setup({ way, engine, onChoose }: { way: WayInfo; engine: Answer<EngineInfo>; onChoose: () => void }) {
   const why = engine.status === "failed" ? engine.error.message : engine.status === "unanswered" ? engine.reason : "";
   const hint = engine.status === "failed" ? engine.error.hint : null;
+  const page = usePage();
   return (
     <section className={styles.setup} aria-labelledby={`setup-${way.id}`}>
       <State state="waiting">Before you start</State>
@@ -88,10 +94,17 @@ function Setup({ way, engine, onChoose }: { way: WayInfo; engine: Answer<EngineI
       </p>
       <ol className={styles.steps}>
         <li>
-          <strong>Get the engine's program</strong> for this computer from its makers. The guide's Quick start says how.
+          <strong>Get it.</strong> Each release of GameStudio16x on its release page has the engine for each system as a
+          download of its own. Take the one for this computer.{" "}
+          <Button quiet className={styles.inline} onClick={() => page.open("releases")}>
+            Open the release page
+          </Button>
         </li>
         <li>
-          <strong>Choose it here.</strong> The studio remembers where it is.
+          <strong>Unpack it</strong> into a folder of your own, and keep it there.
+        </li>
+        <li>
+          <strong>Choose its program here.</strong> The studio remembers where it is.
         </li>
         <li>
           <strong>Open a project</strong>, or start a new one.
@@ -101,7 +114,18 @@ function Setup({ way, engine, onChoose }: { way: WayInfo; engine: Answer<EngineI
         <Button rank="primary" large onClick={onChoose}>
           Choose the engine's program…
         </Button>
+        <span className={styles.quiet}>
+          Building the engine yourself?{" "}
+          <Button quiet className={styles.inline} onClick={() => page.open("quick_start")}>
+            The guide's Quick start says how
+          </Button>
+        </span>
       </div>
+      {page.failure && (
+        <p role="alert">
+          <State state="failed">Not opened</State> {page.failure}
+        </p>
+      )}
       {(why || hint) && (
         <p className={styles.quiet}>
           Now: {why}
@@ -208,6 +232,7 @@ export function Home() {
               by 16X Brains{studio.studio && <> · version <Mono>{studio.studio.version}</Mono></>}
             </div>
           </div>
+          <AboutButton className={styles.about} />
         </header>
         <p className={styles.lead}>See your game run. Steer your agent. Review what changed.</p>
 

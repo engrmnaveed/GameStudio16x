@@ -74,6 +74,21 @@
 }
 .setupAction {
   margin-top: var(--gs-space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gs-space-2) var(--gs-space-4);
+}
+/* A quiet button that sits in a sentence. */
+.inline {
+  height: auto;
+  padding: 0 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about {
+  margin-left: auto;
+  align-self: flex-start;
 }
 
 .columns {

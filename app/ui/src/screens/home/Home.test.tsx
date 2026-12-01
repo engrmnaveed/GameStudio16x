@@ -25,7 +25,8 @@ describe("Home on a first run", () => {
     const setup = await screen.findByRole("region", { name: "First, the engine" });
     expect(setup).toHaveTextContent("a separate program from its own makers");
     expect(setup).toHaveTextContent("does not include it");
-    expect(setup).toHaveTextContent("Quick start");
+    expect(setup).toHaveTextContent("release page has the engine for each system");
+    expect(setup).toHaveTextContent("Unpack it");
     // The boundary's own words say why, beside the steps.
     expect(setup).toHaveTextContent("No engine is set up for rwgpuengine.");
     const choose = within(setup).getByRole("button", { name: "Choose the engine's program…" });
@@ -33,6 +34,16 @@ describe("Home on a first run", () => {
     // Nothing else is primary while the engine is missing.
     expect(screen.getByRole("button", { name: "Open a project folder…" })).toHaveAttribute("data-rank", "secondary");
     expect(screen.getByText("No project yet.")).toBeInTheDocument();
+  });
+
+  it("opens the release page, where the engine is a download of its own, and the guide's Quick start", async () => {
+    const backend = withoutEngine(fixtureBackend({ delay: 0 }));
+    render(<App backend={backend} />);
+    const setup = await screen.findByRole("region", { name: "First, the engine" });
+    fireEvent.click(within(setup).getByRole("button", { name: "Open the release page" }));
+    fireEvent.click(within(setup).getByRole("button", { name: "The guide's Quick start says how" }));
+    await screen.findByRole("region", { name: "First, the engine" });
+    expect(backend.pagesOpened()).toEqual(["releases", "quick_start"]);
   });
 
   it("explains the word engine in place, by keys as well", async () => {

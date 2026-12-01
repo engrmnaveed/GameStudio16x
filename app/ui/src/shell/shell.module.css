@@ -111,6 +111,11 @@
   opacity: 1;
 }
 
+.railFoot {
+  padding: var(--gs-space-1) var(--gs-space-3) var(--gs-space-2);
+  border-top: var(--gs-border) solid var(--gs-line);
+}
+
 /* Read by a screen reader, not shown. */
 .hidden {
   position: absolute;

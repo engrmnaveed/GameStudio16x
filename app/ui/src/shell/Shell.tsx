@@ -13,6 +13,7 @@ import { NotYet } from "../screens/NotYet";
 import { PlaytestsScreen } from "../screens/playtests/PlaytestsScreen";
 import { ProblemsScreen } from "../screens/problems/ProblemsScreen";
 import { WorldScreen } from "../screens/world/WorldScreen";
+import { AboutButton } from "../screens/about/About";
 import { useStudio } from "../state/studio";
 import type { StudioState } from "../state/studio";
 import { AREAS, areaState } from "./areas";
@@ -160,6 +161,9 @@ function Rail() {
             </ul>
           </section>
         ))}
+      </div>
+      <div className={styles.railFoot}>
+        <AboutButton className={styles.back} />
       </div>
     </nav>
   );

@@ -2,7 +2,7 @@
 // tokens, so that the studio reads as one thing.
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from "react";
 
 import type { Answer, Failure, ImageRef } from "../backend";
 import { useStudio } from "../state/studio";
@@ -364,4 +364,66 @@ export function Term({ name, children }: { name: TermName; children?: ReactNode 
       )}
     </span>
   );
+}
+
+/**
+ * A dialog over the window: it keeps the focus until it is answered (Tab goes round inside it),
+ * closes on Escape, and gives the focus back to what had it. `initial` picks what has the focus
+ * first; the safe choice, never a dangerous one.
+ */
+export function Dialog({
+  label,
+  onClose,
+  children,
+  initial,
+  className,
+}: {
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
+  /** A selector inside the dialog for what has the focus first. Default: the first control. */
+  initial?: string;
+  className?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const first = (initial && box.current?.querySelector<HTMLElement>(initial)) || focusables(box.current)[0];
+    (first ?? box.current)?.focus();
+    return () => before?.focus?.();
+  }, [initial]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      close.current();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const all = focusables(box.current);
+    if (all.length === 0) return;
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    const next = event.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : at === all.length - 1 ? 0 : at + 1;
+    event.preventDefault();
+    all[next]?.focus();
+  };
+
+  return (
+    <div className={styles.backdrop} onKeyDown={onKeyDown}>
+      <div ref={box} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} className={`${styles.dialog} ${className ?? ""}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function focusables(root: HTMLElement | null): HTMLElement[] {
+  if (!root) return [];
+  return [
+    ...root.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'),
+  ];
 }

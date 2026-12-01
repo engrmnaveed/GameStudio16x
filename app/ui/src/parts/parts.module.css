@@ -272,3 +272,29 @@
   white-space: normal;
   text-align: left;
 }
+
+/* A dialog over the window, and the dimmed window behind it. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--gs-space-5);
+  background: color-mix(in srgb, var(--gs-ground) 70%, transparent);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-3);
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--gs-space-5);
+  background: var(--gs-surface);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-l);
+}
+.dialog:focus {
+  outline: none;
+}
