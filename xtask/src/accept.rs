@@ -1,0 +1,482 @@
+//! `cargo xtask accept`: the acceptance test of 0.1, run on the built app.
+//!
+//! The app is started with a copy of River Town to open and a file to write
+//! its notes to (`app/src-tauri/src/accept.rs`, `app/ui/src/accept/`). This
+//! task plays the producer's part from outside: it changes the project's files
+//! and reads, from the notes, what the screens then showed. It checks what the
+//! roadmap asks of 0.1:
+//!
+//! 1. River Town opens, the game is shown, and all seven playtests show as
+//!    passed with the state hashes the engine's own test command prints.
+//! 2. A mistake typed into a scene file appears in Problems within one second,
+//!    with the engine's hint, and disappears when it is fixed.
+//! 3. A playtest made to fail shows the old and the new picture and the
+//!    difference between them.
+//! 4. The studio writes nothing into the project's engine files, and no file of
+//!    its own outside its folder.
+//!
+//! It needs the engine (`GS16X_RWGPU`) and the built app. It prints one line
+//! per check and, with `--numbers FILE`, writes the times it measured.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use serde_json::{Value, json};
+
+/// The engine's program, for the numbers the app must agree with.
+const ENGINE: &str = "GS16X_RWGPU";
+/// The limit of the acceptance test: a mistake appears in Problems within this.
+const CHANGE_LIMIT_MS: u64 = 1000;
+/// How long a step of the run may take before the run is given up.
+const STEP_LIMIT: Duration = Duration::from_secs(90);
+
+const SCENE: &str = "scenes/valley.toml";
+const RIGHT: &str = "prefab = \"house\"";
+const WRONG: &str = "prefab = \"hause\"";
+const HINT: &str = "did you mean `house`?";
+const PREFAB: &str = "prefabs/house.toml";
+const COLOUR: &str = "color = \"#e8d8b0\"";
+const REPAINTED: &str = "color = \"#ff00ff\"";
+
+pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
+    let mut app: Option<PathBuf> = None;
+    let mut numbers: Option<PathBuf> = None;
+    let mut rest = args.iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--app" => app = rest.next().map(PathBuf::from),
+            "--numbers" => numbers = rest.next().map(PathBuf::from),
+            other => return Err(format!("accept: unknown argument `{other}`")),
+        }
+    }
+    let engine = std::env::var_os(ENGINE)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .ok_or_else(|| format!("accept: set {ENGINE} to the engine's program"))?;
+    let app = match app {
+        Some(app) => app,
+        None => built_app(root)?,
+    };
+
+    let work = std::env::temp_dir().join(format!("gs16x-accept-{}-{}", std::process::id(), now_ms()));
+    let outcome = accept(root, &engine, &app, &work, numbers.as_deref());
+    // The run's folder is removed whether it passed or not; a failure has said what it saw.
+    let _ = std::fs::remove_dir_all(&work);
+    outcome
+}
+
+/// The app as `cargo build` leaves it: the release build if there is one, else the debug build.
+fn built_app(root: &Path) -> Result<PathBuf, String> {
+    let name = if cfg!(windows) { "gamestudio16x.exe" } else { "gamestudio16x" };
+    ["release", "debug"]
+        .iter()
+        .map(|profile| root.join("target").join(profile).join(name))
+        .find(|path| path.is_file())
+        .ok_or_else(|| {
+            "accept: the app is not built; run `cargo build --release -p gamestudio16x` first".to_string()
+        })
+}
+
+fn accept(root: &Path, engine: &Path, app: &Path, work: &Path, numbers: Option<&Path>) -> Result<(), String> {
+    let source = root.join("fixtures/projects/river_town");
+    let project = work.join("river_town");
+    let pristine = work.join("pristine");
+    copy_folder(&source, &project)?;
+    copy_folder(&source, &pristine)?;
+    let project = project.canonicalize().map_err(|error| format!("accept: {error}"))?;
+
+    // What the engine itself says, on a copy the app never sees.
+    let expected = engine_hashes(engine, &pristine)?;
+    println!("accept: the engine reports {} playtests", expected.len());
+
+    let before = snapshot(&project)?;
+    let home = work.join("home");
+    let report = work.join("notes.jsonl");
+    let started_ms = now_ms();
+    let mut child = Command::new(app)
+        .env("GS16X_HOME", &home)
+        .env("GS16X_ACCEPT_PROJECT", &project)
+        .env("GS16X_ACCEPT_REPORT", &report)
+        .stdin(Stdio::null())
+        // The app must not hold this task's output open after the task has ended.
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| format!("accept: could not start {}: {error}", app.display()))?;
+
+    let mut notes = Notes { report: report.clone(), read: 0 };
+    let outcome = walk(&mut notes, &mut child, &project, &expected, started_ms);
+
+    // The app is asked to quit the way a person quits it, whatever happened.
+    let mut stop = report.clone().into_os_string();
+    stop.push(".stop");
+    let _ = std::fs::write(PathBuf::from(stop), "");
+    let quit = wait_for_exit(&mut child, Duration::from_secs(15));
+    if !quit {
+        // Never leave the app running behind a run that has ended.
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    let measured = outcome?;
+    if !quit {
+        return Err("accept: the app did not quit within 15 s of being asked".into());
+    }
+    println!("accept: ok  the app quit when asked");
+
+    // The game of the live view must be gone with the app.
+    if let Some(address) = measured.get("live_address").and_then(Value::as_str) {
+        if answers(address) {
+            return Err(format!(
+                "accept: the game of the live view still answers at {address} after the app quit"
+            ));
+        }
+        println!("accept: ok  the live view's game stopped with the app");
+    }
+
+    // 4. Nothing changed in the project outside the studio's folder and the engine's own output.
+    let after = snapshot(&project)?;
+    let changed = changes(&before, &after);
+    let foreign: Vec<&String> = changed
+        .iter()
+        .filter(|path| !path.starts_with(".gamestudio16x/") && !path.starts_with("out/"))
+        .collect();
+    if !foreign.is_empty() {
+        return Err(format!("accept: the project's own files changed: {foreign:?}"));
+    }
+    println!(
+        "accept: ok  the project's own files are as they were ({} files changed, all under .gamestudio16x/ or the engine's out/)",
+        changed.len()
+    );
+    let stray: Vec<String> = std::fs::read_dir(&home)
+        .map(|entries| {
+            entries.flatten().map(|entry| entry.file_name().to_string_lossy().into_owned()).collect()
+        })
+        .unwrap_or_default();
+    if stray.iter().any(|name| name != "config" && name != "cache") {
+        return Err(format!("accept: the studio wrote outside its config and cache folders: {stray:?}"));
+    }
+    println!("accept: ok  the studio's own files are in its config and cache folders only");
+
+    if let Some(path) = numbers {
+        let text = serde_json::to_string_pretty(&measured).map_err(|error| error.to_string())?;
+        std::fs::write(path, text + "\n").map_err(|error| format!("accept: {}: {error}", path.display()))?;
+    }
+    println!("accept: 0.1 is accepted on this system");
+    println!("accept: numbers {measured}");
+    Ok(())
+}
+
+/// The run itself, up to the point where the app is asked to quit. Gives the numbers measured.
+fn walk(
+    notes: &mut Notes,
+    child: &mut Child,
+    project: &Path,
+    expected: &BTreeMap<String, String>,
+    started_ms: u64,
+) -> Result<Value, String> {
+    // The window.
+    let window = notes.next(child, "the window", |note| step(note) == "window")?;
+    let first_window_ms = at(&window).saturating_sub(started_ms);
+    println!("accept: ok  the window is up {first_window_ms} ms after the start");
+
+    // 1. The project opens, the game is shown, the playtests pass with the engine's hashes.
+    let opened =
+        notes.next(child, "the project to open", |note| matches!(step(note), "opened" | "failed"))?;
+    if step(&opened) == "failed" {
+        return Err(format!("accept: the project did not open: {}", opened["answer"]));
+    }
+    let opened_ms = at(&opened).saturating_sub(started_ms);
+    if opened["problems"]["errors"] != json!(0) {
+        return Err(format!("accept: a clean project shows problems: {}", opened["problems"]));
+    }
+    let shown = hashes(&opened["playtests"])?;
+    if &shown != expected {
+        return Err(format!(
+            "accept: the playtests' state hashes differ.\n  engine: {expected:?}\n  studio: {shown:?}"
+        ));
+    }
+    let screen = opened["screens"]["playtests"].as_str().unwrap_or_default();
+    for (name, hash) in expected {
+        if !screen.contains(name.as_str()) || !screen.contains(hash.as_str()) {
+            return Err(format!(
+                "accept: the Playtests screen does not show `{name}` with state {hash}:\n{screen}"
+            ));
+        }
+    }
+    let passed = screen.matches("passed").count();
+    if passed < expected.len() || screen.contains("failed") {
+        return Err(format!(
+            "accept: the Playtests screen does not show every playtest as passed:\n{screen}"
+        ));
+    }
+    println!("accept: ok  {} playtests show as passed with the engine's state hashes", expected.len());
+
+    let live_address = opened["live"]["address"].as_str().unwrap_or_default().to_string();
+    if opened["live"]["loaded"] != json!(true) || !live_address.starts_with("http://127.0.0.1:") {
+        return Err(format!("accept: Live view did not show the game: {}", opened["live"]));
+    }
+    if !answers(&live_address) {
+        return Err(format!("accept: nothing answers at the live view's address {live_address}"));
+    }
+    println!("accept: ok  Live view shows the game from the local machine");
+    if opened["screens"]["world_pictures"].as_u64().unwrap_or(0) < 1 {
+        return Err("accept: World showed no picture of the moment".into());
+    }
+    println!("accept: ok  World shows a picture of a moment and what is in it");
+
+    // 2. A mistake appears in Problems within a second, with the engine's hint; the fix clears it.
+    let scene = project.join(SCENE);
+    let right = read(&scene)?;
+    if !right.contains(RIGHT) {
+        return Err(format!("accept: {SCENE} has no `{RIGHT}` to get wrong"));
+    }
+    write(&scene, &right.replace(RIGHT, WRONG))?;
+    let wrote_ms = now_ms();
+    let appeared = notes.next(child, "the mistake to appear in Problems", |note| {
+        step(note) == "problems" && note["errors"].as_u64().unwrap_or(0) > 0
+    })?;
+    let mistake_ms = at(&appeared).saturating_sub(wrote_ms);
+    let screen = appeared["screen"].as_str().unwrap_or_default();
+    if !screen.contains(HINT) && !appeared["hints"].to_string().contains(HINT) {
+        return Err(format!("accept: the mistake appeared without the engine's hint `{HINT}`:\n{screen}"));
+    }
+    if !screen.contains("hause") {
+        return Err(format!("accept: the Problems screen does not show the mistake:\n{screen}"));
+    }
+    if mistake_ms > CHANGE_LIMIT_MS {
+        return Err(format!(
+            "accept: the mistake took {mistake_ms} ms to appear; the limit is {CHANGE_LIMIT_MS} ms"
+        ));
+    }
+    println!("accept: ok  a mistake appears in Problems in {mistake_ms} ms, with the engine's hint");
+
+    write(&scene, &right)?;
+    let wrote_ms = now_ms();
+    let cleared = notes.next(child, "the fix to clear Problems", |note| {
+        step(note) == "problems" && note["errors"] == json!(0) && at(note) >= wrote_ms
+    })?;
+    let fix_ms = at(&cleared).saturating_sub(wrote_ms);
+    if fix_ms > CHANGE_LIMIT_MS {
+        return Err(format!(
+            "accept: the fix took {fix_ms} ms to clear Problems; the limit is {CHANGE_LIMIT_MS} ms"
+        ));
+    }
+    println!("accept: ok  the fix clears it in {fix_ms} ms");
+    notes.next(child, "the playtests to pass again after the fix", |note| {
+        step(note) == "playtests" && note["failed"] == json!(0) && at(note) >= wrote_ms
+    })?;
+
+    // 3. A playtest made to fail shows the old and the new picture and the difference.
+    let prefab = project.join(PREFAB);
+    let painted = read(&prefab)?;
+    if !painted.contains(COLOUR) {
+        return Err(format!("accept: {PREFAB} has no `{COLOUR}` to repaint"));
+    }
+    write(&prefab, &painted.replacen(COLOUR, REPAINTED, 1))?;
+    let wrote_ms = now_ms();
+    let failing = notes.next(child, "a playtest to fail after the repaint", |note| {
+        step(note) == "playtests" && note["failed"].as_u64().unwrap_or(0) > 0 && at(note) >= wrote_ms
+    })?;
+    let all_three = failing["pictures"].as_array().is_some_and(|pictures| {
+        pictures.iter().any(|picture| {
+            ["differs", "reference", "now", "difference"].iter().all(|part| picture[*part] == json!(true))
+        })
+    });
+    let screen = failing["screen"].as_str().unwrap_or_default();
+    let labelled = ["Reference", "Now", "Difference"].iter().all(|label| screen.contains(label));
+    let shown = failing["pictures_shown"].as_u64().unwrap_or(0);
+    if !all_three || !labelled || shown < 3 {
+        return Err(format!(
+            "accept: the failed playtest `{}` does not show the old picture, the new one and the difference \
+             (pictures {}, shown {shown}, labelled {labelled}):\n{screen}",
+            failing["first_failed"], failing["pictures"]
+        ));
+    }
+    println!(
+        "accept: ok  {} playtests fail after a repaint, and `{}` shows the reference, the new picture and the difference",
+        failing["failed"],
+        failing["first_failed"].as_str().unwrap_or_default()
+    );
+
+    write(&prefab, &painted)?;
+    let wrote_ms = now_ms();
+    notes.next(child, "the playtests to pass again", |note| {
+        step(note) == "playtests" && note["failed"] == json!(0) && at(note) >= wrote_ms
+    })?;
+    println!("accept: ok  with the colour back, every playtest passes again");
+
+    Ok(json!({
+        "system": format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH),
+        "first_window_ms": first_window_ms,
+        "project_open_and_walked_ms": opened_ms,
+        "mistake_to_problems_ms": mistake_ms,
+        "fix_to_problems_ms": fix_ms,
+        "live_address": live_address,
+    }))
+}
+
+/// The notes the app has written, read as they come.
+struct Notes {
+    report: PathBuf,
+    read: usize,
+}
+
+impl Notes {
+    /// The next note that `wanted` picks. Fails when the app ends or the step's time is up.
+    fn next(
+        &mut self,
+        child: &mut Child,
+        what: &str,
+        wanted: impl Fn(&Value) -> bool,
+    ) -> Result<Value, String> {
+        let start = Instant::now();
+        loop {
+            let text = std::fs::read_to_string(&self.report).unwrap_or_default();
+            // Only whole lines: the last one may still be being written.
+            let whole = text.rfind('\n').map_or("", |end| &text[..=end]);
+            for line in whole.lines().skip(self.read) {
+                self.read += 1;
+                let note: Value = serde_json::from_str(line)
+                    .map_err(|error| format!("accept: a note is not JSON ({error}): {line}"))?;
+                if wanted(&note) {
+                    return Ok(note);
+                }
+            }
+            if let Ok(Some(status)) = child.try_wait() {
+                return Err(format!("accept: the app ended ({status}) while waiting for {what}"));
+            }
+            if start.elapsed() > STEP_LIMIT {
+                return Err(format!(
+                    "accept: gave up after {} s waiting for {what}; the notes so far:\n{text}",
+                    STEP_LIMIT.as_secs()
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+}
+
+fn step(note: &Value) -> &str {
+    note["step"].as_str().unwrap_or_default()
+}
+
+fn at(note: &Value) -> u64 {
+    note["at_ms"].as_u64().unwrap_or(0)
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|since| since.as_millis() as u64).unwrap_or(0)
+}
+
+/// Each playtest's name with the state its run ended in, from a list of `{name, ok, state_hash}`.
+fn hashes(playtests: &Value) -> Result<BTreeMap<String, String>, String> {
+    let list = playtests.as_array().ok_or_else(|| format!("accept: no list of playtests: {playtests}"))?;
+    let mut found = BTreeMap::new();
+    for playtest in list {
+        let name = playtest["name"].as_str().unwrap_or_default().to_string();
+        if playtest["ok"] != json!(true) {
+            return Err(format!("accept: the playtest `{name}` did not pass"));
+        }
+        found.insert(name, playtest["state_hash"].as_str().unwrap_or_default().to_string());
+    }
+    Ok(found)
+}
+
+/// What the engine's own test command prints for the project, run on a copy of its own.
+fn engine_hashes(engine: &Path, project: &Path) -> Result<BTreeMap<String, String>, String> {
+    let output = Command::new(engine)
+        .args(["test", ".", "--json"])
+        .current_dir(project)
+        .output()
+        .map_err(|error| format!("accept: could not start the engine: {error}"))?;
+    let answer: Value = serde_json::from_slice(&output.stdout)
+        .map_err(|error| format!("accept: the engine's test command did not print JSON: {error}"))?;
+    hashes(&answer["tests"])
+}
+
+fn wait_for_exit(child: &mut Child, limit: Duration) -> bool {
+    let start = Instant::now();
+    while start.elapsed() < limit {
+        if let Ok(Some(_)) = child.try_wait() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    false
+}
+
+/// Does anything answer at this local address?
+fn answers(address: &str) -> bool {
+    let host = address.trim_start_matches("http://").split(['/', '?']).next().unwrap_or_default();
+    host.parse()
+        .is_ok_and(|socket| std::net::TcpStream::connect_timeout(&socket, Duration::from_millis(500)).is_ok())
+}
+
+fn read(path: &Path) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|error| format!("accept: {}: {error}", path.display()))
+}
+
+fn write(path: &Path, text: &str) -> Result<(), String> {
+    std::fs::write(path, text).map_err(|error| format!("accept: {}: {error}", path.display()))
+}
+
+fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(to).map_err(|error| format!("accept: {}: {error}", to.display()))?;
+    let entries = std::fs::read_dir(from).map_err(|error| format!("accept: {}: {error}", from.display()))?;
+    for entry in entries.flatten() {
+        let (source, target) = (entry.path(), to.join(entry.file_name()));
+        if source.is_dir() {
+            copy_folder(&source, &target)?;
+        } else {
+            std::fs::copy(&source, &target)
+                .map_err(|error| format!("accept: {}: {error}", source.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Every file under a folder with a hash of what is in it.
+fn snapshot(folder: &Path) -> Result<BTreeMap<String, u64>, String> {
+    fn gather(root: &Path, folder: &Path, into: &mut BTreeMap<String, u64>) -> Result<(), String> {
+        let entries =
+            std::fs::read_dir(folder).map_err(|error| format!("accept: {}: {error}", folder.display()))?;
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                gather(root, &path, into)?;
+            } else {
+                let bytes =
+                    std::fs::read(&path).map_err(|error| format!("accept: {}: {error}", path.display()))?;
+                // FNV-1a, 64 bits: enough to see that a file changed.
+                let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+                    (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
+                });
+                let relative = path.strip_prefix(root).unwrap_or(&path);
+                let name: Vec<String> = relative
+                    .components()
+                    .map(|part| part.as_os_str().to_string_lossy().into_owned())
+                    .collect();
+                into.insert(name.join("/"), hash);
+            }
+        }
+        Ok(())
+    }
+    let mut files = BTreeMap::new();
+    gather(folder, folder, &mut files)?;
+    Ok(files)
+}
+
+/// The files that were added, removed or changed between two snapshots.
+fn changes(before: &BTreeMap<String, u64>, after: &BTreeMap<String, u64>) -> Vec<String> {
+    let mut changed: Vec<String> = after
+        .iter()
+        .filter(|(path, hash)| before.get(*path) != Some(hash))
+        .map(|(path, _)| path.clone())
+        .collect();
+    changed.extend(before.keys().filter(|path| !after.contains_key(*path)).cloned());
+    changed.sort();
+    changed.dedup();
+    changed
+}

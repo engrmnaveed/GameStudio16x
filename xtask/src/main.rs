@@ -11,6 +11,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+mod accept;
 mod fixtures;
 
 fn main() -> ExitCode {
@@ -20,9 +21,12 @@ fn main() -> ExitCode {
         Some("ci") => ci(&root),
         Some("boundary") => boundary(&root),
         Some("paths") => paths(&root),
+        Some("accept") => accept::run(&root, &args[1..]),
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         _ => {
-            eprintln!("usage: cargo xtask <ci|boundary|paths|fixtures [--check]>");
+            eprintln!(
+                "usage: cargo xtask <ci|boundary|paths|fixtures [--check]|accept [--app PROGRAM] [--numbers FILE]>"
+            );
             return ExitCode::from(2);
         }
     };

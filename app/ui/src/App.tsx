@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { connect } from "./backend";
 import type { Backend } from "./backend";
@@ -6,6 +6,13 @@ import { Empty, State } from "./parts";
 import { Home } from "./screens/home/Home";
 import { Shell } from "./shell/Shell";
 import { StudioProvider, useStudio } from "./state/studio";
+
+// The acceptance run exists only inside the desktop app, and only does anything when the app
+// was started for it (accept/Acceptance.tsx).
+const Acceptance =
+  "__TAURI_INTERNALS__" in window
+    ? lazy(() => import("./accept/Acceptance").then((module) => ({ default: module.Acceptance })))
+    : null;
 
 function Window() {
   const studio = useStudio();
@@ -33,6 +40,11 @@ export function App({ backend: given }: { backend?: Backend }) {
   return (
     <StudioProvider backend={backend}>
       <Window />
+      {Acceptance && (
+        <Suspense fallback={null}>
+          <Acceptance />
+        </Suspense>
+      )}
     </StudioProvider>
   );
 }

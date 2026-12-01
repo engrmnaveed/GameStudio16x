@@ -1,23 +1,115 @@
 //! GameStudio16x's desktop shell: the window, and the commands its screens call.
 //!
 //! The shell owns nothing about a game. Each command asks the core
-//! (`studio_core`) and hands its answer to the screens as JSON.
+//! (`studio_core`) and hands its answer to the screens as JSON. What the shell
+//! adds is what only a desktop app has: the window, the dialogs that ask for a
+//! folder or a program, where the studio's own files live on this system, and
+//! the event that tells the screens a file changed.
 
 // On Windows, a release build opens no console window beside the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use studio_core::model::{Studio, WayStatus};
+mod accept;
+mod commands;
 
-/// What the studio is, and the engine found for each way to build.
-#[tauri::command]
-fn studio() -> Studio {
-    let ways = ways::all().iter().map(|way| WayStatus { way: way.info(), engine: way.engine() }).collect();
-    Studio { name: studio_core::NAME.into(), version: studio_core::VERSION.into(), ways }
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use studio_core::files::StudioFiles;
+use studio_core::project::OpenProject;
+use studio_core::way::Way;
+use tauri::Manager;
+
+/// What the shell keeps while the app runs.
+pub struct Shell {
+    /// Every way to build the studio knows.
+    pub ways: Vec<Arc<dyn Way>>,
+    /// The studio's own files: its settings and the projects opened before.
+    pub files: StudioFiles,
+    /// Where the studio keeps pictures it draws for itself. Outside every project.
+    pub cache: PathBuf,
+    /// The open project. Closing it stops its live view and its watcher.
+    pub open: Mutex<Option<Arc<OpenProject>>>,
+    /// Folders the person chose in a dialog, by the key the screens were given for them.
+    pub chosen: Mutex<BTreeMap<String, PathBuf>>,
+}
+
+impl Shell {
+    fn new(config: &Path, cache: &Path) -> Shell {
+        let ways = ways::all();
+        let files = StudioFiles::new(config);
+        // The engine the person chose for each way to build, if they chose one.
+        if let Ok(settings) = files.settings() {
+            settings.apply(&ways);
+        }
+        Shell {
+            ways,
+            files,
+            cache: cache.to_path_buf(),
+            open: Mutex::new(None),
+            chosen: Mutex::new(BTreeMap::new()),
+        }
+    }
+
+    /// The open project, if there is one.
+    pub fn project(&self) -> Option<Arc<OpenProject>> {
+        self.open.lock().ok().and_then(|open| open.clone())
+    }
+
+    /// Close the open project: its live view and its watcher stop.
+    pub fn close(&self) {
+        let closing = self.open.lock().ok().and_then(|mut open| open.take());
+        drop(closing);
+    }
+}
+
+/// Where the studio's own files live: the system's folders for the app, or, for a run that
+/// must leave those alone (the acceptance run, a test), the folder `GS16X_HOME` names.
+fn folders(app: &tauri::App) -> Result<(PathBuf, PathBuf), tauri::Error> {
+    if let Some(home) = std::env::var_os("GS16X_HOME").filter(|home| !home.is_empty()) {
+        let home = PathBuf::from(home);
+        return Ok((home.join("config"), home.join("cache")));
+    }
+    Ok((app.path().app_config_dir()?, app.path().app_cache_dir()?))
 }
 
 fn main() {
-    tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![studio])
-        .run(tauri::generate_context!())
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let (config, cache) = folders(app)?;
+            app.manage(Shell::new(&config, &cache));
+            app.manage(accept::Acceptance::from_environment());
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::studio,
+            commands::known_projects,
+            commands::choose_folder,
+            commands::choose_engine,
+            commands::open_project,
+            commands::new_project,
+            commands::close_project,
+            commands::problems,
+            commands::explain,
+            commands::playtests,
+            commands::world,
+            commands::picture,
+            commands::image,
+            commands::live,
+            commands::read_file,
+            accept::acceptance,
+            accept::acceptance_note,
+            accept::acceptance_done,
+        ])
+        .build(tauri::generate_context!())
         .expect("the window could not be opened");
+
+    app.run(|app, event| {
+        // However the app ends, the game of the live view must not be left running.
+        if let tauri::RunEvent::Exit = event {
+            app.state::<Shell>().close();
+        }
+    });
 }
