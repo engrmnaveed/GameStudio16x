@@ -30,6 +30,30 @@ import { record, recorded, standing, tooLarge } from "./manifest.mjs";
 const WINDOW = { width: 1280, height: 800 };
 
 /**
+ * The day the recorded answers were made, at noon UTC, and the zone their times are read in. The screens'
+ * page sees this clock, so that a picture taken on any day, anywhere, shows what one taken on that day
+ * does ("Asked at 03:04", not "1 Dec, 03:04"). The screens' tests use the same (app/ui/src/test/setup.ts).
+ */
+const RECORDED_DAY = Date.UTC(2026, 11, 1, 12, 0);
+const ZONE = "UTC";
+
+/** Fix the date in the screens' page. The game's own page, in a frame, keeps its clock: its play runs on it. */
+function recordedClock(day) {
+  if (window.top !== window) return;
+  const Real = Date;
+  class Recorded extends Real {
+    constructor(...args) {
+      if (args.length === 0) super(day);
+      else super(...args);
+    }
+    static now() {
+      return day;
+    }
+  }
+  window.Date = Recorded;
+}
+
+/**
  * How the browser is started so that it draws the same screen the same way twice. Redrawing only
  * part of a window, which it does by default, left a pixel at a rounded corner a level off now and then.
  */
@@ -527,7 +551,14 @@ async function take(chosen, work, engine, closers) {
 
   /** One visit to the screens. `look` notes the screen in the window; they must all be the item's. */
   const visit = async (name, viewport, theme, job) => {
-    const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 1 });
+    const context = await browser.newContext({
+      viewport,
+      colorScheme: theme,
+      reducedMotion: "reduce",
+      deviceScaleFactor: 1,
+      timezoneId: ZONE,
+    });
+    await context.addInitScript(recordedClock, RECORDED_DAY);
     const page = await context.newPage();
     const errors = [];
     const shown = new Set();
