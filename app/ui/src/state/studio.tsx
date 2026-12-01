@@ -12,6 +12,7 @@ import type {
   Answer,
   Backend,
   Conversation,
+  Diagnostic,
   KnownProject,
   LiveRequest,
   Moment,
@@ -22,6 +23,7 @@ import type {
   Studio,
 } from "../backend";
 import type { AreaId } from "../shell/areas";
+import { lookingAt } from "./looking";
 
 /** What a screen should show when it is opened from somewhere else. */
 export interface Targets {
@@ -69,6 +71,8 @@ export interface StudioState {
 
   /** The conversation with the agent started in this project, as of its last change. */
   conversation: Conversation | null;
+  /** The problem selected in Problems, while it shows one. */
+  selectedProblem: Diagnostic | null;
 
   open(key: string): Promise<void>;
   /** Ask for a folder and open the project in it. */
@@ -83,6 +87,8 @@ export interface StudioState {
   runPlaytests(): Promise<void>;
   /** Show an area, optionally at a target. */
   go<A extends AreaId>(area: A, target?: A extends keyof Targets ? Targets[A] : never): void;
+  /** Problems says which problem it shows selected. */
+  selectProblem(problem: Diagnostic | null): void;
 }
 
 const StudioContext = createContext<StudioState | null>(null);
@@ -109,6 +115,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
   const [targets, setTargets] = useState<Targets>({});
   const [lastSeen, setLastSeen] = useState<AreaId>("live");
   const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [selectedProblem, selectProblem] = useState<Diagnostic | null>(null);
 
   // One run of the playtests at a time. A change during a run asks for one more.
   const run = useRef({ running: false, again: false, project: 0 });
@@ -236,6 +243,11 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       stop();
     };
   }, [backend, project]);
+  // The core keeps what the producer is looking at, for an agent that asks the bridge.
+  useEffect(() => {
+    if (!project) return;
+    void backend.lookingAt(lookingAt(area, targets, selectedProblem, playtests));
+  }, [backend, project, area, targets, selectedProblem, playtests]);
 
   const go = useCallback<StudioState["go"]>((nextArea, target) => {
     setArea(nextArea);
@@ -261,6 +273,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       targets,
       lastSeen,
       conversation,
+      selectedProblem,
       open,
       openFolder,
       createProject,
@@ -269,6 +282,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       refreshHome,
       runPlaytests,
       go,
+      selectProblem,
     }),
     [
       backend,
@@ -287,6 +301,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       targets,
       lastSeen,
       conversation,
+      selectedProblem,
       open,
       openFolder,
       createProject,
@@ -295,6 +310,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       refreshHome,
       runPlaytests,
       go,
+      selectProblem,
     ],
   );
 

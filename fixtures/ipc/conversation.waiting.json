@@ -11,9 +11,10 @@
       "words": "The houses in the valley look wrong. Find out why and fix it.",
       "looking_at": {
         "area": "playtests",
-        "selected": {
-          "playtest": "tests/village.toml"
-        }
+        "problem": null,
+        "playtest": "tests/village.toml",
+        "moment": null,
+        "entity": null
       },
       "turns": [
         {

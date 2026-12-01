@@ -6,6 +6,8 @@
 // Nothing here names an engine. Every word a person reads about the game (a
 // group of files, an event's kind, a property) is a string the core gave.
 
+import type { LookingAt } from "./bridge";
+
 /** An answer to one of the studio's questions. Unanswered is not a failure and not an empty result. */
 export type Answer<T> =
   | { status: "ok"; value: T }
@@ -298,16 +300,11 @@ export interface AgentRequest {
   id: string;
   /** What the producer asked, as they wrote it. */
   words: string;
+  /** What the producer was looking at when they asked: the bridge's own record of it. */
   looking_at: LookingAt | null;
   turns: Turn[];
   /** Null while the agent works on it. */
   outcome: RequestOutcome | null;
-}
-
-/** What the producer is looking at: the area, and what is selected there by kind. */
-export interface LookingAt {
-  area: string;
-  selected: Record<string, string>;
 }
 
 export type RequestOutcome =
@@ -358,15 +355,4 @@ export interface PermissionAsk {
 export interface Reported {
   name: string;
   value: string;
-}
-
-/** One call that reached the bridge from an agent working in its own app. */
-export interface BridgeCall {
-  tool: string;
-  /** The agent's name for itself, when it gave one. */
-  client: string | null;
-  /** Null while the call runs. */
-  ok: boolean | null;
-  took_ms: number | null;
-  summary: string | null;
 }

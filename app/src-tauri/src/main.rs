@@ -11,6 +11,7 @@
 
 mod accept;
 mod agent;
+mod bridge;
 mod commands;
 
 use std::collections::BTreeMap;
@@ -76,6 +77,10 @@ fn folders(app: &tauri::App) -> Result<(PathBuf, PathBuf), tauri::Error> {
 }
 
 fn main() {
+    // Started by an agent as its tool server: pass messages on, and open no window.
+    if let Some(code) = bridge::pass_through() {
+        std::process::exit(code);
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -106,6 +111,8 @@ fn main() {
             commands::image,
             commands::live,
             commands::read_file,
+            bridge::looking_at,
+            bridge::bridge_calls,
             agent::agents,
             agent::conversation,
             agent::start_agent,
@@ -113,7 +120,6 @@ fn main() {
             agent::answer_permission,
             agent::stop_agent,
             agent::resume_agent,
-            agent::bridge_calls,
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_done,

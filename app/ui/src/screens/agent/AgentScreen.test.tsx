@@ -87,7 +87,10 @@ describe("a request", () => {
     await waitFor(() =>
       expect(sent).toHaveBeenCalledWith("Why does this one fail?", {
         area: "playtests",
-        selected: { playtest: "tests/village.toml" },
+        problem: null,
+        playtest: "tests/village.toml",
+        moment: null,
+        entity: null,
       }),
     );
     const request = await screen.findByRole("article", { name: "Request r1" });
@@ -206,7 +209,7 @@ describe("a failed agent", () => {
     );
     const request = screen.getByRole("article", { name: "Request r1" });
     expect(request).toHaveTextContent("It did not finish.");
-    expect(request).toHaveTextContent("Looking at World · entity 12 · frame 71 · playtest tests/hamlet.toml");
+    expect(request).toHaveTextContent("Looking at World · playtest tests/hamlet.toml · frame 71 · entity 12");
     expect(within(screen.getByRole("navigation", { name: "Areas" })).getByRole("button", { name: /Agent/ })).toHaveTextContent(
       "failed",
     );
@@ -215,18 +218,32 @@ describe("a failed agent", () => {
   });
 });
 
-describe("an agent in its own app", () => {
-  it("has its calls through the bridge listed as they arrive", async () => {
+describe("the calls through the bridge", () => {
+  it("are listed as they arrive, with who made them and whether they worked", async () => {
     const backend = await openAgent("ready");
+    expect(await screen.findByRole("region", { name: "Through the bridge" })).toHaveTextContent(
+      "No agent has called the bridge since the project opened.",
+    );
+    const call = {
+      id: 1,
+      at: "2026-12-01T03:06:27Z",
+      by: "claude-ai 0.0.1",
+      tool: "test",
+      input: {},
+      worked: true,
+      message: null,
+      took_ms: 98.2,
+      engine_ms: 96.4,
+      pictures: [],
+    };
+    act(() => backend.callBridge(call));
+    act(() => backend.callBridge({ ...call, id: 2, tool: "inspect", worked: false, message: "`../x` may not hold `..`.", took_ms: 0.4 }));
     const calls = await screen.findByRole("list", { name: "Calls through the bridge" });
     const items = within(calls).getAllByRole("listitem");
-    expect(items).toHaveLength(5);
-    for (const words of ["test", "done", "98 ms", "from claude-ai", "1 of 7 playtests failed."]) {
-      expect(items[2]).toHaveTextContent(words);
-    }
-    expect(items[3]).toHaveTextContent("failed");
-    expect(items[4]).toHaveTextContent("running");
-    act(() => backend.callBridge({ tool: "check", client: "claude-ai", ok: true, took_ms: 5.2, summary: "No problems." }));
-    await waitFor(() => expect(within(calls).getAllByRole("listitem")).toHaveLength(6));
+    expect(items).toHaveLength(2);
+    for (const words of ["test", "worked", "98 ms", "by claude-ai 0.0.1"]) expect(items[0]).toHaveTextContent(words);
+    expect(items[1]).toHaveTextContent("did not work");
+    expect(items[1]).toHaveTextContent("`../x` may not hold `..`.");
+    expect(items[1]!.querySelector('[data-state="failed"] svg')).not.toBeNull();
   });
 });

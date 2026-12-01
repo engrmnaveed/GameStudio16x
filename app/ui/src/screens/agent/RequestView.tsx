@@ -7,10 +7,10 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import type { AgentAction, AgentRequest, PermissionAsk, Turn } from "../../backend";
+import type { AgentAction, AgentRequest, LookingAt, PermissionAsk, Turn } from "../../backend";
 import { Button, Mono, State, Tree } from "../../parts";
 import styles from "./agent.module.css";
-import { areaLabel } from "./words";
+import { areaLabel, pointedParts } from "./words";
 
 function isTree(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length > 0;
@@ -183,11 +183,11 @@ function TurnView({
 }
 
 /** What the producer pointed at, in a line: "Playtests · playtest tests/village.toml". */
-export function Pointing({ area, selected }: { area: string; selected: Record<string, string> }) {
-  const parts = Object.entries(selected);
+export function Pointing({ look }: { look: LookingAt }) {
+  const parts = pointedParts(look);
   return (
     <>
-      {areaLabel(area)}
+      {areaLabel(look.area)}
       {parts.map(([kind, value]) => (
         <span key={kind}>
           {" · "}
@@ -218,7 +218,7 @@ export function RequestView({
         <p className={styles.words}>{request.words}</p>
         {request.looking_at && (
           <p className={styles.pointed}>
-            Looking at <Pointing area={request.looking_at.area} selected={request.looking_at.selected} />
+            Looking at <Pointing look={request.looking_at} />
           </p>
         )}
       </header>

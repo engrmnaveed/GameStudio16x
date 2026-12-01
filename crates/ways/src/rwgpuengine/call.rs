@@ -112,6 +112,30 @@ pub fn run(
 
 /// Read what a finished call printed: one JSON object in the known layout.
 pub fn read(command: &str, output: &Output) -> Result<Reply, Failure> {
+    let (json, ok) = envelope(command, output)?;
+    match output.code {
+        Some(0 | 1) => Ok(Reply { json, ok, took_ms: output.took_ms }),
+        Some(2) => {
+            let first = first_diagnostic(&json);
+            Err(Failure {
+                kind: FailureKind::BadRequest,
+                message: first
+                    .as_ref()
+                    .map(|(message, _)| message.clone())
+                    .unwrap_or_else(|| format!("The engine did not understand the request `{command}`.")),
+                hint: first.and_then(|(_, hint)| hint),
+            })
+        }
+        code => Err(bad_answer(
+            format!("The engine stopped while answering `{command}` ({}).", exit_words(code)),
+            "Run the same command in a terminal to see what the engine printed.",
+        )),
+    }
+}
+
+/// The JSON object a finished call printed, with its envelope checked (the layout, the command,
+/// `ok`), whatever its exit code. `read` adds what the exit code means.
+pub fn envelope(command: &str, output: &Output) -> Result<(Map<String, Value>, bool), Failure> {
     let text = String::from_utf8_lossy(&output.stdout);
     if text.trim().is_empty() {
         return Err(bad_answer(
@@ -169,24 +193,7 @@ pub fn read(command: &str, output: &Output) -> Result<Reply, Failure> {
             "Run the same command in a terminal to see what the engine printed.",
         ));
     };
-    match output.code {
-        Some(0 | 1) => Ok(Reply { json, ok, took_ms: output.took_ms }),
-        Some(2) => {
-            let first = first_diagnostic(&json);
-            Err(Failure {
-                kind: FailureKind::BadRequest,
-                message: first
-                    .as_ref()
-                    .map(|(message, _)| message.clone())
-                    .unwrap_or_else(|| format!("The engine did not understand the request `{command}`.")),
-                hint: first.and_then(|(_, hint)| hint),
-            })
-        }
-        code => Err(bad_answer(
-            format!("The engine stopped while answering `{command}` ({}).", exit_words(code)),
-            "Run the same command in a terminal to see what the engine printed.",
-        )),
-    }
+    Ok((json, ok))
 }
 
 /// The message and hint of the first diagnostic of an answer, as the engine wrote them.

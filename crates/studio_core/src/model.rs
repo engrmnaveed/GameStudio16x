@@ -479,22 +479,13 @@ pub struct AgentRequest {
     pub id: String,
     /// What the producer asked, as they wrote it.
     pub words: String,
-    /// What the producer was looking at when they asked, sent with the words.
-    pub looking_at: Option<LookingAt>,
+    /// What the producer was looking at when they asked, sent with the words. The bridge's own
+    /// record of it, the same that answers an agent's `looking_at`.
+    pub looking_at: Option<crate::bridge::records::LookingAt>,
     /// What the agent said and did for it, in order.
     pub turns: Vec<Turn>,
     /// How it ended. `None` while the agent works on it.
     pub outcome: Option<RequestOutcome>,
-}
-
-/// What the producer is looking at: the area in view and what is selected there.
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-pub struct LookingAt {
-    /// The area's id: `playtests`, `world`, `problems`, `live`.
-    pub area: String,
-    /// What is selected, by kind (`playtest`, `scene`, `frame`, `entity`, `problem`), each value as
-    /// the studio knows it: a file of the project, a frame's number, an entity's id.
-    pub selected: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -578,19 +569,4 @@ pub enum PermissionAnswer {
 pub struct Reported {
     pub name: String,
     pub value: String,
-}
-
-/// One call that arrived at the bridge from an agent working in its own app. The bridge (F1) tells
-/// the studio each call; this is the shape the Agent screen shows, until the bridge says its own.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct BridgeCall {
-    /// The bridge's tool, as the agent called it.
-    pub tool: String,
-    /// The agent's name for itself when it connected, when it gave one.
-    pub client: Option<String>,
-    /// `None` while the call runs.
-    pub ok: Option<bool>,
-    pub took_ms: Option<f64>,
-    /// What it was about or what came back, in one line, when the bridge says.
-    pub summary: Option<String>,
 }

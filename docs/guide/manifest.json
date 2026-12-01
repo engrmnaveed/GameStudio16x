@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "ba7105efbe2a7cd470900c5a91ae5b772ae9dc6142d2050ce07855489c60dc0d",
+    "combined": "155da2a6c94c2e9fae991520900c50ee82311d0dc85a8fe5005c67e6fc70867a",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -14,23 +14,24 @@
     "sources": {
       "app/ui/index.html": "1e139fe5f8d45a76",
       "app/ui/src/App.tsx": "2ea415e1b1785d48",
-      "app/ui/src/backend/backend.ts": "c74be5136893e6f8",
-      "app/ui/src/backend/fixture.ts": "6a7a198c2fe1cd89",
-      "app/ui/src/backend/fixtureAgent.ts": "128ab621895b9d11",
-      "app/ui/src/backend/index.ts": "1e71e1d39709aa3d",
-      "app/ui/src/backend/types.ts": "e3d922cd24511a5a",
+      "app/ui/src/backend/backend.ts": "d22e9007b22cb75c",
+      "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
+      "app/ui/src/backend/fixture.ts": "da4b87c8e5f03fe9",
+      "app/ui/src/backend/fixtureAgent.ts": "7964910149b687aa",
+      "app/ui/src/backend/index.ts": "413b00e55e17b51b",
+      "app/ui/src/backend/types.ts": "a42e3a14a4aec8d4",
       "app/ui/src/main.tsx": "0e0fca14ea390d06",
       "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
       "app/ui/src/parts/index.tsx": "3195eee4088e16c1",
       "app/ui/src/parts/parts.module.css": "627988a21b329550",
       "app/ui/src/screens/NotYet.tsx": "e7e195f6efe62d61",
-      "app/ui/src/screens/agent/AgentScreen.tsx": "d0a4712d7711487a",
-      "app/ui/src/screens/agent/BridgeActivity.tsx": "21522a98a970d3b6",
+      "app/ui/src/screens/agent/AgentScreen.tsx": "d92007c55920af21",
+      "app/ui/src/screens/agent/BridgeActivity.tsx": "f7320f7b21cbffd7",
       "app/ui/src/screens/agent/Chooser.tsx": "0e0e31ef88d3b5ab",
-      "app/ui/src/screens/agent/RequestBox.tsx": "7a5466fa52aebb05",
-      "app/ui/src/screens/agent/RequestView.tsx": "933d3beb35da2c80",
+      "app/ui/src/screens/agent/RequestBox.tsx": "94b6bf55ca0b0ccc",
+      "app/ui/src/screens/agent/RequestView.tsx": "277bdad542a91db7",
       "app/ui/src/screens/agent/agent.module.css": "4cf29695ffe6bedb",
-      "app/ui/src/screens/agent/words.ts": "313f61fa0d44b4ed",
+      "app/ui/src/screens/agent/words.ts": "413867df122e4b17",
       "app/ui/src/screens/home/Home.tsx": "e52abd074b0631a4",
       "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
       "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
@@ -45,7 +46,7 @@
       "app/ui/src/screens/problems/Place.tsx": "8a625d518b27a7d1",
       "app/ui/src/screens/problems/ProblemDetail.tsx": "21335c2028cb5230",
       "app/ui/src/screens/problems/ProblemList.tsx": "28695a15913f93b0",
-      "app/ui/src/screens/problems/ProblemsScreen.tsx": "2a92f3a122618084",
+      "app/ui/src/screens/problems/ProblemsScreen.tsx": "077b98966221390a",
       "app/ui/src/screens/problems/asks.ts": "38421a18a3ffd80e",
       "app/ui/src/screens/problems/model.ts": "034bc7cbc421f224",
       "app/ui/src/screens/problems/problems.module.css": "d169ce627adcca71",
@@ -60,7 +61,8 @@
       "app/ui/src/shell/Shell.tsx": "f7c8eb5dfcbf5de7",
       "app/ui/src/shell/areas.ts": "5c63c4552d1a027b",
       "app/ui/src/shell/shell.module.css": "52c4068dbe6c65cc",
-      "app/ui/src/state/studio.tsx": "8087cf5cbefe0a2e",
+      "app/ui/src/state/looking.ts": "6b8bd059bf219ac3",
+      "app/ui/src/state/studio.tsx": "0f31ff88cf97db46",
       "app/ui/src/theme/base.css": "6da88537c68be044",
       "app/ui/src/theme/fonts.css": "a4f07554555bdd02",
       "app/ui/src/theme/palette.css": "62141b4377b3d146",
@@ -75,9 +77,8 @@
       "fixtures/ipc/agents.none.json": "0a0a1d88e013f475",
       "fixtures/ipc/answer.failed.json": "52dc625c8be8c497",
       "fixtures/ipc/answer.unanswered.json": "fcb75b5dcb71cbc0",
-      "fixtures/ipc/bridge-calls.json": "406b9db7a7cd5611",
-      "fixtures/ipc/conversation.failed.json": "5c21e464e7fd4849",
-      "fixtures/ipc/conversation.waiting.json": "62550655ee827650",
+      "fixtures/ipc/conversation.failed.json": "e14c5ce8e3b918da",
+      "fixtures/ipc/conversation.waiting.json": "ca7c1abcfbe154a3",
       "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
       "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
       "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
@@ -177,20 +178,20 @@
       "sha256": "820c476feb9541a3"
     },
     "docs/guide/images/world-events.png": {
-      "bytes": 91539,
-      "sha256": "89bfd74442f8b083"
+      "bytes": 91534,
+      "sha256": "5ab86d3d5a870967"
     },
     "docs/guide/images/world.png": {
       "bytes": 70317,
       "sha256": "17ae002bac6cca19"
     },
     "docs/guide/clips/mistake-in-problems.gif": {
-      "bytes": 139669,
-      "sha256": "e13ee5fe04dfc13e"
+      "bytes": 139367,
+      "sha256": "55f5d8d0d7ffc5af"
     },
     "docs/guide/clips/mistake-in-problems.png": {
-      "bytes": 53260,
-      "sha256": "864ff54000f48b53"
+      "bytes": 53265,
+      "sha256": "d4214d4f75d1c013"
     },
     "docs/guide/clips/mistake-in-problems.txt": {
       "bytes": 363,
@@ -209,12 +210,12 @@
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 375280,
-      "sha256": "572443ffbf6ec16b"
+      "bytes": 375725,
+      "sha256": "7642111038efef64"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 78858,
-      "sha256": "c52bd5ed9faa01ca"
+      "bytes": 79006,
+      "sha256": "d7d56594e73a29db"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,

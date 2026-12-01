@@ -1,16 +1,16 @@
-//! The Agent screen's commands: the agents the studio can start, the conversation with one in the
-//! open project, and the calls that reach the bridge. Each has the name
-//! `app/ui/src/backend/tauri.ts` uses.
+//! The Agent screen's commands: the agents the studio can start, and the conversation with one in
+//! the open project. Each has the name `app/ui/src/backend/tauri.ts` uses. The calls through the
+//! bridge are the bridge's own commands (`bridge.rs`).
 //!
 //! The shell adds only what a desktop app has: the window, told each time the conversation
-//! changes (`conversation-changed`) and each time an agent in its own app calls the bridge
-//! (`bridge-call`). The conversation itself is the core's (`studio_core::agent`).
+//! changes (`conversation-changed`). The conversation itself is the core's (`studio_core::agent`).
 
 use std::sync::Arc;
 
 use agents::Adapter;
 use studio_core::agent::{NoChanges, RequestHooks};
-use studio_core::model::{AgentInfo, Answer, BridgeCall, Conversation, FailureKind, LookingAt};
+use studio_core::bridge::records::LookingAt;
+use studio_core::model::{AgentInfo, Answer, Conversation, FailureKind};
 use studio_core::project::OpenProject;
 use tauri::{AppHandle, Emitter, State};
 
@@ -18,8 +18,6 @@ use crate::Shell;
 
 /// The event that tells the screens the conversation changed. It carries the whole conversation.
 const CONVERSATION_CHANGED: &str = "conversation-changed";
-/// The event that tells the screens an agent in its own app called the bridge.
-const BRIDGE_CALL: &str = "bridge-call";
 
 /// The agents the studio knows, and what it does at the start and end of each request.
 pub struct Agents {
@@ -45,17 +43,12 @@ fn asked<T>(app: &AppHandle, shell: &Shell, ask: impl FnOnce(&OpenProject) -> An
     }
 }
 
-/// The window hears every change of the conversation and every call through the bridge.
+/// The window hears every change of the conversation.
 fn listen(app: &AppHandle, project: &OpenProject) {
-    let (conversation, call) = (app.clone(), app.clone());
-    project.agent().listen(
-        move |changed: Conversation| {
-            let _ = conversation.emit(CONVERSATION_CHANGED, changed);
-        },
-        move |arrived: BridgeCall| {
-            let _ = call.emit(BRIDGE_CALL, arrived);
-        },
-    );
+    let window = app.clone();
+    project.agent().listen(move |changed: Conversation| {
+        let _ = window.emit(CONVERSATION_CHANGED, changed);
+    });
 }
 
 /// Each agent and where it stands, asked of its own command.
@@ -117,16 +110,4 @@ pub fn stop_agent(app: AppHandle, shell: State<'_, Shell>) -> Answer<Conversatio
 #[tauri::command(async)]
 pub fn resume_agent(app: AppHandle, shell: State<'_, Shell>) -> Answer<Conversation> {
     asked(&app, &shell, |project| project.agent().resume())
-}
-
-/// The calls through the bridge since the project opened.
-#[tauri::command(async)]
-pub fn bridge_calls(app: AppHandle, shell: State<'_, Shell>) -> Vec<BridgeCall> {
-    match shell.project() {
-        Some(project) => {
-            listen(&app, &project);
-            project.agent().bridge_calls()
-        }
-        None => Vec::new(),
-    }
 }

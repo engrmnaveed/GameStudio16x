@@ -16,6 +16,7 @@
 import type { Backend, LoadedImage } from "./backend";
 import { fixtureAgent } from "./fixtureAgent";
 import type { AgentSituation, FixtureAgent } from "./fixtureAgent";
+import type { BridgeCall, LookingAt } from "./bridge";
 import type {
   Answer,
   EngineInfo,
@@ -77,11 +78,18 @@ export interface FixtureBackend extends Backend, FixtureAgent {
   /** Move to a situation as if the project's files had changed. */
   change(situation: Situation): void;
   situation(): Situation;
+  /** What the screens last said the producer is looking at. */
+  looked(): LookingAt | null;
+  /** A call reaches the bridge, as if an agent in its own app made one. */
+  callBridge(call: BridgeCall): void;
 }
 
 export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let situation: Situation = options.situation ?? "clean";
   let open = false;
+  let looked: LookingAt | null = null;
+  const calls: BridgeCall[] = [];
+  const callListeners = new Set<(call: BridgeCall) => void>();
   const listeners = new Set<(change: ProjectChanged) => void>();
   const delay = options.delay ?? 60;
 
@@ -102,6 +110,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
     ...agent,
 
     situation: () => situation,
+    looked: () => looked,
 
     change(next) {
       situation = next;
@@ -202,6 +211,25 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
           ? recorded<Answer<FileText>>(name)
           : { status: "failed", error: { kind: "io", message: `The recorded answers have no file ${path}.`, hint: null } },
       );
+    },
+
+    lookingAt(look) {
+      looked = look;
+      return later(undefined);
+    },
+
+    // The recorded answers hold no agent: no call arrives unless a test makes one with `callBridge`.
+    bridgeCalls: () =>
+      later<Answer<BridgeCall[]>>(open ? { status: "ok", value: structuredClone(calls) } : notOpen<BridgeCall[]>()),
+
+    onBridgeCall(listener) {
+      callListeners.add(listener);
+      return () => callListeners.delete(listener);
+    },
+
+    callBridge(call) {
+      calls.push(call);
+      for (const listener of callListeners) listener(structuredClone(call));
     },
   };
 }

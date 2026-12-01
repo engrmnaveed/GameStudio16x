@@ -12,11 +12,14 @@
       "words": "Put a bridge over the river where this house is.",
       "looking_at": {
         "area": "world",
-        "selected": {
-          "entity": "12",
-          "frame": "71",
-          "playtest": "tests/hamlet.toml"
-        }
+        "problem": null,
+        "playtest": "tests/hamlet.toml",
+        "moment": {
+          "playtest": "tests/hamlet.toml",
+          "scene": null,
+          "frame": 71
+        },
+        "entity": "12"
       },
       "turns": [
         {

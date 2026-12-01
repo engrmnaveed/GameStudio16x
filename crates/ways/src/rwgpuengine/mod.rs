@@ -7,12 +7,13 @@
 //!
 //! This module is the one place in the studio that knows any of that:
 //! `program` finds the engine, `call` runs it, `map` reads its answers,
-//! `serve` runs the game for Live view.
+//! `serve` runs the game for Live view, `tools` offers its commands to an agent.
 
 mod call;
 mod map;
 mod program;
 mod serve;
+mod tools;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -23,6 +24,7 @@ use studio_core::model::{
     Answer, EngineInfo, Explanation, Failure, FailureKind, Moment, Picture, Playtests, Problems, WayInfo,
     World,
 };
+use studio_core::tools::{Tool, ToolRun};
 use studio_core::way::{Live, ProjectFacts, Way};
 
 use call::{LIMIT_PLAYTESTS, LIMIT_PROBE, LIMIT_QUESTION, Reply, call};
@@ -180,6 +182,20 @@ impl Way for Rwgpuengine {
     fn concerns(&self, relative: &Path) -> bool {
         let first = relative.components().next().and_then(|part| part.as_os_str().to_str());
         !matches!(first, Some(OUTPUT_FOLDER | ".git") | None) && first != Some(studio_core::PROJECT_FOLDER)
+    }
+
+    fn tools(&self) -> Answer<Vec<Tool>> {
+        answer(self.program().and_then(|program| tools::tools(&program.path)))
+    }
+
+    fn run_tool(
+        &self,
+        project: &Path,
+        tool: &str,
+        input: &serde_json::Map<String, serde_json::Value>,
+        pictures: &Path,
+    ) -> Answer<ToolRun> {
+        answer(self.program().and_then(|program| tools::run(&program.path, project, tool, input, pictures)))
     }
 }
 

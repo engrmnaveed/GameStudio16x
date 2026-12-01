@@ -6,11 +6,10 @@
 //! to the agent for this run only, in the agent's own way of being pointed at a
 //! tool server.
 //!
-//! `read` is the one place that knows that file's form. The bridge (roadmap F1)
-//! was being built beside this package; the form assumed here is the one its
-//! decision row describes: `{ "url": "http://127.0.0.1:PORT/...", "token": "..." }`,
-//! other fields ignored. If the bridge's final form differs, this function changes
-//! and nothing else.
+//! `read` is the one place in this crate that knows that file's form, layout 1
+//! as the bridge (roadmap F1, `docs/bridge.md`) writes it: `format`, `url`,
+//! `token`, and fields this crate does not need. Another layout is refused with
+//! one line. If the bridge's form changes, this function changes and nothing else.
 
 use std::fmt;
 use std::path::Path;
@@ -26,6 +25,9 @@ pub const FILE: &str = ".gamestudio16x/bridge.json";
 
 /// The largest bridge file the studio reads. The real one is a few hundred bytes.
 const LIMIT: u64 = 64 * 1024;
+
+/// The layout of the bridge's file this crate knows.
+const FORMAT: u64 = 1;
 
 /// Where the bridge listens, and the token it asks for.
 #[derive(Clone, PartialEq, Eq)]
@@ -54,6 +56,13 @@ pub fn read(project: &Path) -> Result<Bridge, String> {
     let text =
         std::fs::read_to_string(&path).map_err(|error| format!("`{FILE}` could not be read: {error}."))?;
     let value: Value = serde_json::from_str(&text).map_err(|_| format!("`{FILE}` is not JSON."))?;
+    match value.get("format").and_then(Value::as_u64) {
+        Some(FORMAT) => {}
+        Some(other) => {
+            return Err(format!("`{FILE}` is in layout {other}; this studio knows layout {FORMAT}."));
+        }
+        None => return Err(format!("`{FILE}` does not say its layout; this studio knows layout {FORMAT}.")),
+    }
     let field = |name: &str| value.get(name).and_then(Value::as_str).map(str::to_owned);
     let (Some(url), Some(token)) = (field("url"), field("token")) else {
         return Err(format!("`{FILE}` does not say where the bridge is: it needs `url` and `token`."));
@@ -92,7 +101,8 @@ mod tests {
 
     #[test]
     fn the_bridge_is_read_from_the_project() {
-        let project = project_with(r#"{"url":"http://127.0.0.1:4321/mcp","token":"t0k3n","pid":7}"#);
+        let project =
+            project_with(r#"{"format":1,"url":"http://127.0.0.1:4321/mcp","token":"t0k3n","pid":7}"#);
         let bridge = read(project.path()).unwrap();
         assert_eq!(bridge.url, "http://127.0.0.1:4321/mcp");
         assert_eq!(bridge.token, "t0k3n");
@@ -108,12 +118,14 @@ mod tests {
     #[test]
     fn a_bridge_elsewhere_or_a_strange_value_is_refused() {
         for text in [
-            r#"{"url":"http://example.com:80/mcp","token":"t"}"#,
-            r#"{"url":"https://127.0.0.1:1/mcp","token":"t"}"#,
-            r#"{"url":"http://127.0.0.1:1/m\"cp","token":"t"}"#,
-            r#"{"url":"http://127.0.0.1:1/mcp","token":"a b"}"#,
-            r#"{"url":"http://127.0.0.1:1/mcp","token":""}"#,
-            r#"{"url":"http://127.0.0.1:1/mcp"}"#,
+            r#"{"format":1,"url":"http://example.com:80/mcp","token":"t"}"#,
+            r#"{"format":1,"url":"https://127.0.0.1:1/mcp","token":"t"}"#,
+            r#"{"format":1,"url":"http://127.0.0.1:1/m\"cp","token":"t"}"#,
+            r#"{"format":1,"url":"http://127.0.0.1:1/mcp","token":"a b"}"#,
+            r#"{"format":1,"url":"http://127.0.0.1:1/mcp","token":""}"#,
+            r#"{"format":1,"url":"http://127.0.0.1:1/mcp"}"#,
+            r#"{"url":"http://127.0.0.1:1/mcp","token":"t"}"#,
+            r#"{"format":2,"url":"http://127.0.0.1:1/mcp","token":"t"}"#,
             r#"not json"#,
         ] {
             assert!(read(project_with(text).path()).is_err(), "{text}");

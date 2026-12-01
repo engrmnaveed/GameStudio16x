@@ -29,7 +29,6 @@ describe("the recorded answers", () => {
         "agents.none",
         "answer.failed",
         "answer.unanswered",
-        "bridge-calls",
         "conversation.failed",
         "conversation.waiting",
         "explain.E0201",

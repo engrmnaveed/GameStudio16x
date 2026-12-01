@@ -1,6 +1,7 @@
-// What an agent working in its own app does through the bridge: each call, as a plain list.
+// What agents do through the bridge, the one started here or one working in its own app: each
+// tool call as the bridge saw it, as a plain list.
 
-import type { BridgeCall } from "../../backend";
+import type { Answer, BridgeCall } from "../../backend";
 import { Mono, State, took } from "../../parts";
 import styles from "./agent.module.css";
 
@@ -8,39 +9,37 @@ function Call({ call }: { call: BridgeCall }) {
   return (
     <li className={styles.call}>
       <Mono>{call.tool}</Mono>
-      {call.ok === null ? (
-        <State state="not_yet">running</State>
-      ) : call.ok ? (
-        <State state="passed">done</State>
-      ) : (
-        <State state="failed">failed</State>
-      )}
-      {call.took_ms !== null && <Mono>{took(call.took_ms)}</Mono>}
-      {call.client && (
+      {call.worked ? <State state="passed">worked</State> : <State state="failed">did not work</State>}
+      <Mono>{took(call.took_ms)}</Mono>
+      {call.by && (
         <span className={styles.callClient}>
-          from <Mono>{call.client}</Mono>
+          by <Mono>{call.by}</Mono>
         </span>
       )}
-      {call.summary && <span className={styles.callSummary}>{call.summary}</span>}
+      {call.message && <span className={styles.callSummary}>{call.message}</span>}
     </li>
   );
 }
 
-export function BridgeActivity({ calls }: { calls: BridgeCall[] | null }) {
+export function BridgeActivity({ calls }: { calls: Answer<BridgeCall[]> | null }) {
   return (
     <section className={styles.side} aria-label="Through the bridge">
       <h3>Through the bridge</h3>
-      <p className={styles.quiet}>Calls from an agent working in its own app, connected to the studio's bridge.</p>
+      <p className={styles.quiet}>Each tool an agent called through the studio's bridge, here or in its own app.</p>
       {calls === null ? (
         <p className={styles.quiet}>
           <State state="not_yet">Asking…</State>
         </p>
-      ) : calls.length === 0 ? (
+      ) : calls.status !== "ok" ? (
+        <p className={styles.quiet}>
+          <State state="failed">Not running</State> {calls.status === "failed" ? calls.error.message : calls.reason}
+        </p>
+      ) : calls.value.length === 0 ? (
         <p className={styles.quiet}>No agent has called the bridge since the project opened.</p>
       ) : (
         <ol className={styles.calls} aria-label="Calls through the bridge">
-          {calls.map((call, index) => (
-            <Call key={index} call={call} />
+          {calls.value.map((call) => (
+            <Call key={call.id} call={call} />
           ))}
         </ol>
       )}

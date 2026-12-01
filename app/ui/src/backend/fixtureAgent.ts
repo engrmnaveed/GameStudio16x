@@ -10,11 +10,11 @@
 //
 // A request sent here is added to the conversation and stays "working": the
 // recorded answers have no agent to send it to. Stop and resume work as the
-// core's do. `callBridge` adds a call through the bridge, as if an agent in its
-// own app had made one.
+// core's do. The calls through the bridge are the fixture backend's own.
 
 import type { Backend } from "./backend";
-import type { AgentInfo, Answer, BridgeCall, Conversation, LookingAt, Turn } from "./types";
+import type { LookingAt } from "./bridge";
+import type { AgentInfo, Answer, Conversation, Turn } from "./types";
 
 export type AgentSituation = "none" | "ready" | "waiting" | "failed";
 
@@ -28,13 +28,9 @@ type AgentPart = Pick<
   | "answerPermission"
   | "stopAgent"
   | "resumeAgent"
-  | "bridgeCalls"
-  | "onBridgeCall"
 >;
 
 export interface FixtureAgent extends AgentPart {
-  /** A call reaches the bridge, as if an agent in its own app made it. */
-  callBridge(call: BridgeCall): void;
   /** The conversation changes as if the agent did something. */
   agentDoes(change: (conversation: Conversation) => void): void;
 }
@@ -50,9 +46,7 @@ export function fixtureAgent(
       : situation === "failed"
         ? recorded<Conversation>("conversation.failed")
         : null;
-  const calls: BridgeCall[] = recorded<BridgeCall[]>("bridge-calls");
   const conversationListeners = new Set<(conversation: Conversation) => void>();
-  const callListeners = new Set<(call: BridgeCall) => void>();
 
   const agentsNow = (): AgentInfo[] =>
     recorded<AgentInfo[]>(situation === "none" ? "agents.none" : "agents");
@@ -164,18 +158,6 @@ export function fixtureAgent(
       conversation.state = { state: "ready" };
       conversation.resumable = false;
       return later(tell());
-    },
-
-    bridgeCalls: () => later(structuredClone(calls)),
-
-    onBridgeCall(listener) {
-      callListeners.add(listener);
-      return () => callListeners.delete(listener);
-    },
-
-    callBridge(call) {
-      calls.push(call);
-      for (const listener of callListeners) listener(structuredClone(call));
     },
 
     agentDoes(change) {

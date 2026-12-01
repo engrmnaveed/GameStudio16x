@@ -131,7 +131,8 @@ fn stage(kind: Kind, settings: Value) -> Stage {
     std::fs::write(folder.join("made-up.json"), settings.to_string()).unwrap();
     let token = format!("token-{}", std::process::id());
     let (url, calls) = fake_bridge(&token);
-    std::fs::write(project.join(bridge::FILE), json!({"url": url, "token": token}).to_string()).unwrap();
+    std::fs::write(project.join(bridge::FILE), json!({"format": 1, "url": url, "token": token}).to_string())
+        .unwrap();
     let project = project.canonicalize().unwrap();
     Stage { kind, folder, program, project, scratch, token, calls, _temp: temp }
 }

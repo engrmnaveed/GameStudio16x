@@ -11,17 +11,16 @@
 //! calls the changes package (roadmap F3) offers to take its snapshots. Until
 //! that package lands, `NoChanges` does nothing.
 
-use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::model::Failure;
 use agents::{Adapter, Decision, Event, Found, Session, SignIn, Start};
 use serde_json::Value;
 
+use crate::bridge::records::LookingAt;
 use crate::model::{
-    AgentAction, AgentInfo, AgentRequest, AgentState, Answer, BridgeCall, CameBack, Conversation,
-    FailureKind, LookingAt, PermissionAnswer, PermissionAsk, Reported, RequestOutcome, Turn,
+    AgentAction, AgentInfo, AgentRequest, AgentState, Answer, CameBack, Conversation, Failure, FailureKind,
+    PermissionAnswer, PermissionAsk, Reported, RequestOutcome, Turn,
 };
 
 /// What the studio does at the start and at the end of each request to an agent.
@@ -42,9 +41,6 @@ impl RequestHooks for NoChanges {
     fn request_started(&self, _project: &Path, _request: &str) {}
     fn request_ended(&self, _project: &Path, _request: &str) {}
 }
-
-/// How many calls through the bridge the screen can list.
-const BRIDGE_CALLS: usize = 200;
 
 /// The longest text kept of one value an agent gave, in a tool's input.
 const VALUE_LIMIT: usize = 4000;
@@ -103,8 +99,6 @@ pub struct AgentDesk {
 struct Shared {
     talk: Mutex<Option<Talk>>,
     on_conversation: Mutex<Option<Listener<Conversation>>>,
-    on_bridge_call: Mutex<Option<Listener<BridgeCall>>>,
-    bridge_calls: Mutex<VecDeque<BridgeCall>>,
 }
 
 struct Talk {
@@ -138,15 +132,10 @@ impl AgentDesk {
         }
     }
 
-    /// Be told each time the conversation changes, and each call through the bridge. Listening
-    /// again replaces the listeners before.
-    pub fn listen(
-        &self,
-        on_conversation: impl Fn(Conversation) + Send + Sync + 'static,
-        on_bridge_call: impl Fn(BridgeCall) + Send + Sync + 'static,
-    ) {
+    /// Be told each time the conversation changes. Listening again replaces the listener before.
+    /// The calls through the bridge are the bridge's own (`OpenProject::bridge_calls`).
+    pub fn listen(&self, on_conversation: impl Fn(Conversation) + Send + Sync + 'static) {
         *lock(&self.shared.on_conversation) = Some(Arc::new(on_conversation));
-        *lock(&self.shared.on_bridge_call) = Some(Arc::new(on_bridge_call));
     }
 
     /// Each agent and where it stands. The agent of the conversation stands where it does.
@@ -295,8 +284,8 @@ impl AgentDesk {
             (id, talk.hooks.clone(), name)
         };
         hooks.request_started(&self.root, &id);
-        let message = match &looking_at {
-            Some(looking_at) => format!("{words}\n\n{}", pointing(looking_at)),
+        let message = match looking_at.as_ref().and_then(pointing) {
+            Some(line) => format!("{words}\n\n{line}"),
             None => words.to_owned(),
         };
         let sent = match lock(&self.session).as_mut() {
@@ -373,26 +362,6 @@ impl AgentDesk {
         let session = lock(&self.session).take();
         drop(session);
     }
-
-    /// A call that arrived at the bridge from an agent in its own app. The bridge (F1) calls this.
-    pub fn bridge_call(&self, call: BridgeCall) {
-        {
-            let mut calls = lock(&self.shared.bridge_calls);
-            if calls.len() == BRIDGE_CALLS {
-                calls.pop_front();
-            }
-            calls.push_back(call.clone());
-        }
-        let listener = lock(&self.shared.on_bridge_call).clone();
-        if let Some(listener) = listener {
-            listener(call);
-        }
-    }
-
-    /// The calls through the bridge since the project opened, oldest first.
-    pub fn bridge_calls(&self) -> Vec<BridgeCall> {
-        lock(&self.shared.bridge_calls).iter().cloned().collect()
-    }
 }
 
 impl Drop for AgentDesk {
@@ -432,18 +401,42 @@ fn failure_of(kind: FailureKind, message: impl Into<String>) -> Failure {
     Failure { kind, message: message.into(), hint: None }
 }
 
-/// What the producer is looking at, as a line the agent reads after the producer's words.
-pub fn pointing(looking_at: &LookingAt) -> String {
-    let selected: Vec<String> =
-        looking_at.selected.iter().map(|(kind, value)| format!("{kind} `{value}`")).collect();
-    if selected.is_empty() {
-        format!("(GameStudio16x: the producer is looking at the {} area.)", looking_at.area)
-    } else {
-        format!(
-            "(GameStudio16x: the producer is looking at the {} area, with {} selected.)",
-            looking_at.area,
-            selected.join(", ")
-        )
+/// What the producer is looking at, as a line the agent reads after the producer's words. The
+/// same record answers the bridge's `looking_at`; this line spares the agent the call. None when
+/// it says nothing.
+pub fn pointing(looking_at: &LookingAt) -> Option<String> {
+    let mut selected = Vec::new();
+    if let Some(problem) = &looking_at.problem {
+        let place = match (&problem.file, problem.line) {
+            (Some(file), Some(line)) => format!(" in {file}:{line}"),
+            (Some(file), None) => format!(" in {file}"),
+            _ => String::new(),
+        };
+        selected.push(format!("the problem `{}`{place}", problem.code));
+    }
+    if let Some(playtest) = &looking_at.playtest {
+        selected.push(format!("the playtest `{playtest}`"));
+    }
+    if let Some(moment) = &looking_at.moment {
+        if let Some(scene) = &moment.scene {
+            selected.push(format!("the scene `{scene}`"));
+        }
+        if let Some(frame) = moment.frame {
+            selected.push(format!("frame {frame}"));
+        }
+    }
+    if let Some(entity) = &looking_at.entity {
+        selected.push(format!("the entity `{entity}`"));
+    }
+    let area = looking_at.area.as_deref();
+    match (area, selected.is_empty()) {
+        (None, true) => None,
+        (Some(area), true) => Some(format!("(GameStudio16x: the producer is looking at the {area} area.)")),
+        (area, false) => Some(format!(
+            "(GameStudio16x: the producer is looking at {}{}.)",
+            selected.join(", "),
+            area.map_or(String::new(), |area| format!(", in the {area} area"))
+        )),
     }
 }
 
@@ -674,8 +667,8 @@ fn clip_value(value: Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::{Diagnostic, Moment, Severity};
     use agents::{Action, Installed, Refusal};
-    use std::collections::BTreeMap;
 
     type Emit = Arc<Mutex<Option<Box<dyn Fn(Event) + Send + Sync>>>>;
 
@@ -765,14 +758,8 @@ mod tests {
         }
     }
 
-    fn looking_at(area: &str, selected: &[(&str, &str)]) -> LookingAt {
-        LookingAt {
-            area: area.into(),
-            selected: selected
-                .iter()
-                .map(|(kind, value)| (kind.to_string(), value.to_string()))
-                .collect::<BTreeMap<_, _>>(),
-        }
+    fn at_playtest(path: &str) -> LookingAt {
+        LookingAt { area: Some("playtests".into()), playtest: Some(path.into()), ..LookingAt::default() }
     }
 
     #[derive(Default)]
@@ -812,14 +799,14 @@ mod tests {
         if bridge {
             std::fs::write(
                 root.join(".gamestudio16x/bridge.json"),
-                r#"{"url":"http://127.0.0.1:9/mcp","token":"t"}"#,
+                r#"{"format":1,"url":"http://127.0.0.1:9/mcp","token":"t"}"#,
             )
             .unwrap();
         }
         let desk = AgentDesk::new(&root, &folder.path().join("scratch"));
         let told: Arc<Mutex<Vec<Conversation>>> = Arc::default();
         let kept = told.clone();
-        desk.listen(move |conversation| kept.lock().unwrap().push(conversation), |_| {});
+        desk.listen(move |conversation| kept.lock().unwrap().push(conversation));
         Setup { desk, fake: Arc::new(Fake::ready()), hooks: Arc::default(), told, _folder: folder }
     }
 
@@ -890,7 +877,7 @@ mod tests {
         let s = setup(true);
         let started = value(s.desk.start(s.fake.clone(), s.hooks.clone()));
         assert_eq!((started.state.clone(), started.version.as_str()), (AgentState::Ready, "1.2.3"));
-        let pointed = looking_at("playtests", &[("playtest", "tests/village.toml")]);
+        let pointed = at_playtest("tests/village.toml");
         let sent = value(s.desk.send("  Why does the village fail?  ", Some(pointed.clone())));
         assert_eq!(sent.state, AgentState::Working);
         assert_eq!(sent.requests[0].id, "r1");
@@ -899,7 +886,7 @@ mod tests {
         assert_eq!(
             s.fake.sent.lock().unwrap().as_slice(),
             [
-                "Why does the village fail?\n\n(GameStudio16x: the producer is looking at the playtests area, with playtest `tests/village.toml` selected.)"
+                "Why does the village fail?\n\n(GameStudio16x: the producer is looking at the playtest `tests/village.toml`, in the playtests area.)"
             ]
         );
         assert_eq!(s.hooks.0.lock().unwrap().as_slice(), ["start r1"]);
@@ -1012,24 +999,46 @@ mod tests {
     }
 
     #[test]
-    fn bridge_calls_are_kept_and_told() {
-        let s = setup(true);
-        let heard: Arc<Mutex<Vec<String>>> = Arc::default();
-        let kept = heard.clone();
-        s.desk.listen(|_| {}, move |call| kept.lock().unwrap().push(call.tool));
-        for n in 0..(BRIDGE_CALLS + 5) {
-            s.desk.bridge_call(BridgeCall {
-                tool: format!("t{n}"),
-                client: None,
-                ok: Some(true),
-                took_ms: None,
-                summary: None,
-            });
-        }
-        let calls = s.desk.bridge_calls();
-        assert_eq!(calls.len(), BRIDGE_CALLS);
-        assert_eq!(calls[0].tool, "t5");
-        assert_eq!(heard.lock().unwrap().len(), BRIDGE_CALLS + 5);
+    fn what_the_producer_points_at_is_one_line_for_the_agent() {
+        assert_eq!(pointing(&LookingAt::default()), None);
+        let area = LookingAt { area: Some("live".into()), ..LookingAt::default() };
+        assert_eq!(
+            pointing(&area).as_deref(),
+            Some("(GameStudio16x: the producer is looking at the live area.)")
+        );
+        let world = LookingAt {
+            area: Some("world".into()),
+            playtest: Some("tests/hamlet.toml".into()),
+            moment: Some(Moment { playtest: Some("tests/hamlet.toml".into()), scene: None, frame: Some(71) }),
+            entity: Some("17".into()),
+            ..LookingAt::default()
+        };
+        assert_eq!(
+            pointing(&world).as_deref(),
+            Some(
+                "(GameStudio16x: the producer is looking at the playtest `tests/hamlet.toml`, frame 71, the entity `17`, in the world area.)"
+            )
+        );
+        let problem = LookingAt {
+            area: Some("problems".into()),
+            problem: Some(Diagnostic {
+                code: "E0201".into(),
+                severity: Severity::Error,
+                message: "no prefab".into(),
+                file: Some("scenes/valley.toml".into()),
+                line: Some(12),
+                column: None,
+                hint: None,
+                notes: Vec::new(),
+            }),
+            ..LookingAt::default()
+        };
+        assert_eq!(
+            pointing(&problem).as_deref(),
+            Some(
+                "(GameStudio16x: the producer is looking at the problem `E0201` in scenes/valley.toml:12, in the problems area.)"
+            )
+        );
     }
 
     #[test]
@@ -1055,7 +1064,5 @@ mod tests {
                 serde_json::from_str(&read(name)).unwrap_or_else(|error| panic!("{name}: {error}"));
             assert!(!conversation.requests.is_empty(), "{name}");
         }
-        let calls: Vec<BridgeCall> = serde_json::from_str(&read("bridge-calls.json")).unwrap();
-        assert!(!calls.is_empty());
     }
 }

@@ -169,7 +169,7 @@ pub fn record_project(project: &Path, record: &ProjectRecord) -> Result<bool, Fa
     Ok(true)
 }
 
-fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
+pub(crate) fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -183,7 +183,7 @@ fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Fai
 }
 
 /// Write a file whole: into a file beside it, then renamed over it, so a reader never sees half.
-fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
+pub(crate) fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
     let body = toml::to_string(value).map_err(|error| io(path, &error.to_string()))?;
     let folder = path.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(folder).map_err(|error| io(path, &error.to_string()))?;

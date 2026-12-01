@@ -8,16 +8,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import type { Backend, LoadedImage } from "./backend";
-import type {
-  AgentInfo,
-  Answer,
-  BridgeCall,
-  Conversation,
-  EngineInfo,
-  ImageRef,
-  KnownProject,
-  ProjectChanged,
-} from "./types";
+import type { BridgeCall } from "./bridge";
+import type { AgentInfo, Answer, Conversation, EngineInfo, ImageRef, KnownProject, ProjectChanged } from "./types";
 
 /** Listen to an event of the shell. Returns how to stop, even before listening has begun. */
 function listenTo<T>(event: string, listener: (payload: T) => void): () => void {
@@ -59,6 +51,21 @@ export function tauriBackend(): Backend {
     picture: (moment) => ask("picture", { moment }),
     live: (request) => ask("live", { ask: request }),
     readFile: (path) => ask("read_file", { path }),
+    lookingAt: (look) => invoke<void>("looking_at", { look }).catch(() => undefined),
+    bridgeCalls: () => ask("bridge_calls"),
+
+    onBridgeCall(listener) {
+      let stopped = false;
+      let stop: (() => void) | undefined;
+      void listen<BridgeCall>("bridge-call", (event) => listener(event.payload)).then((unlisten) => {
+        if (stopped) unlisten();
+        else stop = unlisten;
+      });
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
     agents: () => invoke<AgentInfo[]>("agents").catch(() => []),
     conversation: () => invoke<Conversation | null>("conversation").catch(() => null),
     onConversation: (listener) => listenTo<Conversation>("conversation-changed", listener),
@@ -67,8 +74,6 @@ export function tauriBackend(): Backend {
     answerPermission: (askId, allow) => ask("answer_permission", { ask: askId, allow }),
     stopAgent: () => ask("stop_agent"),
     resumeAgent: () => ask("resume_agent"),
-    bridgeCalls: () => invoke<BridgeCall[]>("bridge_calls").catch(() => []),
-    onBridgeCall: (listener) => listenTo<BridgeCall>("bridge-call", listener),
 
     onProjectChanged(listener) {
       let stopped = false;

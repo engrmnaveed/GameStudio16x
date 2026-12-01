@@ -14,8 +14,7 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 use studio_core::model::{
-    AgentInfo, Answer, BridgeCall, Conversation, ImageRef, KnownProject, Moment, Playtests, Project,
-    ProjectChanged,
+    AgentInfo, Answer, Conversation, ImageRef, KnownProject, Moment, Playtests, Project, ProjectChanged,
 };
 use studio_core::project::OpenProject;
 
@@ -25,7 +24,6 @@ const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "an
 /// The made-up answers of the Agent screen: no agent was installed where they were written.
 const MADE_UP_AGENTS: [&str; 2] = ["agents.json", "agents.none.json"];
 const MADE_UP_CONVERSATIONS: [&str; 2] = ["conversation.waiting.json", "conversation.failed.json"];
-const MADE_UP_BRIDGE_CALLS: &str = "bridge-calls.json";
 
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let ipc = root.join("fixtures/ipc");
@@ -183,8 +181,6 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
     for name in MADE_UP_CONVERSATIONS {
         serde_json::from_str::<Conversation>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
     }
-    serde_json::from_str::<Vec<BridgeCall>>(&text(MADE_UP_BRIDGE_CALLS)?)
-        .map_err(|error| format!("{MADE_UP_BRIDGE_CALLS}: {error}"))?;
     Ok(())
 }
 

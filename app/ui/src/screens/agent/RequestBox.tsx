@@ -69,7 +69,7 @@ export function RequestBox({
         <p className={styles.pointing}>
           {withPointing ? (
             <>
-              Pointing at <Pointing area={pointing.area} selected={pointing.selected} />{" "}
+              Pointing at <Pointing look={pointing} />{" "}
               <Button quiet onClick={() => setWithPointing(false)}>
                 Leave it out
               </Button>

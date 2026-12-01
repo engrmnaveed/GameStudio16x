@@ -48,6 +48,11 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
   (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
 
+- **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
+  `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
+  project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
+  call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
+
 ### Changed
 
 - On Windows, a path inside a project that the engine prints with `\` is read with `/`, so the pictures of

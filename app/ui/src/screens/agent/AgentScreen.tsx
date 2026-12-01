@@ -9,13 +9,14 @@ import type { ReactNode } from "react";
 import type { AgentInfo, Answer, BridgeCall, Conversation, Failure, LookingAt } from "../../backend";
 import { Button, count, Mono, State } from "../../parts";
 import { Screen } from "../../shell/Shell";
+import { lookingAt } from "../../state/looking";
 import { useStudio } from "../../state/studio";
 import styles from "./agent.module.css";
 import { BridgeActivity } from "./BridgeActivity";
 import { Chooser } from "./Chooser";
 import { RequestBox } from "./RequestBox";
 import { RequestView } from "./RequestView";
-import { pointingFrom, running, stateOf } from "./words";
+import { running, stateOf } from "./words";
 
 /** The failure of an answer, or null when it is a conversation. */
 function failureOf(answer: Answer<Conversation>): Failure | null {
@@ -72,9 +73,9 @@ function Reported({ conversation }: { conversation: Conversation }) {
 
 export function AgentScreen() {
   const studio = useStudio();
-  const { backend, conversation, lastSeen, targets, playtests, problems } = studio;
+  const { backend, conversation, lastSeen, targets, playtests, selectedProblem } = studio;
   const [agents, setAgents] = useState<AgentInfo[] | null>(null);
-  const [calls, setCalls] = useState<BridgeCall[] | null>(null);
+  const [calls, setCalls] = useState<Answer<BridgeCall[]> | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -90,7 +91,8 @@ export function AgentScreen() {
   useEffect(() => {
     let gone = false;
     const stop = backend.onBridgeCall((call) => {
-      if (!gone) setCalls((held) => [...(held ?? []), call]);
+      if (gone) return;
+      setCalls((held) => ({ status: "ok", value: [...(held?.status === "ok" ? held.value : []), call] }));
     });
     void backend.bridgeCalls().then((now) => {
       if (!gone) setCalls(now);
@@ -121,7 +123,8 @@ export function AgentScreen() {
     return failed;
   };
 
-  const pointing: LookingAt = pointingFrom(lastSeen, targets, playtests, problems);
+  // What was in view before Agent: the same record an agent's `looking_at` gets from the bridge.
+  const pointing: LookingAt = lookingAt(lastSeen, targets, lastSeen === "problems" ? selectedProblem : null, playtests);
   const showChooser = conversation === null || choosing;
   const live = conversation !== null && running(conversation.state);
 
