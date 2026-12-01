@@ -8,6 +8,8 @@ differences, and look at the world at a frame. The plan and its progress are in
 
 Built so far. The screens were built against answers recorded from the engine; the desktop app connects
 them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
+Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
+206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.
@@ -21,6 +23,13 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
 
 ### Added
 
+- **Agent** (0.2): start Claude Code or Codex in the project, by its own command line and with the
+  studio's bridge as its one tool server; send requests that carry what you are looking at; see what it
+  said, ran and changed in plain words; allow or refuse each request for permission with a button that
+  shows the exact action; stop and resume. What the agent changes is grouped in Changes by what you asked.
+  The studio never signs in for you and never sees an agent's credentials. Proven against a made-up agent;
+  not yet run against the real ones.
+
 - The studio finds the engine (the `GS16X_RWGPU` variable, then Settings, then `PATH`), runs its commands
   and reads their JSON, layout 2 only; another layout is refused with one line that names both.
 - An open project answers the screens: its summary, problems, playtests with their pictures, the world at a
@@ -28,7 +37,7 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
   Every path a screen sends must stay inside the project.
 - Problems update by themselves: a changed file is checked again and told to the screens in about 75 ms.
 - Home's list of projects and the settings live in the app's config folder. Inside a project the studio
-  writes only `.gamestudio16x/project.toml`.
+  writes only under `.gamestudio16x/`: `project.toml`, and its snapshots for Changes.
 - `cargo xtask accept` runs 0.1's acceptance test on the built app with a copy of River Town: it opens,
   plays, shows the engine's state hashes, shows a mistake in Problems within a second and clears it, shows
   the pictures of a failed playtest, and writes nothing into the project's own files. It needs the app as
@@ -39,9 +48,38 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
 - A [user guide](docs/guide/README.md) with pictures and short clips of the screens, also built as one
   offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
   (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
+- **Engine** and reports to the engine: the engine a project runs on, a newer version and what it fixes in
+  this project, the project's workarounds with the reports behind them, and a report screen that shows the
+  exact text of a report with Send and Cancel. Send opens the engine's new-issue page in the browser with
+  that text filled in; nothing leaves before it, and a text that holds a path of this computer, a user name,
+  the game's name, lines of the game's files, a key or an e-mail address cannot be sent. Moving a project to
+  a newer engine runs every playtest with both engines and puts everything back if a step fails. The
+  engine has no releases yet, so the studio asks for none. `cargo xtask dry-run` runs the whole loop
+  against made-up engines and a local stand-in.
+
+- **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
+  `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
+  project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
+  call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
+- **Changes** (0.2): what changed since you last accepted the project, grouped by the request to an agent
+  during which it changed (or "by hand"), with the playtests before and after and each file's two sides:
+  the text with its changed lines marked, or the two pictures. Accept a group or everything; reject one
+  file, a group or everything, after one question that names every file. The studio keeps its own
+  snapshots in `.gamestudio16x/snapshots/`, never git; a reject is the one time it writes a project's own
+  files (record 0008).
 
 ### Changed
 
+- A call of the engine ends when the engine's program does. On macOS another program started at the same
+  moment (the live view's game, an agent) could keep its output open, and the call then waited its whole
+  limit: 30 seconds, or 10 minutes for the playtests.
+- Asking an agent's command its version, its help or whether it is signed in ends when that command does,
+  and an agent that exits is told as ended at once, even when another program holds its output open.
+  Before, asking could wait as long as that program lived, and a crashed agent could look busy.
+- `gamestudio16x --bridge` with no project works on the project of the folder the agent was started in,
+  if the studio has it open, so Claude Code is connected once per machine.
+- An agent's `test` through the bridge waits for the studio's own run of the playtests, and the other
+  way round, so a snapshot is never taken beside an agent's run.
 - On Windows, a path inside a project that the engine prints with `\` is read with `/`, so the pictures of
   a playtest open there too.
 - A playtest says whether it could be loaded (`loaded`); one that could not has no state hash.

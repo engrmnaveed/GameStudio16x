@@ -7,22 +7,27 @@
 //!
 //! This module is the one place in the studio that knows any of that:
 //! `program` finds the engine, `call` runs it, `map` reads its answers,
-//! `serve` runs the game for Live view.
+//! `serve` runs the game for Live view, `tools` offers its commands to an agent,
+//! `channel` writes reports to it and reads its releases.
 
 mod call;
+mod channel;
 mod map;
 mod program;
 mod serve;
+mod tools;
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
 use studio_core::areas;
+use studio_core::channel::Channel;
 use studio_core::model::{
     Answer, EngineInfo, Explanation, Failure, FailureKind, Moment, Picture, Playtests, Problems, WayInfo,
     World,
 };
+use studio_core::tools::{Tool, ToolRun};
 use studio_core::way::{Live, ProjectFacts, Way};
 
 use call::{LIMIT_PLAYTESTS, LIMIT_PROBE, LIMIT_QUESTION, Reply, call};
@@ -37,14 +42,41 @@ pub fn way() -> Arc<dyn Way> {
     Arc::new(Rwgpuengine::default())
 }
 
+/// The way with a test repository in place of the engine's and a source of releases: for the dry
+/// run of the channel and the recorded answers, never for the app.
+pub fn with_test_sources(repository: Option<&str>, releases: Option<&str>) -> Option<Arc<dyn Way>> {
+    if repository.is_some_and(|repository| !channel::plain_repository(repository)) {
+        return None;
+    }
+    let sources =
+        Sources { repository: repository.map(str::to_owned), releases: releases.map(str::to_owned) };
+    Some(Arc::new(Rwgpuengine { sources, ..Rwgpuengine::default() }))
+}
+
+/// Where reports go and releases are told: the engine's own, unless a test names others.
+#[derive(Debug, Clone, Default)]
+struct Sources {
+    /// `owner/name` of a test repository.
+    repository: Option<String>,
+    /// The address of the latest release. The engine has none yet.
+    releases: Option<String>,
+}
+
 #[derive(Default)]
 struct Rwgpuengine {
+    sources: Sources,
     /// The program the studio's settings name.
     settings: RwLock<Option<PathBuf>>,
+    /// The program this way always runs, whatever the settings and the environment say: the old
+    /// and the new engine of a move side by side.
+    pinned: Option<PathBuf>,
 }
 
 impl Rwgpuengine {
     fn program(&self) -> Result<program::Program, Failure> {
+        if let Some(pinned) = &self.pinned {
+            return program::pinned(pinned);
+        }
         let settings = self.settings.read().map(|chosen| chosen.clone()).unwrap_or(None);
         program::find(settings.as_deref())
     }
@@ -181,6 +213,32 @@ impl Way for Rwgpuengine {
         let first = relative.components().next().and_then(|part| part.as_os_str().to_str());
         !matches!(first, Some(OUTPUT_FOLDER | ".git") | None) && first != Some(studio_core::PROJECT_FOLDER)
     }
+
+    fn channel(&self) -> Option<&dyn Channel> {
+        Some(self)
+    }
+
+    fn pinned(&self, program: &Path) -> Option<Arc<dyn Way>> {
+        Some(Arc::new(Rwgpuengine {
+            settings: RwLock::new(None),
+            pinned: Some(program.to_path_buf()),
+            sources: self.sources.clone(),
+        }))
+    }
+
+    fn tools(&self) -> Answer<Vec<Tool>> {
+        answer(self.program().and_then(|program| tools::tools(&program.path)))
+    }
+
+    fn run_tool(
+        &self,
+        project: &Path,
+        tool: &str,
+        input: &serde_json::Map<String, serde_json::Value>,
+        pictures: &Path,
+    ) -> Answer<ToolRun> {
+        answer(self.program().and_then(|program| tools::run(&program.path, project, tool, input, pictures)))
+    }
 }
 
 /// The project's name and the engine version its files ask for, from `rwgpu.toml` read by its
@@ -214,7 +272,7 @@ fn facts(project: &Path) -> Result<ProjectFacts, Failure> {
 
 /// The areas a project of this engine can fill today.
 fn areas_today() -> Vec<String> {
-    [areas::LIVE, areas::PROBLEMS, areas::PLAYTESTS, areas::WORLD].map(String::from).to_vec()
+    [areas::LIVE, areas::PROBLEMS, areas::PLAYTESTS, areas::WORLD, areas::ENGINE].map(String::from).to_vec()
 }
 
 /// A value from a screen given to the engine as an argument. One that starts with `-` would be
@@ -285,7 +343,7 @@ mod tests {
         assert!(way.is_project(&project));
         let facts = way.facts(&project).value().unwrap();
         assert_eq!((facts.name.as_str(), facts.engine_wanted.as_deref()), ("Maze", Some("0.1")));
-        assert_eq!(facts.areas, ["live", "problems", "playtests", "world"]);
+        assert_eq!(facts.areas, ["live", "problems", "playtests", "world", "engine"]);
 
         std::fs::write(project.join(PROJECT_FILE), "[project\nname = ").unwrap();
         let facts = way.facts(&project).value().unwrap();

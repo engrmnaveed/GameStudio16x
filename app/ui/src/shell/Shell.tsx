@@ -4,6 +4,9 @@
 import type { ReactNode } from "react";
 
 import { Button, count, Icon, Mono, State } from "../parts";
+import { AgentScreen } from "../screens/agent/AgentScreen";
+import { ChangesScreen } from "../screens/changes/ChangesScreen";
+import { EngineScreen } from "../screens/engine/EngineScreen";
 import { LiveScreen } from "../screens/live/LiveScreen";
 import { NotYet } from "../screens/NotYet";
 import { PlaytestsScreen } from "../screens/playtests/PlaytestsScreen";
@@ -27,6 +30,9 @@ const SCREENS: Partial<Record<AreaId, () => ReactNode>> = {
   problems: () => <ProblemsScreen />,
   playtests: () => <PlaytestsScreen />,
   world: () => <WorldScreen />,
+  agent: () => <AgentScreen />,
+  changes: () => <ChangesScreen />,
+  engine: () => <EngineScreen />,
 };
 
 /** What the rail says beside an area: the state of what is in it, in a word. */
@@ -36,6 +42,18 @@ function areaNote(area: Area, studio: StudioState): ReactNode {
     if (errors > 0) return <State state="failed">{errors}</State>;
     if (warnings > 0) return <State state="waiting">{warnings}</State>;
     return null;
+  }
+  if (area.id === "agent" && studio.conversation) {
+    const { state } = studio.conversation.state;
+    if (state === "waiting_for_producer") return <State state="waiting">asks</State>;
+    if (state === "working") return <State state="passed">working</State>;
+    if (state === "failed") return <State state="failed">failed</State>;
+    return null;
+  }
+  if (area.id === "changes" && studio.changes?.status === "ok") {
+    // Something waits for the producer's review: how many files.
+    const files = studio.changes.value.groups.reduce((sum, group) => sum + group.files.length, 0);
+    return files > 0 ? <State state="waiting">{files}</State> : null;
   }
   if (area.id === "playtests" && studio.playtests?.status === "ok") {
     const { passed, failed } = studio.playtests.value;

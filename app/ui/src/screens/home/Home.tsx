@@ -129,6 +129,12 @@ export function Home() {
                               <Mono>{project.engine_wanted}</Mono>
                             </>
                           )}
+                          {project.engine_mismatch && (
+                            <>
+                              {" "}
+                              <State state="waiting">{project.engine_mismatch}</State>
+                            </>
+                          )}
                         </>
                       ) : (
                         <State state="not_yet">The folder is gone</State>

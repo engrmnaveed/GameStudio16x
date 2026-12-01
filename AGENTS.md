@@ -20,7 +20,14 @@ changed. Read [PRD.md](PRD.md) for the product and [docs/roadmap.md](docs/roadma
   `.github/` are outside this rule. The screens get every engine word from the boundary at run time.
 - **The studio writes inside a project only under `.gamestudio16x/`.** It never writes, renames or deletes
   an engine file, and never adds a key to one. Pictures and caches of its own go to the system's cache
-  folder for the app.
+  folder for the app. One exception, decided for 0.2 ([0008](docs/decisions/0008-changes-are-snapshots.md)):
+  Reject on the Changes screen puts files of the game back as they were last accepted, and removes those
+  added since, only on the producer's click, only at the version the producer saw. A second exception
+  ([0009](docs/decisions/0009-reports-to-the-engine.md)): moving a project to a newer engine, only on the
+  producer's click. The studio first saves the state with its own snapshots, and the move shows on the
+  Changes screen as the studio's own change, by name. It writes only the one declared `engine` key
+  (through the boundary) and removes only the lines between a workaround's own marks. If the playtests do
+  not pass afterwards, the saved state is put back and the project is byte for byte what it was.
 - **No absolute path of anyone's machine** in a file or a commit message. Tests use temporary folders.
 - **Budgets hold.** `budgets.toml` is checked by the gate.
 

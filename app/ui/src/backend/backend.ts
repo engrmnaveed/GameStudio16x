@@ -6,23 +6,34 @@
 // themselves. They call this and show what comes back.
 
 import type {
+  AgentInfo,
   Answer,
+  Conversation,
+  Changes,
   EngineInfo,
+  EnginePage,
   Explanation,
+  FileSides,
   FileText,
   ImageRef,
   KnownProject,
   LiveRequest,
   LiveView,
   Moment,
+  Outcome,
+  Pick,
+  MoveOutcome,
   Picture,
   Playtests,
   Problems,
   Project,
   ProjectChanged,
+  ReportDraft,
+  Sent,
   Studio,
   World,
 } from "./types";
+import type { BridgeCall, LookingAt } from "./bridge";
 
 export interface Backend {
   /** What the studio is, and the engine found for each way to build. */
@@ -69,6 +80,70 @@ export interface Backend {
 
   /** The text of a project file, to read. */
   readFile(path: string): Promise<Answer<FileText>>;
+
+  /** Tell the core what the producer is looking at, for an agent that asks the bridge. */
+  lookingAt(look: LookingAt): Promise<void>;
+
+  /** The tool calls agents made through the bridge since the project opened, oldest first. */
+  bridgeCalls(): Promise<Answer<BridgeCall[]>>;
+
+  /** Called each time an agent calls a tool through the bridge. Returns how to stop listening. */
+  onBridgeCall(listener: (call: BridgeCall) => void): () => void;
+
+  /** What changed since the producer last accepted, grouped by the request during which it changed. */
+  changes(): Promise<Answer<Changes>>;
+
+  /** One changed file, as accepted and now. */
+  fileSides(path: string): Promise<Answer<FileSides>>;
+
+  /** Accept these files as they are now. */
+  accept(picks: Pick[]): Promise<Answer<Outcome>>;
+
+  /** Put these files back as they were accepted. Only ever on the producer's click. */
+  reject(picks: Pick[]): Promise<Answer<Outcome>>;
+  // The Engine screen: reports to the engine, workarounds, a newer engine (record 0009).
+
+  /** The engine of the open project, a newer one, the workarounds and the reports. */
+  engine(): Promise<Answer<EnginePage>>;
+
+  /** A report waiting for the producer, with the rules judged now. */
+  reportDraft(id: string): Promise<Answer<ReportDraft>>;
+
+  /** Send a report on the producer's Send. `shown` is the exact text the screen showed. */
+  sendReport(id: string, shown: string): Promise<Answer<Sent>>;
+
+  /** The producer declined a report: the workaround stays, and the studio does not ask again. */
+  declineReport(id: string): Promise<Answer<null>>;
+
+  /** The issue a report the producer opened became, by its address. */
+  recordIssue(fingerprint: string, address: string): Promise<Answer<string>>;
+
+  /** Move the project to the newer engine: the producer chooses its program. Null when they cancel. */
+  moveEngine(): Promise<Answer<MoveOutcome> | null>;
+
+  // The agent of the open project (0.2).
+
+  /** Each agent the studio knows and where it stands, asked of its own command. */
+  agents(): Promise<AgentInfo[]>;
+
+  /** The conversation in the open project, or null when no agent was started there. */
+  conversation(): Promise<Conversation | null>;
+
+  /** Called each time the conversation changes, with all of it. Returns how to stop listening. */
+  onConversation(listener: (conversation: Conversation) => void): () => void;
+
+  /** Start an agent in the project, with the bridge, for a new conversation. */
+  startAgent(agentId: string): Promise<Answer<Conversation>>;
+
+  /** Send the producer's next request, with what they are looking at. */
+  sendRequest(words: string, lookingAt: LookingAt | null): Promise<Answer<Conversation>>;
+
+  /** The producer's answer to one request for permission. Only a click of the producer calls this. */
+  answerPermission(askId: string, allow: boolean): Promise<Answer<Conversation>>;
+
+  stopAgent(): Promise<Answer<Conversation>>;
+
+  resumeAgent(): Promise<Answer<Conversation>>;
 }
 
 export interface LoadedImage {

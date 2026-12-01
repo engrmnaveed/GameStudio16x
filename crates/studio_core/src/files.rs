@@ -2,9 +2,10 @@
 //!
 //! In the app's config folder, which the shell passes in: `settings.toml` (the
 //! engine's program per way to build) and `projects.toml` (the folders opened
-//! before, newest first). Inside a project, only `.gamestudio16x/project.toml`:
-//! the way it is built and the exact engine version it last ran on, written
-//! only when that changes. Nothing else is ever written into a project.
+//! before, newest first). Inside a project, `.gamestudio16x/project.toml`: the
+//! way it is built and the exact engine version it last ran on, written only
+//! when that changes. The snapshots beside it are `snapshots`'s; a reject there
+//! is the only other write into a project, and only on the producer's click.
 //!
 //! What a project is called and which engine it asks for are read from its own
 //! files each time; the list keeps only where it is.
@@ -77,7 +78,15 @@ impl StudioFiles {
     /// or no longer a project stays in the list with `present: false`.
     pub fn known_projects(&self, ways: &[Arc<dyn Way>]) -> Result<Vec<KnownProject>, Failure> {
         let list: ProjectList = read_toml(&self.folder.join(PROJECTS))?.unwrap_or_default();
-        Ok(list.projects.iter().map(|remembered| known(&remembered.folder, ways)).collect())
+        // Each way's engine is asked once, for every project of the way.
+        let engines: BTreeMap<String, Option<String>> = if list.projects.is_empty() {
+            BTreeMap::new()
+        } else {
+            ways.iter()
+                .map(|way| (way.info().id, way.engine().value().map(|engine| engine.version)))
+                .collect()
+        };
+        Ok(list.projects.iter().map(|remembered| known(&remembered.folder, ways, &engines)).collect())
     }
 
     /// Put a folder at the top of the list.
@@ -97,7 +106,7 @@ impl StudioFiles {
     }
 }
 
-fn known(folder: &Path, ways: &[Arc<dyn Way>]) -> KnownProject {
+fn known(folder: &Path, ways: &[Arc<dyn Way>], engines: &BTreeMap<String, Option<String>>) -> KnownProject {
     let folder_name = folder.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
     let way = folder.is_dir().then(|| ways.iter().find(|way| way.is_project(folder))).flatten();
     let facts = way.map(|way| (way.info(), way.facts(folder)));
@@ -105,11 +114,15 @@ fn known(folder: &Path, ways: &[Arc<dyn Way>]) -> KnownProject {
         Some(Answer::Ok { value }) => (value.name.clone(), value.engine_wanted.clone()),
         _ => (folder_name, None),
     };
+    let installed = facts.as_ref().and_then(|(info, _)| engines.get(&info.id).cloned().flatten());
     KnownProject {
         name,
         place: shorten_home(folder, home().as_deref()),
         key: key_of(folder),
         present: way.is_some(),
+        engine_mismatch: way.and_then(|way| way.channel()).and_then(|channel| {
+            crate::channel::mismatch(channel, engine_wanted.as_deref(), installed.as_deref())
+        }),
         way: facts.map(|(info, _)| info),
         engine_wanted,
     }
@@ -169,7 +182,7 @@ pub fn record_project(project: &Path, record: &ProjectRecord) -> Result<bool, Fa
     Ok(true)
 }
 
-fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
+pub(crate) fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Failure> {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -183,7 +196,7 @@ fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<Option<T>, Fai
 }
 
 /// Write a file whole: into a file beside it, then renamed over it, so a reader never sees half.
-fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
+pub(crate) fn write_toml(path: &Path, value: &impl Serialize, heading: &str) -> Result<(), Failure> {
     let body = toml::to_string(value).map_err(|error| io(path, &error.to_string()))?;
     let folder = path.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(folder).map_err(|error| io(path, &error.to_string()))?;
@@ -305,5 +318,26 @@ mod tests {
         // Only the one file, and nothing left beside it.
         let names: Vec<_> = std::fs::read_dir(project.path().join(".gamestudio16x")).unwrap().collect();
         assert_eq!(names.len(), 1);
+    }
+
+    #[test]
+    fn home_says_when_a_project_asks_for_another_engine_than_the_one_installed() {
+        let config = tempfile::tempdir().unwrap();
+        let games = tempfile::tempdir().unwrap();
+        let ways: Vec<Arc<dyn Way>> = vec![Arc::new(crate::test_channel::Scripted::default())];
+        let same = crate::test_channel::project(games.path(), "same");
+        let other = crate::test_channel::project(games.path(), "other");
+        std::fs::write(other.join("game.toml"), "name = \"other\"\nengine = \"0.9\"\n").unwrap();
+        let files = StudioFiles::new(config.path());
+        files.remember(&same).unwrap();
+        files.remember(&other).unwrap();
+        let rows = files.known_projects(&ways).unwrap();
+        assert_eq!(
+            rows[0].engine_mismatch.as_deref(),
+            Some("This project asks for 0.9; the installed engine is 0.8.1.")
+        );
+        assert_eq!(rows[1].engine_mismatch, None);
+        // None is left out of the JSON, so the rows read as they did.
+        assert!(serde_json::to_value(&rows[1]).unwrap().get("engine_mismatch").is_none());
     }
 }

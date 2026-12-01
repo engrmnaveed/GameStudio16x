@@ -1,0 +1,150 @@
+{
+  "status": "ok",
+  "value": {
+    "path": "prefabs/house.toml",
+    "change": "changed",
+    "sides": {
+      "kind": "text",
+      "lines": [
+        {
+          "change": "same",
+          "before": 1,
+          "after": 1,
+          "text": "doc = \"A house, 2 x 2 cells: walls, a gable roof and a chimney.\""
+        },
+        {
+          "change": "same",
+          "before": 2,
+          "after": 2,
+          "text": "footprint = [2, 2]"
+        },
+        {
+          "change": "same",
+          "before": 3,
+          "after": 3,
+          "text": "# Where a spawn may build it (rule 3 of docs/games/river-town.md): beside a road."
+        },
+        {
+          "change": "same",
+          "before": 4,
+          "after": 4,
+          "text": "place = { touching = [\"road\"] }"
+        },
+        {
+          "change": "same",
+          "before": 5,
+          "after": 5,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 6,
+          "after": 6,
+          "text": "[[shape]]"
+        },
+        {
+          "change": "same",
+          "before": 7,
+          "after": 7,
+          "text": "kind = \"box\""
+        },
+        {
+          "change": "same",
+          "before": 8,
+          "after": 8,
+          "text": "at = [0.15, 0.15, 0]"
+        },
+        {
+          "change": "same",
+          "before": 9,
+          "after": 9,
+          "text": "size = [1.7, 1.7, 1.1]"
+        },
+        {
+          "change": "removed",
+          "before": 10,
+          "after": null,
+          "text": "color = \"#e8d8b0\""
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 10,
+          "text": "color = \"#ff00ff\""
+        },
+        {
+          "change": "same",
+          "before": 11,
+          "after": 11,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 12,
+          "after": 12,
+          "text": "[[shape]]"
+        },
+        {
+          "change": "same",
+          "before": 13,
+          "after": 13,
+          "text": "kind = \"roof\""
+        },
+        {
+          "change": "same",
+          "before": 14,
+          "after": 14,
+          "text": "at = [0.05, 0.05, 1.1]"
+        },
+        {
+          "change": "same",
+          "before": 15,
+          "after": 15,
+          "text": "size = [1.9, 1.9, 0.85]"
+        },
+        {
+          "change": "same",
+          "before": 16,
+          "after": 16,
+          "text": "color = \"#b5523b\""
+        },
+        {
+          "change": "same",
+          "before": 17,
+          "after": 17,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 18,
+          "after": 18,
+          "text": "[[shape]]"
+        },
+        {
+          "change": "same",
+          "before": 19,
+          "after": 19,
+          "text": "kind = \"box\""
+        },
+        {
+          "change": "same",
+          "before": 20,
+          "after": 20,
+          "text": "at = [1.35, 0.4, 1.1]"
+        },
+        {
+          "change": "same",
+          "before": 21,
+          "after": 21,
+          "text": "size = [0.25, 0.25, 0.95]"
+        },
+        {
+          "change": "same",
+          "before": 22,
+          "after": 22,
+          "text": "color = \"#7a6a5a\""
+        }
+      ]
+    }
+  }
+}

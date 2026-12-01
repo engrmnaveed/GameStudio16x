@@ -23,10 +23,17 @@ screens from the dev server's address; that was why the window never sent its fi
 build now refuses the run in one line. Left for D1: the run on Windows through CI. CI: macOS and Linux
 pass on `main`; Windows fails on paths until the fix of `30ed337` has run there; the CI session's pull
 request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
-clips, the README, and a gate step that fails when the pictures are older than the screens. D2 waits for
-an unlocked screen: a locked one slows the web view (the walk through the screens took 6.3 s locked,
-1.9 s unlocked), so its times would not be the app's. The packages of phases E and F below are each a session's work; every decision they
-need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
+(2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
+frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
+CI (D4). Next: D3, the audit. Phase F's four packages are on `main`: F1, the bridge (`bb3052d`), F3,
+changes (`4c8b5c6`), F2, the agents (`2034f10`), and F4, reports (`d91ddd2`, with the screens' JavaScript
+limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is proven against a made-up agent
+only and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
+owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
+backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
+process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). Every decision the
+packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -68,15 +75,20 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 ### Phase D. Accept 0.1
 
 - [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It passes on macOS**
-      (2026-12-01): window 787 ms after the start, a mistake in Problems in 78 ms, the fix in 67 ms. The
+      (2026-12-01): a mistake in Problems in 72 to 88 ms, the fix in about 70 ms (the first window: D2). The
       window had been loading the dev server's address: a plain `cargo build` leaves out Tauri's
       `custom-protocol`, so the screens were never inside the program. Three races in the run's own
       checks were behind it and are fixed. Left: the run on Windows, through CI.
-- [ ] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
+- [x] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
       They become budgets. Also take what phase A left: the pace of frames in Live view, and input
-      reaching the game in the frame.
+      reaching the game in the frame. First window 346.5 ms (median of 10, limit 400), memory at rest
+      205.6 MiB with River Town open (median of 3, limit 240), Live view about 60 frames a second, and a
+      click and a key reach the game in the frame once the window is in front. Method in
+      [0003](decisions/0003-the-shell-is-tauri.md). Nothing checks these two limits yet.
 - [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
-- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing.
+- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing. The
+      release checklist runs `cargo xtask accept --numbers` on the release machine with the screen
+      unlocked; no release is cut over the first window's or memory's limit (they are not checked in CI).
 
 ### Phase E. Guides, pictures, clips, README
 
@@ -102,15 +114,35 @@ Words for the people who use the studio, kept current by a pipeline and not by h
 
 Each package is one session on a branch of its own. Each writes the decision record its row names.
 
-- [ ] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
-      looking at".
-- [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
-      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
-- [ ] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
-      then the Changes screen.
-- [ ] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
+- [x] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
+      looking at". On `main` (`bb3052d`): MCP written here, both eras of the protocol, nine tools, the
+      pass-through, the call log. An agent's `test` takes turns with the studio's own runs of the
+      playtests, so it never runs beside a snapshot's (`work/bridge-lock`). `--bridge` with no project
+      works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
+      desktop app stays once per project. `docs` offers a topic when the engine's takes one
+      (`work/bridge-follow`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
+      and Linux. Reference: [bridge.md](bridge.md).
+- [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
+      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
+      against a made-up agent; the real ones wait for the owner (F5, and
+      [the checklist](agents-checklist.md)). Built on F1 (`bridge.json` layout 1, the bridge's call log,
+      its record of what the producer is looking at) and on F3 (`OpenProject::request_started` and
+      `request_ended` at each end of a request; a request whose first snapshot fails is not sent).
+- [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
+      then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
+      Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package
+      calls `OpenProject::request_started` and `request_ended`.
+- [x] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
       and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
-      dry run of the handover's part 3.
+      dry run of the handover's part 3. On `main` (`d91ddd2`): `cargo xtask dry-run` passes its eight steps
+      (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
+      drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
+      and whether the drafts are filed. The architect's conditions on the move are met: it saves with
+      F3's snapshots, shows on Changes as the studio's own change, puts back every file byte for byte
+      (tested), says the program serves every project of the way, and Home and Engine say when a
+      project asks for another engine version. Left: a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
+      `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
+      workaround's replacement to the agent.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
@@ -212,7 +244,8 @@ Accepted when, on macOS and Windows:
 - [ ] The studio writes nothing into the project's engine files, and no file of its own outside its
       folder.
 - [ ] No code outside the boundary names the engine's command.
-- [ ] Numbers are recorded for the download, the first window and memory at rest, and are the budgets.
+- [x] Numbers are recorded for the download, the first window and memory at rest, and are the budgets
+      (macOS; Windows and Linux have their downloads from CI and the rest not yet).
 
 ## 0.2: agents built in, review, and reports
 
@@ -253,11 +286,16 @@ Met while building 0.1. Each is a report of its own, with the smallest project t
 10. On Windows, paths inside a project come in the JSON with `\` between their parts
     (`tests\refs\hamlet.png`). The studio turns them into `/` at the boundary, only where the system's
     separator is `\`; that is a workaround until the JSON says `/` on every system.
+11. `docs` answers 95 to 100 KB, which may be more than an agent takes as one tool's output. The engine
+    should offer an index and an answer per topic. (Whether it is too large is measured with the real
+    agents, F5; the bridge never cuts an answer.)
 
 ## 0.3: templates and several engines
 
 A gallery of the engine's templates by kind. Several engine versions side by side. Moving a project to a
 new engine version with its playtests as the safety net. Sharing a game. Planned when 0.2 is accepted.
+A program per project: in 0.2 a move sets the program for every project of that way; 0.3 lets each project
+keep its own.
 
 ## Decided by the owner
 
@@ -284,6 +322,7 @@ On 2026-12-01, later the same day:
 | question | recommendation | needed for |
 |---|---|---|
 | `claude` and `codex` installed and signed in on the build machine. | Install both. | F2's proof with the real agents |
+| File the three report drafts in [`docs/reports/`](reports/README.md) on the engine's repository (the web player tells a page nothing; a playtest that cannot load has no name; Windows paths in JSON)? Each has its smallest project and its exact text; nothing was filed. | Yes, by hand, after the architect reads them: they are the first test of the report's form on the engine's side. | the engine's fixes for 0.2's workarounds |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
 | Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |

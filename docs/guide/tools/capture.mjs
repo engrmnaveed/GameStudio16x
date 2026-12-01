@@ -4,7 +4,7 @@
 //   cargo xtask guide pictures
 //
 // The screens run on the answers recorded from a real engine (fixtures/ipc/),
-// in the situations clean, mistake and repaint. Live view plays a copy of
+// in the situations clean, mistake, repaint and review. Live view plays a copy of
 // River Town served by the engine named by GS16X_RWGPU. Needs Node, ffmpeg,
 // the engine, and Chromium for Playwright. See README.md in this folder.
 //
@@ -49,33 +49,24 @@ async function settle(page) {
 }
 
 /** The ways a producer moves about, as the pictures and clips use them. */
-function producer(page, site, game) {
+function producer(page, site) {
   const rail = page.getByRole("navigation", { name: "Areas" });
   return {
-    /** Home, with the recorded backend giving Live view the addresses the desktop app's core builds. */
-    async home() {
-      await page.goto(site);
+    /** Home. `query` picks recorded situations, such as the agent's (`?agent=waiting`). */
+    async home(query = "") {
+      await page.goto(`${site}${query}`);
       await page.waitForFunction(() => window.gsFixture);
-      await page.evaluate(
-        ([address, hamlet]) => {
-          window.gsFixture.live = async (ask) => {
-            const query = new URLSearchParams({ renderer: "cpu" });
-            if (ask.playtest) {
-              query.set("input", ask.playtest);
-              // The recorded replay is stopped at its last frame, so that the picture is steady.
-              if (ask.playtest === hamlet.path) query.set("frames", String(hamlet.frames));
-            }
-            return { status: "ok", value: { url: `${address}?${query}` } };
-          };
-        },
-        [game, HAMLET],
-      );
+      // A replay of hamlet is stopped at its last frame, so that the picture is steady.
+      await page.evaluate((hamlet) => {
+        const live = window.gsFixture.live;
+        window.gsFixture.live = (ask) => live(ask.playtest === hamlet.path ? { ...ask, pause_at: hamlet.frames } : ask);
+      }, HAMLET);
       await page.getByRole("button", { name: /river-town/ }).waitFor();
       await settle(page);
     },
     /** Open River Town. Live view comes first. */
-    async open() {
-      await this.home();
+    async open(query = "") {
+      await this.home(query);
       await page.getByRole("button", { name: /river-town/ }).click();
       await rail.waitFor();
       await settle(page);
@@ -199,6 +190,84 @@ const PICTURES = [
       await page.getByRole("combobox", { name: "Playtest" }).selectOption(HAMLET.path);
       await page.getByRole("tab", { name: /^Events/ }).click();
       await page.getByRole("button", { name: /^skipped/ }).click();
+      await settle(page);
+    },
+  },
+  {
+    name: "changes",
+    theme: "dark",
+    async steps(p) {
+      await p.open();
+      await p.change("review");
+      await p.area("Changes");
+    },
+  },
+  {
+    name: "agent-choose",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open("?agent=ready");
+      await p.area("Agent");
+      await page.getByRole("region", { name: "Choose an agent" }).waitFor();
+      await settle(page);
+    },
+  },
+  {
+    name: "agent",
+    theme: "dark",
+    async steps(p, page) {
+      // The recorded conversation with Claude Code: a request done, and one that waits for the producer.
+      await p.open("?agent=waiting");
+      await p.area("Agent");
+      const asks = page.locator('[data-waiting]');
+      await asks.waitFor();
+      await asks.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await settle(page);
+    },
+  },
+  {
+    name: "changes-file",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.change("review");
+      await p.area("Changes");
+      const file = page.getByRole("button", { name: /changed\s*prefabs\/house\.toml/ });
+      await file.click();
+      await page.getByRole("table", { name: "Lines as accepted and now" }).waitFor();
+      await file.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      await settle(page);
+    },
+  },
+  {
+    name: "engine",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      await page.getByRole("region", { name: "A newer engine" }).waitFor();
+      await settle(page);
+    },
+  },
+  {
+    name: "engine-workarounds",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      const reports = page.getByRole("region", { name: "Reports waiting for you" });
+      await reports.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      await settle(page);
+    },
+  },
+  {
+    name: "engine-report",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      await page.getByRole("button", { name: "Read the report" }).click();
+      await page.getByRole("region", { name: "The report's exact text" }).waitFor();
       await settle(page);
     },
   },
@@ -369,7 +438,8 @@ async function main() {
     closers.push(game.close);
     const dist = path.join(work, "screens");
     console.log("guide: building the screens on the recorded answers");
-    buildScreens(dist, game.url);
+    // The headless browser has no WebGPU: the player is told to draw with its CPU renderer.
+    buildScreens(dist, `${game.url}?renderer=cpu`);
     const site = await serveFolder(fs.realpathSync(dist));
     closers.push(site.close);
     const browser = await launch();
@@ -387,7 +457,7 @@ async function main() {
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error)));
       try {
-        await job(producer(page, site.url, game.url), page);
+        await job(producer(page, site.url), page);
       } finally {
         await context.close();
       }

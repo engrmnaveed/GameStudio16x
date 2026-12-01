@@ -20,16 +20,22 @@
 # The bundles were built in `app/`, unsigned, for arm64, with
 # `CI=true npm run tauri build -- --bundles app,dmg -- --locked`.
 
-# The built screens, app/ui/dist: every file in it, the fonts included.
+# The built screens, app/ui/dist: every file in it, the fonts included. Moved on 2026-12-01 at the merge
+# of F4 (the Engine screen), with 0.2's Bridge, Changes and Agent screens already in: 554,127 bytes, limit
+# 640,000 (measured plus 15 %). The one who merges may move it by this file's rule up to 750,000; above
+# that the architect decides.
 [screens.total]
-limit = 555_000
-measured = 481_861
+limit = 640_000
+measured = 554_127
 on = "2026-12-01"
 
-# The JavaScript among them.
+# The JavaScript among them. Moved at the same merge: 341,776 bytes (F2's Agent screen added 16,369 to
+# 323,035, F4's Engine screen 18,741 to 341,776, each the screen's own code, no new package), limit
+# 390,000 as the architect decided. The one who merges may move it by this file's rule up to 500,000;
+# above that the architect decides. The screens are not split into lazily loaded files to stay under it.
 [screens.javascript]
-limit = 330_000
-measured = 284_874
+limit = 390_000
+measured = 341_776
 on = "2026-12-01"
 
 # What a person downloads: macOS, the .dmg.
@@ -49,18 +55,32 @@ on = "2026-12-01"
 # run.
 [download.linux_appimage]
 
-# From starting the app to its first window, in milliseconds. Not set yet, on any system: these get limits
-# when the app's acceptance run exists and has measured them (roadmap C5 and D2). The 263 ms of decision
-# 0003 was a minimal app, not this one.
+# From starting the app to its first window, in milliseconds: from `cargo xtask accept` starting the built
+# program to the screens' first note, which they send once they have drawn. The median of 10 runs, with
+# the screen checked unlocked before and after each (a locked screen slows the web view about threefold).
+# macOS, 2026-12-01, on the code of a7483ff, M5 Pro, macOS 27.2.1: 305 to 454 ms, median 346.5, p90 362.
+# Checked at a release, not in CI (a runner's times say nothing about a person's machine): the release
+# checklist runs `cargo xtask accept --numbers` on the release machine with the screen unlocked, and no
+# release is cut over this limit. Windows and Linux: not set yet. Decision 0003 has the method.
 [first_window.macos]
+limit = 400
+measured = 347
+on = "2026-12-01"
 
 [first_window.windows]
 
 [first_window.linux]
 
-# Memory at rest, every process of the app together, in MiB. Not set yet, on any system: these get limits
-# with the first window's. The 76.4 MiB of decision 0003 was a minimal app, not this one.
+# Memory at rest, every process of the app together, in MiB: the physical footprint of the app and of every
+# process whose responsible process it is (the web view's helpers, and the engine it started), 10 s after
+# River Town is open, every area was visited and Problems is back in view. The median of 3 runs.
+# macOS, 2026-12-01, same build: 194.4 to 211.5 MiB, median 205.6, of which the engine 4.5. At Home with no
+# project: 97.3. Checked at a release, like the first window, not in CI. Windows and Linux: not set yet.
+# Decision 0003 has the method.
 [memory_at_rest.macos]
+limit = 240
+measured = 206
+on = "2026-12-01"
 
 [memory_at_rest.windows]
 

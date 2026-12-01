@@ -8,7 +8,22 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 import type { Backend, LoadedImage } from "./backend";
-import type { Answer, EngineInfo, ImageRef, KnownProject, ProjectChanged } from "./types";
+import type { BridgeCall } from "./bridge";
+import type { AgentInfo, Answer, Conversation, EngineInfo, ImageRef, KnownProject, MoveOutcome, ProjectChanged } from "./types";
+
+/** Listen to an event of the shell. Returns how to stop, even before listening has begun. */
+function listenTo<T>(event: string, listener: (payload: T) => void): () => void {
+  let stopped = false;
+  let stop: (() => void) | undefined;
+  void listen<T>(event, (message) => listener(message.payload)).then((unlisten) => {
+    if (stopped) unlisten();
+    else stop = unlisten;
+  });
+  return () => {
+    stopped = true;
+    stop?.();
+  };
+}
 
 /** Ask a command whose answer is an `Answer`. If the shell itself fails, that is a failed answer too. */
 async function ask<T>(command: string, args?: Record<string, unknown>): Promise<Answer<T>> {
@@ -36,6 +51,46 @@ export function tauriBackend(): Backend {
     picture: (moment) => ask("picture", { moment }),
     live: (request) => ask("live", { ask: request }),
     readFile: (path) => ask("read_file", { path }),
+    changes: () => ask("changes"),
+    fileSides: (path) => ask("file_sides", { path }),
+    accept: (picks) => ask("accept", { picks }),
+    reject: (picks) => ask("reject", { picks }),
+
+    lookingAt: (look) => invoke<void>("looking_at", { look }).catch(() => undefined),
+    bridgeCalls: () => ask("bridge_calls"),
+
+    onBridgeCall(listener) {
+      let stopped = false;
+      let stop: (() => void) | undefined;
+      void listen<BridgeCall>("bridge-call", (event) => listener(event.payload)).then((unlisten) => {
+        if (stopped) unlisten();
+        else stop = unlisten;
+      });
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
+    engine: () => ask("engine_page"),
+    reportDraft: (id) => ask("report_draft", { id }),
+    sendReport: (id, shown) => ask("send_report", { id, shown }),
+    declineReport: (id) => ask("decline_report", { id }),
+    recordIssue: (fingerprint, address) => ask("record_issue", { fingerprint, address }),
+    moveEngine: () =>
+      invoke<Answer<MoveOutcome> | null>("move_engine").catch(
+        (error: unknown): Answer<MoveOutcome> => ({
+          status: "failed",
+          error: { kind: "io", message: error instanceof Error ? error.message : String(error), hint: null },
+        }),
+      ),
+    agents: () => invoke<AgentInfo[]>("agents").catch(() => []),
+    conversation: () => invoke<Conversation | null>("conversation").catch(() => null),
+    onConversation: (listener) => listenTo<Conversation>("conversation-changed", listener),
+    startAgent: (agentId) => ask("start_agent", { agent: agentId }),
+    sendRequest: (words, lookingAt) => ask("send_request", { words, lookingAt }),
+    answerPermission: (askId, allow) => ask("answer_permission", { ask: askId, allow }),
+    stopAgent: () => ask("stop_agent"),
+    resumeAgent: () => ask("resume_agent"),
 
     onProjectChanged(listener) {
       let stopped = false;

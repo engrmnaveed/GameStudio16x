@@ -8,10 +8,15 @@
 //! Every method is called off the window's thread and may start a program.
 
 use std::path::Path;
+use std::sync::Arc;
+
+use crate::channel::Channel;
+use serde_json::{Map, Value};
 
 use crate::model::{
     Answer, EngineInfo, Explanation, LiveRequest, Moment, Picture, Playtests, Problems, WayInfo, World,
 };
+use crate::tools::{Tool, ToolRun};
 
 /// What a way to build says about a folder that is one of its projects.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,4 +78,38 @@ pub trait Way: Send + Sync {
     /// Does a change to this file, relative to the project folder, change the game?
     /// False for the engine's own output and for the studio's folder.
     fn concerns(&self, relative: &Path) -> bool;
+
+    // Reports to the engine, workarounds and moving to a newer engine (record 0009).
+
+    /// The way's channel to its engine, if it has one.
+    fn channel(&self) -> Option<&dyn Channel> {
+        None
+    }
+
+    /// The same way, always running this engine's program, whatever the settings and the
+    /// environment say. The move to a newer engine runs the old and the new side by side.
+    fn pinned(&self, _program: &Path) -> Option<Arc<dyn Way>> {
+        None
+    }
+
+    /// The tools this way offers an agent through the bridge, each a thin cover over one of its
+    /// commands, as the installed engine describes them. See `tools`.
+    fn tools(&self) -> Answer<Vec<Tool>> {
+        crate::tools::none()
+    }
+
+    /// Run one of the tools it offers, for a project. The bridge has checked the input's form
+    /// against the tool's schema; the way checks what each value means. A picture the tool draws
+    /// goes into `pictures`, a folder of the studio's outside the project. No tool writes a file
+    /// of the project, starts another program than the engine, or reaches the network.
+    fn run_tool(
+        &self,
+        project: &Path,
+        tool: &str,
+        input: &Map<String, Value>,
+        pictures: &Path,
+    ) -> Answer<ToolRun> {
+        let _ = (project, tool, input, pictures);
+        crate::tools::none()
+    }
 }

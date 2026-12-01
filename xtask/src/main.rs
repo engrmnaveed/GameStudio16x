@@ -15,10 +15,17 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 mod accept;
+mod drafts;
+mod dry_run;
 mod fixtures;
 mod guide;
+mod stand_in;
 
 fn main() -> ExitCode {
+    // A made-up engine of the dry run is this program under the engine's name.
+    if let Some(code) = dry_run::as_made_up_engine() {
+        return code;
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let root = root();
     let result = match args.first().map(String::as_str) {
@@ -29,9 +36,11 @@ fn main() -> ExitCode {
         Some("accept") => accept::run(&root, &args[1..]),
         Some("guide") => guide::run(&root, &args[1..]),
         Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
+        Some("dry-run") => dry_run::run(&root, &args[1..]),
+        Some("report-drafts") => drafts::run(&root),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures|build]|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures|build]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }

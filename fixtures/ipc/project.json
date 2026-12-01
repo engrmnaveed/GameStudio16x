@@ -23,7 +23,10 @@
       "live",
       "problems",
       "playtests",
-      "world"
+      "world",
+      "engine",
+      "agent",
+      "changes"
     ]
   }
 }

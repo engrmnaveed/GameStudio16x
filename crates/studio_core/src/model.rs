@@ -135,6 +135,10 @@ pub struct KnownProject {
     pub engine_wanted: Option<String>,
     /// False when the folder is gone or no longer a project.
     pub present: bool,
+    /// In words, when the project's files ask for another engine version than the one installed for
+    /// its way (record 0009). Left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_mismatch: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -206,6 +210,9 @@ pub enum ImageStore {
     Project,
     /// A picture the studio made for itself, in its cache.
     Cache,
+    /// A picture as one of the studio's snapshots keeps it. `path` is the snapshot's id, then
+    /// the picture's path in the project: `3/tests/refs/hamlet.png`.
+    Snapshot,
 }
 
 /// The answer to "does it still work?".
@@ -413,4 +420,357 @@ pub struct ProjectChanged {
     pub problems: Answer<Problems>,
     /// From the change being noticed to the problems being known, in milliseconds.
     pub took_ms: f64,
+}
+
+// Changes: what changed since the producer last accepted the project (record 0008).
+
+/// A request to an agent, as the studio records it beside its snapshots.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Request {
+    /// Unique within the project. Given by whoever starts the request.
+    pub id: String,
+    /// The words the producer asked, as they were sent.
+    pub words: String,
+    /// When it was asked, in milliseconds since 1970-01-01 UTC.
+    pub at_ms: u64,
+    /// True when the studio itself made the change, on the producer's click (the move to a newer
+    /// engine, record 0009), and no agent was asked. Left out of the JSON when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_studio: bool,
+}
+
+/// Why a snapshot was taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SnapshotKind {
+    /// The first time the studio opened the project: the first accepted state.
+    FirstOpen,
+    /// The producer accepted every change.
+    Accepted,
+    /// The producer accepted some changes: the accepted state before, with those files as they
+    /// were. It is not a copy of the folder at one moment, and it has no playtests of its own.
+    AcceptedInPart,
+    /// A request to an agent began.
+    RequestStarted,
+    /// A request to an agent ended, however it ended.
+    RequestEnded,
+}
+
+/// One of the studio's snapshots, without its files.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SnapshotInfo {
+    /// Unique within the project, and growing: a later snapshot has a larger number.
+    pub id: String,
+    pub kind: SnapshotKind,
+    /// When it was taken, in milliseconds since 1970-01-01 UTC.
+    pub at_ms: u64,
+    /// The request that was running once it was taken.
+    pub request: Option<Request>,
+    /// The engine version that answered, as it reported it.
+    pub engine: Option<String>,
+    /// How many files it holds.
+    pub files: u64,
+    /// The bytes it added to the studio's store: files no snapshot held before.
+    pub added_bytes: u64,
+    pub took_ms: f64,
+}
+
+/// The answer to "what changed since I last accepted?".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Changes {
+    /// The accepted state the changes are counted from.
+    pub accepted: SnapshotInfo,
+    /// The changes, by the request during which they were made, oldest first. Empty when
+    /// nothing changed.
+    pub groups: Vec<ChangeGroup>,
+    /// Files of the project the studio does not keep or compare, each with why.
+    pub not_kept: Vec<FileNote>,
+    pub took_ms: f64,
+}
+
+/// The files that changed during one request, or while no request ran.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ChangeGroup {
+    /// Opaque. Stable while the snapshots it comes from are kept.
+    pub id: String,
+    /// The request during which these files changed. Absent for changes made while no request
+    /// ran (by hand, or by something outside the studio), and when that is not `known`.
+    pub request: Option<Request>,
+    /// False when the studio let go of the snapshots that would say during which request these
+    /// files changed: they changed between `from_ms` and `to_ms`, by whom is not known.
+    pub known: bool,
+    /// True while the request is still running: more may change.
+    pub running: bool,
+    /// When it began. Absent when that is older than every snapshot the studio keeps.
+    pub from_ms: Option<u64>,
+    /// When it ended. Absent when it runs to now.
+    pub to_ms: Option<u64>,
+    /// The playtests as they were when it began, recorded then. Absent when none were recorded.
+    pub before: Option<Answer<Playtests>>,
+    /// The playtests as they were when it ended, recorded then. Absent when it runs to now: the
+    /// latest run of the playtests is then the evidence.
+    pub after: Option<Answer<Playtests>>,
+    /// Sorted by path.
+    pub files: Vec<FileChange>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeKind {
+    Added,
+    Removed,
+    Changed,
+}
+
+/// How the screens can show a file's two sides.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FileKind {
+    Text,
+    Picture,
+    /// Neither text nor a picture, or too large to show as text.
+    Other,
+}
+
+/// One file that differs from the accepted state.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileChange {
+    /// Relative to the project folder, with `/` between parts.
+    pub path: String,
+    pub change: ChangeKind,
+    pub kind: FileKind,
+    pub size_before: Option<u64>,
+    pub size_after: Option<u64>,
+    /// An opaque word for the file's content now; absent when it was removed. Hand it back to
+    /// accept or reject the file, so that a file changed again since is left alone.
+    pub version: Option<String>,
+    /// Other groups that changed this file since it was as accepted, oldest first, by id.
+    /// Putting it back undoes theirs too.
+    pub earlier: Vec<String>,
+    /// False when the studio did not keep the accepted version (it was too large), so it cannot
+    /// put it back.
+    pub can_put_back: bool,
+}
+
+/// A file, and one line in words about it: why the studio does not keep it, why it was left.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileNote {
+    pub path: String,
+    pub reason: String,
+}
+
+/// Both sides of one changed file: as accepted, and now.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileSides {
+    pub path: String,
+    pub change: ChangeKind,
+    pub sides: Sides,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Sides {
+    /// Every line of both sides, in order, the changed ones marked.
+    Text { lines: Vec<DiffLine> },
+    /// The picture as accepted and the picture now. Absent where the file is absent.
+    Picture { before: Option<ImageRef>, after: Option<ImageRef> },
+    /// Nothing the screens can show; `reason` says why, in words.
+    Other { reason: String },
+}
+
+/// One line of a text file's two sides.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DiffLine {
+    pub change: LineChange,
+    /// Its number in the accepted file, from 1. Absent for an added line.
+    pub before: Option<u32>,
+    /// Its number in the file now, from 1. Absent for a removed line.
+    pub after: Option<u32>,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineChange {
+    Same,
+    Added,
+    Removed,
+}
+
+/// A file the producer accepts or rejects: its path, and the version they saw.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Pick {
+    pub path: String,
+    /// `FileChange::version` as the screen received it.
+    pub version: Option<String>,
+}
+
+/// What accepting or rejecting did.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Outcome {
+    /// After accepting: the new accepted state. Absent when nothing was accepted.
+    pub snapshot: Option<SnapshotInfo>,
+    /// The files accepted, or put back as they were accepted.
+    pub done: Vec<String>,
+    /// After rejecting: the files that were added since, and were removed.
+    pub removed: Vec<String>,
+    /// The files left as they are, each with why.
+    pub left: Vec<FileNote>,
+    pub took_ms: f64,
+}
+
+// Agents (0.2). An agent the studio starts by its command line, and the conversation with it.
+
+/// An agent the studio can start, as the Agent screen lists it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AgentInfo {
+    /// Stable, lower case: `claude-code`, `codex`.
+    pub id: String,
+    /// The name people know it by.
+    pub name: String,
+    pub state: AgentState,
+    /// The version its command reports, when it is installed in a version the studio knows.
+    pub version: Option<String>,
+    /// How it is signed in, in the agent's own word (`claude.ai`), when it said.
+    pub signed_in_with: Option<String>,
+    /// The page where its maker says how to install it and sign in.
+    pub install_page: String,
+}
+
+/// Where an agent, or a conversation with it, stands. Told on screen by a word as well as a colour.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum AgentState {
+    NotInstalled,
+    /// Installed; its own command says it is not signed in. The studio never signs in for anyone.
+    NotSignedIn,
+    Ready,
+    Working,
+    /// It asks the producer's permission and waits.
+    WaitingForProducer,
+    /// The producer stopped it. It can be resumed.
+    Stopped,
+    /// `reason` is one line for people: what happened, and what the studio knows.
+    Failed {
+        reason: String,
+    },
+}
+
+/// The conversation with an agent the studio started, in this project.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Conversation {
+    /// `AgentInfo::id`.
+    pub agent: String,
+    pub agent_name: String,
+    /// The version its command reported when it was started.
+    pub version: String,
+    pub state: AgentState,
+    /// Each request the producer sent, oldest first, with what the agent did for it.
+    pub requests: Vec<AgentRequest>,
+    /// It stopped, and the agent saved the conversation under an id it can be resumed by.
+    pub resumable: bool,
+    /// What the agent last reported about costs and limits, in its own names. Nothing else: costs
+    /// and limits belong to the producer's plan with the agent's maker.
+    pub reported: Vec<Reported>,
+    /// What the studio noticed outside any request, in its own words.
+    pub notes: Vec<String>,
+}
+
+/// One request the producer sent to the agent.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AgentRequest {
+    /// `r1`, `r2`, … in the order they were sent.
+    pub id: String,
+    /// What the producer asked, as they wrote it.
+    pub words: String,
+    /// What the producer was looking at when they asked, sent with the words. The bridge's own
+    /// record of it, the same that answers an agent's `looking_at`.
+    pub looking_at: Option<crate::bridge::records::LookingAt>,
+    /// What the agent said and did for it, in order.
+    pub turns: Vec<Turn>,
+    /// How it ended. `None` while the agent works on it.
+    pub outcome: Option<RequestOutcome>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum RequestOutcome {
+    /// The agent said it finished.
+    Done,
+    /// It could not finish. `reason` is one line for people.
+    Failed { reason: String },
+    /// The producer stopped the agent while it worked on this.
+    Stopped,
+}
+
+/// One thing the agent said or did for a request.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Turn {
+    /// What the agent said, as it said it.
+    Said { text: String },
+    /// A tool it used, and what came back once it did.
+    Ran { id: String, action: AgentAction, input: Value, came_back: Option<CameBack> },
+    /// Files it changed, relative to the project when inside it.
+    Changed { files: Vec<String> },
+    /// It asked the producer's permission.
+    Asked { ask: PermissionAsk },
+    /// Something the producer should know, in the studio's words.
+    Note { text: String },
+}
+
+/// What an agent did or asks to do, in plain words. The subject is exactly what the agent gave.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AgentAction {
+    /// The agent's own name for the tool.
+    pub tool: String,
+    /// To follow "asks to": "run the command".
+    pub ask: String,
+    /// To follow the agent's name: "ran the command".
+    pub did: String,
+    /// The command, the file, the address, as the agent gave it.
+    pub subject: Option<String>,
+    /// The subject is a file outside the project folder.
+    pub outside_project: bool,
+}
+
+/// What came back from a tool.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CameBack {
+    pub ok: bool,
+    /// As the tool gave it, cut to a few thousand characters.
+    pub text: String,
+    /// What it means in one line, when the studio knows: for a tool of the bridge, said by the way
+    /// to build ("1 of 7 playtests failed."). `None` until the bridge says.
+    pub summary: Option<String>,
+}
+
+/// A request for the producer's permission. Nothing is allowed until the producer answers.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PermissionAsk {
+    /// Unique in the conversation. The screen sends it back with the answer.
+    pub id: String,
+    pub action: AgentAction,
+    /// Why, in the agent's own words, when it said.
+    pub reason: Option<String>,
+    /// Everything the agent gave for it, unchanged.
+    pub input: Value,
+    /// `None` while it waits.
+    pub answer: Option<PermissionAnswer>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PermissionAnswer {
+    Allowed,
+    Denied,
+    /// The agent took it back before the producer answered.
+    Withdrawn,
+}
+
+/// One number the agent reported about costs or limits, by its own name for it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Reported {
+    pub name: String,
+    pub value: String,
 }

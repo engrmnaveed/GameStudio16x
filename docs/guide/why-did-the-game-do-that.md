@@ -61,4 +61,4 @@ World asks again when the project's files change.
 
 ---
 
-Next: [How it works](how-it-works.md) · [Guide](README.md)
+Next: [Work with your agent](work-with-your-agent.md) · [Guide](README.md)
