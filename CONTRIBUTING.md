@@ -167,6 +167,10 @@ Never write the path of your engine into a file of this repository or into a com
 - Keep dependencies few. A change that adds one names it and says what it replaces.
 - In a pull request, say which checks you ran.
 
+A change reaches `main` only through a pull request whose three checks, `macos`, `windows` and `linux`, are
+green; a maintainer reviews it and merges it. Nobody pushes to `main` directly, and `main` is never
+force-pushed or rewritten; a mistake on it is fixed by a new commit.
+
 Owner-level decisions, such as the product's direction, its name, its licence and what leaves the user's
 machine, are not made in a pull request. Propose them in an issue, with a recommendation, and the owner
 decides.
