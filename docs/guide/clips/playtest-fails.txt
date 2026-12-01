@@ -1,0 +1,7 @@
+A playtest fails, and its pictures show what changed.
+Recorded answers · River Town.
+
+1. All 7 playtests pass. Each shows its state hash.
+2. A colour changes in prefabs/house.toml. The playtests run again: 4 fail.
+3. Open hamlet: the reference picture, what the game draws now, the difference.
+4. Flip Reference and Now to see the change in place.

@@ -25,7 +25,7 @@ the engine writes its output into the project it is given.
 | situation | how it is made from the example | recorded as |
 |---|---|---|
 | **clean** | the example as it is | `project.json`, `problems.clean.json`, `playtests.pass.json`, `world.hamlet.json`, `picture.hamlet.json`, `explain.E0201.json` |
-| **mistake** | in `scenes/valley.toml`, every `prefab = "house"` becomes `prefab = "hause"` | `problems.mistake.json`, `project-changed.mistake.json`, `file.scenes-valley.json` |
+| **mistake** | in `scenes/valley.toml`, every `prefab = "house"` becomes `prefab = "hause"` | `problems.mistake.json`, `project-changed.mistake.json`, `playtests.mistake.json`, `file.scenes-valley.json` |
 | **repaint** | in `prefabs/house.toml`, the first `color = "#e8d8b0"` becomes `color = "#ff00ff"` | `playtests.fail.json`, `changes.repaint.json`, `sides.prefabs-house.json`, and the pictures under `ipc/images/project/` |
 | **review** | from clean: a request `r1` starts (snapshot 2); the repaint; the playtests run; the picture the engine drew of the hamlet replaces `tests/refs/hamlet.png`; `tests/catalog.toml` is removed; the request ends (snapshot 3); then `notes.md` is added by hand | `changes.review.json`, `playtests.review.json`, `sides.tests-refs-hamlet.json`, `sides.tests-catalog.json`, `sides.notes.json` |
 
