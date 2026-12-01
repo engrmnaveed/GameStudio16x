@@ -19,7 +19,9 @@ const TIMES: usize = 30;
 static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const LIMIT: Duration = Duration::from_secs(1);
 
-/// The first change told after `since` that `wanted` accepts, and when it came.
+/// The first change told after `since` that `wanted` accepts, and when it came. A timeout names the
+/// line that was waiting.
+#[track_caller]
 fn wait_for(
     receive: &Receiver<(Instant, ProjectChanged)>,
     wanted: impl Fn(&ProjectChanged) -> bool,
