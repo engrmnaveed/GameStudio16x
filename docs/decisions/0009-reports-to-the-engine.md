@@ -138,12 +138,19 @@ know stops the move at step 3. In step 5 nothing in the app offers the replaceme
 yet, so each workaround stays and says so; the agent package will offer it. The dry run's script does.
 
 "Save the project's state" is a two-function trait (`newer::snapshot::Snapshots`). In the app it is the
-studio's own snapshots (record 0008, `StudioSnapshots`): the move starts a request named "Move this project
-to engine 0.8.2.", so what it changed waits in Changes under those words, and when a step fails every file of
-the game goes back as the request's first snapshot holds it (`Store::restore`, an addition to 0008's store),
-byte for byte, with the studio's own records (`limits.toml`, `project.toml`) kept beside it. The move holds
-the project's lock on runs of the playtests from step 2 to the end, and not while saving, which runs them
-itself. A plain copy aside in the studio's cache (`CopyAside`) remains for tests without an open project.
+studio's own snapshots (record 0008, `StudioSnapshots`): the move starts a request of the studio's own
+(`Request.by_studio`, an addition), worded "Moved this project to engine 0.8.2.", so what it changed waits
+in Changes as the studio's own change, and when a step fails every file of the game goes back as the
+request's first snapshot holds it (`Store::restore`, an addition to 0008's store), byte for byte, with the
+studio's own records (`limits.toml`, `project.toml`) kept beside it. The move holds the project's lock on
+runs of the playtests from step 2 to the end, and not while saving, which runs them itself. The plain copy
+aside of the first version is gone. Tests: byte for byte after a failed move (the core, River Town, the dry
+run); a move that changes only the marked lines and the studio's records, and no file of another project.
+
+The question to move and the dialog that asks for the program say that the studio then runs the program for
+every project built the same way: one program per way until 0.3. Home and the Engine screen say in words
+when a project's files ask for another engine version than the installed one (`channel::satisfies`: matched
+on as many parts as the files name).
 
 This is a second time the studio writes a project's own files, beside Reject in 0008: only on the producer's
 yes, only the `engine` key, the lines between a workaround's marks, and putting the saved state back. After a

@@ -24,6 +24,8 @@ The changes are grouped by when they were made:
 
 - **You asked**, with your words: the files that changed while a request you sent from
   [Agent](work-with-your-agent.md) ran. The studio keeps a copy when a request starts and when it ends.
+- **The studio's own change**, with its words: the files the studio changed itself on your click, such as
+  "Moved this project to engine 0.1.1." when you [move to a newer engine](the-engine.md#moving-to-a-newer-engine).
 - **Changed by hand, or outside the studio**: the files that changed while no request ran. An agent working
   in a terminal of its own is outside the studio.
 

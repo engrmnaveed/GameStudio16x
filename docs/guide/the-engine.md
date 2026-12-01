@@ -11,7 +11,8 @@ told by a stand-in: the engine has no releases yet.*
 ## The engine
 
 The first lines say which engine answers for the project, its version, where it comes from, and the version
-the project's own files ask for.
+the project's own files ask for. When the two do not agree (the files ask for `0.8` and the engine here is
+`0.1.0`), a line says so in words, here and beside the project on Home.
 
 Below them, what the studio knows of the engine's releases. It asks for the latest release when it starts,
 when you create a project, and once an hour while it runs: one small request that carries nothing about you
@@ -78,7 +79,9 @@ the Agent screen. The picture shows what you see when one waits.
 ## Moving to a newer engine
 
 When a newer engine is known, its card says what it adds, which of this project's workarounds it fixes,
-whether state hashes may change, and whether any file will be migrated, and asks whether to move.
+whether state hashes may change, and whether any file will be migrated, and asks whether to move. It also
+says that after the move the studio runs the program you choose for every project built the same way: the
+studio holds one program for each way to build.
 
 **Move this project to …** asks for the program of the new engine (until the engine has releases, an engine
 is a program you build) and then:
@@ -93,7 +96,7 @@ is a program you build) and then:
 6. shows what was done, with every playtest's state hash before and after.
 
 Before step 1 the studio keeps its own copy of the project, as [Changes](review-what-changed.md) does, and
-the move is listed there as if you had asked for it: "Move this project to engine 0.1.1." If any step fails,
+the move is listed there as the studio's own change: "Moved this project to engine 0.1.1." If any step fails,
 the studio puts every file back as that copy holds it, byte for byte, keeps the old engine, and says which
 step failed. A project that passed on the old engine and fails on the new one is a report of its own, and
 the screen says so. After a move that worked, what it changed waits in Changes under those words, for you to
