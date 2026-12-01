@@ -2,10 +2,9 @@
 
 ## Supported versions
 
-Nothing is released yet. Version 0.1 is being built, and there is no download to install.
-
-Once releases exist, security fixes go into the latest published release. Older releases do not receive
-backported fixes, so upgrade to the newest version first and check whether the problem still occurs.
+Security fixes go into the latest published release, and into `main` while there is none. Older releases do
+not receive backported fixes, so upgrade to the newest version first and check whether the problem still
+occurs.
 
 ## Report a vulnerability
 

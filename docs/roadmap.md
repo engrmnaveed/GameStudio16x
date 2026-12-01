@@ -96,6 +96,8 @@ packages need is under [Decided by the architect for 0.2](#decided-by-the-archit
 - [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing. The
       release checklist runs `cargo xtask accept --numbers` on the release machine with the screen
       unlocked; no release is cut over the first window's or memory's limit (they are not checked in CI).
+      On 2026-12-01 the owner decided to release unsigned for now, the first as `v0.2.0-beta.1`; the
+      release workflow and its checklist are in [releasing.md](releasing.md). The version is not bumped yet.
 
 ### Phase E. Guides, pictures, clips, README
 

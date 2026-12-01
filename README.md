@@ -8,13 +8,13 @@ A desktop app where you see your game run, steer the coding agent that builds it
 
 GameStudio16x is a project by Muhammad Naveed Akram, developed under the [16X Brains](https://16xbrains.com/) banner.
 
-> **Status: early, nothing to download yet.** Version 0.1, "see and run", is being accepted: open a project,
+> **Status: early.** Version 0.1, "see and run", is being accepted: open a project,
 > see its problems, play it, run its playtests with picture differences, look at the world at a frame. It
 > passes its acceptance test on macOS; Windows and Linux have not run it yet. Steering an agent and
 > reviewing changes come later. The [roadmap](docs/roadmap.md) says what is done, what is being built and
 > what waits for a decision.
 
-**[User guide](docs/guide/README.md)** · [Quick start: build it and open a game](docs/guide/quick-start.md)
+**[User guide](docs/guide/README.md)** · [Quick start: install or build it, and open a game](docs/guide/quick-start.md)
 
 ## How it looks
 
@@ -71,6 +71,13 @@ engine made for coding agents: a game is text files, and the engine is a command
 draws and inspects them, with the same result on every machine. Everything in the studio that knows this
 engine sits behind one boundary, so that other ways to build can follow. More in
 [the guide](docs/guide/how-it-works.md).
+
+## Install
+
+Releases, when there are any, are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases).
+Their downloads are not signed, and each release says how to open them on macOS, Windows and Linux and
+where to get the engine. While there is no release,
+[build it from source](docs/guide/quick-start.md).
 
 ## Read more
 

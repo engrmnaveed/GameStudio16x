@@ -25,6 +25,7 @@ The folders and their roles:
 | `app/` | The desktop app: the shell that owns the window. |
 | `app/ui/` | The screens. |
 | `xtask/` | The gate and the other automation. |
+| `packaging/` | What a release carries besides the builds: the macOS install script and the texts. |
 | `Branding/` | The script that draws the pictures. |
 | `fixtures/` | The recorded answers of the engine. The screens are built and tested against them. |
 | `docs/` | The roadmap and the decision records, with the measurements they cite. |
@@ -88,7 +89,8 @@ carries the web view, is recorded and watched, not limited: in `budgets.toml` su
 
 The first window and memory at rest are not checked in CI: a runner's times say nothing about a person's
 machine. They are checked at a release. The release checklist runs `cargo xtask accept --numbers FILE` on
-the release machine with the screen unlocked, and a release is not cut over either limit. CI may print
+the release machine with the screen unlocked, and a release is not cut over either limit
+([docs/releasing.md](docs/releasing.md)). CI may print
 these numbers; it does not fail on them.
 
 ## The acceptance run
