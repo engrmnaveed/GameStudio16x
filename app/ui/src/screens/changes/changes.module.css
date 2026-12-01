@@ -125,8 +125,8 @@
 .playtests tbody th {
   font-weight: var(--gs-weight);
 }
-.playtests td:last-child {
-  display: flex;
+.verdict {
+  display: inline-flex;
   align-items: center;
   gap: var(--gs-space-2);
 }
@@ -251,6 +251,8 @@
   background: color-mix(in srgb, var(--gs-raised) 82%, var(--gs-accent));
 }
 .fold td {
+  /* The control is the studio's: its words are in the UI face. */
+  font-family: var(--gs-font-ui);
   padding: var(--gs-space-1) var(--gs-space-2);
   border-top: var(--gs-border) dashed var(--gs-line);
   border-bottom: var(--gs-border) dashed var(--gs-line);

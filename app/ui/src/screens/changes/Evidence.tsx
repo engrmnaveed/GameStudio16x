@@ -52,12 +52,14 @@ function Row({ row, afterLabel }: { row: PlaytestRow; afterLabel: string }) {
           <Result playtest={row.after} />
         </td>
         <td>
-          {row.changed ? <span className={styles.changedWord}>changed</span> : <span className={styles.quiet}>the same</span>}
-          {row.changed && (before || after) && (
-            <Button quiet aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? "Hide pictures" : "Pictures"}
-            </Button>
-          )}
+          <span className={styles.verdict}>
+            {row.changed ? <span className={styles.changedWord}>changed</span> : <span className={styles.quiet}>the same</span>}
+            {row.changed && (before || after) && (
+              <Button quiet aria-expanded={open} onClick={() => setOpen(!open)}>
+                {open ? "Hide pictures" : "Pictures"}
+              </Button>
+            )}
+          </span>
         </td>
       </tr>
       {open && (
