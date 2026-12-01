@@ -83,7 +83,7 @@ export function Group({
   const { playtests, playtestsRunning } = useStudio();
   const files = group.files;
   return (
-    <article className={styles.group} aria-label={group.request ? `You asked: ${group.request.words}` : groupTitle(group)}>
+    <article className={styles.group} aria-label={group.request ? `${groupTitle(group)}: ${group.request.words}` : groupTitle(group)}>
       <header className={styles.groupHead}>
         <div className={styles.groupWho}>
           <h2>{groupTitle(group)}</h2>

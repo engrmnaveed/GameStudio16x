@@ -24,6 +24,8 @@ The changes are grouped by when they were made:
 
 - **You asked**, with your words: the files that changed while a request you sent from
   [Agent](work-with-your-agent.md) ran. The studio keeps a copy when a request starts and when it ends.
+- **The studio's own change**, with its words: the files the studio changed itself on your click, such as
+  "Moved this project to engine 0.1.1." when you [move to a newer engine](the-engine.md#moving-to-a-newer-engine).
 - **Changed by hand, or outside the studio**: the files that changed while no request ran. An agent working
   in a terminal of its own is outside the studio.
 
@@ -55,7 +57,8 @@ Click a file to see both sides:
   every file it will write back and every file it will remove (those added since). Nothing else in the
   project is touched.
 
-Rejecting is the only time the studio writes your game's files, and only when you click. If a file changed
+Rejecting is one of the two times the studio writes your game's files (the other is
+[moving to a newer engine](the-engine.md#moving-to-a-newer-engine)), and only when you click. If a file changed
 again after you looked at it, the studio leaves it as it is and says so, so that you never undo a change you
 have not seen. Afterwards Problems and Playtests check the files again, as after any change.
 
@@ -69,4 +72,4 @@ have not seen. Afterwards Problems and Playtests check the files again, as after
 
 ---
 
-Next: [How it works](how-it-works.md) · [Guide](README.md)
+Next: [The engine, its limits and newer versions](the-engine.md) · [Guide](README.md)

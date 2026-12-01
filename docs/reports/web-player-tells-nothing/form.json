@@ -1,0 +1,10 @@
+{
+  "kind": "limit",
+  "title": "The web player tells a page that embeds it nothing",
+  "need": "A studio shows the game in a frame of its own page and, beside it, the world at the frame in view. It needs the player to tell the page which frame it shows and the state hash of that frame, and a way to show only the game, without the player's own lists of problems and events.",
+  "repro": "live",
+  "expected": "While the game runs in a frame of another page, the player tells that page each frame it shows with the frame's state hash (for example with a message to the parent window), and a query string can ask for the game alone.",
+  "actual": "The player writes its frame and state hash on its own page only, and tells the page that embeds it nothing. It always shows its lists of problems and events beside the game.",
+  "workaround": "The studio's World screen chooses its own frame instead of following the game in Live view, and shows the player's page as it is.",
+  "notes": "Met while building version 0.1 of the studio: Live view cannot say which moment of the game is on screen, so the World screen cannot show that moment. The small project is the starter project, unchanged: any project shows it."
+}

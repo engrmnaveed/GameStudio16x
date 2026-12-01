@@ -73,7 +73,12 @@ pub struct LookingAt {
 /// A limit of the engine an agent reported: what the producer needed, what the engine could
 /// not do, and what the agent did instead. Kept in `.gamestudio16x/limits.toml` for the
 /// producer to read; a report to the engine is made from it only with the producer's yes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// The same entry is the project's record of the workaround (handover part 3): its lines sit
+/// between two marks named by its `id` in the `files`, its `proof` must pass before and after
+/// it is removed, and `issue`, `fingerprint` and `fixed_in` tie it to the report behind it
+/// (`crate::workarounds`, record 0009). Those four fields are empty until known.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LimitClaim {
     /// `l-0001`, in the order they were reported in this project.
     pub id: String,
@@ -91,6 +96,18 @@ pub struct LimitClaim {
     pub workaround: String,
     /// The project's files the workaround is in, relative to the project folder.
     pub files: Vec<String>,
+    /// The playtest that shows the need is met, before and after the workaround is removed.
+    #[serde(default)]
+    pub proof: String,
+    /// The issue of the engine's report on it, by its address.
+    #[serde(default)]
+    pub issue: String,
+    /// The fingerprint of the fault, once a report was written.
+    #[serde(default)]
+    pub fingerprint: String,
+    /// The release that fixes its issue, once one does.
+    #[serde(default)]
+    pub fixed_in: String,
 }
 
 /// The file of reported limits.
@@ -98,4 +115,14 @@ pub struct LimitClaim {
 pub struct Limits {
     #[serde(default, rename = "limit")]
     pub limits: Vec<LimitClaim>,
+}
+
+impl Limits {
+    /// The id of the next entry: one more than the highest so far, so that an id is never used
+    /// twice, even after an entry was removed.
+    pub fn next_id(&self) -> String {
+        let highest =
+            self.limits.iter().filter_map(|claim| claim.id.strip_prefix("l-")?.parse::<u32>().ok()).max();
+        format!("l-{:04}", highest.unwrap_or(0) + 1)
+    }
 }

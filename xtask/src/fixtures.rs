@@ -23,6 +23,10 @@ use studio_core::project::OpenProject;
 /// The made-up files: each must read into the model all the same.
 const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "answer.failed.json"];
 
+/// The answers of a move, which needs two engines: written by `cargo xtask dry-run --record`, and here
+/// only read into the model.
+const BY_THE_DRY_RUN: [&str; 2] = ["move.ok.json", "move.failed.json"];
+
 /// The made-up answers of the Agent screen: no agent was installed where they were written.
 const MADE_UP_AGENTS: [&str; 2] = ["agents.json", "agents.none.json"];
 const MADE_UP_CONVERSATIONS: [&str; 2] = ["conversation.waiting.json", "conversation.failed.json"];
@@ -169,6 +173,7 @@ fn make(root: &Path) -> Result<Made, String> {
         id: "r1".into(),
         words: "Paint the houses magenta, and make the playtests pass again.".into(),
         at_ms: now_ms(),
+        by_studio: false,
     };
     if let Answer::Failed { error } = project.request_started(&asked) {
         return Err(error.message);
@@ -202,7 +207,109 @@ fn make(root: &Path) -> Result<Made, String> {
     put(&mut made, "changes.review.json", &changes)?;
     put(&mut made, "playtests.review.json", &review)?;
     project.close();
+
+    engine(root, &work.0, &mut made)?;
     Ok(made)
+}
+
+/// Engine: River Town with a workaround of issue 12 around the camera of its rules scene, whose report
+/// was filed; a newer release, 0.1.1, that fixes issue 12, told by a local stand-in; and a report
+/// waiting for the producer: a small project whose scene holds a key the engine refuses. The clock
+/// and the system are fixed, so the answers are the same on every machine.
+fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
+    use std::sync::Arc;
+    use std::time::{Duration, UNIX_EPOCH};
+    use studio_core::channel::{Kind, Repro};
+    use studio_core::reports::ledger::{Entry, EntryState};
+    use studio_core::reports::{Browser, Desk, Installation, ReportForm};
+    use studio_core::workarounds::{self, NewWorkaround};
+
+    let at = UNIX_EPOCH + Duration::from_secs(1_796_119_200); // 2026-12-01 10:00 UTC
+    let repository = "engrmnaveed/rwgpuengine";
+    let stand_in = crate::stand_in::StandIn::start(repository)?;
+    stand_in.publish(
+        repository,
+        "0.1.1",
+        &[12],
+        &["A scene can frame itself: `[camera] fit = true`."],
+        false,
+    );
+    let way = ways::with_test_sources(None, Some(&stand_in.releases)).ok_or("the way with a test source")?;
+    let ways = vec![way.clone()];
+    let channel = way.channel().ok_or("the way has no channel")?;
+    let folder = work.join("engine").join("river_town");
+    copy_folder(&root.join("fixtures/projects/river_town"), &folder)?;
+
+    let marks = channel.marks("l-0001", Some(12));
+    let rules = folder.join("scenes/rules.toml");
+    let camera = "[camera]\nzoom = 0.85\n";
+    write(&rules, read(&rules)?.replacen(camera, &workarounds::marked(&marks, camera), 1).as_bytes())?;
+    let engine = way.engine().value().ok_or("no engine")?.version;
+    let fingerprint = studio_core::reports::fingerprint::fingerprint(
+        Kind::Limit,
+        &engine,
+        &[],
+        &channel.command(Repro::Check),
+    );
+    workarounds::add(
+        &folder,
+        NewWorkaround {
+            need: "The rules scene shows the whole small valley.".into(),
+            limit: "A scene cannot frame itself: its camera's zoom is set by hand.".into(),
+            engine: engine.clone(),
+            issue: channel.issue_address(12),
+            fingerprint: fingerprint.clone(),
+            what: "The rules scene sets its camera by hand: a scene cannot frame itself.".into(),
+            files: vec!["scenes/rules.toml".into()],
+            proof: "tests/needs.toml".into(),
+        },
+    )
+    .map_err(|error| error.message)?;
+
+    let config = work.join("engine").join("config");
+    let installation = Installation { studio: studio_core::VERSION.into(), system: "macos-aarch64".into() };
+    let desk = Desk::with(&config, Arc::new(move || at), installation);
+    desk.ledger()
+        .record(Entry {
+            fingerprint,
+            title: "A scene cannot frame itself".into(),
+            state: EntryState::Filed,
+            on: "2026-11-30".into(),
+            issue: channel.issue_address(12),
+            project: String::new(),
+        })
+        .map_err(|error| error.message)?;
+
+    let small = folder.join(".gamestudio16x/reports/mood");
+    if let Answer::Failed { error } = way.new_project(&small, Some("repro")) {
+        return Err(error.message);
+    }
+    let scene = small.join("scenes/main.toml");
+    write(&scene, read(&scene)?.replacen("[scene]\n", "[scene]\nmood = \"calm\"\n", 1).as_bytes())?;
+    let project = OpenProject::open(&folder, &ways, &work.join("engine").join("cache"))
+        .map_err(|error| error.message)?;
+    let form = ReportForm {
+        kind: Kind::Limit,
+        title: "A scene cannot say its mood".into(),
+        need: "Each level of the game is calm or tense, and the scene should say which.".into(),
+        repro: Repro::Check,
+        expected: "`mood = \"calm\"` in [scene] is accepted.".into(),
+        actual: "`check` refuses it: unknown key `mood` in [scene].".into(),
+        workaround: Some("The mood is written in the scene's `doc`.".into()),
+        notes: "Met while building the levels of a game.".into(),
+        template: None,
+        limit: None,
+    };
+    let draft = desk.draft(&project, "mood", &form);
+    let watch = studio_core::newer::Watch::new(&config);
+    watch.check(way.as_ref(), &studio_core::newer::fetch::LocalHttp, at);
+    put(made, "engine.json", &studio_core::engine_page::page(&project, &desk, &watch))?;
+    put(made, "report-draft.json", &draft)?;
+    let Answer::Ok { value: draft } = draft else { return Err("the report was not drafted".into()) };
+    let browser = Browser { open: |_: &str| Ok(()) };
+    put(made, "report-sent.json", &desk.send(&draft.id, &draft.body, way.as_ref(), &browser))?;
+    project.close();
+    Ok(())
 }
 
 /// Every picture the playtests on both sides of each group name.
@@ -292,6 +399,10 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", MADE_UP[0]))?;
     for name in &MADE_UP[1..] {
         serde_json::from_str::<Answer<Project>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in BY_THE_DRY_RUN {
+        serde_json::from_str::<Answer<studio_core::newer::moving::MoveOutcome>>(&text(name)?)
+            .map_err(|error| format!("{name}: {error}"))?;
     }
     for name in MADE_UP_AGENTS {
         serde_json::from_str::<Vec<AgentInfo>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
@@ -439,6 +550,9 @@ mod tests {
         reads::<Answer<Picture>>(&ipc, "picture.hamlet.json");
         reads::<Answer<Explanation>>(&ipc, "explain.E0201.json");
         reads::<Answer<FileText>>(&ipc, "file.scenes-valley.json");
+        reads::<Answer<studio_core::engine_page::EnginePage>>(&ipc, "engine.json");
+        reads::<Answer<studio_core::reports::ReportDraft>>(&ipc, "report-draft.json");
+        reads::<Answer<studio_core::reports::Sent>>(&ipc, "report-sent.json");
         reads::<Answer<Playtests>>(&ipc, "playtests.review.json");
         for situation in ["clean", "mistake", "repaint", "review"] {
             reads::<Answer<Changes>>(&ipc, &format!("changes.{situation}.json"));

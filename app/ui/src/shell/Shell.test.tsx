@@ -55,7 +55,8 @@ describe("the window of an open project", () => {
     }
     expect(screen.getByRole("button", { name: /Agent/ })).not.toHaveTextContent("not yet");
     expect(screen.getByRole("button", { name: /Changes/ })).not.toHaveTextContent("not yet");
-    expect(screen.getByRole("button", { name: /Engine/ })).toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Engine/ })).not.toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Timeline/ })).toHaveTextContent("not yet");
   });
 
   it("says what is true of the files, in words as well as colour", async () => {

@@ -40,8 +40,12 @@ use records::{BridgeCall, BridgeFile, LimitClaim, Limits, LookingAt};
 
 /// The file in the studio's folder of a project that says where the bridge is.
 pub const FILE: &str = "bridge.json";
-/// The file in the studio's folder of a project that keeps the limits agents reported.
+/// The file in the studio's folder of a project that keeps the limits agents reported, and the
+/// workaround of each (record 0009).
 pub const LIMITS_FILE: &str = "limits.toml";
+/// The first lines of that file.
+pub const LIMITS_HEADING: &str = "# Limits of the engine that agents reported, for the producer to read, each with its workaround, \
+     its proof and the report behind it. Written by GameStudio16x.\n";
 /// The path an agent posts to.
 pub const PATH: &str = "/mcp";
 /// The most tools an agent is shown: the way's and the studio's own two.
@@ -418,6 +422,10 @@ impl Shared {
         {
             files.push(crate::paths::inside(&self.root, file)?.relative);
         }
+        let proof = match words("proof") {
+            proof if proof.is_empty() => proof,
+            proof => crate::paths::inside(&self.root, &proof)?.relative,
+        };
         let path = limits_path(&self.root);
         let mut kept: Limits = read_toml(&path)?.unwrap_or_default();
         if kept.limits.len() >= MOST_LIMITS {
@@ -430,7 +438,7 @@ impl Shared {
             _ => String::new(),
         };
         let claim = LimitClaim {
-            id: format!("l-{:04}", kept.limits.len() + 1),
+            id: kept.next_id(),
             at: text::now(),
             by: by.unwrap_or("").into(),
             engine,
@@ -438,13 +446,11 @@ impl Shared {
             limit,
             workaround: words("workaround"),
             files,
+            proof,
+            ..LimitClaim::default()
         };
         kept.limits.push(claim.clone());
-        write_toml(
-            &path,
-            &kept,
-            "# Limits of the engine that agents reported, for the producer to read. Written by GameStudio16x.\n",
-        )?;
+        write_toml(&path, &kept, LIMITS_HEADING)?;
         Ok(claim)
     }
 }
@@ -511,6 +517,7 @@ fn report_limit_tool() -> Tool {
         "limit": {"type": "string", "description": "What the engine cannot do."},
         "workaround": {"type": "string", "description": "What you did instead, if anything."},
         "files": {"type": "array", "items": {"type": "string"}, "description": "The project's files the workaround is in."},
+        "proof": {"type": "string", "description": "The playtest that shows the need is met, before and after the workaround."},
     });
     let mut input = crate::tools::object(properties.as_object().cloned().unwrap_or_default());
     input["required"] = json!(["need", "limit"]);

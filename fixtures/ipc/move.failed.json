@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "value": {
+    "ok": false,
+    "from": "0.8.1",
+    "to": "0.8.2",
+    "steps": [
+      {
+        "number": 1,
+        "title": "Save the project's state so that everything can be undone",
+        "state": "done",
+        "said": "Saved."
+      },
+      {
+        "number": 2,
+        "title": "Check and run the playtests with the old engine, and record every state hash",
+        "state": "done",
+        "said": "1 playtest passes on 0.8.1; every state hash recorded."
+      },
+      {
+        "number": 3,
+        "title": "Set the project's engine to the new version, and apply the migrations the release lists",
+        "state": "done",
+        "said": "The project's files already ask for this version. No migration."
+      },
+      {
+        "number": 4,
+        "title": "Check and run the playtests with the new engine: every one passes, every state hash is the same",
+        "state": "failed",
+        "said": "With the new engine, 1 of 1 playtests fail: smoke."
+      },
+      {
+        "number": 5,
+        "title": "Replace each workaround the release fixes, then run the check and its proof",
+        "state": "not_reached",
+        "said": ""
+      },
+      {
+        "number": 6,
+        "title": "Tell the producer what was done",
+        "state": "not_reached",
+        "said": "Step 4 failed: With the new engine, 1 of 1 playtests fail: smoke. Everything was put back; the project stays on 0.8.1. It passed on the old engine and fails on the new one: that is a report of its own, a regression."
+      }
+    ],
+    "failed_at": 4,
+    "restored": true,
+    "playtests": [
+      {
+        "name": "smoke",
+        "path": "tests/smoke.toml",
+        "before": {
+          "ok": true,
+          "state_hash": "acf3bb04f63b4b72"
+        },
+        "after": null
+      }
+    ],
+    "removed": [],
+    "kept": [],
+    "regression": true,
+    "said": "Step 4 failed: With the new engine, 1 of 1 playtests fail: smoke. Everything was put back; the project stays on 0.8.1. It passed on the old engine and fails on the new one: that is a report of its own, a regression."
+  }
+}

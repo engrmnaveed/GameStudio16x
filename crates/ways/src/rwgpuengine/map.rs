@@ -377,9 +377,11 @@ fn missing(reply: &Reply, command: &str, fields: &str) -> Failure {
 ///
 /// A workaround: the same project gives different JSON on different systems. It goes when the engine
 /// writes `/` in its JSON everywhere (the roadmap's reports for the engine, item 10).
+// rwgpu-workaround s-0001 begin
 fn project_path(reported: &str, separator: char) -> String {
     if separator == '\\' { reported.replace('\\', "/") } else { reported.to_owned() }
 }
+// rwgpu-workaround s-0001 end
 
 /// The field `key`, which holds a path inside the project.
 fn path_field(fields: &Map<String, Value>, key: &str, separator: char) -> Option<String> {

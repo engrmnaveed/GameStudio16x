@@ -135,6 +135,10 @@ pub struct KnownProject {
     pub engine_wanted: Option<String>,
     /// False when the folder is gone or no longer a project.
     pub present: bool,
+    /// In words, when the project's files ask for another engine version than the one installed for
+    /// its way (record 0009). Left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_mismatch: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -429,6 +433,10 @@ pub struct Request {
     pub words: String,
     /// When it was asked, in milliseconds since 1970-01-01 UTC.
     pub at_ms: u64,
+    /// True when the studio itself made the change, on the producer's click (the move to a newer
+    /// engine, record 0009), and no agent was asked. Left out of the JSON when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_studio: bool,
 }
 
 /// Why a snapshot was taken.

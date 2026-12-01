@@ -9,13 +9,16 @@ import type {
   Answer,
   Changes,
   Diagnostic,
+  EnginePage,
   FileSides,
   KnownProject,
+  MoveOutcome,
   Picture,
   Playtests,
   Problems,
   Project,
   ProjectChanged,
+  ReportDraft,
   Studio,
   World,
 } from "./types";
@@ -42,6 +45,7 @@ describe("the recorded answers", () => {
         "agents.none",
         "answer.failed",
         "answer.unanswered",
+        "engine",
         "conversation.failed",
         "conversation.waiting",
         "changes.clean",
@@ -51,6 +55,8 @@ describe("the recorded answers", () => {
         "explain.E0201",
         "file.scenes-valley",
         "known-projects",
+        "move.failed",
+        "move.ok",
         "picture.hamlet",
         "playtests.fail",
         "playtests.mistake",
@@ -60,6 +66,8 @@ describe("the recorded answers", () => {
         "problems.mistake",
         "project-changed.mistake",
         "project",
+        "report-draft",
+        "report-sent",
         "sides.notes",
         "sides.prefabs-house",
         "sides.scenes-valley",
@@ -78,9 +86,22 @@ describe("the recorded answers", () => {
     expect(recorded<KnownProject[]>("known-projects").some((project) => !project.present)).toBe(true);
   });
 
-  it("open a project that can fill four areas of the way's, and Agent and Changes, the studio's own", () => {
+  it("open a project that can fill the way's five areas, and Agent and Changes, the studio's own", () => {
     const project = value(recorded<Answer<Project>>("project"));
-    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "agent", "changes"]);
+    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "engine", "agent", "changes"]);
+  });
+
+  it("hold an engine page, a report waiting and the two ends of a move", () => {
+    const page = value(recorded<Answer<EnginePage>>("engine"));
+    expect(page.newer?.fixes_here).toEqual(["l-0001"]);
+    expect(page.workarounds[0]?.places[0]).toMatchObject({ file: "scenes/rules.toml", begin: 5, end: 8 });
+    expect(page.in_studio.map((workaround) => workaround.id)).toEqual(["s-0001"]);
+    const draft = value(recorded<Answer<ReportDraft>>("report-draft"));
+    expect(page.waiting).toEqual([draft]);
+    expect(draft).toMatchObject({ codes: ["E0103"], leaks: [], stops: [], signed: false });
+    expect(draft.characters).toBe([...draft.body].length);
+    expect(value(recorded<Answer<MoveOutcome>>("move.ok"))).toMatchObject({ ok: true, removed: ["l-0001"] });
+    expect(value(recorded<Answer<MoveOutcome>>("move.failed"))).toMatchObject({ ok: false, failed_at: 4, restored: true });
   });
 
   it("hold what changed since the first open, by the request during which it changed", () => {

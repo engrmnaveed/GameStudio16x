@@ -1,0 +1,137 @@
+{
+  "status": "ok",
+  "value": {
+    "engine": {
+      "status": "ok",
+      "value": {
+        "way": {
+          "id": "rwgpuengine",
+          "name": "rwgpuengine"
+        },
+        "version": "0.1.0",
+        "source": "a local build"
+      }
+    },
+    "engine_wanted": "0.1",
+    "mismatch": null,
+    "channel": "rwgpuengine's issues on GitHub",
+    "releases": {
+      "state": "checked",
+      "words": "The latest release is 0.1.1.",
+      "checked_at": 1796119200,
+      "latest": {
+        "version": "0.1.1",
+        "fixes": [
+          12
+        ],
+        "adds": [
+          "A scene can frame itself: `[camera] fit = true`."
+        ],
+        "changes_state_hashes": false,
+        "migrations": [],
+        "page": "https://github.com/engrmnaveed/rwgpuengine/releases/tag/v0.1.1"
+      }
+    },
+    "newer": {
+      "notes": {
+        "version": "0.1.1",
+        "fixes": [
+          12
+        ],
+        "adds": [
+          "A scene can frame itself: `[camera] fit = true`."
+        ],
+        "changes_state_hashes": false,
+        "migrations": [],
+        "page": "https://github.com/engrmnaveed/rwgpuengine/releases/tag/v0.1.1"
+      },
+      "fixes_here": [
+        "l-0001"
+      ],
+      "prompt": "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: l-0001 (issue 12). State hashes stay the same. No files will be migrated. After the move, the studio runs the program you choose for every project built with rwgpuengine."
+    },
+    "workarounds": [
+      {
+        "workaround": {
+          "id": "l-0001",
+          "issue": "https://github.com/engrmnaveed/rwgpuengine/issues/12",
+          "fingerprint": "sha256:e15910cd964417de3426f1851f974289587a0a1d7b17e3fb2fb9b6ea63376688",
+          "what": "The rules scene sets its camera by hand: a scene cannot frame itself.",
+          "files": [
+            "scenes/rules.toml"
+          ],
+          "proof": "tests/needs.toml",
+          "fixed_in": "",
+          "need": "The rules scene shows the whole small valley.",
+          "limit": "A scene cannot frame itself: its camera's zoom is set by hand."
+        },
+        "issue_number": 12,
+        "places": [
+          {
+            "file": "scenes/rules.toml",
+            "begin": 5,
+            "end": 8,
+            "lines": "[camera]\nzoom = 0.85\n"
+          }
+        ],
+        "problem": null,
+        "report": {
+          "fingerprint": "sha256:e15910cd964417de3426f1851f974289587a0a1d7b17e3fb2fb9b6ea63376688",
+          "title": "A scene cannot frame itself",
+          "state": "filed",
+          "on": "2026-11-30",
+          "issue": "https://github.com/engrmnaveed/rwgpuengine/issues/12",
+          "project": ""
+        },
+        "fixed_by": "0.1.1"
+      }
+    ],
+    "in_studio": [
+      {
+        "id": "s-0001",
+        "issue": "",
+        "fingerprint": "",
+        "what": "The studio reads those paths with `/`, only where the system's separator is `\\`.",
+        "files": [
+          "crates/ways/src/rwgpuengine/map.rs"
+        ],
+        "proof": "a_windows_playtest_answer_reads_the_same_as_one_with_slashes",
+        "fixed_in": "",
+        "need": "The studio reads the engine's JSON the same way on every system.",
+        "limit": "On Windows the JSON writes paths inside a project with `\\` between their parts."
+      }
+    ],
+    "waiting": [
+      {
+        "id": "c62bace31544",
+        "kind": "limit",
+        "title": "A scene cannot say its mood",
+        "fingerprint": "sha256:a9b43bc4777a4ef3abcfa557885fdc544d31cb432765817f79fcb3d4543d01be",
+        "codes": [
+          "E0103"
+        ],
+        "command": "rwgpu check . --json",
+        "body": "```toml rwgpu-report\n[report]\nschema = 1\nkind = \"limit\"\ntitle = \"A scene cannot say its mood\"\nneed = \"Each level of the game is calm or tense, and the scene should say which.\"\nengine = \"0.1.0\"\nstudio = \"0.1.0\"\nsystem = \"macos-aarch64\"\ncodes = [\"E0103\"]\nfingerprint = \"sha256:a9b43bc4777a4ef3abcfa557885fdc544d31cb432765817f79fcb3d4543d01be\"\n\n[repro]\ncommand = \"rwgpu check . --json\"\nexpected = '`mood = \"calm\"` in [scene] is accepted.'\nactual = \"`check` refuses it: unknown key `mood` in [scene].\"\n\n[workaround]\nused = true\nsummary = \"The mood is written in the scene's `doc`.\"\n```\n\n```toml file=rwgpu.toml\n# Project settings. This folder is the project root: every path in the\n# project is relative to it. Reference: AGENTS.md, or `rwgpu explain rwgpu.toml`.\n\n[project]\nname = \"repro\"\nengine = \"0.1\"\nmain_scene = \"scenes/main.toml\"\n\n[display]\nwidth = 640\nheight = 480\nbackground = \"#1d2330\"\n\n[iso]\ntile_width = 64\ntile_height = 32\nz_height = 32\n\n[sim]\ntick_rate = 60\nseed = 1\n```\n\n```toml file=prefabs/crate.toml\ndoc = \"A wooden crate. The player pushes it one cell by walking into it; it holds pressure plates.\"\nblock = { color = \"#a0703c\", height = 0.8 }\npushable = true\n```\n\n```toml file=prefabs/door.toml\ndoc = \"A door. Solid while enabled.\"\nblock = { color = \"#b5523b\", height = 1.2 }\nsolid = true\n```\n\n```toml file=prefabs/plate.toml\ndoc = \"A pressure plate: emits `pressed` when an actor steps on it, `released` when it leaves.\"\ntile = { color = \"#d9c27a\" }\ntrigger = {}\n```\n\n```toml file=prefabs/player.toml\ndoc = \"The player: moves one cell per direction input.\"\nsprite = { shape = \"circle\", color = \"#ffcc33\", size = [22, 30] }\nmover = { step_frames = 8 }\n```\n\n```toml file=prefabs/wall.toml\ndoc = \"A stone wall block. Blocks movement.\"\nblock = { color = \"#8d939b\", height = 1.0 }\nsolid = true\n```\n\n```toml file=scenes/main.toml\n# Starter scene: step on the plate to open the door.\n#\n# Grid: +x runs down-right on screen, +y down-left, z is height.\n# The ground is 6x6: cells (0, 0) to (5, 5).\n\n[scene]\nmood = \"calm\"\nname = \"Starter\"\ndoc = \"Step on the plate to open the door.\"\n\n[ground]\nsize = [6, 6]\n\n[[entity]]\nname = \"player\"\nprefab = \"player\"\npos = [1, 1]\n\n# A wall along x = 3, with the door at (3, 4).\n[[entity]]\nprefab = \"wall\"\ncells = [[3, 0], [3, 1], [3, 2], [3, 3], [3, 5]]\n\n[[entity]]\nname = \"door\"\nprefab = \"door\"\npos = [3, 4]\n\n[[entity]]\nname = \"plate\"\nprefab = \"plate\"\npos = [1, 4]\n\n[[connect]]\nfrom = \"plate\"\nsignal = \"pressed\"\nto = \"door\"\naction = \"disable\"\n```\n\n```toml file=tests/smoke.toml\n# Playtest: scripted input plus expectations. Run with `rwgpu test`.\n# A mover steps once every 8 frames while a direction is held,\n# so `for = 24` gives exactly three steps.\n\n[test]\ndoc = \"Step on the plate, walk through the opened door.\"\nscene = \"scenes/main.toml\"\nframes = 120\n\n[[input]]\nframe = 10\nhold = \"down\"        # (1, 2) (1, 3) (1, 4) = plate: the door opens\nfor = 24\n\n[[input]]\nframe = 60\nhold = \"right\"       # (2, 4) (3, 4) open door, (4, 4)\nfor = 24\n\n[[expect]]\nentity = \"player\"\npos = [4, 4]\n\n[[expect]]\nentity = \"door\"\nenabled = false\n\n[[expect]]\nevent = \"signal\"\nsignal = \"pressed\"\n```\n\n---\n\nMet while building the levels of a game.\n\nWritten by GameStudio16x 0.1.0. The producer read this exact text before it was sent. It is not signed: the proof of the studio's channel waits for the engine's owner.\n",
+        "characters": 3341,
+        "limit": 60000,
+        "channel": "rwgpuengine's issues on GitHub",
+        "fits_in_address": true,
+        "signed": false,
+        "leaks": [],
+        "stops": [],
+        "before": null
+      }
+    ],
+    "reports": [
+      {
+        "fingerprint": "sha256:e15910cd964417de3426f1851f974289587a0a1d7b17e3fb2fb9b6ea63376688",
+        "title": "A scene cannot frame itself",
+        "state": "filed",
+        "on": "2026-11-30",
+        "issue": "https://github.com/engrmnaveed/rwgpuengine/issues/12",
+        "project": ""
+      }
+    ],
+    "engine_states": "The engine's side has no intake yet, so whether a report was reproduced, accepted or fixed is not known here. Look at the issue itself."
+  }
+}

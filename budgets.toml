@@ -19,16 +19,22 @@
 # The bundles were built in `app/`, unsigned, for arm64, with
 # `CI=true npm run tauri build -- --bundles app,dmg -- --locked`.
 
-# The built screens, app/ui/dist: every file in it, the fonts included.
+# The built screens, app/ui/dist: every file in it, the fonts included. Moved on 2026-12-01 at the merge
+# of F4 (the Engine screen), with 0.2's Bridge, Changes and Agent screens already in: 554,127 bytes, limit
+# 640,000 (measured plus 15 %). The one who merges may move it by this file's rule up to 750,000; above
+# that the architect decides.
 [screens.total]
-limit = 555_000
-measured = 481_861
+limit = 640_000
+measured = 554_127
 on = "2026-12-01"
 
-# The JavaScript among them.
+# The JavaScript among them. Moved at the same merge: 341,776 bytes (F2's Agent screen added 16,369 to
+# 323,035, F4's Engine screen 18,741 to 341,776, each the screen's own code, no new package), limit
+# 390,000 as the architect decided. The one who merges may move it by this file's rule up to 500,000;
+# above that the architect decides. The screens are not split into lazily loaded files to stay under it.
 [screens.javascript]
-limit = 330_000
-measured = 284_874
+limit = 390_000
+measured = 341_776
 on = "2026-12-01"
 
 # What a person downloads: macOS, the .dmg.

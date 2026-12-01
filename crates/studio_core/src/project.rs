@@ -158,6 +158,18 @@ impl OpenProject {
         self.way.playtests(&self.root, only)
     }
 
+    /// The lock on runs of the playtests. The move to a newer engine holds it while it runs them
+    /// with two engines and writes the project's files, so that nothing runs beside it.
+    pub fn playtests_lock(&self) -> &Mutex<()> {
+        &self.testing
+    }
+
+    /// Put every file of the game back as snapshot `id` holds it: the move to a newer engine undoes
+    /// itself with this when a step fails. Only after the producer's click.
+    pub fn restore_snapshot(&self, id: u64) -> Answer<Outcome> {
+        self.snapshots(|store| store.restore(id))
+    }
+
     pub fn world(&self, at: &Moment) -> Answer<World> {
         match self.checked_moment(at) {
             Ok(at) => self.way.world(&self.root, &at),

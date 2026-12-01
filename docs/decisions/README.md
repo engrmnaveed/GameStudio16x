@@ -17,6 +17,7 @@ They are recorded in [PRD.md](../../PRD.md) with their dates, not here.
 | [0006](0006-the-bridge.md) | The bridge: hosted by the studio, MCP written here | accepted |
 | [0007](0007-agents-by-their-command-lines.md) | Agents are started by their command lines, read as a stream | accepted |
 | [0008](0008-changes-are-snapshots.md) | Changes are the studio's own snapshots, named by SHA-256, never git | accepted |
+| [0009](0009-reports-to-the-engine.md) | Reports to the engine through a channel the way implements; sent by the browser until the engine's channel exists; workarounds; the move to a newer engine | accepted |
 
 ## Form of a record
 

@@ -133,9 +133,17 @@ Each package is one session on a branch of its own. Each writes the decision rec
       then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
       Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package
       calls `OpenProject::request_started` and `request_ended`.
-- [ ] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
+- [x] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
       and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
-      dry run of the handover's part 3.
+      dry run of the handover's part 3. On `work/reports`: `cargo xtask dry-run` passes its eight steps
+      (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
+      drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
+      and whether the drafts are filed. The architect's conditions on the move are met: it saves with
+      F3's snapshots, shows on Changes as the studio's own change, puts back every file byte for byte
+      (tested), says the program serves every project of the way, and Home and Engine say when a
+      project asks for another engine version. Left: a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
+      `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
+      workaround's replacement to the agent.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
@@ -287,6 +295,8 @@ Met while building 0.1. Each is a report of its own, with the smallest project t
 
 A gallery of the engine's templates by kind. Several engine versions side by side. Moving a project to a
 new engine version with its playtests as the safety net. Sharing a game. Planned when 0.2 is accepted.
+A program per project: in 0.2 a move sets the program for every project of that way; 0.3 lets each project
+keep its own.
 
 ## Decided by the owner
 

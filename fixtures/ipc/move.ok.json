@@ -1,0 +1,68 @@
+{
+  "status": "ok",
+  "value": {
+    "ok": true,
+    "from": "0.8.1",
+    "to": "0.8.2",
+    "steps": [
+      {
+        "number": 1,
+        "title": "Save the project's state so that everything can be undone",
+        "state": "done",
+        "said": "Saved."
+      },
+      {
+        "number": 2,
+        "title": "Check and run the playtests with the old engine, and record every state hash",
+        "state": "done",
+        "said": "1 playtest passes on 0.8.1; every state hash recorded."
+      },
+      {
+        "number": 3,
+        "title": "Set the project's engine to the new version, and apply the migrations the release lists",
+        "state": "done",
+        "said": "The project's files already ask for this version. No migration."
+      },
+      {
+        "number": 4,
+        "title": "Check and run the playtests with the new engine: every one passes, every state hash is the same",
+        "state": "done",
+        "said": "1 playtest passes on 0.8.2, every state hash the same."
+      },
+      {
+        "number": 5,
+        "title": "Replace each workaround the release fixes, then run the check and its proof",
+        "state": "done",
+        "said": "1 workaround replaced and removed; its proof passes."
+      },
+      {
+        "number": 6,
+        "title": "Tell the producer what was done",
+        "state": "done",
+        "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
+      }
+    ],
+    "failed_at": null,
+    "restored": false,
+    "playtests": [
+      {
+        "name": "smoke",
+        "path": "tests/smoke.toml",
+        "before": {
+          "ok": true,
+          "state_hash": "acf3bb04f63b4b72"
+        },
+        "after": {
+          "ok": true,
+          "state_hash": "acf3bb04f63b4b72"
+        }
+      }
+    ],
+    "removed": [
+      "l-0001"
+    ],
+    "kept": [],
+    "regression": false,
+    "said": "The project moved from 0.8.1 to 0.8.2. 1 playtest passes before and after, with the same state hashes. Workaround l-0001 is gone."
+  }
+}

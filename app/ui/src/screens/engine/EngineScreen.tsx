@@ -1,0 +1,389 @@
+// Engine: the engine this project runs on, a newer version and what it fixes
+// here, the workarounds in the project with the reports behind them, and the
+// reports waiting for the producer. A report opens in its own view, with the
+// exact text, Send and Cancel (ReportView). Moving to a newer engine happens
+// only on the producer's click, and the outcome says every step (MoveView).
+
+import { useCallback, useEffect, useState } from "react";
+
+import type { Answer, EnginePage, MoveOutcome, ReportEntry, WorkaroundRow } from "../../backend";
+import { AnswerView, Button, count, Empty, Mono, State } from "../../parts";
+import { Screen } from "../../shell/Shell";
+import { useStudio } from "../../state/studio";
+import styles from "./engine.module.css";
+import { MoveView } from "./MoveView";
+import { ReportView } from "./ReportView";
+
+/** "on 2026-11-30": a day of the ledger. "10:00 UTC": when the studio last asked. */
+function when(seconds: number): string {
+  const at = new Date(seconds * 1000);
+  return `${at.toISOString().slice(0, 10)} at ${at.toISOString().slice(11, 16)} UTC`;
+}
+
+/** What this installation did with a report, in words and a sign. */
+export function ReportState({ entry }: { entry: ReportEntry | null }) {
+  if (!entry) return <State state="not_yet">Not reported</State>;
+  switch (entry.state) {
+    case "filed":
+      return <State state="passed">Filed on {entry.on}</State>;
+    case "opened":
+      return <State state="waiting">Opened in your browser on {entry.on}</State>;
+    case "declined":
+      return <State state="not_yet">You declined it on {entry.on}</State>;
+  }
+}
+
+function Releases({ page }: { page: EnginePage }) {
+  const { releases } = page;
+  const sign = releases.state === "failed" ? "failed" : releases.state === "checked" ? "passed" : "not_yet";
+  const word = { off: "Not checked", not_checked: "Not checked yet", checked: "Checked", failed: "Check failed" }[releases.state];
+  return (
+    <p className={styles.line}>
+      <State state={sign}>{word}</State> <span>{releases.words}</span>
+      {releases.checked_at !== null && <span className={styles.quiet}> Last asked {when(releases.checked_at)}.</span>}
+    </p>
+  );
+}
+
+function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void; moving: boolean }) {
+  const newer = page.newer;
+  if (!newer) return null;
+  const { notes } = newer;
+  return (
+    <section className={styles.card} aria-label="A newer engine">
+      <h2 className={styles.cardTitle}>
+        Engine <Mono>{notes.version}</Mono> is out
+      </h2>
+      {notes.adds.length > 0 && (
+        <>
+          <h3 className={styles.label}>It adds</h3>
+          <ul className={styles.list}>
+            {notes.adds.map((add) => (
+              <li key={add}>
+                <Mono>{add}</Mono>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3 className={styles.label}>It fixes</h3>
+      <p>
+        {notes.fixes.length === 0 ? "No issue." : `${count(notes.fixes.length, "issue")}: ${notes.fixes.join(", ")}.`}
+        {newer.fixes_here.length > 0 ? (
+          <>
+            {" "}
+            Here that is workaround <Mono>{newer.fixes_here.join(", ")}</Mono>.
+          </>
+        ) : (
+          " Nothing this project works around."
+        )}
+      </p>
+      <p className={styles.line}>
+        <State state={notes.changes_state_hashes ? "waiting" : "passed"}>
+          {notes.changes_state_hashes ? "State hashes may change" : "State hashes stay the same"}
+        </State>
+        <State state={notes.migrations.length > 0 ? "waiting" : "passed"}>
+          {notes.migrations.length > 0 ? `${count(notes.migrations.length, "migration")} will change files` : "No files will be migrated"}
+        </State>
+      </p>
+      <div className={styles.ask}>
+        <State state="waiting">Waiting for you</State>
+        <p className={styles.prompt}>{newer.prompt}</p>
+        <p className={styles.quiet}>
+          You choose the program of engine <Mono>{notes.version}</Mono>. Its playtests run with both engines; if
+          any step fails, everything is put back. What the move changes then waits in Changes, for you to accept
+          or put back.
+        </p>
+        <div className={styles.buttons}>
+          <Button onClick={onMove} disabled={moving}>
+            {moving ? "Moving…" : `Move this project to ${notes.version}…`}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function IssueAddress({ entry, onSaved }: { entry: ReportEntry; onSaved: () => void }) {
+  const { backend } = useStudio();
+  const [address, setAddress] = useState("");
+  const [said, setSaid] = useState<Answer<string> | null>(null);
+  return (
+    <form
+      className={styles.issueForm}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void backend.recordIssue(entry.fingerprint, address).then((answer) => {
+          setSaid(answer);
+          if (answer.status === "ok") onSaved();
+        });
+      }}
+    >
+      <label className={styles.quiet}>
+        The issue you submitted, by its address{" "}
+        <input className={styles.input} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="https://github.com/…/issues/12" />
+      </label>
+      <Button type="submit" quiet disabled={address.trim() === ""}>
+        Save
+      </Button>
+      {said?.status === "failed" && <State state="failed">{said.error.message}</State>}
+    </form>
+  );
+}
+
+function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: () => void }) {
+  if (rows.length === 0) {
+    return <p className={styles.quiet}>This project has no workaround of the engine.</p>;
+  }
+  return (
+    <ul className={styles.rows}>
+      {rows.map((row) => (
+        <li key={row.workaround.id} className={styles.row} aria-label={`Workaround ${row.workaround.id}`}>
+          <div className={styles.rowHead}>
+            <Mono>{row.workaround.id}</Mono>
+            <span>{row.workaround.what || "No way around was found."}</span>
+          </div>
+          <dl className={styles.facts}>
+            {row.workaround.limit && (
+              <>
+                <dt>The limit</dt>
+                <dd>{row.workaround.limit}</dd>
+              </>
+            )}
+            {row.workaround.need && (
+              <>
+                <dt>The need</dt>
+                <dd>{row.workaround.need}</dd>
+              </>
+            )}
+            <dt>Its lines</dt>
+            <dd>
+              {row.problem ? (
+                <State state="failed">{row.problem}</State>
+              ) : row.places.length === 0 ? (
+                <State state="not_yet">No marked lines</State>
+              ) : (
+                row.places.map((place) => (
+                  <span key={`${place.file}:${place.begin}`}>
+                    <Mono>{place.file}</Mono> lines <Mono>{place.begin}</Mono> to <Mono>{place.end}</Mono>
+                  </span>
+                ))
+              )}
+            </dd>
+            <dt>Its proof</dt>
+            <dd>{row.workaround.proof ? <Mono>{row.workaround.proof}</Mono> : <State state="failed">No proof: it cannot be removed safely</State>}</dd>
+            <dt>Its report</dt>
+            <dd className={styles.line}>
+              <ReportState entry={row.report} />
+              {row.issue_number !== null && <Mono>issue {row.issue_number}</Mono>}
+            </dd>
+            {row.fixed_by && (
+              <>
+                <dt>Fixed in</dt>
+                <dd>
+                  <State state="passed">
+                    Engine <Mono>{row.fixed_by}</Mono>
+                  </State>
+                </dd>
+              </>
+            )}
+          </dl>
+          {row.report?.state === "opened" && !row.report.issue && <IssueAddress entry={row.report} onSaved={onChanged} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: string) => void; onChanged: () => void }) {
+  const { backend } = useStudio();
+  const [move, setMove] = useState<Answer<MoveOutcome> | null>(null);
+  const [moving, setMoving] = useState(false);
+  const startMove = useCallback(() => {
+    setMoving(true);
+    void backend.moveEngine().then((answer) => {
+      setMoving(false);
+      if (answer !== null) {
+        setMove(answer);
+        onChanged();
+      }
+    });
+  }, [backend, onChanged]);
+  const opened = page.reports.filter((entry) => !page.workarounds.some((row) => row.report?.fingerprint === entry.fingerprint));
+
+  return (
+    <div className={styles.page}>
+      <section aria-label="This project's engine" className={styles.section}>
+        <h2 className={styles.sectionTitle}>This project's engine</h2>
+        <p>
+          {page.engine.status === "ok" ? (
+            <>
+              <State state="passed">Runs on</State> {page.engine.value.way.name} <Mono>{page.engine.value.version}</Mono>, {page.engine.value.source}.
+            </>
+          ) : page.engine.status === "unanswered" ? (
+            <State state="not_yet">{page.engine.reason}</State>
+          ) : (
+            <State state="failed">{page.engine.error.message}</State>
+          )}
+          {page.engine_wanted && (
+            <span className={styles.quiet}>
+              {" "}
+              The project's files ask for <Mono>{page.engine_wanted}</Mono>.
+            </span>
+          )}
+        </p>
+        {page.mismatch && (
+          <p>
+            <State state="waiting">Another version</State> {page.mismatch}
+          </p>
+        )}
+        <Releases page={page} />
+      </section>
+
+      {move ? <MoveView answer={move} onClose={() => setMove(null)} /> : <Newer page={page} onMove={startMove} moving={moving} />}
+
+      <section aria-label="Reports waiting for you" className={styles.section}>
+        <h2 className={styles.sectionTitle}>Reports waiting for you</h2>
+        {page.waiting.length === 0 ? (
+          <p className={styles.quiet}>No report is waiting. When the engine cannot do what you need, your agent writes one here for you to read.</p>
+        ) : (
+          <ul className={styles.rows}>
+            {page.waiting.map((draft) => (
+              <li key={draft.id} className={styles.row}>
+                <div className={styles.rowHead}>
+                  <State state={draft.stops.length > 0 ? "failed" : "waiting"}>
+                    {draft.stops.length > 0 ? "Cannot be sent" : "Waiting for you"}
+                  </State>
+                  <span className={styles.rowTitle}>{draft.title}</span>
+                  <Mono>{draft.kind}</Mono>
+                </div>
+                <p className={styles.quiet}>
+                  To {draft.channel}. <Mono>{draft.characters.toLocaleString("en-US")}</Mono> characters, codes{" "}
+                  <Mono>{draft.codes.length > 0 ? draft.codes.join(", ") : "none"}</Mono>.
+                </p>
+                <div className={styles.buttons}>
+                  <Button onClick={() => onOpen(draft.id)}>Read the report</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-label="Workarounds in this project" className={styles.section}>
+        <h2 className={styles.sectionTitle}>Workarounds in this project</h2>
+        <Workarounds rows={page.workarounds} onChanged={onChanged} />
+      </section>
+
+      {page.in_studio.length > 0 && (
+        <section aria-label="Workarounds in the studio" className={styles.section}>
+          <h2 className={styles.sectionTitle}>Workarounds in the studio</h2>
+          <p className={styles.quiet}>The studio goes around these on its own side, for every project of this engine.</p>
+          <ul className={styles.rows}>
+            {page.in_studio.map((workaround) => (
+              <li key={workaround.id} className={styles.row} aria-label={`Workaround ${workaround.id}`}>
+                <div className={styles.rowHead}>
+                  <Mono>{workaround.id}</Mono>
+                  <span>{workaround.what}</span>
+                </div>
+                <dl className={styles.facts}>
+                  {workaround.limit && (
+                    <>
+                      <dt>The limit</dt>
+                      <dd>{workaround.limit}</dd>
+                    </>
+                  )}
+                  <dt>Its place</dt>
+                  <dd>
+                    <Mono>{workaround.files.join(", ")}</Mono>
+                  </dd>
+                  <dt>Its proof</dt>
+                  <dd>
+                    <Mono>{workaround.proof}</Mono>
+                  </dd>
+                  <dt>Its report</dt>
+                  <dd>{workaround.issue ? <Mono>{workaround.issue}</Mono> : <State state="not_yet">Not reported</State>}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {opened.length > 0 && (
+        <section aria-label="Other reports from this project" className={styles.section}>
+          <h2 className={styles.sectionTitle}>Other reports from this project</h2>
+          <ul className={styles.rows}>
+            {opened.map((entry) => (
+              <li key={entry.fingerprint} className={styles.row}>
+                <div className={styles.rowHead}>
+                  <ReportState entry={entry} />
+                  <span className={styles.rowTitle}>{entry.title}</span>
+                </div>
+                {entry.issue && <Mono>{entry.issue}</Mono>}
+                {entry.state === "opened" && !entry.issue && <IssueAddress entry={entry} onSaved={onChanged} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p className={styles.quiet}>{page.engine_states}</p>
+    </div>
+  );
+}
+
+export function EngineScreen() {
+  const { backend } = useStudio();
+  const [page, setPage] = useState<Answer<EnginePage> | null>(null);
+  const [reading, setReading] = useState<string | null>(null);
+  const refresh = useCallback(() => {
+    void backend.engine().then(setPage);
+  }, [backend]);
+  useEffect(refresh, [refresh]);
+
+  if (reading) {
+    return (
+      <ReportView
+        id={reading}
+        onDone={() => {
+          setReading(null);
+          refresh();
+        }}
+      />
+    );
+  }
+  const value = page?.status === "ok" ? page.value : null;
+  return (
+    <Screen
+      title="Engine"
+      summary={
+        value?.engine.status === "ok" ? (
+          <>
+            {value.engine.value.way.name} <Mono>{value.engine.value.version}</Mono>
+            {value.newer && (
+              <>
+                {" "}
+                · <Mono>{value.newer.notes.version}</Mono> is out
+              </>
+            )}
+            {value.waiting.length > 0 && ` · ${count(value.waiting.length, "report")} waiting for you`}
+          </>
+        ) : undefined
+      }
+    >
+      <AnswerView answer={page} waiting="Asking about the engine…">
+        {(loaded) =>
+          loaded.channel === null ? (
+            <Empty centered>
+              <State state="not_yet">No channel</State>
+              <p>This way to build has no channel to its engine, so there is nothing to report or to move to.</p>
+            </Empty>
+          ) : (
+            <Body page={loaded} onOpen={setReading} onChanged={refresh} />
+          )
+        }
+      </AnswerView>
+    </Screen>
+  );
+}

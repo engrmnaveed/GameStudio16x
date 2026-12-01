@@ -11,6 +11,10 @@
 //   review   a request to an agent changed three files, then a note was added by
 //            hand: two groups of changes to accept or reject
 //
+// In every situation the Engine screen answers from the engine situation: a
+// workaround, a newer release that fixes it, and a report waiting for the
+// producer. A move answers `move.ok` (or `move.failed`, by the option `move`).
+//
 // In a browser, `?situation=mistake` starts in a situation, and
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
 // The agent has situations of its own (fixtureAgent.ts): `?agent=waiting`.
@@ -32,6 +36,7 @@ import type {
   ChangeGroup,
   Changes,
   EngineInfo,
+  EnginePage,
   Explanation,
   FileNote,
   FileSides,
@@ -43,12 +48,15 @@ import type {
   Moment,
   Outcome,
   Pick,
+  MoveOutcome,
   Picture,
   Playtests,
   Problems,
   Project,
   ProjectChanged,
   SnapshotInfo,
+  ReportDraft,
+  Sent,
   Studio,
   World,
 } from "./types";
@@ -120,6 +128,8 @@ export interface FixtureOptions {
   delay?: number;
   /** The address of a running game for Live view. Without it, Live view is unanswered. */
   liveUrl?: string;
+  /** How a move to a newer engine ends. */
+  move?: "ok" | "failed";
   /** Where the agent stands. Default: `ready`, with no conversation yet. */
   agent?: AgentSituation;
 }
@@ -181,6 +191,17 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       }
     }
     return { done, added, left, rest: files.filter((file) => !settled.has(file.path)).length };
+  };
+
+  // The Engine screen's page, which a sent or declined report leaves.
+  let enginePage = recorded<Answer<EnginePage>>("engine");
+  const waiting = (): ReportDraft[] => (enginePage.status === "ok" ? enginePage.value.waiting : []);
+  const settleReport = (id: string, state: "opened" | "declined") => {
+    if (enginePage.status !== "ok") return;
+    const draft = enginePage.value.waiting.find((candidate) => candidate.id === id);
+    if (!draft) return;
+    enginePage.value.waiting = enginePage.value.waiting.filter((candidate) => candidate.id !== id);
+    enginePage.value.reports.push({ fingerprint: draft.fingerprint, title: draft.title, state, on: "2026-12-01", issue: "", project: "" });
   };
 
   const notOpen = <T>(): Answer<T> => ({
@@ -349,6 +370,47 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       }
       return later(outcome);
     },
+
+    engine: () => later(open ? structuredClone(enginePage) : notOpen<EnginePage>()),
+
+    reportDraft(id) {
+      const draft = waiting().find((candidate) => candidate.id === id);
+      return later<Answer<ReportDraft>>(
+        draft ? { status: "ok", value: structuredClone(draft) } : { status: "failed", error: { kind: "bad_request", message: "There is no report waiting with that id.", hint: null } },
+      );
+    },
+
+    sendReport(id, shown) {
+      const draft = waiting().find((candidate) => candidate.id === id);
+      if (!draft || draft.body !== shown) {
+        return later<Answer<Sent>>({
+          status: "failed",
+          error: { kind: "bad_request", message: "The text on the screen is not this report's text, so nothing was sent.", hint: null },
+        });
+      }
+      settleReport(id, "opened");
+      return later(recorded<Answer<Sent>>("report-sent"));
+    },
+
+    declineReport(id) {
+      settleReport(id, "declined");
+      return later<Answer<null>>({ status: "ok", value: null });
+    },
+
+    recordIssue(fingerprint, address) {
+      const number = /^https:\/\/github\.com\/[^/]+\/[^/]+\/issues\/(\d+)/.exec(address.trim())?.[1];
+      if (!number) {
+        return later<Answer<string>>({ status: "failed", error: { kind: "bad_request", message: "That is not the address of an issue.", hint: null } });
+      }
+      if (enginePage.status === "ok") {
+        for (const entry of enginePage.value.reports) {
+          if (entry.fingerprint === fingerprint) Object.assign(entry, { state: "filed", issue: address.trim() });
+        }
+      }
+      return later<Answer<string>>({ status: "ok", value: address.trim() });
+    },
+
+    moveEngine: () => later(recorded<Answer<MoveOutcome>>(options.move === "failed" ? "move.failed" : "move.ok")),
 
     readFile(path) {
       const name = `file.${path.replace(/\.[^.]+$/, "").replaceAll("/", "-")}`;

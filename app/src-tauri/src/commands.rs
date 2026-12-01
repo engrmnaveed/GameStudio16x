@@ -151,7 +151,18 @@ pub fn new_project(app: AppHandle, shell: State<'_, Shell>, parent: String, name
     };
     let folder = parent.join(name);
     match way.new_project(&folder, Some(name)) {
-        Answer::Ok { .. } => open(&app, &shell, &folder),
+        Answer::Ok { .. } => {
+            // A new project is one of the times the studio asks for a newer engine.
+            let now = (std::time::Instant::now(), std::time::SystemTime::now());
+            shell.newer.tick(
+                studio_core::newer::When::NewProject,
+                now.0,
+                now.1,
+                &shell.ways,
+                &studio_core::newer::fetch::LocalHttp,
+            );
+            open(&app, &shell, &folder)
+        }
         Answer::Unanswered { reason } => Answer::Unanswered { reason },
         Answer::Failed { error } => failed(error),
     }

@@ -48,6 +48,14 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - A [user guide](docs/guide/README.md) with pictures and short clips of the screens, also built as one
   offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
   (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
+- **Engine** and reports to the engine: the engine a project runs on, a newer version and what it fixes in
+  this project, the project's workarounds with the reports behind them, and a report screen that shows the
+  exact text of a report with Send and Cancel. Send opens the engine's new-issue page in the browser with
+  that text filled in; nothing leaves before it, and a text that holds a path of this computer, a user name,
+  the game's name, lines of the game's files, a key or an e-mail address cannot be sent. Moving a project to
+  a newer engine runs every playtest with both engines and puts everything back if a step fails. The
+  engine has no releases yet, so the studio asks for none. `cargo xtask dry-run` runs the whole loop
+  against made-up engines and a local stand-in.
 
 - **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
   `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the

@@ -31,6 +31,7 @@ export function sinceWords(accepted: SnapshotInfo): string {
 
 /** Who made a group's changes, in words: the request's own words are shown beside this. */
 export function groupTitle(group: ChangeGroup): string {
+  if (group.request?.by_studio) return "The studio's own change";
   if (group.request) return "You asked";
   if (!group.known) return "Changed at a time the studio no longer keeps";
   return "Changed by hand, or outside the studio";
@@ -41,7 +42,7 @@ export function groupTime(group: ChangeGroup): string {
   const from = group.from_ms === null ? null : when(group.from_ms);
   const to = group.to_ms === null ? null : when(group.to_ms);
   if (group.request) {
-    const asked = `Asked at ${from ?? when(group.request.at_ms)}`;
+    const asked = `${group.request.by_studio ? "On your click at" : "Asked at"} ${from ?? when(group.request.at_ms)}`;
     if (group.running) return `${asked}, still running: more may change`;
     return to ? `${asked}, ended at ${to}` : `${asked}, ended`;
   }
