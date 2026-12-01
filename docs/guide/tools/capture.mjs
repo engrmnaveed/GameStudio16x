@@ -1,15 +1,17 @@
 // The guide's pictures and clips, taken by driving the real screens in a
 // headless browser. Nothing here is drawn or retouched by hand.
 //
-//   cargo xtask guide pictures
+//   cargo xtask guide pictures            takes what is older than what it is made from
+//   cargo xtask guide pictures --all      takes everything
+//   cargo xtask guide pictures NAME...    takes these (the names are in items.mjs)
+//
+// A take replaces a stored file only when it looks different (compare.mjs), so a
+// run that changes nothing a person would see changes no picture in the history.
 //
 // The screens run on the answers recorded from a real engine (fixtures/ipc/),
 // in the situations clean, mistake, repaint and review. Live view plays a copy of
 // River Town served by the engine named by GS16X_RWGPU. Needs Node, ffmpeg,
 // the engine, and Chromium for Playwright. See README.md in this folder.
-//
-// `node capture.mjs --only NAME` takes one picture or clip while working on it,
-// and leaves the manifest alone.
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,12 +20,42 @@ import path from "node:path";
 
 import { chromium } from "playwright-core";
 
+import { replaceIfSeen } from "./compare.mjs";
+import { filesOf, ITEMS } from "./items.mjs";
 import { BAR, Clip, shrinkPng } from "./lib/clip.mjs";
 import { buildScreens, engineProgram, ROOT, serveFolder, startGame } from "./lib/screens.mjs";
-import { OUTPUTS, tooLarge, write } from "./manifest.mjs";
+import { record, recorded, standing, tooLarge } from "./manifest.mjs";
 
 /** The window of a picture and of a clip: the size the app opens at. */
 const WINDOW = { width: 1280, height: 800 };
+
+/**
+ * How the browser is started so that it draws the same screen the same way twice. Redrawing only
+ * part of a window, which it does by default, left a pixel at a rounded corner a level off now and then.
+ */
+const STEADY = ["--disable-partial-raster"];
+
+/** The screens by the titles they show, to check what a take really holds. */
+const TITLED = {
+  "Live view": "live",
+  Problems: "problems",
+  Playtests: "playtests",
+  World: "world",
+  Changes: "changes",
+  Agent: "agent",
+  Engine: "engine",
+  "A report to the engine": "engine",
+};
+
+/** The screen in the window now. */
+async function shownScreen(page) {
+  const title = await page.evaluate(() =>
+    document.querySelector("main") ? (document.querySelector("main > section")?.getAttribute("aria-label") ?? "") : null,
+  );
+  if (title === null) return "home";
+  if (!TITLED[title]) throw new Error(`capture.mjs knows no screen titled "${title}": name it in TITLED.`);
+  return TITLED[title];
+}
 
 /** The playtest the World and Live view pictures show, and the frame it ends at. */
 const HAMLET = { path: "tests/hamlet.toml", frames: 71 };
@@ -409,7 +441,7 @@ function need(program, how) {
 
 async function launch() {
   try {
-    return await chromium.launch();
+    return await chromium.launch({ args: STEADY });
   } catch (error) {
     if (String(error).includes("Executable doesn't exist")) {
       throw new Error("The browser is missing: run `npx playwright-core install chromium-headless-shell` in docs/guide/tools.");
@@ -418,12 +450,91 @@ async function launch() {
   }
 }
 
-async function main() {
-  const [flag, only] = process.argv.slice(2);
-  const names = [...PICTURES, ...CLIPS].map((item) => item.name);
-  if (flag !== undefined && (flag !== "--only" || !names.includes(only))) {
-    throw new Error(`usage: node capture.mjs [--only ${names.join("|")}]`);
+/** What to take: what was asked for, or else what is older than what it is made from. */
+function wanted(args, stale) {
+  const names = Object.keys(ITEMS);
+  const taken = [...PICTURES, ...CLIPS].map((item) => item.name);
+  const unmatched = [...names.filter((name) => !taken.includes(name)), ...taken.filter((name) => !names.includes(name))];
+  if (unmatched.length > 0) throw new Error(`items.mjs and capture.mjs do not name the same items: ${unmatched.join(", ")}`);
+  if (args.length === 0) return stale;
+  if (args.length === 1 && args[0] === "--all") return names;
+  if (args.every((name) => names.includes(name))) return args;
+  throw new Error(`usage: node capture.mjs [--all | ${names.join(" | ")}]`);
+}
+
+/** Take the items in `chosen` into `work`, under the paths they have in the repository. */
+async function take(chosen, work, engine, closers) {
+  const game = await startGame(engine.program, work);
+  closers.push(game.close);
+  const dist = path.join(work, "screens");
+  console.log("guide: building the screens on the recorded answers");
+  // The headless browser has no WebGPU: the player is told to draw with its CPU renderer.
+  buildScreens(dist, `${game.url}?renderer=cpu`);
+  const site = await serveFolder(fs.realpathSync(dist));
+  closers.push(site.close);
+  const browser = await launch();
+  closers.push(() => browser.close());
+
+  /** One visit to the screens. `look` notes the screen in the window; they must all be the item's. */
+  const visit = async (name, viewport, theme, job) => {
+    const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const errors = [];
+    const shown = new Set();
+    page.on("pageerror", (error) => errors.push(String(error)));
+    try {
+      await job(producer(page, site.url), page, async () => shown.add(await shownScreen(page)));
+    } finally {
+      await context.close();
+    }
+    if (errors.length > 0) throw new Error(`The screens threw:\n${errors.join("\n")}`);
+    const unnamed = [...shown].filter((screen) => !ITEMS[name].screens.includes(screen));
+    if (unnamed.length > 0) throw new Error(`${name} shows the screen ${unnamed.join(", ")}: name it in items.mjs.`);
+  };
+  const place = (file) => {
+    const at = path.join(work, "new", file);
+    fs.mkdirSync(path.dirname(at), { recursive: true });
+    return at;
+  };
+
+  for (const picture of PICTURES.filter(({ name }) => chosen.includes(name))) {
+    await visit(picture.name, WINDOW, picture.theme, async (p, page, look) => {
+      await picture.steps(p, page);
+      await look();
+      const file = place(filesOf(picture.name)[0]);
+      await page.screenshot({ path: file, caret: "hide" });
+      shrinkPng(file);
+    });
   }
+
+  for (const clip of CLIPS.filter(({ name }) => chosen.includes(name))) {
+    await visit(clip.name, { width: WINDOW.width, height: WINDOW.height + BAR }, "dark", async (p, page, look) => {
+      const frames = new Clip(page, path.join(work, "frames", clip.name));
+      const hold = frames.hold.bind(frames);
+      frames.hold = async (ms) => {
+        await look();
+        await hold(ms);
+      };
+      await clip.play(p, page, frames);
+      const [gif, still, caption] = filesOf(clip.name).map(place);
+      frames.encode(gif, still, caption, `${clip.title}\n${clip.note}.`);
+      console.log(`guide: ${clip.name} plays ${frames.seconds().toFixed(1)} s in ${frames.frames.length} frames`);
+    });
+  }
+}
+
+async function main() {
+  const before = standing();
+  const chosen = wanted(process.argv.slice(2), before.retake);
+  // A file of an item there is no more goes with it.
+  const leftovers = before.unknown.map((file) => path.join(ROOT, file));
+  if (chosen.length === 0) {
+    for (const file of leftovers) fs.rmSync(file);
+    if (leftovers.length > 0) record(undefined, {});
+    console.log("guide: nothing is older than what it is made from; nothing was taken (--all takes everything).");
+    return;
+  }
+
   need("ffmpeg", "Install it: `brew install ffmpeg`, `apt install ffmpeg` or `winget install Gyan.FFmpeg`.");
   const engine = engineProgram();
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "gs16x-guide-"));
@@ -434,78 +545,34 @@ async function main() {
   for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => close().finally(() => process.exit(1)));
 
   try {
-    const game = await startGame(engine.program, work);
-    closers.push(game.close);
-    const dist = path.join(work, "screens");
-    console.log("guide: building the screens on the recorded answers");
-    // The headless browser has no WebGPU: the player is told to draw with its CPU renderer.
-    buildScreens(dist, `${game.url}?renderer=cpu`);
-    const site = await serveFolder(fs.realpathSync(dist));
-    closers.push(site.close);
-    const browser = await launch();
-    closers.push(() => browser.close());
+    console.log(`guide: taking ${chosen.length} of ${Object.keys(ITEMS).length}: ${chosen.join(", ")}`);
+    await take(chosen, work, engine, closers);
 
-    // A full run is made aside and moved into place only when every picture and clip came out, so that a
-    // run that fails leaves the committed ones as they are.
-    const places = OUTPUTS.map((folder) => path.join(ROOT, folder));
-    const [images, clips] = only ? places : OUTPUTS.map((folder) => path.join(work, folder));
-    for (const folder of [images, clips]) fs.mkdirSync(folder, { recursive: true });
-
-    const visit = async (viewport, theme, job) => {
-      const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 1 });
-      const page = await context.newPage();
-      const errors = [];
-      page.on("pageerror", (error) => errors.push(String(error)));
-      try {
-        await job(producer(page, site.url), page);
-      } finally {
-        await context.close();
-      }
-      if (errors.length > 0) throw new Error(`The screens threw:\n${errors.join("\n")}`);
-    };
-
-    for (const picture of PICTURES) {
-      if (only && only !== picture.name) continue;
-      await visit(WINDOW, picture.theme, async (p, page) => {
-        await picture.steps(p, page);
-        const file = path.join(images, `${picture.name}.png`);
-        await page.screenshot({ path: file, caret: "hide" });
-        shrinkPng(file);
-        console.log(`guide: images/${picture.name}.png ${fs.statSync(file).size} bytes`);
-      });
-    }
-
-    for (const clip of CLIPS) {
-      if (only && only !== clip.name) continue;
-      await visit({ width: WINDOW.width, height: WINDOW.height + BAR }, "dark", async (p, page) => {
-        const frames = new Clip(page, path.join(work, "frames", clip.name));
-        await clip.play(p, page, frames);
-        const file = (ending) => path.join(clips, `${clip.name}.${ending}`);
-        frames.encode(file("gif"), file("png"), file("txt"), `${clip.title}\n${clip.note}.`);
-        console.log(
-          `guide: clips/${clip.name}.gif ${fs.statSync(file("gif")).size} bytes, ${frames.seconds().toFixed(1)} s, ${frames.frames.length} frames`,
-        );
-      });
-    }
-
+    // Nothing is put in place until every take came out and fits.
     const sizes = Object.fromEntries(
-      [images, clips].flatMap((folder) =>
-        fs.readdirSync(folder).map((name) => [`${path.basename(folder)}/${name}`, { bytes: fs.statSync(path.join(folder, name)).size }]),
-      ),
+      chosen.flatMap(filesOf).map((file) => [file, fs.statSync(path.join(work, "new", file)).size]),
     );
     const large = tooLarge(sizes);
     if (large.length > 0) throw new Error(`Too large:\n  ${large.join("\n  ")}`);
-    if (only) {
-      console.log("guide: one was taken; the manifest is unchanged. Run without --only before a commit.");
-    } else {
-      [images, clips].forEach((made, index) => {
-        // Nothing stays behind that this run did not make.
-        fs.rmSync(places[index], { recursive: true, force: true });
-        fs.cpSync(made, places[index], { recursive: true });
-      });
-      write(engine.version);
-      console.log("guide: manifest written");
+
+    const manifest = recorded();
+    const records = {};
+    let written = 0;
+    for (const name of chosen) {
+      const rewritten = [];
+      records[name] = {};
+      for (const file of filesOf(name)) {
+        const entry = manifest?.items?.[name]?.files?.[file];
+        const done = replaceIfSeen(path.join(work, "new", file), path.join(ROOT, file), entry);
+        records[name][file] = done.record;
+        if (done.wrote) rewritten.push(`${file.replace("docs/guide/", "")} (${sizes[file]} bytes)`);
+      }
+      written += rewritten.length;
+      console.log(`guide: ${name}: ${rewritten.length > 0 ? `rewritten: ${rewritten.join(", ")}` : "looks as it did; kept"}`);
     }
+    for (const file of leftovers) fs.rmSync(file);
+    record(engine.version, records);
+    console.log(`guide: ${chosen.length} taken, ${written} files rewritten; manifest written`);
   } finally {
     await close();
   }

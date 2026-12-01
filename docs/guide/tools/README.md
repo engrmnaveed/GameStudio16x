@@ -5,12 +5,12 @@ and from the app by script: nothing here is drawn, retouched or edited by hand.
 
 | command, from the repository's folder | what it does | needs |
 | --- | --- | --- |
-| `cargo xtask guide` | Checks that the pictures and clips are as new as what they were made from, and that the guide's and the README's links lead somewhere. The gate (`cargo xtask ci`) runs it. | Node, git |
-| `cargo xtask guide pictures` | Takes every picture and clip again and writes `manifest.json`. | Node, ffmpeg, the engine, Chromium |
+| `cargo xtask guide` | Runs the pipeline's tests, then checks that the pictures and clips are as new as what they were made from, and that the guide's and the README's links lead somewhere. The gate (`cargo xtask ci`) runs it. | Node, git (ffmpeg for two of the tests, which are skipped without it) |
+| `cargo xtask guide pictures` | Takes the pictures and clips that are older than what they are made from, and records them in `manifest.json`. `--all` takes every one; names (as in `items.mjs`) take those. | Node, ffmpeg, the engine, Chromium |
 | `cargo xtask guide build` | Builds `target/guide/index.html` and `target/guide/GameStudio16x-guide.pdf`. | Node, Chromium |
 
-When a screen, the recorded answers or these scripts change, take the pictures again, look at each of them
-and every clip, and commit them with the change.
+When a screen, the recorded answers or these scripts change, take the pictures again, look at each one the
+run says it rewrote, and commit them with the change.
 
 ## What the machine needs
 
@@ -38,21 +38,32 @@ a copy of `fixtures/projects/river_town`, served by the engine, drawn by its CPU
   chosen time, with a drawn pointer and a line of words under the window. Beside each clip are its caption
   file (`.txt`) and a still (`.png`) for the PDF.
 
-`node capture.mjs --only NAME` takes one of them while you work on it and leaves the manifest alone.
+`items.mjs` lists every picture and clip with the screens it shows; a take that shows another stops.
 
 ## How stale pictures are found
 
-Pixels differ from one system to another, so they are not compared. `manifest.json` records a hash of every
-input of a picture:
+Pixels differ from one system to another, so they are not compared with the screens. `manifest.json` records,
+for each picture and clip, one hash of what it is made from:
 
-- the screens' source (`app/ui/src/`, without tests, the acceptance run and the desktop shell's calls,
-  which never reach a browser), `index.html` and the Vite settings;
-- the recorded answers and the project Live view plays;
-- `capture.mjs`, `lib/` and `manifest.mjs`;
-- the versions of the screens' packages and of Playwright.
+- the screens' source that every screen stands on, and the folders `app/ui/src/screens/<name>/` of the
+  screens the item shows (and of any they import), without tests, the acceptance run and the desktop
+  shell's calls, which never reach a browser; `index.html` and the Vite settings;
+- the recorded answers, and for Live view's items the project the engine plays;
+- `capture.mjs` and `lib/`, and the versions of the screens' packages and of Playwright.
 
-It also records a hash of every picture and clip, so that one changed by hand is found. The check fails
-when anything differs and says which files changed and which command to run.
+So a change to one screen makes only that screen's items old, and a change to the shell, the shared parts or
+the recorded answers makes them all old. The manifest also records a hash of each file, so that one changed by
+hand is found. The check fails when anything differs and says which items, which files changed and which
+command to run.
+
+## Why a retake rewrites only what changed
+
+The pictures stay in the repository's history. The browser draws without redrawing only part of the window,
+so that two takes of the same screen are the same pixel for pixel (`STEADY` in `capture.mjs`). The manifest
+keeps beside each file a hash of what is seen in it: the decoded frames and their times (`compare.mjs`). A
+new take replaces a file only when that hash differs; otherwise the file stays and only the record of what it
+was made from moves on. The running game of `play-in-live-view` counts its frames in real time, so that clip
+looks different, and is rewritten, whenever it is taken.
 
 ## Size limits
 
