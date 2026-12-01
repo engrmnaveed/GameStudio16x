@@ -240,6 +240,9 @@ Met while building 0.1. Each is a report of its own, with the smallest project t
 7. A refusal because the project has errors has no field of its own.
 8. No `--` separator: a value that starts with `-` cannot be passed safely.
 9. A diagnostic's `column` does not say whether it counts characters or bytes.
+10. On Windows, paths inside a project come in the JSON with `\` between their parts
+    (`tests\refs\hamlet.png`). The studio turns them into `/` at the boundary, only where the system's
+    separator is `\`; that is a workaround until the JSON says `/` on every system.
 
 ## 0.3: templates and several engines
 
