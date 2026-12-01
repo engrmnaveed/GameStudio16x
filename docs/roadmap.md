@@ -38,7 +38,7 @@ process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents cr
 rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. F4's
 two joins are merged: a report from a limit an agent recorded, and a workaround's replacement offered
 to the agent (both on the producer's click, `7bf9cdc`). A refused caller of the bridge reads the refusal,
-not a reset (`e3bd5d8`). The macOS download is 4,637,099 bytes after 0.2 (limit 5,100,000, `2da641e`). Every decision the
+not a reset (`e3bd5d8`), and closing a project waits 2 s at most for its bridge to stop (`23a83bb`). The macOS download is 4,637,099 bytes after 0.2 (limit 5,100,000, `2da641e`). Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
@@ -127,8 +127,9 @@ Each package is one session on a branch of its own. Each writes the decision rec
       works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
       desktop app stays once per project. `docs` offers a topic when the engine's takes one
       (`work/bridge-follow`). A refused caller (busy, too large) reads the refusal, not a reset
-      (`work/bridge-refusals`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
-      and Linux. Reference: [bridge.md](bridge.md).
+      (`work/bridge-refusals`). Stopping the bridge waits 2 s at most, even when the connection that
+      wakes it fails (`work/bridge-stop`). Not yet walked with the Claude desktop app or Claude Code,
+      nor on Windows and Linux. Reference: [bridge.md](bridge.md).
 - [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
       against a made-up agent; the real ones wait for the owner (F5, and

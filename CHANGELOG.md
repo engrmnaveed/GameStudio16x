@@ -80,6 +80,8 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - Asking an agent's command its version, its help or whether it is signed in ends when that command does,
   and an agent that exits is told as ended at once, even when another program holds its output open.
   Before, asking could wait as long as that program lived, and a crashed agent could look busy.
+- Closing a project waits 2 seconds at most for its bridge to stop. Before, it could wait forever when
+  the connection that stops the bridge could not be made, as on a machine with no local port free.
 - An agent the bridge refuses because it is busy, or because a message is too large, reads the refusal
   and its reason. Before, the bridge closed with the message unread, and the agent could see only a reset
   of the connection or a failed send.
