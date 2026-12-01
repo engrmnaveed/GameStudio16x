@@ -24,9 +24,11 @@ on:
 permissions:
   contents: read
 
-# A newer run for the same branch or pull request cancels the one before it.
+# A newer push to a pull request cancels the run before it. Every other run has a group of its own, so each
+# merge into main is checked. One group for main would not do that even without cancelling what runs: a
+# group keeps a single run waiting, and a newer one takes its place.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 env:
