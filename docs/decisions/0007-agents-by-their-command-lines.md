@@ -49,7 +49,7 @@ Apple M5 Pro, macOS 27.2, Rust 1.100.0, on 2026-12-01. The made-up agent is `cra
 | Agent processes left on the machine after the eight runs (`ps`) | 0 |
 | Stopping an agent in the middle of a slow answer | under 3 s, the test's limit, each run |
 | Crates added | 1 (`agents`), with one dependency the workspace already had (`serde_json`) |
-| The screens' JavaScript with the Agent screen | 304,771 bytes, limit 330,000 (284,874 before) |
+| The screens' JavaScript with the Agent screen, after the bridge's merge | 306,085 bytes, limit 330,000 (284,874 before both) |
 
 What the SDKs would add was not measured: they need a runtime the studio does not ship, and the programs
 they wrap are not installed here. Time to the first word, whether resuming works and what breaks across
@@ -127,11 +127,14 @@ answer. Signed in is `codex login status`'s exit code; what it prints is not rea
   to sign in, and if the library opens any file but the bridge's or writes any but the run's tool server
   file. The short questions (`--version`, `--help`, the sign-in status) run in the system's temporary
   folder, so they are handed nothing of any project.
-- The bridge is read from `.gamestudio16x/bridge.json` by one function, `agents::bridge::read`, which
-  assumes `{"url", "token"}` and refuses an address that is not on this machine. If the bridge's final file
-  differs, that function changes and nothing else.
+- The bridge is read from `.gamestudio16x/bridge.json` by one function, `agents::bridge::read`: layout 1
+  as the bridge writes it ([bridge.md](../bridge.md), record 0006), `format` checked first, then `url` and
+  `token`; another layout, or an address that is not on this machine, is refused in one line. If the
+  bridge's file changes, that function changes and nothing else. The calls an agent makes through the
+  bridge are the bridge's own log; the Agent screen lists them.
 - Each request has an id (`r1`, `r2`, …) and the words the producer wrote, and carries what the producer
-  is looking at (the area and what is selected there) as one line after the words. At its start and its end
+  is looking at as one line after the words: the bridge's own record of it (`LookingAt`), the same that
+  answers an agent's `looking_at`, taken from the last area in view before Agent. At its start and its end
   the core calls `RequestHooks`, the two calls the changes package will offer; until it lands, `NoChanges`
   does nothing.
 - Costs and limits: the screen shows what the agent reported (`total_cost_usd`, `usage.*`,
@@ -160,6 +163,9 @@ answer at once; resumes by id; and leaves no process running.
 - That `thread/start` takes `cwd`, `approvalPolicy` and `sandbox` as named here.
 - The version lines and help texts of the real programs, the time to the first word, and what each prints
   when it is not signed in in the middle of a conversation.
+- A real agent's call through the real bridge. The made-up agent's call is a bare `tools/call` over HTTP
+  with the token, answered by a fake bridge in the tests; the real bridge wants MCP's headers, which a
+  real agent sends.
 
 ## What would change it
 
