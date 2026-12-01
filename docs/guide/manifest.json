@@ -40,7 +40,7 @@
     "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
     "app/ui/src/screens/changes/changes.module.css": "eaa1c85b4415142e",
     "app/ui/src/screens/changes/model.ts": "863e1ab04c443e91",
-    "app/ui/src/screens/engine/EngineScreen.tsx": "579c3c499bc4831a",
+    "app/ui/src/screens/engine/EngineScreen.tsx": "fcbdd6028f2f44ff",
     "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
     "app/ui/src/screens/engine/OfferView.tsx": "53e3a17c9e721f42",
     "app/ui/src/screens/engine/ReportView.tsx": "1bf4e0537e3f7f1b",
@@ -305,7 +305,7 @@
       }
     },
     "engine": {
-      "inputs": "d3aa4a8df2c3ebfe53ecc225444eb636",
+      "inputs": "0a99d624cdac90d78dc6173d8919ed15",
       "files": {
         "docs/guide/images/engine.png": {
           "sha256": "152110ba76453425",
@@ -314,7 +314,7 @@
       }
     },
     "engine-workarounds": {
-      "inputs": "d3aa4a8df2c3ebfe53ecc225444eb636",
+      "inputs": "0a99d624cdac90d78dc6173d8919ed15",
       "files": {
         "docs/guide/images/engine-workarounds.png": {
           "sha256": "e52a4df53d3e2b6e",
@@ -323,7 +323,7 @@
       }
     },
     "engine-request": {
-      "inputs": "d3aa4a8df2c3ebfe53ecc225444eb636",
+      "inputs": "0a99d624cdac90d78dc6173d8919ed15",
       "files": {
         "docs/guide/images/engine-request.png": {
           "sha256": "6981d33ab46f21f5",
@@ -332,7 +332,7 @@
       }
     },
     "engine-report": {
-      "inputs": "d3aa4a8df2c3ebfe53ecc225444eb636",
+      "inputs": "0a99d624cdac90d78dc6173d8919ed15",
       "files": {
         "docs/guide/images/engine-report.png": {
           "sha256": "c410f2265b0f1ab1",
