@@ -79,6 +79,9 @@ function recordedMistakes(): Diagnostic[] {
   return answer.value.diagnostics;
 }
 
+/** The screen's header: its title, the claim, then the proof. */
+const header = (view: HTMLElement) => view.querySelector("header")!;
+
 describe("what an agent is told the producer is looking at", () => {
   it("is the problem shown selected, from the first one to the one clicked", async () => {
     const { backend } = await openProblems("mistake");
@@ -97,7 +100,7 @@ describe("a project with nothing wrong", () => {
   it("says so, with how long the check took and what it looked at", async () => {
     const { view } = await openProblems("clean");
     await within(view).findByText("Checked:");
-    expect(view).toHaveTextContent("No problems · checked in 5.4 ms");
+    expect(header(view)).toHaveTextContent("ProblemsNo problemschecked in 5.4 ms");
     const groups = [...view.querySelectorAll("summary")].map((summary) => summary.textContent);
     expect(groups).toEqual(["3 scenes", "10 prefabs", "7 playtests"]);
     expect(within(view).queryByRole("listbox")).not.toBeInTheDocument();
@@ -125,7 +128,7 @@ describe("a project with a mistake", () => {
       expect(rows[index]).toHaveTextContent(at);
       expect(rows[index]!.querySelector('[data-state="failed"]')).not.toBeNull();
     }
-    expect(view).toHaveTextContent("3 errors, 0 warnings · checked in 5.6 ms");
+    expect(header(view)).toHaveTextContent("Problems3 errors0 warnings · checked in 5.6 ms");
   });
 
   it("shows the selected problem: hint, meaning and the marked line of the file", async () => {
@@ -208,7 +211,7 @@ describe("when the files change", () => {
 
     act(() => backend.change("mistake"));
     expect(options()).toHaveLength(3);
-    expect(view).toHaveTextContent("3 errors, 0 warnings");
+    expect(header(view)).toHaveTextContent("3 errors0 warnings");
     // New since the last change: each marks itself.
     expect(options().filter((option) => option.dataset.new)).toHaveLength(3);
 
@@ -218,7 +221,7 @@ describe("when the files change", () => {
     act(() => backend.change("clean"));
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "The selected problem" })).not.toBeInTheDocument();
-    expect(view).toHaveTextContent("No problems · checked in 5.4 ms");
+    expect(header(view)).toHaveTextContent("ProblemsNo problemschecked in 5.4 ms");
   });
 
   it("does not mark problems that were there when the screen opened", async () => {
@@ -309,7 +312,7 @@ describe("whatever the engine gives", () => {
         problem({ severity: "note", code: "N0001", message: "one more thing", column: null, notes: ["first note", "second note"] }),
       ]),
     );
-    expect(view).toHaveTextContent("0 errors, 1 warning, 1 note · checked in 7.2 ms");
+    expect(header(view)).toHaveTextContent("Problems1 warning1 note · checked in 7.2 ms");
 
     const project = screen.getByRole("group", { name: "The project" });
     expect(within(project).getByRole("option")).toHaveTextContent("warning");

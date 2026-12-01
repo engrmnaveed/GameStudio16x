@@ -129,7 +129,7 @@ describe("the grid of playtests", () => {
       expect(shown[index]).toHaveTextContent("passed");
       expect(shown[index]!.querySelector('[data-state="passed"] svg')).not.toBeNull();
     }
-    expect(header()).toHaveTextContent("7 of 7 pass · ran in 96 ms");
+    expect(header()).toHaveTextContent("7 of 7 passran in 96 ms");
     expect(await card("town")).toHaveTextContent("349 frames · 21 expected");
     expect(await card("charter")).toHaveTextContent("no pictures");
     // No details until one is chosen.
@@ -149,7 +149,7 @@ describe("the grid of playtests", () => {
       "passed",
       "passed",
     ]);
-    expect(header()).toHaveTextContent("4 of 7 fail · ran in 131 ms");
+    expect(header()).toHaveTextContent("4 of 7 failran in 131 ms");
     await waitFor(() => expect(shown[2]!.querySelector("img")?.getAttribute("src")).toContain("town_f346.png"));
   });
 
@@ -170,7 +170,7 @@ describe("the selected playtest", () => {
     await openPlaytests(backendIn("repaint"));
     const detail = await select("town");
     expect(await card("town")).toHaveAttribute("aria-current", "true");
-    for (const fact of ["tests/town.toml", "scenes/valley.toml", "Seed1", "Frames349", "21 things", "c59de2b5d5f5ad46"]) {
+    for (const fact of ["tests/town.toml", "scenes/valley.toml", "Seed?1", "Frames349", "21 things", "c59de2b5d5f5ad46"]) {
       expect(detail).toHaveTextContent(fact);
     }
     const problems = within(detail).getByRole("region", { name: "Problems of this playtest" });
@@ -309,7 +309,7 @@ describe("running", () => {
     fireEvent.click(within(detail).getByRole("button", { name: "Run this playtest" }));
     expect(asked).toHaveBeenLastCalledWith("town");
 
-    await waitFor(() => expect(header()).toHaveTextContent("1 of 7 fail · ran in 96 ms · 1 run again since"));
+    await waitFor(() => expect(header()).toHaveTextContent("1 of 7 failran in 96 ms · 1 run again since"));
     expect(detail).toHaveTextContent("Run on its own in 40 ms.");
     expect(detail).toHaveTextContent("c59de2b5d5f5ad46");
     const shown = await cards();
@@ -319,7 +319,7 @@ describe("running", () => {
     expect(await card("hamlet")).toHaveTextContent("182c90eca3fc7328");
 
     fireEvent.click(runAll());
-    await waitFor(() => expect(header()).toHaveTextContent("7 of 7 pass · ran in 96 ms"));
+    await waitFor(() => expect(header()).toHaveTextContent("7 of 7 passran in 96 ms"));
     expect(header()).not.toHaveTextContent("run again");
     expect(await card("town")).toHaveTextContent("7641be113609588e");
     expect(detail).not.toHaveTextContent("Run on its own");
@@ -452,6 +452,20 @@ describe("a run that did not give seven results", () => {
 
   it("does not call a run a pass when the engine says it did not pass", async () => {
     await opened(runOf(value(PASS()).playtests, { ok: false }));
-    expect(header()).toHaveTextContent("7 of 7 pass, but the run reported problems");
+    expect(header()).toHaveTextContent("7 of 7 passbut the run reported problems");
+  });
+});
+
+describe("keys among the cards", () => {
+  it("move with the arrows, Home and End", async () => {
+    await openPlaytests();
+    const shown = await cards();
+    shown[0]!.focus();
+    fireEvent.keyDown(shown[0]!, { key: "ArrowRight" });
+    expect(shown[1]).toHaveFocus();
+    fireEvent.keyDown(shown[1]!, { key: "End" });
+    expect(shown[shown.length - 1]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
+    expect(shown[shown.length - 2]).toHaveFocus();
   });
 });

@@ -174,11 +174,16 @@
 .meaningTitle {
   font-weight: var(--gs-weight-medium);
 }
+/* The engine's own text keeps its own line breaks: never broken a second time by a narrow column.
+   Where the column is narrower than its lines, the block scrolls sideways. */
 .meaningText {
   color: var(--gs-text);
   font-size: var(--gs-text-s);
   line-height: var(--gs-leading-read);
-  white-space: pre-wrap;
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: var(--gs-space-1);
 }
 
 /* The place in the file. */

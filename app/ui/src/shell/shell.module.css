@@ -203,7 +203,20 @@
   outline-offset: 2px;
   border-radius: var(--gs-radius-s);
 }
+/* What is true, at the head of the screen: read first. */
+.screenClaim {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--gs-text-read);
+  font-weight: var(--gs-weight-medium);
+}
+.screenClaim [data-state] {
+  font-size: var(--gs-text-read);
+}
 .screenSummary {
+  min-width: 0;
+  font-size: var(--gs-text-s);
   color: var(--gs-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
