@@ -21,6 +21,7 @@ export type AgentSituation = "none" | "ready" | "waiting" | "failed";
 type AgentPart = Pick<
   Backend,
   | "agents"
+  | "chooseAgent"
   | "conversation"
   | "onConversation"
   | "startAgent"
@@ -79,6 +80,9 @@ export function fixtureAgent(
 
   return {
     agents: () => later(agentsNow()),
+
+    // The recorded answers choose no file: what each agent was, again.
+    chooseAgent: () => later(agentsNow()),
 
     conversation: () => later(conversation ? structuredClone(conversation) : null),
 

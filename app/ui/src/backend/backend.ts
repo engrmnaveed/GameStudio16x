@@ -146,6 +146,9 @@ export interface Backend {
   /** Each agent the studio knows and where it stands, asked of its own command. */
   agents(): Promise<AgentInfo[]>;
 
+  /** Ask the person for an agent's program, kept in Settings; each agent then. Null when they cancel. */
+  chooseAgent(agentId: string): Promise<AgentInfo[] | null>;
+
   /** The conversation in the open project, or null when no agent was started there. */
   conversation(): Promise<Conversation | null>;
 

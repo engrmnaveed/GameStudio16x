@@ -44,6 +44,16 @@ describe("choosing the agent", () => {
     expect(within(chooser).queryByRole("button", { name: /^Start/ })).toBeNull();
   });
 
+  it("lets the producer choose the program of an agent the studio does not find", async () => {
+    const backend = await openAgent("none");
+    const chosen = vi.spyOn(backend, "chooseAgent");
+    const chooser = await screen.findByRole("region", { name: "Choose an agent" });
+    const codex = within(chooser).getByRole("listitem", { name: "Codex" });
+    expect(codex).toHaveTextContent("If it is installed where the studio does not look, choose its program.");
+    fireEvent.click(within(codex).getByRole("button", { name: "Choose its program…" }));
+    await waitFor(() => expect(chosen).toHaveBeenCalledWith("codex"));
+  });
+
   it("lists each agent with its state in words, and starts the one that is ready", async () => {
     const backend = await openAgent("ready");
     const chooser = await screen.findByRole("region", { name: "Choose an agent" });
@@ -63,6 +73,10 @@ describe("choosing the agent", () => {
     );
     expect(started).toHaveBeenCalledWith("claude-code");
     expect(header()).toHaveTextContent("ReadyClaude Code 2.1.330 · 0 requests");
+    // What closing the project does to the conversation is said in words.
+    expect(screen.getByRole("log", { name: "Conversation with Claude Code" })).toHaveTextContent(
+      "The studio keeps this conversation while the project is open. When you close the project it is gone from here; your requests' words and what the agent changed stay in Changes.",
+    );
   });
 });
 

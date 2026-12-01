@@ -126,6 +126,7 @@ impl Agent {
             "args": self.args,
             "cwd": cwd,
             "token_variable": std::env::var("GS16X_BRIDGE_TOKEN").ok(),
+            "path": std::env::var("PATH").ok(),
             "inside_claude": std::env::var("CLAUDECODE").ok(),
         });
         if let (Some(record), Some(more)) = (record.as_object_mut(), more.as_object()) {

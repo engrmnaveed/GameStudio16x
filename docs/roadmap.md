@@ -141,6 +141,12 @@ Each package is one session on a branch of its own. Each writes the decision rec
       request from the Agent screen, the real bridge's `check` and `looking_at`, a permission allowed,
       the change in Changes under its request with the playtests before and after, reject byte for byte,
       a second request accepted; nothing left running, no token kept (`cargo xtask accept`, CONTRIBUTING).
+      The audit's B1 and R5 are done on `work/login-path`: once at start on macOS and Linux the studio asks
+      the login shell for its `PATH` (5 s limit, marked output, the installers' folders as the fallback),
+      finds the agents and the engine on it and gives it, and nothing else of the shell's, to the agent;
+      an agent's program can be chosen by hand; the acceptance run starts the app with a bare environment,
+      as the Finder does. The conversation lives in memory only (a test says so), and the Agent screen
+      says it; the requests' words already stay with the snapshots.
 - [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
       then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
       Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package
