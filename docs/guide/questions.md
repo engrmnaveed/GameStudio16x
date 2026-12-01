@@ -21,7 +21,9 @@ Only one of its own: `.gamestudio16x/project.toml` in the project. See
 
 ## It says no engine is set up
 
-On Home, click **Choose the engine's program…** and pick the `rwgpu` program you built. If you set the
+The engine is a separate program. Get it from the release page (Home's **Open the release page**), or build
+it as the [quick start](quick-start.md) says. Then, on Home, click **Choose the engine's program…** and pick
+its `rwgpu` program. If you set the
 `GS16X_RWGPU` environment variable, it wins over that choice; the studio says so if it names no program.
 
 ## It says the engine answered in another layout
@@ -48,9 +50,10 @@ The picture knows things as rectangles, so a click can miss where they overlap. 
 The studio does not accept new pictures. [Update the reference with the
 engine](does-it-still-work.md#if-the-change-is-what-you-wanted) once you have looked at the difference.
 
-## Why do some areas say "not yet"?
+## What is under "Later" in the list of areas?
 
-They are planned for later versions. See [what comes next](how-it-works.md#what-comes-next).
+Areas planned for later versions, such as Timeline. Their place is kept, so that nothing moves when they
+arrive. See [what comes next](how-it-works.md#what-comes-next).
 
 ## Can I use another engine?
 
@@ -59,7 +62,8 @@ Not today. rwgpuengine is the only way to build the studio knows.
 ## How do I report a problem?
 
 Open an [issue](https://github.com/engrmnaveed/GameStudio16x/issues) with the exact action, the screen,
-your operating system, what you expected, and the studio's and engine's versions (the studio shows them).
+your operating system, what you expected, and the studio's and engine's versions. **About**, on Home and at
+the foot of the list of areas, shows the studio's version and the commit it was built from: name both.
 Use a small made-up project, and take your paths and names out of anything you share. For a security
 problem, follow [SECURITY.md](../../SECURITY.md) instead.
 

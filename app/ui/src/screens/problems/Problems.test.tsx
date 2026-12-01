@@ -266,7 +266,9 @@ describe("answers that are not a list", () => {
     const { view } = await openProblems("clean", (backend) => {
       backend.problems = () => Promise.resolve(recorded<Answer<Problems>>("answer.failed"));
     });
-    await within(view).findByText("This could not be shown");
+    const failure = recorded<Answer<Problems>>("answer.failed");
+    if (failure.status !== "failed") throw new Error("expected a recorded failure");
+    await within(view).findByText(failure.error.message);
     expect(view).toHaveTextContent("Failed");
     expect(view).toHaveTextContent("Choose the engine's program in Settings.");
     expect(view).not.toHaveTextContent("No problems");

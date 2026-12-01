@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Answer, LiveRequest, LiveView } from "../../backend";
-import { AnswerView, Button } from "../../parts";
+import { AnswerView, Button, State } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./live.module.css";
@@ -43,6 +43,8 @@ export function LiveScreen() {
   const request = JSON.stringify([playtest, pauseAt, load]);
   const [got, setGot] = useState<{ request: string; answer: Answer<LiveView> } | null>(null);
   const answer = got?.request === request ? got.answer : null;
+  // The page of the game has loaded for this request: until then the screen says it is starting.
+  const [shown, setShown] = useState<string | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -100,19 +102,27 @@ export function LiveScreen() {
       }
     >
       {answer?.status === "ok" ? (
-        <iframe
-          // A new frame for each answer, so that the page is loaded from the start.
-          key={request}
-          className={styles.game}
-          src={answer.value.url}
-          title={`The game: ${project?.name ?? ""}`}
-          sandbox={SANDBOX}
-          allow={ALLOW}
-          referrerPolicy="no-referrer"
-        />
+        <div className={styles.stage} aria-busy={shown !== request || undefined}>
+          <iframe
+            // A new frame for each answer, so that the page is loaded from the start.
+            key={request}
+            className={styles.game}
+            src={answer.value.url}
+            title={`The game: ${project?.name ?? ""}`}
+            sandbox={SANDBOX}
+            allow={ALLOW}
+            referrerPolicy="no-referrer"
+            onLoad={() => setShown(request)}
+          />
+          {shown !== request && (
+            <div className={styles.starting}>
+              <State state="working">{playtest ? "Starting the replay…" : "Starting the game…"}</State>
+            </div>
+          )}
+        </div>
       ) : (
         <div>
-          <AnswerView answer={answer} waiting="Asking for the game…">
+          <AnswerView answer={answer} waiting="Starting the game…">
             {() => null}
           </AnswerView>
           {answer && (
