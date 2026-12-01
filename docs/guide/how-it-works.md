@@ -89,8 +89,8 @@ Version 0.2 is being built. [Review what changed](review-what-changed.md) and
 Codex, says whether each is installed and signed in, and starts the one you choose in the project, with the
 studio's bridge as its one tool server; what it changes is grouped by what you asked. Neither agent has been
 run from the studio yet: they were not installed where it was built. Later versions plan templates for new
-games and more than one engine version side by side. The area **Timeline** holds its place and says "not
-yet". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
+games and more than one engine version side by side. The area **Timeline** holds its place at the foot of
+the list of areas, under "Later". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
 
 ---
 

@@ -49,6 +49,8 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--gs-space-2);
+  display: flex;
+  flex-direction: column;
 }
 .group {
   margin: 0 0 var(--gs-space-3);
@@ -96,6 +98,37 @@
   font-size: var(--gs-text-xs);
 }
 
+/* Areas that come in a later version: at the foot, quieter, with no state beside them. */
+.later {
+  margin-top: auto;
+}
+.later .area {
+  color: var(--gs-text-muted);
+  opacity: 0.8;
+}
+.later .area[aria-current="page"],
+.later .area:hover {
+  opacity: 1;
+}
+
+.railFoot {
+  padding: var(--gs-space-1) var(--gs-space-3) var(--gs-space-2);
+  border-top: var(--gs-border) solid var(--gs-line);
+}
+
+/* Read by a screen reader, not shown. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .main {
   grid-row: 1;
   display: flex;
@@ -135,6 +168,11 @@
 .statusSpacer {
   flex: 1;
 }
+.statusChange {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* A screen's own frame: a header with its title and tools, and its body. */
 .screen {
@@ -153,8 +191,17 @@
   background: var(--gs-surface);
 }
 .screenTitle {
-  font-size: var(--gs-text-m);
+  flex: none;
+  font-size: var(--gs-text-l);
   font-weight: var(--gs-weight-strong);
+}
+.screenTitle:focus {
+  outline: none;
+}
+.screenTitle:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 2px;
+  border-radius: var(--gs-radius-s);
 }
 .screenSummary {
   color: var(--gs-text-muted);

@@ -73,7 +73,7 @@ pub fn find_in(
         } else {
             Err(missing(
                 "The engine's program chosen in Settings is not there any more.".into(),
-                "Choose the engine's program again in Settings.".into(),
+                "Choose the engine's program again on Home.".into(),
             ))
         };
     }
@@ -82,7 +82,7 @@ pub fn find_in(
     }
     Err(missing(
         "No engine is set up for rwgpuengine.".into(),
-        "Choose the engine's program in Settings, or put it on PATH.".into(),
+        "Choose the engine's program on Home, or put it on PATH.".into(),
     ))
 }
 
