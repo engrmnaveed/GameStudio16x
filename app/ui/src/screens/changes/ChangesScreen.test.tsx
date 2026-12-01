@@ -58,7 +58,7 @@ describe("the Changes screen", () => {
     await openChanges();
     await waitFor(() => expect(groups()).toHaveLength(2));
     expect(within(rail()).getByRole("button", { name: /Changes/ }).querySelector('[data-state="waiting"]')).toHaveTextContent("4");
-    expect(area().querySelector("header")).toHaveTextContent("4 files changed since the studio first opened this project at");
+    expect(area().querySelector("header")).toHaveTextContent("4 files wait for your reviewchanged since the studio first opened this project at");
 
     const asked = group(/^You asked/);
     expect(asked).toHaveTextContent("Paint the houses magenta, and make the playtests pass again.");
@@ -81,7 +81,9 @@ describe("the Changes screen", () => {
     await openChanges();
     await waitFor(() => expect(groups()).toHaveLength(2));
     const asked = within(group(/^You asked/)).getByRole("region", { name: "Playtests before and after" });
-    expect(asked).toHaveTextContent("Before: 7 of 7 pass · After: 4 of 6 pass, 2 fail · 7 playtests changed");
+    // The verdict leads, with its sign: after it, then before.
+    expect(asked).toHaveTextContent("After: 4 of 6 pass, 2 failBefore: 7 of 7 pass · 7 playtests changed");
+    expect(within(asked).getByText("After:").closest("[data-state]")).toHaveAttribute("data-state", "failed");
     const town = within(asked).getByRole("rowheader", { name: "town" }).closest("tr")!;
     expect(town).toHaveTextContent("passed7641be113609588e");
     expect(town).toHaveTextContent("failedc59de2b5d5f5ad46");
@@ -100,7 +102,7 @@ describe("the Changes screen", () => {
 
     // The group that runs to now compares with the latest run.
     const byHand = within(group(/^Changed by hand/)).getByRole("region", { name: "Playtests before and after" });
-    await waitFor(() => expect(byHand).toHaveTextContent("Before: 4 of 6 pass, 2 fail · Now (latest run): 4 of 6 pass, 2 fail · none changed"));
+    await waitFor(() => expect(byHand).toHaveTextContent("Now (latest run): 4 of 6 pass, 2 failBefore: 4 of 6 pass, 2 fail · none changed"));
     expect(within(byHand).queryAllByRole("rowheader")).toHaveLength(0);
     fireEvent.click(within(byHand).getByRole("button", { name: "Show the 6 playtests that are the same" }));
     expect(within(byHand).getAllByRole("rowheader")).toHaveLength(6);

@@ -30,7 +30,7 @@ impl Source {
     pub fn words(self) -> &'static str {
         match self {
             Source::Environment => "a local build",
-            Source::Settings => "chosen in Settings",
+            Source::Settings => "chosen on Home",
             Source::SearchPath => "found on PATH",
             Source::Pinned => "chosen for this move",
         }
@@ -61,7 +61,9 @@ pub fn find_in(
         } else {
             Err(missing(
                 format!("{ENV} names no program."),
-                format!("Point {ENV} at the engine's program, or unset it to use Settings or PATH."),
+                format!(
+                    "Point {ENV} at the engine's program, or unset it to use the program chosen on Home or PATH."
+                ),
             ))
         };
     }
@@ -70,8 +72,8 @@ pub fn find_in(
             Ok(Program { path: path.to_path_buf(), source: Source::Settings })
         } else {
             Err(missing(
-                "The engine's program chosen in Settings is not there any more.".into(),
-                "Choose the engine's program again in Settings.".into(),
+                "The engine's program chosen on Home is not there any more.".into(),
+                "Choose the engine's program again on Home.".into(),
             ))
         };
     }
@@ -80,7 +82,7 @@ pub fn find_in(
     }
     Err(missing(
         "No engine is set up for rwgpuengine.".into(),
-        "Choose the engine's program in Settings, or put it on PATH.".into(),
+        "Choose the engine's program on Home, or put it on PATH.".into(),
     ))
 }
 
@@ -161,7 +163,7 @@ mod tests {
         assert_eq!(failure.message, "GS16X_RWGPU names no program.");
 
         let failure = find_in(None, Some(&nothing), None).unwrap_err();
-        assert_eq!(failure.message, "The engine's program chosen in Settings is not there any more.");
+        assert_eq!(failure.message, "The engine's program chosen on Home is not there any more.");
 
         let search = std::env::join_paths([empty.path()]).unwrap();
         let failure = find_in(None, None, Some(search)).unwrap_err();

@@ -23,13 +23,25 @@ const NONE: ReadonlySet<string> = new Set();
  */
 const taken = new WeakSet<NonNullable<Targets["problems"]>>();
 
-function Summary({ problems }: { problems: Problems }) {
+/** What is true: the errors first, then the warnings; nothing, said as such. */
+function Claim({ problems }: { problems: Problems }) {
   const clean = problems.ok && problems.diagnostics.length === 0;
+  if (clean) return <State state="passed">No problems</State>;
+  if (problems.errors > 0) return <State state="failed">{count(problems.errors, "error")}</State>;
+  if (problems.warnings > 0) return <State state="waiting">{count(problems.warnings, "warning")}</State>;
+  return <State state="not_yet">{count(problems.diagnostics.length, "note")}</State>;
+}
+
+/** The proof beside it: what else was counted, and how long the check took. */
+function Summary({ problems }: { problems: Problems }) {
   const notes = problems.diagnostics.filter(({ severity }) => severity !== "error" && severity !== "warning").length;
+  const rest = [
+    problems.errors > 0 ? count(problems.warnings, "warning") : null,
+    notes > 0 && (problems.errors > 0 || problems.warnings > 0) ? count(notes, "note") : null,
+  ].filter(Boolean);
   return (
     <>
-      {clean ? "No problems" : `${count(problems.errors, "error")}, ${count(problems.warnings, "warning")}`}
-      {notes > 0 && `, ${count(notes, "note")}`} · checked in <Mono>{took(problems.took_ms)}</Mono>
+      {rest.length > 0 && `${rest.join(", ")} · `}checked in <Mono>{took(problems.took_ms)}</Mono>
     </>
   );
 }
@@ -114,7 +126,11 @@ export function ProblemsScreen() {
   const file = useFileText(selected?.diagnostic.file ?? null, answer);
 
   return (
-    <Screen title="Problems" summary={problems && <Summary problems={problems} />}>
+    <Screen
+      title="Problems"
+      claim={problems && <Claim problems={problems} />}
+      summary={problems && <Summary problems={problems} />}
+    >
       <AnswerView answer={answer} waiting="Checking the project…">
         {(value) =>
           selected ? (

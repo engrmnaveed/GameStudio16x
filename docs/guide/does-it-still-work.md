@@ -32,12 +32,18 @@ code means the game ended differently.
 
 ## One playtest
 
-Click a card. You get its file, scene, seed (the starting number for anything random), frames, how many
-things it expects and its state hash, and these buttons:
+Click a card. Its details lead with what it found (its problems, and its pictures with the difference), and
+end with its facts: file, scene, seed (the starting number for anything random), frames, how many things it
+expects and its state hash. The arrow keys move between the cards. These buttons come first:
 
 - **Run this playtest** runs it alone.
 - **Watch in Live view** [plays it in the window](see-the-game-run.md#replay-a-playtest).
 - **See the world at its last frame** opens [World](why-did-the-game-do-that.md) there.
+- **Ask the agent about this playtest** opens [Agent](work-with-your-agent.md) with it pointed at. A
+  picture that differs has its own **Ask the agent about this difference**.
+
+When a playtest fails while changed files wait for your review, it says so, and **Review the changes** opens
+[Changes](review-what-changed.md), where each change has the playtests before and after it.
 
 **Close** or the `Esc` key closes it.
 

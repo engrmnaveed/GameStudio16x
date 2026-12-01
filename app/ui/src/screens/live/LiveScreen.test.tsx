@@ -43,9 +43,18 @@ describe("the Live view screen", () => {
     const backend = running();
     vi.spyOn(backend, "live").mockReturnValue(new Promise(() => {}));
     await openLive(backend);
-    expect(screen.getByText("Asking for the game…")).toBeInTheDocument();
+    expect(screen.getByText("Starting the game…")).toBeInTheDocument();
     expect(document.querySelector("iframe")).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+
+  it("says the game is starting until its page has loaded", async () => {
+    await openLive(running());
+    const frame = await game();
+    const region = screen.getByRole("region", { name: "Live view" });
+    expect(region).toHaveTextContent("Starting the game…");
+    fireEvent.load(frame);
+    expect(region).not.toHaveTextContent("Starting the game…");
   });
 
   it("says in words why the game cannot be shown, and tries again", async () => {
@@ -62,7 +71,7 @@ describe("the Live view screen", () => {
     const backend = running();
     vi.spyOn(backend, "live").mockResolvedValueOnce(recorded<Answer<LiveView>>("answer.failed"));
     await openLive(backend);
-    expect(await screen.findByText("Choose the engine's program in Settings.")).toBeInTheDocument();
+    expect(await screen.findByText("Choose the engine's program on Home.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Live view" })).toHaveTextContent("Failed");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await game()).toHaveAttribute("src", ADDRESS);

@@ -103,6 +103,18 @@ export function AgentScreen() {
     };
   }, [backend]);
 
+  // Opened to ask about what was in view: the box takes the focus, once for each ask.
+  const ask = targets.agent?.ask;
+  const asked = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (ask === undefined || asked.current === ask) return;
+    const box = document.getElementById("agent-request");
+    if (!box) return;
+    asked.current = ask;
+    box.focus();
+    box.scrollIntoView?.({ block: "nearest" });
+  });
+
   // The newest turn stays in view.
   const turns = conversation?.requests.reduce((sum, request) => sum + request.turns.length + 1, 0) ?? 0;
   useEffect(() => {
@@ -128,21 +140,28 @@ export function AgentScreen() {
   const showChooser = conversation === null || choosing;
   const live = conversation !== null && running(conversation.state);
 
+  let claim: ReactNode = null;
   let summary: ReactNode = "Choose an agent to start in this project.";
   let tools: ReactNode = null;
   if (conversation && !showChooser) {
     const { sign, word } = stateOf(conversation.state);
+    claim = <State state={sign}>{word}</State>;
     summary = (
       <>
-        <State state={sign}>{word}</State> {conversation.agent_name} <Mono>{conversation.version}</Mono> ·{" "}
-        {count(conversation.requests.length, "request")}
+        {conversation.agent_name} <Mono>{conversation.version}</Mono> · {count(conversation.requests.length, "request")}
       </>
     );
     tools = live ? (
-      <Button onClick={() => void act(backend.stopAgent())}>Stop</Button>
+      <Button rank="danger" sign="stop" onClick={() => void act(backend.stopAgent())}>
+        Stop
+      </Button>
     ) : (
       <>
-        {conversation.resumable && <Button onClick={() => void act(backend.resumeAgent())}>Resume</Button>}
+        {conversation.resumable && (
+          <Button rank="primary" onClick={() => void act(backend.resumeAgent())}>
+            Resume
+          </Button>
+        )}
         <Button quiet onClick={() => setChoosing(true)}>
           Choose an agent
         </Button>
@@ -151,7 +170,7 @@ export function AgentScreen() {
   }
 
   return (
-    <Screen title="Agent" summary={summary} tools={tools}>
+    <Screen title="Agent" claim={claim} summary={summary} tools={tools}>
       <div className={styles.root}>
         <div className={styles.layout}>
           <div className={styles.main}>

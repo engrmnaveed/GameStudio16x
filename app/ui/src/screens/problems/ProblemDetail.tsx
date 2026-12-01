@@ -4,8 +4,8 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { Answer, Explanation, FileText } from "../../backend";
-import { State } from "../../parts";
-import { placeOf, stateOf } from "./model";
+import { AskAgent, State } from "../../parts";
+import { paragraphs, placeOf, stateOf } from "./model";
 import type { Entry } from "./model";
 import { Place } from "./Place";
 import styles from "./problems.module.css";
@@ -28,7 +28,7 @@ function Meaning({ code, answer }: { code: string; answer: Answer<Explanation> |
       ) : (
         <>
           {answer.value.title && <p className={`${styles.mono} ${styles.meaningTitle}`}>{answer.value.title}</p>}
-          <p className={`${styles.mono} ${styles.meaningText}`}>{answer.value.text}</p>
+          <p className={`${styles.mono} ${styles.meaningText}`}>{paragraphs(answer.value.text)}</p>
         </>
       )}
     </section>
@@ -65,6 +65,9 @@ export function ProblemDetail({
         ) : (
           <p className={`${styles.mono} ${styles.where}`}>{place}</p>
         )}
+        <div className={styles.asks}>
+          <AskAgent about="problem" />
+        </div>
       </header>
 
       {problem.hint && (

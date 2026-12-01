@@ -9,6 +9,7 @@
 // On Windows, a release build opens no console window beside the app.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod about;
 mod accept;
 mod agent;
 mod bridge;
@@ -107,6 +108,9 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            about::about,
+            about::notices,
+            about::open_page,
             commands::studio,
             commands::known_projects,
             commands::choose_folder,

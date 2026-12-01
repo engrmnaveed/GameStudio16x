@@ -87,7 +87,7 @@ export function OfferView({ offer }: { offer: AgentOffer }) {
       )}
       <div className={styles.buttons}>
         {conversation && !reason ? (
-          <Button onClick={() => void send()} disabled={busy}>
+          <Button rank="primary" onClick={() => void send()} disabled={busy}>
             Send to {conversation.agent_name}
           </Button>
         ) : (

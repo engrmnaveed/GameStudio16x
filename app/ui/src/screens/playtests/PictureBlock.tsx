@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Button, Mono, Picture, State, useImage } from "../../parts";
+import { AskAgent, Button, Mono, Picture, State, useImage } from "../../parts";
 import type { StateName } from "../../parts";
 import type { ImageRef, PictureCheck } from "../../backend";
 import styles from "./playtests.module.css";
@@ -105,6 +105,7 @@ export function PictureBlock({ playtest, run, check }: { playtest: string; run: 
         <State state={state}>
           <span>{words}</span>
         </State>
+        {check.status === "mismatch" && <AskAgent about="difference" rank="quiet" />}
         {canFlip && (
           <Button className={styles.flip} aria-pressed={flipped} onClick={() => setFlipped(!flipped)}>
             {flipped ? "Flipped: put them back" : "Flip Reference and Now"}
