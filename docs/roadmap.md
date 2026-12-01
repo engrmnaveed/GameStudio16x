@@ -35,7 +35,8 @@ backend's two faults are fixed (`ecf361b`). A call to the engine could wait its 
 process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
 rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. F4's
 two joins are merged: a report from a limit an agent recorded, and a workaround's replacement offered
-to the agent (both on the producer's click, `7bf9cdc`). Every decision the
+to the agent (both on the producer's click, `7bf9cdc`). A refused caller of the bridge reads the refusal,
+not a reset (`e3bd5d8`). The macOS download is 4,637,099 bytes after 0.2 (limit 5,100,000, `2da641e`). Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
