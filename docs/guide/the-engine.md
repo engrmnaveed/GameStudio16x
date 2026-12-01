@@ -92,9 +92,12 @@ is a program you build) and then:
    project and runs its proof, and removes its entry;
 6. shows what was done, with every playtest's state hash before and after.
 
-If any step fails, the studio puts everything back, keeps the old engine, and says which step failed. A
-project that passed on the old engine and fails on the new one is a report of its own, and the screen says
-so. After a move that worked, the studio runs the new engine's program from then on.
+Before step 1 the studio keeps its own copy of the project, as [Changes](review-what-changed.md) does, and
+the move is listed there as if you had asked for it: "Move this project to engine 0.1.1." If any step fails,
+the studio puts every file back as that copy holds it, byte for byte, keeps the old engine, and says which
+step failed. A project that passed on the old engine and fails on the new one is a report of its own, and
+the screen says so. After a move that worked, what it changed waits in Changes under those words, for you to
+accept or put back, and the studio runs the new engine's program from then on.
 
 Moving is one of the two times the studio writes your game's files (the other is rejecting a change), and
 only when you click. It writes the engine version, the lines between a workaround's two comments, and, if a

@@ -43,6 +43,10 @@ pub struct MoveRequest<'a> {
     /// What the engine now offers in place of a workaround's lines, when someone (the agent, or the
     /// script of the dry run) says. A workaround with nothing given stays, and the outcome says so.
     pub replace: &'a dyn Fn(&Workaround, &Place) -> Option<String>,
+    /// The open project's lock on runs of the playtests, held from step 2 to the end, so that no
+    /// other run (a snapshot's, an agent's) overlaps the move. Not held while the state is saved:
+    /// saving runs the playtests itself.
+    pub running: Option<&'a std::sync::Mutex<()>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -163,11 +167,7 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
     let mut steps = Steps::new();
 
     // 1. Save.
-    let saved = match ask.snapshots.save(
-        ask.project,
-        ask.old,
-        &format!("before the move to {}", ask.notes.version),
-    ) {
+    let saved = match ask.snapshots.save(ask.project, ask.old, &words(&ask.notes.version)) {
         Ok(saved) => saved,
         Err(error) => {
             steps.failed(1, error.message);
@@ -175,6 +175,7 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
         }
     };
     steps.done(1, "Saved.");
+    let _running = ask.running.map(|lock| lock.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
 
     let failed = |outcome: MoveOutcome, mut steps: Steps, number: u8, said: String| {
         steps.failed(number, said);
@@ -367,6 +368,11 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
     outcome
 }
 
+/// What the move is called where the studio lists what changed, as the request the producer made.
+pub fn words(version: &str) -> String {
+    format!("Move this project to engine {version}.")
+}
+
 /// "1 playtest passes", "7 playtests pass".
 fn pass(n: u32) -> String {
     if n == 1 { "1 playtest passes".into() } else { format!("{n} playtests pass") }
@@ -547,6 +553,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &replace,
+            running: None,
         });
         assert!(outcome.ok, "{outcome:#?}");
         assert_eq!((outcome.from.as_str(), outcome.to.as_str()), ("0.8.1", "0.8.2"));
@@ -582,6 +589,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &replace,
+            running: None,
         });
         assert!(!outcome.ok);
         assert_eq!((outcome.failed_at, outcome.restored, outcome.regression), (Some(4), true, true));
@@ -614,6 +622,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &keep,
+            running: None,
         });
         assert_eq!(outcome.failed_at, Some(4));
         assert!(outcome.steps[3].said.contains("walk ends in another state"), "{}", outcome.steps[3].said);
@@ -625,6 +634,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &keep,
+            running: None,
         });
         assert!(outcome.ok, "{outcome:#?}");
         assert!(outcome.steps[3].said.contains("as the release says it may"));
@@ -643,6 +653,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &keep,
+            running: None,
         });
         assert!(outcome.ok);
         assert_eq!(
@@ -669,6 +680,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &bad,
+            running: None,
         });
         assert_eq!((outcome.failed_at, outcome.restored, outcome.regression), (Some(5), true, false));
         assert_eq!(outcome.steps[4].said, "With l-0001 replaced, the check finds 1 errors.");
@@ -688,6 +700,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &keep,
+            running: None,
         });
         assert_eq!(outcome.failed_at, Some(3));
         assert_eq!(
@@ -702,6 +715,7 @@ mod tests {
             notes: &notes,
             snapshots: &s.aside,
             replace: &keep,
+            running: None,
         });
         assert_eq!((outcome.failed_at, outcome.regression), (Some(2), false));
     }

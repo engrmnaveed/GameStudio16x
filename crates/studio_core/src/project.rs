@@ -158,10 +158,16 @@ impl OpenProject {
         self.way.playtests(&self.root, only)
     }
 
-    /// Hold the lock on runs of the playtests for longer than one run: the move to a newer engine
-    /// runs them with two engines and writes the project's files, so nothing may run beside it.
-    pub fn hold_playtests(&self) -> std::sync::MutexGuard<'_, ()> {
-        self.testing.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    /// The lock on runs of the playtests. The move to a newer engine holds it while it runs them
+    /// with two engines and writes the project's files, so that nothing runs beside it.
+    pub fn playtests_lock(&self) -> &Mutex<()> {
+        &self.testing
+    }
+
+    /// Put every file of the game back as snapshot `id` holds it: the move to a newer engine undoes
+    /// itself with this when a step fails. Only after the producer's click.
+    pub fn restore_snapshot(&self, id: u64) -> Answer<Outcome> {
+        self.snapshots(|store| store.restore(id))
     }
 
     pub fn world(&self, at: &Moment) -> Answer<World> {

@@ -91,7 +91,8 @@ function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void;
         <p className={styles.prompt}>{newer.prompt}</p>
         <p className={styles.quiet}>
           You choose the program of engine <Mono>{notes.version}</Mono>. Its playtests run with both engines; if
-          any step fails, everything is put back.
+          any step fails, everything is put back. What the move changes then waits in Changes, for you to accept
+          or put back.
         </p>
         <div className={styles.buttons}>
           <Button onClick={onMove} disabled={moving}>

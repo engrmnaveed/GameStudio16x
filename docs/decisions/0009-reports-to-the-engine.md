@@ -137,8 +137,13 @@ without the key is refused, because the studio adds no key to an engine file. A 
 know stops the move at step 3. In step 5 nothing in the app offers the replacement of a workaround's lines
 yet, so each workaround stays and says so; the agent package will offer it. The dry run's script does.
 
-"Save the project's state" is a two-function trait (`newer::snapshot::Snapshots`) with a plain copy aside in
-the studio's cache (`CopyAside`), so that the changes package's snapshots (0008) can take its place.
+"Save the project's state" is a two-function trait (`newer::snapshot::Snapshots`). In the app it is the
+studio's own snapshots (record 0008, `StudioSnapshots`): the move starts a request named "Move this project
+to engine 0.8.2.", so what it changed waits in Changes under those words, and when a step fails every file of
+the game goes back as the request's first snapshot holds it (`Store::restore`, an addition to 0008's store),
+byte for byte, with the studio's own records (`limits.toml`, `project.toml`) kept beside it. The move holds
+the project's lock on runs of the playtests from step 2 to the end, and not while saving, which runs them
+itself. A plain copy aside in the studio's cache (`CopyAside`) remains for tests without an open project.
 
 This is a second time the studio writes a project's own files, beside Reject in 0008: only on the producer's
 yes, only the `engine` key, the lines between a workaround's marks, and putting the saved state back. After a
@@ -175,7 +180,7 @@ As the architect's row, with these settled by the numbers above: the trait `Chan
 SHA-256 from `sha2`, which the core already holds for its snapshots; the browser page as the only sender until the channel exists, with the clipboard over
 8,192 bytes of address; three reports a day; an `opened` report may be opened again, a `filed` one never; the
 check of what must never leave, as listed; the release check off until the engine has releases, with plain
-HTTP to this machine only; the move with a snapshot interface and a copy aside; the dry run with made-up
+HTTP to this machine only; the move saved with the studio's own snapshots and shown on Changes; the dry run with made-up
 engines built from xtask itself.
 
 Waiting for the owner, as before: how a report proves its channel (the GitHub App, signing with a key in the
@@ -190,7 +195,6 @@ system's keychain). Nothing of the App, the device flow, signing or the keychain
 - The owner's yes on the GitHub App: a second `Sender` that files through it, the device flow, a key in the
   keychain, and `[channel]` in the block.
 - The engine's intake: read each report's labels and show the engine's states on the Engine screen.
-- The changes package's snapshots: they replace `CopyAside`.
 - The agent package: it offers the replacement of a workaround's lines in step 5, and a way to draft a report
   about a limit `report_limit` recorded (`Desk::draft` with `ReportForm.limit`).
 - Reports refused at the 8,192-byte line in practice, or GitHub documenting another limit.

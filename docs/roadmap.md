@@ -136,8 +136,9 @@ Each package is one session on a branch of its own. Each writes the decision rec
       dry run of the handover's part 3. On `work/reports`: `cargo xtask dry-run` passes its eight steps
       (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
       drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
-      and whether the drafts are filed. Left for the integrator: `Snapshots` to the changes package's
-      snapshots, a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
+      and whether the drafts are filed. The move saves with F3's snapshots, is shown on Changes as a
+      request in words, and puts back every file byte for byte (tested on River Town and in the dry
+      run). Left: a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
       `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
       workaround's replacement to the agent.
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a

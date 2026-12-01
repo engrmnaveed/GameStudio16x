@@ -14,7 +14,8 @@ use common::{engine_given, program, river_town, ways};
 use studio_core::channel::{Kind, ReleaseNotes, Repro};
 use studio_core::model::Answer;
 use studio_core::newer::moving::{self, MoveRequest};
-use studio_core::newer::snapshot::CopyAside;
+use studio_core::newer::snapshot::StudioSnapshots;
+use studio_core::project::OpenProject;
 use studio_core::reports::guard::Private;
 use studio_core::reports::{Desk, Installation, ReportForm, private_of};
 use studio_core::way::Way;
@@ -154,7 +155,9 @@ fn the_move_forwards_on_river_town_keeps_every_state_hash_and_removes_the_workar
     let old = way.pinned(&program()).unwrap();
     let new = way.pinned(&made_up(programs.path(), &real, &newer, false)).unwrap();
     assert_eq!(version_of(new.as_ref()), newer);
-    let aside = CopyAside::new(&copy.cache.path().join("moves"));
+    let project = OpenProject::open(&copy.root, &ways(), copy.cache.path()).unwrap();
+    project.ensure_accepted().value().unwrap();
+    let saves = StudioSnapshots::new(&project);
     let replace = |w: &Workaround, place: &Place| {
         assert_eq!(
             (w.id.as_str(), place.lines.as_str()),
@@ -168,9 +171,11 @@ fn the_move_forwards_on_river_town_keeps_every_state_hash_and_removes_the_workar
         old: old.as_ref(),
         new: new.as_ref(),
         notes: &notes,
-        snapshots: &aside,
+        snapshots: &saves,
         replace: &replace,
+        running: Some(project.playtests_lock()),
     });
+    assert!(saves.end().is_some_and(|ended| matches!(ended, studio_core::model::Answer::Ok { .. })));
     assert!(outcome.ok, "{outcome:#?}");
     assert_eq!(outcome.playtests.len(), 7);
     for row in &outcome.playtests {
@@ -183,6 +188,16 @@ fn the_move_forwards_on_river_town_keeps_every_state_hash_and_removes_the_workar
     let scene = std::fs::read_to_string(copy.root.join("scenes/rules.toml")).unwrap();
     assert!(!scene.contains("rwgpu-workaround") && scene.contains("[camera]\nzoom = 0.85\n"));
     assert!(workarounds::read(&copy.root).unwrap().is_empty());
+    // What the move changed is in Changes, under the move's own words.
+    let changes = project.changes().value().unwrap();
+    let words = moving::words(&newer);
+    let group = changes
+        .groups
+        .iter()
+        .find(|group| group.request.as_ref().is_some_and(|request| request.words == words))
+        .expect("the move's group in Changes");
+    let files: Vec<&str> = group.files.iter().map(|file| file.path.as_str()).collect();
+    assert_eq!(files, ["scenes/rules.toml"]);
 }
 
 #[cfg(unix)]
@@ -194,13 +209,15 @@ fn a_move_whose_playtests_fail_puts_river_town_back_with_its_workaround() {
     let copy = river_town();
     let way = way();
     with_workaround(&copy.root, way.as_ref());
+    let project = OpenProject::open(&copy.root, &ways(), copy.cache.path()).unwrap();
+    project.ensure_accepted().value().unwrap();
     let before = common::snapshot(&copy.root);
     let real = version_of(way.as_ref());
     let newer = next_patch(&real);
     let programs = tempfile::tempdir().unwrap();
     let old = way.pinned(&program()).unwrap();
     let broken = way.pinned(&made_up(programs.path(), &real, &newer, true)).unwrap();
-    let aside = CopyAside::new(&copy.cache.path().join("moves"));
+    let saves = StudioSnapshots::new(&project);
     let replace = |_: &Workaround, place: &Place| Some(place.lines.clone());
     let notes = notes(&newer);
     let outcome = moving::run(&MoveRequest {
@@ -208,9 +225,11 @@ fn a_move_whose_playtests_fail_puts_river_town_back_with_its_workaround() {
         old: old.as_ref(),
         new: broken.as_ref(),
         notes: &notes,
-        snapshots: &aside,
+        snapshots: &saves,
         replace: &replace,
+        running: Some(project.playtests_lock()),
     });
+    saves.end();
     assert!(!outcome.ok);
     assert_eq!(
         (outcome.failed_at, outcome.restored, outcome.regression),
@@ -218,16 +237,20 @@ fn a_move_whose_playtests_fail_puts_river_town_back_with_its_workaround() {
         "{outcome:#?}"
     );
     assert!(outcome.steps[3].said.contains("ends in another state"), "{}", outcome.steps[3].said);
-    // Every file of the project as it was (the engine's own output aside), the workaround in place.
+    // Every file of the project byte for byte as it was, the workaround and its entry in place. Only
+    // the engine's own output and the studio's snapshots, which recorded the move, differ.
     let after = common::snapshot(&copy.root);
     let game = |files: &std::collections::BTreeMap<String, Vec<u8>>| {
         files
             .iter()
-            .filter(|(name, _)| !name.starts_with("out/"))
+            .filter(|(name, _)| !name.starts_with("out/") && !name.starts_with(".gamestudio16x/snapshots/"))
             .map(|(n, b)| (n.clone(), b.clone()))
             .collect::<Vec<_>>()
     };
     assert_eq!(game(&after), game(&before));
+    // Nothing of the failed move waits in Changes.
+    let changes = project.changes().value().unwrap();
+    assert!(changes.groups.iter().all(|group| group.files.is_empty()), "{:?}", changes.groups);
     assert_eq!(workarounds::read(&copy.root).unwrap().len(), 1);
 }
 

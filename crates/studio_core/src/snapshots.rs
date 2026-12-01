@@ -466,6 +466,47 @@ impl Store<'_> {
         Ok(Outcome { snapshot: None, done, removed, left, took_ms: since(started) })
     }
 
+    /// Put every file of the game back as snapshot `id` holds it, and remove those added since. The
+    /// move to a newer engine undoes itself with this when one of its steps fails (record 0009): like
+    /// Reject, only after the producer's click, and only files of the game are touched, each through
+    /// a file beside it renamed over it.
+    pub fn restore(&self, id: u64) -> Result<Outcome, Halt> {
+        let started = Instant::now();
+        let record = self.read_record(&self.folder().join(format!("{id}.json")), id)?;
+        if !record.whole {
+            return Err(bad(format!(
+                "Snapshot {id} does not hold the whole project, so it cannot be put back."
+            )));
+        }
+        let now = self.copy_now(false)?;
+        let (mut done, mut removed, mut left) = (Vec::new(), Vec::new(), Vec::new());
+        for (name, kept) in &record.files {
+            if now.files.get(name).map(|here| &here.hash) == Some(&kept.hash) {
+                continue;
+            }
+            if !kept.stored {
+                left.push(note(name, "It was too large for the studio to keep, so it cannot be put back."));
+                continue;
+            }
+            let written = self
+                .get(&kept.hash, name, self.limits.file)
+                .and_then(|bytes| write_back(self.root, name, &bytes).map_err(Halt::from));
+            match written {
+                Ok(()) => done.push(name.clone()),
+                Err(halt) => left.push(note(name, message(halt))),
+            }
+        }
+        for name in now.files.keys().filter(|name| !record.files.contains_key(*name)) {
+            if let Ok(Some(file)) = self.here(name) {
+                match fs::remove_file(&file) {
+                    Ok(()) => removed.push(name.clone()),
+                    Err(error) => left.push(note(name, format!("It could not be removed: {error}."))),
+                }
+            }
+        }
+        Ok(Outcome { snapshot: None, done, removed, left, took_ms: since(started) })
+    }
+
     /// The bytes of a picture as a snapshot keeps it: `<id>/<path in the project>`.
     pub fn image(&self, path: &str) -> Result<Vec<u8>, Failure> {
         let tidy = paths::tidy(path)?;

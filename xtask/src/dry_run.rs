@@ -26,7 +26,7 @@ use studio_core::channel::{Kind, Repro};
 use studio_core::model::{Answer, Failure};
 use studio_core::newer::fetch::LocalHttp;
 use studio_core::newer::moving::{self, MoveOutcome, MoveRequest, StepState};
-use studio_core::newer::snapshot::CopyAside;
+use studio_core::newer::snapshot::StudioSnapshots;
 use studio_core::newer::{Watch, When};
 use studio_core::project::OpenProject;
 use studio_core::reports::{Desk, Filing, ReportForm, Sender, Sent, SentHow};
@@ -249,16 +249,29 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     let replace = |_: &Workaround, _: &Place| {
         Some(format!("doc = \"Step on the plate to open the door.\"\n{KEY} = \"calm\"\n"))
     };
-    let aside = CopyAside::new(&work.0.join("aside"));
+    // The state is saved with the studio's own snapshots, as in the app: the move is a request in
+    // Changes, named in words.
+    let saves = StudioSnapshots::new(&project);
     let moved = moving::run(&MoveRequest {
         project: &game,
         old: way_old.as_ref(),
         new: way_new.as_ref(),
         notes: &notes,
-        snapshots: &aside,
+        snapshots: &saves,
         replace: &replace,
+        running: Some(project.playtests_lock()),
     });
+    saves.end();
     expect(moved.ok, &format!("the move to 0.8.2: {}", moved.said))?;
+    let words = moving::words("0.8.2");
+    let changes = answer(project.changes())?;
+    let shown = changes
+        .groups
+        .iter()
+        .find(|group| group.request.as_ref().is_some_and(|request| request.words == words))
+        .map(|group| group.files.iter().map(|file| file.path.clone()).collect::<Vec<_>>())
+        .unwrap_or_default();
+    expect(shown == ["scenes/main.toml"], &format!("Changes shows the move: {shown:?}"))?;
     let same = moved
         .playtests
         .iter()
@@ -280,23 +293,29 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
         7,
         "The project runs on 0.8.2, its playtests pass with the same state hashes, the workaround's lines and its entry are gone, and its proof still passes.",
         "the studio",
-        &format!("{} On 0.8.2, {proof}.", moved.said),
+        &format!("{} On 0.8.2, {proof}. Changes lists scenes/main.toml under \"{words}\".", moved.said),
     );
 
+    let copied = OpenProject::open(&copy, &ways, &work.0.join("cache-8")).map_err(|error| error.message)?;
+    answer(copied.ensure_accepted())?;
     let files_before = files_of(&copy)?;
+    let saves = StudioSnapshots::new(&copied);
     let failed = moving::run(&MoveRequest {
         project: &copy,
         old: way_old.as_ref(),
         new: way_broken.as_ref(),
         notes: &notes,
-        snapshots: &aside,
+        snapshots: &saves,
         replace: &replace,
+        running: Some(copied.playtests_lock()),
     });
+    saves.end();
+    copied.close();
     expect(
         !failed.ok && failed.restored && failed.failed_at == Some(4),
         &format!("the broken move: {}", failed.said),
     )?;
-    expect(files_of(&copy)? == files_before, "every file as it was")?;
+    expect(files_of(&copy)? == files_before, "every file as it was, byte for byte")?;
     let kept = workarounds::read(&copy).map_err(|error| error.message)?;
     let record = studio_core::files::project_record(&copy).map(|record| record.engine).unwrap_or_default();
     expect(kept.len() == 1 && record == "0.8.1", "back on 0.8.1 with its workaround")?;
@@ -575,7 +594,7 @@ fn copy_project(from: &Path, to: &Path, accepts: &str, real_minor: &str) -> std:
     Ok(())
 }
 
-/// Every file of a project with its bytes, the engine's output aside.
+/// Every file of a project with its bytes, the engine's output and the studio's snapshots aside.
 fn files_of(root: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
     fn walk(root: &Path, folder: &Path, into: &mut BTreeMap<String, Vec<u8>>) -> std::io::Result<()> {
         for entry in std::fs::read_dir(folder)? {
@@ -583,7 +602,8 @@ fn files_of(root: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
             let path = entry.path();
             let relative =
                 path.strip_prefix(root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default();
-            if relative == "out" {
+            // The engine's own output, and the studio's snapshots, which record the move.
+            if relative == "out" || relative == ".gamestudio16x/snapshots" {
                 continue;
             }
             if entry.file_type()?.is_dir() {

@@ -9,11 +9,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
 use studio_core::engine_page::{self, EnginePage};
-use studio_core::files::key_of;
 use studio_core::model::{Answer, Failure, FailureKind};
 use studio_core::newer::fetch::LocalHttp;
 use studio_core::newer::moving::{self, MoveOutcome, MoveRequest};
-use studio_core::newer::snapshot::CopyAside;
+use studio_core::newer::snapshot::StudioSnapshots;
 use studio_core::newer::{Watch, When};
 use studio_core::project::OpenProject;
 use studio_core::reports::{Browser, ReportDraft, Sent};
@@ -80,7 +79,10 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
     let program = app
         .dialog()
         .file()
-        .set_title(format!("The program of engine {}", notes.version))
+        .set_title(format!(
+            "Choose the program of engine {}. The studio checks its version before it moves anything.",
+            notes.version
+        ))
         .blocking_pick_file()?;
     let program = program.into_path().ok()?;
     let Some(new) = way.pinned(&program) else {
@@ -88,20 +90,20 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
     };
     // The game of Live view runs on the old engine; it stops for the move.
     project.stop_live();
-    let aside = CopyAside::new(&shell.cache.join("moves").join(key_of(project.root())));
+    // The studio's own snapshots save the state: the move is a request in Changes, named in words.
+    let saves = StudioSnapshots::new(&project);
     // Nothing offers a replacement for a workaround yet: the agent will. Each one stays, and says so.
     let replace = |_: &studio_core::workarounds::Workaround, _: &studio_core::workarounds::Place| None;
-    // No run of the playtests, a snapshot's or an agent's, overlaps the move.
-    let held = project.hold_playtests();
     let outcome = moving::run(&MoveRequest {
         project: project.root(),
         old: way.as_ref(),
         new: new.as_ref(),
         notes: &notes,
-        snapshots: &aside,
+        snapshots: &saves,
         replace: &replace,
+        // No run of the playtests, a snapshot's or an agent's, overlaps the move.
+        running: Some(project.playtests_lock()),
     });
-    drop(held);
     if outcome.ok
         && let Ok(mut settings) = shell.files.settings()
     {
@@ -110,6 +112,8 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
             settings.apply(&shell.ways);
         }
     }
+    // The move's request ends, so that Changes groups what it changed under it.
+    let _ = saves.end();
     Some(Answer::ok(outcome))
 }
 
