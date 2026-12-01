@@ -14,7 +14,8 @@ The studio is under Apache-2.0; its licence is inside the app.
 There is no signing certificate yet, so your system will warn you the first time.
 
 **macOS.** The easiest way is to install from Terminal, which installs into `~/Applications` and opens
-without the warning:
+without the warning, because what `curl` downloads carries no download mark; the script checks the disk
+image's checksum before it installs:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL https://github.com/engrmnaveed/GameStudio16x/releases/download/v{version}/install.sh | sh

@@ -161,7 +161,14 @@ jobs:
           echo "GS16X_RWGPU=$program" >> "$GITHUB_ENV"
 
       - name: The gate (cargo xtask ci)
+        id: gate
         run: cargo xtask ci
+
+      # The gate stops at the first test program that fails. This names every failing test, so that one run
+      # is enough to see them all.
+      - name: Every failing test (after a failed gate)
+        if: ${{ failure() && steps.gate.outcome == 'failure' }}
+        run: cargo test --workspace --locked --no-fail-fast --quiet
 
       # After the gate, whose recorded answers hold the committed version.
       - name: "Dry run: build as another version"
