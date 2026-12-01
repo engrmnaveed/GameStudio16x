@@ -2,6 +2,7 @@ import type { Backend } from "./backend";
 
 export type { Backend, LoadedImage } from "./backend";
 export type * from "./types";
+export type * from "./bridge";
 
 /** The backend for where the screens run: the desktop shell, or the recorded answers. */
 export async function connect(): Promise<Backend> {

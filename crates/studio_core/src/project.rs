@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::bridge::records::{BridgeCall, BridgeFile, LookingAt};
+use crate::bridge::{Bridge, Setup};
 use crate::files::{ProjectRecord, fnv1a, key_of, record_project};
 use crate::model::{
     Answer, Explanation, Failure, FailureKind, FileText, ImageRef, ImageStore, LiveRequest, LiveView, Moment,
@@ -32,6 +34,8 @@ pub struct OpenProject {
     cache: PathBuf,
     live: Mutex<Option<Box<dyn Live>>>,
     watching: Mutex<Option<Watching>>,
+    /// The tool server an agent connects to, while the project is open.
+    bridge: Mutex<Option<Bridge>>,
 }
 
 impl OpenProject {
@@ -62,7 +66,14 @@ impl OpenProject {
             });
         };
         let cache = cache_root.join("projects").join(key_of(&root));
-        let project = OpenProject { root, way, cache, live: Mutex::new(None), watching: Mutex::new(None) };
+        let project = OpenProject {
+            root,
+            way,
+            cache,
+            live: Mutex::new(None),
+            watching: Mutex::new(None),
+            bridge: Mutex::new(None),
+        };
         project.record_engine();
         Ok(project)
     }
@@ -245,7 +256,46 @@ impl OpenProject {
         }
     }
 
-    /// Close the project: the watcher and the live view stop. Dropping it does the same.
+    /// Start the bridge for this project and write `.gamestudio16x/bridge.json`. `on_call` hears
+    /// of every tool call an agent makes, on the thread that served it. Starting again replaces
+    /// the bridge before, with a new port and token.
+    pub fn start_bridge(&self, on_call: impl Fn(BridgeCall) + Send + Sync + 'static) -> Answer<BridgeFile> {
+        let Ok(mut bridge) = self.bridge.lock() else {
+            return Answer::failed(
+                FailureKind::Io,
+                "The bridge is in a broken state; close the project and open it again.",
+            );
+        };
+        drop(bridge.take());
+        let setup = Setup { root: self.root.clone(), way: self.way.clone(), cache: self.cache.clone() };
+        match Bridge::start(setup, on_call) {
+            Ok(started) => {
+                let file = started.file().clone();
+                *bridge = Some(started);
+                Answer::ok(file)
+            }
+            Err(error) => Answer::Failed { error },
+        }
+    }
+
+    /// Where the bridge is and its token, while it runs.
+    pub fn bridge_file(&self) -> Option<BridgeFile> {
+        self.bridge.lock().ok()?.as_ref().map(|bridge| bridge.file().clone())
+    }
+
+    /// What the producer is looking at now, for the agent's `looking_at`.
+    pub fn look(&self, at: LookingAt) {
+        if let Some(bridge) = self.bridge.lock().ok().as_ref().and_then(|bridge| bridge.as_ref()) {
+            bridge.look(at);
+        }
+    }
+
+    /// The tool calls agents made since the bridge started, oldest first.
+    pub fn bridge_calls(&self) -> Vec<BridgeCall> {
+        self.bridge.lock().ok().and_then(|bridge| bridge.as_ref().map(Bridge::calls)).unwrap_or_default()
+    }
+
+    /// Close the project: the bridge, the watcher and the live view stop. Dropping it does the same.
     pub fn close(self) {}
 
     fn in_project(&self, path: &str) -> Result<Checked, Failure> {
@@ -263,6 +313,9 @@ impl OpenProject {
 
 impl Drop for OpenProject {
     fn drop(&mut self) {
+        if let Ok(mut bridge) = self.bridge.lock() {
+            drop(bridge.take());
+        }
         if let Ok(mut watching) = self.watching.lock() {
             drop(watching.take());
         }

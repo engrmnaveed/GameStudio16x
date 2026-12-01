@@ -105,6 +105,11 @@ export function ProblemsScreen() {
     if (wanted) setChosen(wanted.key);
   }, [target, problems, entries]);
 
+  // The problem shown selected is part of what the producer is looking at, for an agent.
+  const { selectProblem } = studio;
+  const shown = selected?.diagnostic ?? null;
+  useEffect(() => selectProblem(shown), [selectProblem, shown]);
+
   const explanation = useExplanation(selected?.diagnostic.code ?? null);
   const file = useFileText(selected?.diagnostic.file ?? null, answer);
 
