@@ -13,14 +13,12 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phase C. On `main` (local, nothing pushed): the repository (B1), the contract with its
-recorded answers (B2), the base of the screens (B3), the brand (B4), the standard files (B5), the desktop
-shell with one command, and the decision records 0001 and 0003 to 0005. Running in sessions of their own,
-each in a worktree under `.claude/worktrees/` on a branch `work/<name>`: the boundary and the core (C1,
-`core`), the screens (C2 `ui-problems`, C3 `ui-playtests`, C4 `ui-world`), CI and the budgets (C5, `ci`).
-Next for the architect, as each lands: review, merge, wire the shell's commands to the core, then the
-acceptance run (D1). **Waiting for the owner:** whether to push under the name after the name check (see
-below).
+**Resume here** — Phases C and D. On `main`: the foundation (B1 to B5), the desktop shell with one
+command, the four screens of 0.1 built against the recorded answers (C2, C3, C4), and the decision records
+0001 and 0003 to 0005. The owner approved pushing on 2026-12-01. Still in sessions of their own, each in a
+worktree under `.claude/worktrees/` on a branch `work/<name>`: the boundary and the core (C1, `core`), CI
+and the budgets (C5, `ci`). Next for the architect: merge C1, wire the shell's commands to the core, merge
+C5 and see it run on three systems, then the acceptance run (D1).
 
 ### Phase A. Study and measure
 
@@ -49,10 +47,10 @@ below).
 - [~] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
       refuse another with a clear line), turn a changed file into fresh problems in under a second, start
       and stop the live view.
-- [~] C2 Home and Problems. A click on a problem opens the file at the line, to read.
-- [~] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
+- [x] C2 Home and Problems. A click on a problem opens the file at the line, to read.
+- [x] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
       difference marked. Run one, run all.
-- [~] C4 World and Live view: the game playable in the window; the entities at a frame with their
+- [x] C4 World and Live view: the game playable in the window; the entities at a frame with their
       properties; a click on the picture selects the entity under it.
 - [~] C5 CI on macOS, Windows and Linux. `budgets.toml` checked in CI. A run of the built app that opens a
       project by itself and writes down what it showed, for the acceptance test.
@@ -185,12 +183,12 @@ On 2026-12-01, asked by the architect after the plan was written:
 | Who is the producer, which systems first, what may a person edit by hand, does the studio run an agent with a key of its own? | As the handover recommends. They are written into [PRD.md](../PRD.md). |
 | How far does this run go? | 0.1 complete and audited, then a stop for the owner's review before 0.2. |
 | The credit line. | The form DiskUse16x uses, as it stands in the README. |
+| Push under the name GameStudio16x, after the name check? (Asked the same day, with the check's result.) | Yes. The exact names were free everywhere the check looked, and no trademark holds the full name. It also found that "Game Studio" already names game-making software (Conitec's Gamestudio, the editor of the Stride engine, a plugin for Codex by OpenAI) and that another maker of developer tools uses "16x". It was a search and not legal advice, and some registers were not searched. |
 
 ## Waiting for the owner
 
 | question | recommendation | needed for |
 |---|---|---|
-| Push under the name GameStudio16x? The check of 2026-12-01 found the exact names free everywhere it looked: GitHub, crates.io, npm, PyPI, Homebrew, the app stores, and the `.com`, `.dev`, `.io` and `.app` domains; no trademark holds the full name. It also found that "Game Studio" already names game-making software (Conitec's Gamestudio, the editor of the Stride engine, a plugin for Codex by OpenAI), and that another maker of developer tools uses "16x". It is a search and not legal advice; some registers were not searched. | Push. The family name sets it apart, and DiskUse16x already ships under it. A lawyer's view before money is spent on the name. | the first push, and with it Windows and Linux in CI |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | 0.2 |
 | `claude` and `codex` installed and signed in on the build machine. | Install both before 0.2 starts. | 0.2 |
 

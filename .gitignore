@@ -19,3 +19,6 @@
 *.orig
 .claude/settings.local.json
 .claude/worktrees/
+
+# Local settings of the screens' dev server.
+*.local

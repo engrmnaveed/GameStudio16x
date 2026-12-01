@@ -154,7 +154,7 @@ describe("the World screen", () => {
     expect(screen.queryByRole("region", { name: "Properties" })).not.toBeInTheDocument();
   });
 
-  it("picks the smallest region that contains the point where regions overlap", async () => {
+  it("picks the smallest region under the point, what can be seen before what is hidden", async () => {
     await openWorld();
     const view = await stage();
     // A button of the toolbar lies inside the toolbar's own region.
@@ -168,9 +168,15 @@ describe("the World screen", () => {
     const { regions } = picture();
     const inside = (x: number, y: number) =>
       regions.filter(({ rect: [l, t, w, h] }) => x >= l && y >= t && x < l + w && y < t + h);
-    // A road under a house: the smaller region wins, whatever is drawn on top.
-    expect(inside(300, 215).length).toBeGreaterThan(1);
-    expect(pick(regions, 300, 215)?.entity).toBe("19");
+    // A road almost wholly hidden under a house: the road's region is the smaller one, but
+    // the house is what can be seen there, so the house is picked.
+    const under = inside(300, 215);
+    expect(under.length).toBeGreaterThan(1);
+    const road = under.find((region) => region.entity === "19")!;
+    expect(road.visible).toBeLessThan(0.5);
+    expect(pick(regions, 300, 215)?.entity).toBe("30");
+    // With nothing there that can mostly be seen, the smallest still wins.
+    expect(pick([road], 300, 215)?.entity).toBe("19");
     expect(pick(regions, 959, 5)).toBeNull();
   });
 
