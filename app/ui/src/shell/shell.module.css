@@ -183,10 +183,11 @@
 }
 .screenHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--gs-space-3);
+  gap: var(--gs-space-1) var(--gs-space-3);
   min-height: var(--gs-bar-height);
-  padding: 0 var(--gs-space-4);
+  padding: 6px var(--gs-space-4);
   border-bottom: var(--gs-border) solid var(--gs-line);
   background: var(--gs-surface);
 }

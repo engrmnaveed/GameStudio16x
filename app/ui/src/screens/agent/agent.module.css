@@ -240,7 +240,12 @@
 
 /* The box for the next request. */
 
+/* The box for the next request stays in view at the foot, also when the window is small and the
+   whole screen scrolls. */
 .box {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   flex: none;
   display: flex;
   flex-direction: column;

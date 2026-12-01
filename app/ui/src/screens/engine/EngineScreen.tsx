@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Answer, EnginePage, MoveOutcome, ReportEntry, WorkaroundRow } from "../../backend";
-import { AnswerView, Button, count, Empty, Mono, State } from "../../parts";
+import { AnswerView, Button, count, Empty, Mono, State, Term } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./engine.module.css";
@@ -393,7 +393,9 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
       </section>
 
       <section aria-label="Workarounds in this project" className={styles.section}>
-        <h2 className={styles.sectionTitle}>Workarounds in this project</h2>
+        <h2 className={styles.sectionTitle}>
+          <Term name="workaround">Workarounds</Term> in this project
+        </h2>
         {closed && (
           <p>
             <State state="passed">Closed</State> {closed}
@@ -492,17 +494,29 @@ export function EngineScreen() {
   return (
     <Screen
       title="Engine"
+      claim={
+        value === null ? undefined : value.waiting.length > 0 ? (
+          <State state="waiting">
+            {count(value.waiting.length, "report")} {value.waiting.length === 1 ? "waits" : "wait"} for you
+          </State>
+        ) : value.newer ? (
+          <State state="waiting">
+            <Mono>{value.newer.notes.version}</Mono>&nbsp;is out
+          </State>
+        ) : value.engine.status === "ok" ? (
+          <State state="passed">Up to date</State>
+        ) : undefined
+      }
       summary={
         value?.engine.status === "ok" ? (
           <>
-            {value.engine.value.way.name} <Mono>{value.engine.value.version}</Mono>
-            {value.newer && (
+            runs on {value.engine.value.way.name} <Mono>{value.engine.value.version}</Mono>
+            {value.newer && value.waiting.length > 0 && (
               <>
                 {" "}
                 · <Mono>{value.newer.notes.version}</Mono> is out
               </>
             )}
-            {value.waiting.length > 0 && ` · ${count(value.waiting.length, "report")} waiting for you`}
           </>
         ) : undefined
       }

@@ -41,7 +41,8 @@ describe("the Engine screen", () => {
   it("is an area the project fills, not a place that says not yet", async () => {
     const { view } = await openEngine();
     expect(view).not.toHaveTextContent("Not yet");
-    expect(view).toHaveTextContent(`${wayName()} 0.1.0 · 0.1.1 is out · 1 report waiting for you`);
+    // What waits for the producer leads; the engine it runs on, and the newer one, follow.
+    expect(view.querySelector("header")).toHaveTextContent(`1 report waits for youruns on ${wayName()} 0.1.0 · 0.1.1 is out`);
   });
 
   it("tells the project's engine and the last check of releases, with the proof beside the claim", async () => {

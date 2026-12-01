@@ -170,7 +170,7 @@ describe("the selected playtest", () => {
     await openPlaytests(backendIn("repaint"));
     const detail = await select("town");
     expect(await card("town")).toHaveAttribute("aria-current", "true");
-    for (const fact of ["tests/town.toml", "scenes/valley.toml", "Seed?1", "Frames349", "21 things", "c59de2b5d5f5ad46"]) {
+    for (const fact of ["tests/town.toml", "scenes/valley.toml", "Seed1", "Frames349", "21 things", "c59de2b5d5f5ad46"]) {
       expect(detail).toHaveTextContent(fact);
     }
     const problems = within(detail).getByRole("region", { name: "Problems of this playtest" });
