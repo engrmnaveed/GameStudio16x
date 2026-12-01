@@ -3,8 +3,9 @@
  * Colours are not here. Their one home is Branding/palette.json, and the
  * script beside it writes palette.css with the theme's variables (--gs-ground,
  * --gs-surface, --gs-raised, --gs-line, --gs-line-strong, --gs-text,
- * --gs-text-muted, --gs-accent, --gs-on-accent, --gs-passed, --gs-failed,
- * --gs-waiting, --gs-not-yet). A screen uses those and these and nothing else.
+ * --gs-text-muted, --gs-accent, --gs-on-accent, --gs-primary, --gs-on-primary,
+ * --gs-passed, --gs-failed, --gs-waiting, --gs-not-yet). A screen uses those and
+ * these and nothing else. The principles they serve are in docs/design/ux-review.md.
  */
 
 :root {
@@ -17,9 +18,14 @@
   --gs-text-xs: 11px;
   --gs-text-s: 12px;
   --gs-text-m: 13px; /* the base: dense where the producer scans */
-  --gs-text-l: 15px;
+  --gs-text-read: 14px; /* sentences the producer reads */
+  --gs-text-l: 15px; /* a section's heading */
   --gs-text-xl: 20px;
+  --gs-text-claim: 20px; /* what is true, at the head of a screen */
   --gs-text-2xl: 28px;
+
+  /* The widest a paragraph runs: longer lines are hard to follow back. */
+  --gs-measure: 72ch;
 
   --gs-leading-tight: 1.25;
   --gs-leading: 1.45;
@@ -44,6 +50,10 @@
   --gs-radius-l: 10px;
   --gs-border: 1px;
   --gs-ring: 2px; /* the aqua ring of a focused control */
+
+  /* Controls: a button's height, and the larger one of a primary action that stands on its own. */
+  --gs-control: 28px;
+  --gs-control-l: 32px;
 
   /* The layout's fixed parts. */
   --gs-rail-width: 184px;

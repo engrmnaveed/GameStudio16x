@@ -24,9 +24,11 @@ on:
 permissions:
   contents: read
 
-# A newer run for the same branch or pull request cancels the one before it.
+# A newer push to a pull request cancels the run before it. Every other run has a group of its own, so each
+# merge into main is checked. One group for main would not do that even without cancelling what runs: a
+# group keeps a single run waiting, and a newer one takes its place.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -257,3 +259,26 @@ jobs:
           else
             cargo xtask accept
           fi
+
+  # What the app may be built from (deny.toml): the crates' advisories, licences and sources, and known
+  # faults in the npm packages the screens ship. The licences and sources of those packages, and the
+  # notices the app ships, are checked by the gate (cargo xtask notices).
+  dependencies:
+    name: dependency policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the studio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # cargo-deny 0.22.2. `--locked` checks the committed Cargo.lock.
+      - name: The crates (cargo deny)
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          arguments: --locked
+
+      # Reads the lock file; nothing is installed.
+      - name: The screens' packages (npm audit)
+        run: npm audit --omit=dev --prefix app/ui

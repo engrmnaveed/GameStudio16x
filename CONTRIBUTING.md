@@ -38,11 +38,13 @@ and says which one failed:
 2. **brand**: `node Branding/generate.mjs --check`: the contrast of each colour pair, and that the screens' palette file is up to date.
 3. **guide**: the guide pipeline's tests (`node --test`), then `node docs/guide/tools/manifest.mjs --check`: the [user guide](docs/guide/README.md)'s pictures are as new as the screens, and its links lead somewhere.
 4. **screens**: in `app/ui`, `npm run check`: types, tests and a build. This step comes before the Rust steps, because the desktop shell holds the built screens inside it.
-5. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
-6. **tests**: `cargo test --workspace --locked`.
-7. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
+5. **notices**: `cargo xtask notices --check`: the [licences the app ships](#licences-of-what-the-app-ships)
+   are listed as the app is built now.
+6. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
+7. **tests**: `cargo test --workspace --locked`.
+8. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
    comment. Documentation, `xtask/`, `fixtures/` and `.github/` are outside this rule.
-8. **paths**: no absolute path of anyone's machine in a file.
+9. **paths**: no absolute path of anyone's machine in a file.
 
 The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
 
@@ -55,6 +57,19 @@ and committed. A change that alters a screen takes them again in the same change
 `cargo xtask guide pictures`. That takes only the ones older than their screens, and replaces a file only
 when it looks different; [docs/guide/tools/](docs/guide/tools/README.md) says how, and what it needs.
 `cargo xtask guide build` makes the guide's HTML and PDF in `target/guide/`.
+
+## Licences of what the app ships
+
+The app carries others' work: Rust crates, a few npm packages in the screens and two fonts. Their licences
+travel with it in `app/src-tauri/resources/THIRD-PARTY-NOTICES.txt`, which is bundled into the app. After a
+change of dependencies, run `cargo xtask notices` and commit the file; the gate fails until you do.
+`cargo xtask notices --complete` also fails while a licence text is missing that cannot be read from your
+machine; run it before a release.
+
+[deny.toml](deny.toml) says which licences and sources are allowed and CI runs
+[`cargo deny check`](https://github.com/EmbarkStudios/cargo-deny) with it, which also fails on a known fault
+in a crate; for the screens' packages CI runs `npm audit --omit=dev`. `cargo deny` is a tool you need only
+to run that check yourself: `cargo install cargo-deny --version 0.22.2 --locked`.
 
 ## Budgets
 
@@ -166,6 +181,10 @@ Never write the path of your engine into a file of this repository or into a com
   [CHANGELOG.md](CHANGELOG.md), in the same change as the work.
 - Keep dependencies few. A change that adds one names it and says what it replaces.
 - In a pull request, say which checks you ran.
+
+A change reaches `main` only through a pull request whose three checks, `macos`, `windows` and `linux`, are
+green; a maintainer reviews it and merges it. Nobody pushes to `main` directly, and `main` is never
+force-pushed or rewritten; a mistake on it is fixed by a new commit.
 
 Owner-level decisions, such as the product's direction, its name, its licence and what leaves the user's
 machine, are not made in a pull request. Propose them in an issue, with a recommendation, and the owner

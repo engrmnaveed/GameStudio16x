@@ -75,8 +75,8 @@
     "app/ui/src/state/studio.tsx": "8e30f1b8585e4a32",
     "app/ui/src/theme/base.css": "6da88537c68be044",
     "app/ui/src/theme/fonts.css": "a4f07554555bdd02",
-    "app/ui/src/theme/palette.css": "62141b4377b3d146",
-    "app/ui/src/theme/tokens.css": "7973e62c28808d7b",
+    "app/ui/src/theme/palette.css": "4a07d7f7e6c719fb",
+    "app/ui/src/theme/tokens.css": "1cd3504ad698c08e",
     "app/ui/src/vite-env.d.ts": "88a7780ec6821b95",
     "app/ui/vite.config.ts": "0a18b09b337ae8d9",
     "docs/guide/tools/capture.mjs": "457f7420461b1f46",
@@ -167,7 +167,7 @@
   },
   "items": {
     "home": {
-      "inputs": "1ae9dec518ce1afb68236720b476015c",
+      "inputs": "57ad95a00d150a364eb24ebf5f9e2bcd",
       "files": {
         "docs/guide/images/home.png": {
           "sha256": "5fbf3eaa85356f3d",
@@ -176,7 +176,7 @@
       }
     },
     "home-light": {
-      "inputs": "1ae9dec518ce1afb68236720b476015c",
+      "inputs": "57ad95a00d150a364eb24ebf5f9e2bcd",
       "files": {
         "docs/guide/images/home-light.png": {
           "sha256": "450dd314f1c5b308",
@@ -185,7 +185,7 @@
       }
     },
     "live": {
-      "inputs": "0b6ac0432a286e2d51421d61d08e903b",
+      "inputs": "4571a6864bf21e8d4acf60b972a922f0",
       "files": {
         "docs/guide/images/live.png": {
           "sha256": "554744de3ab5cbfc",
@@ -194,7 +194,7 @@
       }
     },
     "problems-clean": {
-      "inputs": "e6da951e4cfb711cc9f7553a8b324fc4",
+      "inputs": "54bbeacc16333fba83ae0c904f81e4d6",
       "files": {
         "docs/guide/images/problems-clean.png": {
           "sha256": "69e846622d87fb8c",
@@ -203,7 +203,7 @@
       }
     },
     "problems": {
-      "inputs": "e6da951e4cfb711cc9f7553a8b324fc4",
+      "inputs": "54bbeacc16333fba83ae0c904f81e4d6",
       "files": {
         "docs/guide/images/problems.png": {
           "sha256": "50f32ce886fa837c",
@@ -212,7 +212,7 @@
       }
     },
     "problems-light": {
-      "inputs": "e6da951e4cfb711cc9f7553a8b324fc4",
+      "inputs": "54bbeacc16333fba83ae0c904f81e4d6",
       "files": {
         "docs/guide/images/problems-light.png": {
           "sha256": "90da7a65025dabd7",
@@ -221,7 +221,7 @@
       }
     },
     "playtests": {
-      "inputs": "add2d89572a3db7bd7569b1368cf1fa3",
+      "inputs": "52399126082e713b50e63d4fcfd5bc4f",
       "files": {
         "docs/guide/images/playtests.png": {
           "sha256": "d063bcde61f7646e",
@@ -230,7 +230,7 @@
       }
     },
     "playtests-failed": {
-      "inputs": "add2d89572a3db7bd7569b1368cf1fa3",
+      "inputs": "52399126082e713b50e63d4fcfd5bc4f",
       "files": {
         "docs/guide/images/playtests-failed.png": {
           "sha256": "e76609a314531886",
@@ -239,7 +239,7 @@
       }
     },
     "playtests-compare": {
-      "inputs": "add2d89572a3db7bd7569b1368cf1fa3",
+      "inputs": "52399126082e713b50e63d4fcfd5bc4f",
       "files": {
         "docs/guide/images/playtests-compare.png": {
           "sha256": "86d68ec10c8fc51c",
@@ -248,7 +248,7 @@
       }
     },
     "world": {
-      "inputs": "de2b590fc7d1c9b390f4f01ae23eddef",
+      "inputs": "ee331208abec8740089824d4ce044b5e",
       "files": {
         "docs/guide/images/world.png": {
           "sha256": "087d17a3cfa65eba",
@@ -257,7 +257,7 @@
       }
     },
     "world-events": {
-      "inputs": "de2b590fc7d1c9b390f4f01ae23eddef",
+      "inputs": "ee331208abec8740089824d4ce044b5e",
       "files": {
         "docs/guide/images/world-events.png": {
           "sha256": "908d72366bff75e1",
@@ -266,7 +266,7 @@
       }
     },
     "changes": {
-      "inputs": "250776c4239d93de3f0ed31b97a29ea1",
+      "inputs": "8ac75046d3d8191956a2acdbb0343e02",
       "files": {
         "docs/guide/images/changes.png": {
           "sha256": "bfcc03c35965ed14",
@@ -275,7 +275,7 @@
       }
     },
     "changes-file": {
-      "inputs": "250776c4239d93de3f0ed31b97a29ea1",
+      "inputs": "8ac75046d3d8191956a2acdbb0343e02",
       "files": {
         "docs/guide/images/changes-file.png": {
           "sha256": "3e855387a7a747ad",
@@ -284,7 +284,7 @@
       }
     },
     "agent-choose": {
-      "inputs": "a07654dac608232a1930970d8bdafa17",
+      "inputs": "b122ef9ce09a3c39508e718c927b78a5",
       "files": {
         "docs/guide/images/agent-choose.png": {
           "sha256": "a87aeb654e7ce741",
@@ -293,7 +293,7 @@
       }
     },
     "agent": {
-      "inputs": "a07654dac608232a1930970d8bdafa17",
+      "inputs": "b122ef9ce09a3c39508e718c927b78a5",
       "files": {
         "docs/guide/images/agent.png": {
           "sha256": "57324156b2f66163",
@@ -302,7 +302,7 @@
       }
     },
     "engine": {
-      "inputs": "f28767b0e1232536dc45ccf5841ff02a",
+      "inputs": "75daf2676d0949294c125b165f23effc",
       "files": {
         "docs/guide/images/engine.png": {
           "sha256": "ac0257a3ad145d1c",
@@ -311,7 +311,7 @@
       }
     },
     "engine-workarounds": {
-      "inputs": "f28767b0e1232536dc45ccf5841ff02a",
+      "inputs": "75daf2676d0949294c125b165f23effc",
       "files": {
         "docs/guide/images/engine-workarounds.png": {
           "sha256": "e31e11b67495e795",
@@ -320,7 +320,7 @@
       }
     },
     "engine-request": {
-      "inputs": "f28767b0e1232536dc45ccf5841ff02a",
+      "inputs": "75daf2676d0949294c125b165f23effc",
       "files": {
         "docs/guide/images/engine-request.png": {
           "sha256": "d1353706348fcdf8",
@@ -329,7 +329,7 @@
       }
     },
     "engine-report": {
-      "inputs": "f28767b0e1232536dc45ccf5841ff02a",
+      "inputs": "75daf2676d0949294c125b165f23effc",
       "files": {
         "docs/guide/images/engine-report.png": {
           "sha256": "dfa68b9e5f19070f",
@@ -338,7 +338,7 @@
       }
     },
     "mistake-in-problems": {
-      "inputs": "e6da951e4cfb711cc9f7553a8b324fc4",
+      "inputs": "54bbeacc16333fba83ae0c904f81e4d6",
       "files": {
         "docs/guide/clips/mistake-in-problems.gif": {
           "sha256": "aba7cf4e421b3b11",
@@ -355,7 +355,7 @@
       }
     },
     "playtest-fails": {
-      "inputs": "add2d89572a3db7bd7569b1368cf1fa3",
+      "inputs": "52399126082e713b50e63d4fcfd5bc4f",
       "files": {
         "docs/guide/clips/playtest-fails.gif": {
           "sha256": "34b81b37df42e7dd",
@@ -372,7 +372,7 @@
       }
     },
     "pick-in-world": {
-      "inputs": "de2b590fc7d1c9b390f4f01ae23eddef",
+      "inputs": "ee331208abec8740089824d4ce044b5e",
       "files": {
         "docs/guide/clips/pick-in-world.gif": {
           "sha256": "61db1cd0517c6faf",
@@ -389,7 +389,7 @@
       }
     },
     "play-in-live-view": {
-      "inputs": "da57274bdd365ca5409e171275147bc5",
+      "inputs": "ab60c3d518b63cb8097f977a1e7fef9f",
       "files": {
         "docs/guide/clips/play-in-live-view.gif": {
           "sha256": "3d11bfb75f141f2f",
