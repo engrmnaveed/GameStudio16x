@@ -3,7 +3,7 @@
 // only after asking once, naming every file.
 
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../App";
 import type { Answer, Changes, Outcome } from "../../backend";
@@ -44,7 +44,19 @@ function file(article: HTMLElement, path: string) {
   return item;
 }
 
+// The recorded answers in `changes.*.json` were taken on 1 December 2026, the last of them at this
+// moment. On another day the screen rightly gives each time its date, so the clock is held here.
+const RECORDED_AT = 1796094272364;
+
 describe("the Changes screen", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(RECORDED_AT);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("says in words that nothing changed, and the rail shows no count", async () => {
     await openChanges(backendIn("clean"));
     expect(await within(area()).findByText(/^Nothing has changed since the studio first opened this project at /)).toBeInTheDocument();

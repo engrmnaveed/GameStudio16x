@@ -30,6 +30,14 @@ import { record, recorded, standing, tooLarge } from "./manifest.mjs";
 const WINDOW = { width: 1280, height: 800 };
 
 /**
+ * The screens tell a time by the clock and the zone they run in. The recorded answers were taken on
+ * 1 December 2026, the last of them at this moment: the browser's clock is held there and its zone is
+ * UTC, so a picture is the same whichever day, and wherever, it is taken.
+ */
+const RECORDED_AT = 1796094272364;
+const ZONE = "UTC";
+
+/**
  * How the browser is started so that it draws the same screen the same way twice. Redrawing only
  * part of a window, which it does by default, left a pixel at a rounded corner a level off now and then.
  */
@@ -527,7 +535,14 @@ async function take(chosen, work, engine, closers) {
 
   /** One visit to the screens. `look` notes the screen in the window; they must all be the item's. */
   const visit = async (name, viewport, theme, job) => {
-    const context = await browser.newContext({ viewport, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 1 });
+    const context = await browser.newContext({
+      viewport,
+      colorScheme: theme,
+      reducedMotion: "reduce",
+      deviceScaleFactor: 1,
+      timezoneId: ZONE,
+    });
+    await context.clock.setFixedTime(RECORDED_AT);
     const page = await context.newPage();
     const errors = [];
     const shown = new Set();
