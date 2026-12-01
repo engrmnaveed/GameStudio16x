@@ -374,6 +374,9 @@ fn missing(reply: &Reply, command: &str, fields: &str) -> Failure {
 /// its parts. The engine writes some paths with the system's separator. Only where that is `\` is it
 /// changed: elsewhere `\` is a character a file's name may hold, and files are the truth. An absolute
 /// path stays absolute, and the studio refuses to open it.
+///
+/// A workaround: the same project gives different JSON on different systems. It goes when the engine
+/// writes `/` in its JSON everywhere (the roadmap's reports for the engine, item 10).
 fn project_path(reported: &str, separator: char) -> String {
     if separator == '\\' { reported.replace('\\', "/") } else { reported.to_owned() }
 }

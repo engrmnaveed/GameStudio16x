@@ -286,6 +286,12 @@ On 2026-12-01, later the same day:
 - Commits carry the repository's configured identity only, with no co-author or "generated with" lines.
 - Do not build a screen that no accepted release needs. A place in the layout is not a screen.
 - Run the gate before every commit: `cargo xtask ci`.
+- A session's own ground is its own to change. The CI session's is tests, CI files and `xtask`; it may
+  also fix alone a product fault that shows only on Windows or Linux when the change stays inside one
+  crate, changes no type in `model.rs` and no behaviour on macOS, and is about 30 lines. Anything larger,
+  anything in the contract or in `app/ui`, goes to the integrator, who decides where the roadmap and the
+  decision records already answer, and otherwise asks the architect, or writes the question under
+  [Waiting for the owner](#waiting-for-the-owner) when it is the owner's.
 
 ## How to resume
 

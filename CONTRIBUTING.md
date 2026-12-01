@@ -65,9 +65,12 @@ not built is reported as "not built" and a budget without a limit as "not set ye
 the bundles on macOS, Windows and Linux and runs `cargo xtask budgets --require-bundles`, which also fails
 when something that system should have built is missing.
 
-To change a limit, make a change of its own that edits the limit, the measured number and its date, and say
-in the commit message what was measured and why the number moved. A limit is the measured number with about
-15 percent of room. Do not raise one only to make a failed run pass.
+A limit moves only in the change that grows the number: that change edits the limit, the measured number
+and its date, and says in its commit message what was added and the number measured. A limit is the measured
+number with about 15 percent of room. Do not raise one only to make a failed run pass. The macOS download's
+limit may be set by the one who merges to the measured size plus 10 percent, up to 8,000,000 bytes; above
+that the architect decides. Linux is limited on the `.deb`. The AppImage, which carries the web view, is
+recorded and watched, not limited.
 
 ## The engine for development
 
