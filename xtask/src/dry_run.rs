@@ -247,11 +247,11 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     copy_folder(&game, &copy)?;
     let copy = copy.canonicalize().map_err(|error| error.to_string())?;
     let notes = newer.notes.clone();
-    let replace = |_: &Workaround, _: &Place| {
-        Some(format!("doc = \"Step on the plate to open the door.\"\n{KEY} = \"calm\"\n"))
-    };
-    // The state is saved with the studio's own snapshots, as in the app: the move is a request in
-    // Changes, named in words.
+    // As in the app, the move is given nothing to put in the workaround's place: it keeps it, and
+    // the Engine page then offers the producer one prepared request for the agent.
+    let replace = |_: &Workaround, _: &Place| None;
+    // The state is saved with the studio's own snapshots, as in the app: the move is the studio's
+    // own change in Changes.
     let saves = StudioSnapshots::new(&project);
     let moved = moving::run(&MoveRequest {
         project: &game,
@@ -264,25 +264,44 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     });
     saves.end();
     expect(moved.ok, &format!("the move to 0.8.2: {}", moved.said))?;
-    let words = moving::words("0.8.2");
-    let changes = answer(project.changes())?;
-    let shown = changes
-        .groups
-        .iter()
-        .find(|group| group.request.as_ref().is_some_and(|request| request.words == words))
-        .map(|group| group.files.iter().map(|file| file.path.clone()).collect::<Vec<_>>())
-        .unwrap_or_default();
-    expect(shown == ["scenes/main.toml"], &format!("Changes shows the move: {shown:?}"))?;
     let same = moved
         .playtests
         .iter()
         .all(|row| row.before.as_ref().map(|r| &r.state_hash) == row.after.as_ref().map(|r| &r.state_hash));
+    expect(
+        same && moved.kept.len() == 1 && moved.removed.is_empty(),
+        "the same state hashes, the workaround kept",
+    )?;
+    // From now on the studio runs the program of 0.8.2 for this way.
+    project.close();
+    let ways_new: Vec<Arc<dyn Way>> = vec![way_new.clone()];
+    let project =
+        OpenProject::open(&game, &ways_new, &work.0.join("cache")).map_err(|error| error.message)?;
+    let page = answer(studio_core::engine_page::page(&project, &desk, &watch))?;
+    let offer = page.replace_offer.ok_or("the Engine page offers no request for the agent")?;
+    expect(
+        offer.words.contains(&marks.begin_prefix) && offer.words.contains("tests/smoke.toml"),
+        &format!("the request says where the lines are and the proof: {}", offer.words),
+    )?;
+    println!(
+        "         the studio prepares a request for the agent; the script sends it, and plays the agent:"
+    );
+    println!("         {}", offer.words.lines().next().unwrap_or_default());
+    // The script, playing the agent, does what the request says.
+    let text = std::fs::read_to_string(&scene).map_err(|error| error.to_string())?;
+    let begin = text.find(&marks.begin_prefix).ok_or("no first mark")?;
+    let end_mark = text.find(&marks.end).ok_or("no last mark")?;
+    let after = text[end_mark..].find('\n').map_or(text.len(), |at| end_mark + at + 1);
+    let replaced = format!(
+        "{}doc = \"Step on the plate to open the door.\"\n{KEY} = \"calm\"\n{}",
+        &text[..begin],
+        &text[after..]
+    );
+    std::fs::write(&scene, replaced).map_err(|error| error.to_string())?;
+    // The producer closes it: the studio runs the check and the proof first.
+    let closed = answer(studio_core::engine_page::close_workaround(&project, &workaround.id))?;
     let text = std::fs::read_to_string(&scene).map_err(|error| error.to_string())?;
     let entries = workarounds::read(&game).map_err(|error| error.message)?;
-    expect(
-        same && moved.removed == [workaround.id.clone()],
-        "the same state hashes, the workaround removed",
-    )?;
     expect(
         !text.contains(&marks.begin_prefix)
             && text.contains(&format!("{KEY} = \"calm\""))
@@ -290,11 +309,15 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
         "its lines and entry are gone",
     )?;
     let proof = proof_passes(way_new.as_ref(), &game, &workaround)?;
+    let changes = answer(project.changes())?;
+    let shown =
+        changes.groups.iter().any(|group| group.files.iter().any(|file| file.path == "scenes/main.toml"));
+    expect(shown, "Changes shows the replaced lines")?;
     step(
         7,
         "The project runs on 0.8.2, its playtests pass with the same state hashes, the workaround's lines and its entry are gone, and its proof still passes.",
-        "the studio",
-        &format!("{} On 0.8.2, {proof}. Changes lists scenes/main.toml under \"{words}\".", moved.said),
+        "the studio (the move, the request it prepares, closing the workaround after its proof); the agent is played by the script",
+        &format!("{} {closed} On 0.8.2, {proof}. Changes lists scenes/main.toml.", moved.said),
     );
 
     let copied = OpenProject::open(&copy, &ways, &work.0.join("cache-8")).map_err(|error| error.message)?;
