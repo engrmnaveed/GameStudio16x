@@ -137,6 +137,10 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
   const run = useRef({ running: false, again: false, project: 0 });
   // The same for asking what changed.
   const asking = useRef({ running: false, again: false });
+  // The open project whose changes are taken, by its number in `run`; 0 while none is open. And how
+  // many changes have been taken, so that an answer asked before one does not overwrite it.
+  const watched = useRef(0);
+  const changesTaken = useRef(0);
 
   const refreshHome = useCallback(async () => {
     const [nextStudio, nextKnown] = await Promise.all([backend.studio(), backend.knownProjects()]);
@@ -203,6 +207,9 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
         return;
       }
       run.current.project += 1;
+      const opened = run.current.project;
+      // Changes the core reports from now on are this project's, however soon they come.
+      watched.current = opened;
       setProject(answer.value);
       setProblems(null);
       setLastChange(null);
@@ -213,7 +220,10 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       const first = answer.value.areas.includes("live") ? "live" : ((answer.value.areas[0] as AreaId | undefined) ?? "live");
       setArea(first);
       setLastSeen(first);
-      setProblems(await backend.problems());
+      const taken = changesTaken.current;
+      const problemsNow = await backend.problems();
+      // A change reported while this was asked carries fresher problems: those stay.
+      if (run.current.project === opened && changesTaken.current === taken) setProblems(problemsNow);
       void runPlaytests();
       void refreshChanges();
     },
@@ -245,6 +255,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
 
   const close = useCallback(async () => {
     run.current.project += 1;
+    watched.current = 0;
     await backend.closeProject();
     setProject(null);
     setProblems(null);
@@ -256,18 +267,24 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     await refreshHome();
   }, [backend, refreshHome]);
 
-  // The core says when the project's files changed, with fresh problems.
-  useEffect(() => {
-    if (!project) return;
-    return backend.onProjectChanged((change) => {
-      setLastChange(change);
-      setProblems(change.problems);
-      setPlaytestsStale(true);
-      setPicturesEpoch((epoch) => epoch + 1);
-      void runPlaytests();
-      void refreshChanges();
-    });
-  }, [backend, project, runPlaytests, refreshChanges]);
+  // The core says when the project's files changed, with fresh problems. The studio listens from its
+  // start, not from an effect of the project's own: that would run after the open, and a change the
+  // core reported straight after it would be missed until the next. A change while no project is
+  // open, or about one closed since, is left alone.
+  useEffect(
+    () =>
+      backend.onProjectChanged((change) => {
+        if (watched.current === 0 || watched.current !== run.current.project) return;
+        changesTaken.current += 1;
+        setLastChange(change);
+        setProblems(change.problems);
+        setPlaytestsStale(true);
+        setPicturesEpoch((epoch) => epoch + 1);
+        void runPlaytests();
+        void refreshChanges();
+      }),
+    [backend, runPlaytests, refreshChanges],
+  );
 
   // The agent's conversation: as it is when the project opens, then each change as it happens.
   useEffect(() => {
