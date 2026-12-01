@@ -48,8 +48,8 @@ There are two ways in. Both reach the same bridge.
 - **Over HTTP**, for an agent that speaks MCP's Streamable HTTP: post to `url` with the token. The port and
   token change each time the studio opens the project, so this suits an agent the studio starts itself.
 - **Over standard input and output**, for an agent that starts its tool servers as programs: the studio's
-  own program with `--bridge` and the project's folder. This pass-through reads `bridge.json` each time it
-  needs to, so one entry keeps working across restarts of the studio.
+  own program with `--bridge`, and the project's folder or nothing. This pass-through reads `bridge.json`
+  each time it needs to, so one entry keeps working across restarts of the studio.
 
 ```bash
 gamestudio16x --bridge /Users/you/games/river_town
@@ -60,6 +60,22 @@ With no studio running that project, it says so in one line on standard error an
 ```text
 GameStudio16x is not running with this project open. Open the project in the studio, then connect again.
 ```
+
+Named no project, the pass-through works on the project of the folder the agent was started in: that
+folder, or the nearest folder above it that is a project. That project must be open in the studio. A
+project further up is never used in its place, so an agent working in one project never gets answers about
+another. Otherwise it says why in one line, with what to pass:
+
+```bash
+gamestudio16x --bridge
+```
+
+```text
+/Users/you/notes is not inside a project. Start the agent in a project's folder, or name one: gamestudio16x --bridge PROJECT
+GameStudio16x does not have the project in /Users/you/games/maze open. Open it in the studio, then connect again.
+```
+
+The first exits with code 2, the second with code 1.
 
 If the studio closes the project while the agent is connected, the pass-through answers each request with
 that same line as an error, and carries on when the studio opens the project again.
@@ -74,7 +90,8 @@ The studio's program is where the app is installed:
 
 ### The Claude desktop app
 
-Five steps, once per project:
+The Claude app starts its tool servers once, when the app starts, for every chat. They are never started
+in a project's folder, so its entry names the project. Five steps, once per project:
 
 1. Open the project in GameStudio16x.
 2. In the Claude app, open **Settings**, then **Developer**, then **Edit Config**. This opens
@@ -97,20 +114,22 @@ Five steps, once per project:
 5. In a new chat, the tools of `gamestudio16x` are in the list of tools. Ask, for example, "check the
    project".
 
+For a second project, add a second entry under another name (`"gamestudio16x-maze"`) with that project's
+folder.
+
 On Windows, write the paths with doubled backslashes inside the JSON: `"C:\\Program Files\\GameStudio16x\\gamestudio16x.exe"`.
 
 ### Claude Code in a terminal
 
-Three steps, once per project:
+Claude Code is started in a project's folder, so its entry needs no project. One command, once per
+machine:
 
-1. Open the project in GameStudio16x.
-2. In a terminal, in the project's folder, add the bridge as a tool server of this project:
+```bash
+claude mcp add --scope user gamestudio16x -- /Applications/GameStudio16x.app/Contents/MacOS/gamestudio16x --bridge
+```
 
-   ```bash
-   claude mcp add gamestudio16x -- /Applications/GameStudio16x.app/Contents/MacOS/gamestudio16x --bridge /Users/you/games/river_town
-   ```
-
-3. Start `claude` in the project's folder. `/mcp` lists `gamestudio16x` as connected.
+Then, for any project: open it in GameStudio16x, and start `claude` in the project's folder. `/mcp` lists
+`gamestudio16x` as connected.
 
 ### An agent the studio starts
 
@@ -154,7 +173,7 @@ With engine 0.1.0:
 | `shot` | `shot` | `path`, `frame`, `input`, `seed` | a picture in the studio's cache, returned with the answer as a PNG |
 | `inspect` | `inspect` | `path`, `frame`, `input`, `seed`, `entity`, `component`, `events`, `since`, `watch`, `place` | nothing |
 | `explain` | `explain` | `topic` | nothing |
-| `docs` | `docs` | `agents` | nothing |
+| `docs` | `docs` | `agents`, and `topic` when the engine's `docs` takes one | nothing |
 | `looking_at` | none: the studio's own | none | nothing |
 | `report_limit` | none: the studio's own | `need`, `limit`, `workaround`, `files`, `proof` | `.gamestudio16x/limits.toml`, also the project's record of the workaround (record 0009) |
 
@@ -167,6 +186,10 @@ Every path is relative to the project folder. What each input may hold:
 - A **count** (`frames`, `seed`, `frame`, `since`, `hash-every`) is a whole number, 0 or more.
 - A **switch** (`events`, `agents`) is true or false.
 - No text longer than 1,024 characters, no list longer than 64 items, no input larger than 16 KiB.
+
+`docs` answers what the engine answers. With engine 0.1.0 that is its whole reference, about 100 KB: its
+`docs` takes no topic. The bridge never cuts an answer. When the installed engine's `docs` takes a topic,
+the tool offers `topic`, and its description tells the agent to ask for one.
 
 Never offered: the inputs that would write where the studio does not choose (`out` of `docs` and `shot`,
 `update-refs` of `test`, which would accept new reference pictures without the producer's yes, `compare`
@@ -283,4 +306,7 @@ Each refusal has a JSON-RPC error with one line that says why.
 - With the Claude desktop app and with Claude Code themselves: neither was connected while the bridge was
   built. The official MCP clients for Rust (rmcp 3.12.0) and TypeScript (1.32.2, which Claude's apps are
   built on) were, over HTTP and through the pass-through ([0006](decisions/0006-the-bridge.md)).
+- That Claude Code starts a tool server in the folder `claude` was started in, which `--bridge` with no
+  project needs. The pass-through itself was run that way from a project's folder and from a folder above
+  any project.
 - On Windows and Linux.

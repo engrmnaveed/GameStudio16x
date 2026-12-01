@@ -25,13 +25,14 @@ pass on `main`; Windows fails on paths until the fix of `30ed337` has run there;
 request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user guide, its pictures and
 clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
-frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
-budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. F1, the bridge, is
-merged (`bb3052d`); F3, changes, is merged (`4c8b5c6`). F2, the agents, is built on both on
-`work/agents`, proven against a made-up agent only: the real agents wait for the owner (F5). The packages
-of phase F below are each a session's work; every
-decision they need is under
-[Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
+CI (D4). Next: D3, the audit. Phase F: F1, the bridge (`bb3052d`), F3, changes (`4c8b5c6`), and F2, the
+agents (`2034f10`), are merged; F2 is proven against a made-up agent only, and the real agents wait for
+the owner (F5). F4, reports, passes its checks and waits for the architect's conditions on the move (F3's
+snapshots for the save, shown on Changes, a byte-for-byte restore test, the dialog's words) and a guide
+page; at its merge the screens' JavaScript limit moves to 390,000. `--bridge` with no project (from the agent's
+folder) is merged (`4e3b3bd`); still on its way: the recorded backend's two faults. Every decision the
+packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -115,8 +116,11 @@ Each package is one session on a branch of its own. Each writes the decision rec
 - [x] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
       looking at". On `main` (`bb3052d`): MCP written here, both eras of the protocol, nine tools, the
       pass-through, the call log. An agent's `test` takes turns with the studio's own runs of the
-      playtests, so it never runs beside a snapshot's (`work/bridge-lock`). Not yet walked with the
-      Claude desktop app or Claude Code, nor on Windows and Linux. Reference: [bridge.md](bridge.md).
+      playtests, so it never runs beside a snapshot's (`work/bridge-lock`). `--bridge` with no project
+      works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
+      desktop app stays once per project. `docs` offers a topic when the engine's takes one
+      (`work/bridge-follow`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
+      and Linux. Reference: [bridge.md](bridge.md).
 - [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
       against a made-up agent; the real ones wait for the owner (F5, and

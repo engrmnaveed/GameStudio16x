@@ -8,11 +8,18 @@
 //! for the older era, starts the session again with the agent's own `initialize`.
 //!
 //! Standard output carries MCP messages only. What it says to people goes to standard error.
+//!
+//! Named no project, it works on the project of the folder the agent was started in: that folder
+//! or the nearest one above it that a way to build recognises as a project, when the running
+//! studio has that project open (`project_of`). It never goes further up to another project.
 
 use std::io::{BufRead, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
+
+use crate::way::Way;
 
 use serde_json::{Value, json};
 
@@ -26,6 +33,44 @@ pub const NOT_RUNNING: &str = "GameStudio16x is not running with this project op
 /// The longest a call may take through the pass-through: longer than the longest call of the
 /// engine (the playtests, 10 minutes).
 const CALL_LIMIT: Duration = Duration::from_secs(15 * 60);
+
+/// Why no project was found for an agent that named none: the exit code and one line for people.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoProject {
+    /// 2 when the folder is inside no project, 1 when the studio does not have its project open.
+    pub code: i32,
+    pub words: String,
+}
+
+/// The project of an agent started in `folder` that named none: `folder` or the nearest folder
+/// above it that one of `ways` recognises as a project, if the running studio has that project
+/// open. The nearest project is the one the agent works on, so a project further up is never
+/// used in its place.
+pub fn project_of(folder: &Path, ways: &[Arc<dyn Way>]) -> Result<PathBuf, NoProject> {
+    let start = folder.canonicalize().unwrap_or_else(|_| folder.to_path_buf());
+    let Some(project) = start.ancestors().find(|candidate| ways.iter().any(|way| way.is_project(candidate)))
+    else {
+        return Err(NoProject {
+            code: 2,
+            words: format!(
+                "{} is not inside a project. Start the agent in a project's folder, or name one: gamestudio16x --bridge PROJECT",
+                start.display()
+            ),
+        });
+    };
+    let open = read_file(project)
+        .is_ok_and(|(_, address)| TcpStream::connect_timeout(&address, Duration::from_secs(1)).is_ok());
+    if !open {
+        return Err(NoProject {
+            code: 1,
+            words: format!(
+                "GameStudio16x does not have the project in {} open. Open it in the studio, then connect again.",
+                project.display()
+            ),
+        });
+    }
+    Ok(project.to_path_buf())
+}
 
 /// Pass messages between an agent and the studio's bridge until the agent closes its input.
 /// The exit code: 0 when the agent closed its input, 1 when no studio has the project open.

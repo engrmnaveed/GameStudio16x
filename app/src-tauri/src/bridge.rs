@@ -3,10 +3,10 @@
 //! The open project owns its bridge (`studio_core::bridge`): it starts here when a project
 //! opens, and stops with the project, however it closes. The screens tell the shell what the
 //! producer is looking at, and hear of every tool call an agent makes. The same program,
-//! started as `gamestudio16x --bridge PROJECT`, is the pass-through for an agent that speaks
+//! started as `gamestudio16x --bridge [PROJECT]`, is the pass-through for an agent that speaks
 //! only standard input and output, and opens no window.
 
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 use studio_core::bridge::records::{BridgeCall, LookingAt};
@@ -67,17 +67,27 @@ pub fn bridge_calls(shell: State<'_, Shell>) -> Answer<Vec<BridgeCall>> {
     }
 }
 
-/// `gamestudio16x --bridge PROJECT`: pass messages between an agent and the studio that has
-/// the project open, and return the exit code. None when the program was started otherwise.
+/// `gamestudio16x --bridge [PROJECT]`: pass messages between an agent and the studio that has
+/// the project open, and return the exit code. Without a project, the project is the one the
+/// agent was started in. None when the program was started otherwise.
 pub fn pass_through() -> Option<i32> {
     let mut args = std::env::args_os().skip(1);
     if args.next()? != "--bridge" {
         return None;
     }
-    let Some(project) = args.next() else {
-        eprintln!("Name the project's folder: gamestudio16x --bridge PROJECT");
-        return Some(2);
+    let project = match args.next() {
+        Some(project) => PathBuf::from(project),
+        None => {
+            let here = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+            match relay::project_of(&here, &ways::all()) {
+                Ok(project) => project,
+                Err(refused) => {
+                    eprintln!("{}", refused.words);
+                    return Some(refused.code);
+                }
+            }
+        }
     };
     let input = std::io::stdin().lock();
-    Some(relay::relay(Path::new(&project), input, std::io::stdout().lock(), std::io::stderr().lock()))
+    Some(relay::relay(&project, input, std::io::stdout().lock(), std::io::stderr().lock()))
 }
