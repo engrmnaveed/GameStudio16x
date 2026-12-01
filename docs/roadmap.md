@@ -168,7 +168,13 @@ and saying so. Nothing is tagged until the architect says so.
       app gets the person's `PATH`, agents session) and B2 (licences: a dependency policy in CI and a file
       of third-party notices in the bundle, guide session) fixed and merged. R1 and R2 (reports session),
       R5 (agents session) as they land.
-- [ ] G2 The UI and UX work merged (the `ux` session's three stages).
+- [ ] G2 The UI and UX work merged: the `ux` session's stages, each a branch the integrator merges before
+      the next starts, without changing what the studio does. The findings, the principles and the
+      proposals that need the core are in [the review](design/ux-review.md) (P1 to P5, for the architect).
+      - [~] Stage 0, the review and the tokens it needs (pull request 7).
+      - [ ] Stage 1, the shell, the shared parts, Home and the first run.
+      - [ ] Stage 2, the links of the loop, and the primary and dangerous actions.
+      - [ ] Stage 3, each screen in turn: hierarchy, density, waiting and empty states, words, keys.
 - [ ] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
       pre-release, unsigned, with checksums, an `install.sh` for macOS, and the engine's archive per system.
 - [ ] G4 The release's own pull request: the workspace version (0.2.0, as `0.2.0-beta.1` if the bundlers
