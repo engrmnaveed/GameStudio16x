@@ -317,3 +317,29 @@ describe("a workaround the new engine replaces", () => {
     expect(await within(view).findByText(/Workaround l-0001 is closed: its lines are gone/)).toBeInTheDocument();
   });
 });
+
+describe("the header's claim", () => {
+  it("calls the engine up to date only when the check ran and found nothing newer", async () => {
+    for (const [state, claimed] of [
+      ["checked", true],
+      ["off", false],
+      ["failed", false],
+    ] as const) {
+      const backend = fixtureBackend({ delay: 0 });
+      const page = recorded<Answer<EnginePage>>("engine");
+      if (page.status !== "ok") throw new Error("expected a recorded engine page");
+      page.value.newer = null;
+      page.value.waiting = [];
+      page.value.releases = { ...page.value.releases, state };
+      backend.engine = () => Promise.resolve(structuredClone(page));
+      const { unmount } = render(<App backend={backend} />);
+      (await screen.findByRole("button", { name: /river-town/ })).click();
+      fireEvent.click(within(await screen.findByRole("navigation", { name: "Areas" })).getByRole("button", { name: /^Engine/ }));
+      const header = (await screen.findByRole("region", { name: "Engine" })).querySelector("header")!;
+      await waitFor(() => expect(header).toHaveTextContent("runs on"));
+      if (claimed) expect(header).toHaveTextContent("Up to date");
+      else expect(header).not.toHaveTextContent("Up to date");
+      unmount();
+    }
+  });
+});

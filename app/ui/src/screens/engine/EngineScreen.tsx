@@ -503,7 +503,8 @@ export function EngineScreen() {
           <State state="waiting">
             <Mono>{value.newer.notes.version}</Mono>&nbsp;is out
           </State>
-        ) : value.engine.status === "ok" ? (
+        ) : value.engine.status === "ok" && value.releases.state === "checked" ? (
+          // Only when the check ran and found nothing newer: an unchecked engine is not called up to date.
           <State state="passed">Up to date</State>
         ) : undefined
       }
