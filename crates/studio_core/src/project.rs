@@ -41,7 +41,8 @@ pub struct OpenProject {
     live: Mutex<Option<Box<dyn Live>>>,
     watching: Mutex<Option<Watching>>,
     /// Held while the playtests run: one run at a time, so a snapshot keeps the pictures of its own run.
-    testing: Mutex<()>,
+    /// Shared with the bridge, whose tools that write into the project hold it too.
+    testing: Arc<Mutex<()>>,
     /// Held while the snapshots are read or written: one at a time.
     snapshots: Mutex<()>,
     /// The limits the snapshots keep to.
@@ -87,7 +88,7 @@ impl OpenProject {
             cache,
             live: Mutex::new(None),
             watching: Mutex::new(None),
-            testing: Mutex::new(()),
+            testing: Arc::new(Mutex::new(())),
             snapshots: Mutex::new(()),
             limits: snapshots::Limits::default(),
             bridge: Mutex::new(None),
@@ -364,7 +365,12 @@ impl OpenProject {
             );
         };
         drop(bridge.take());
-        let setup = Setup { root: self.root.clone(), way: self.way.clone(), cache: self.cache.clone() };
+        let setup = Setup {
+            root: self.root.clone(),
+            way: self.way.clone(),
+            cache: self.cache.clone(),
+            testing: self.testing.clone(),
+        };
         match Bridge::start(setup, on_call) {
             Ok(started) => {
                 let file = started.file().clone();
