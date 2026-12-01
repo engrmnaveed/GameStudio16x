@@ -62,8 +62,11 @@ The pictures stay in the repository's history. The browser draws without redrawi
 so that two takes of the same screen are the same pixel for pixel (`STEADY` in `capture.mjs`). The manifest
 keeps beside each file a hash of what is seen in it: the decoded frames and their times (`compare.mjs`). A
 new take replaces a file only when that hash differs; otherwise the file stays and only the record of what it
-was made from moves on. The running game of `play-in-live-view` counts its frames in real time, so that clip
-looks different, and is rewritten, whenever it is taken.
+was made from moves on.
+
+`play-in-live-view` is not live play, which counts its frames in real time and so never looks the same twice.
+It replays the taps the playtest `hamlet` records (the player's `?input=`), stepped frame by frame with the
+player's Step button, and stops with an error if the replay does not end in the playtest's state hash.
 
 ## Size limits
 

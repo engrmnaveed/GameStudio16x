@@ -2,10 +2,12 @@
 
 **Live view** runs your game inside the studio's window. You can play it. It opens when you open a project.
 
-![A short clip of Live view: on a copy of River Town, clicks lay a road and build two houses, then the game is paused.](clips/play-in-live-view.gif)
+![A short clip of Live view replaying the playtest hamlet on a copy of River Town: a road is laid tap by tap, then four houses, a well and a farm, while a pointer shows where each tap lands.](clips/play-in-live-view.gif)
 
-*A running game, not a recording: the engine's own player on a copy of River Town, clicked by the script
-that made the clip. The studio around it is on recorded answers.
+*A replay, not live play: the engine's own player on a copy of River Town, playing back the taps recorded in
+the playtest `hamlet`, one step at a time. The pointer is drawn where each tap lands. Playing by hand looks
+the same, except that the game runs on by itself, its button reads **Pause** and the list at the top says
+**Play live**. The studio around it is on recorded answers.
 [What happens, in words](clips/play-in-live-view.txt).*
 
 ## Play
