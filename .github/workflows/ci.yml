@@ -208,13 +208,19 @@ jobs:
       # NO_STRIP is read only by linuxdeploy, which makes the AppImage. Its own `strip` cannot read
       # libraries with a `.relr.dyn` section, which newer distributions ship (linuxdeploy issues 272 and
       # 311). Take it out when a run without it passes.
+      # The bundler downloads its tools and refuses a file whose hash is wrong. Downloads of good files have
+      # failed that way (the NSIS archive, a GStreamer plugin), so the step is tried a second time, with the
+      # same check. A real fault fails both times, and the warning shows when the second try was needed.
       - name: "App: build the bundles"
         id: bundles
         working-directory: studio/app
         env:
           BUNDLES: ${{ matrix.bundles }}
           NO_STRIP: "true"
-        run: npm run tauri build -- --bundles "$BUNDLES" -- --locked
+        run: |
+          npm run tauri build -- --bundles "$BUNDLES" -- --locked && exit 0
+          echo "::warning::Building the bundles failed once; trying a second time."
+          npm run tauri build -- --bundles "$BUNDLES" -- --locked
 
       - name: Check the budgets
         run: cargo xtask budgets --require-bundles
