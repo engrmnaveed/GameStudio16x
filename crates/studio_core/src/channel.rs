@@ -144,6 +144,10 @@ pub trait Channel: Send + Sync {
     /// The release, from what that place answered.
     fn release(&self, answer: &str) -> Result<ReleaseNotes, Failure>;
 
+    /// Does the installed engine's version give what a project's files ask for? The engine's rule,
+    /// so the way's: the studio forms no opinion of its own on versions.
+    fn satisfies(&self, installed: &str, wanted: &str) -> bool;
+
     /// Make the project's files ask for this engine version. True when a file changed. Only the
     /// move to a newer engine calls it, on the producer's yes.
     fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure>;
@@ -183,27 +187,12 @@ fn numbers(version: &str) -> Option<Vec<u64>> {
     Some(parts)
 }
 
-/// Does the installed engine's version give what a project's files ask for? The wanted version is
-/// matched on as many parts as it names: `0.8` by any `0.8.x`, `0.8.2` by `0.8.2` only.
-pub fn satisfies(installed: &str, wanted: &str) -> bool {
-    let parts = |version: &str| -> Option<Vec<u64>> {
-        let core = version.trim().trim_start_matches('v').split(['-', '+']).next()?.to_owned();
-        core.split('.').map(|part| part.parse().ok()).collect()
-    };
-    match (parts(installed), parts(wanted)) {
-        (Some(installed), Some(wanted)) if !wanted.is_empty() && installed.len() >= wanted.len() => {
-            installed[..wanted.len()] == wanted[..]
-        }
-        _ => false,
-    }
-}
-
-/// Words for a project whose files ask for another engine version than the one installed, or none
-/// when they agree or either is not known.
-pub fn mismatch(wanted: Option<&str>, installed: Option<&str>) -> Option<String> {
+/// Words for a project whose files ask for another engine version than the installed one, or none
+/// when they agree or either is not known. Whether they agree is the way's rule (`Channel::satisfies`).
+pub fn mismatch(channel: &dyn Channel, wanted: Option<&str>, installed: Option<&str>) -> Option<String> {
     let (wanted, installed) = (wanted?.trim(), installed?.trim());
-    (!wanted.is_empty() && !satisfies(installed, wanted))
-        .then(|| format!("The project's files ask for engine {wanted}, and the engine here is {installed}."))
+    (!wanted.is_empty() && !channel.satisfies(installed, wanted))
+        .then(|| format!("This project asks for {wanted}; the installed engine is {installed}."))
 }
 
 /// `0.8.1` → `0.8`. A version with one part is kept as it is.
@@ -232,16 +221,14 @@ mod tests {
     }
 
     #[test]
-    fn a_wanted_version_is_matched_on_the_parts_it_names() {
-        assert!(satisfies("0.8.1", "0.8") && satisfies("0.8.1", "0.8.1") && satisfies("v0.8.1", "0"));
-        assert!(!satisfies("0.8.1", "0.8.2") && !satisfies("0.1.0", "0.8") && !satisfies("0.8", "0.8.0"));
-        assert!(!satisfies("soon", "0.8") && !satisfies("0.8.1", "later"));
-        assert_eq!(mismatch(Some("0.1"), Some("0.1.0")), None);
-        assert_eq!(mismatch(None, Some("0.1.0")), None);
-        assert_eq!(mismatch(Some("0.8"), None), None);
+    fn a_mismatch_is_worded_by_the_ways_rule() {
+        let way = crate::test_channel::Scripted::default();
+        assert_eq!(mismatch(&way, Some("0.1"), Some("0.1.0")), None);
+        assert_eq!(mismatch(&way, None, Some("0.1.0")), None);
+        assert_eq!(mismatch(&way, Some("0.8"), None), None);
         assert_eq!(
-            mismatch(Some("0.8"), Some("0.1.0")).as_deref(),
-            Some("The project's files ask for engine 0.8, and the engine here is 0.1.0.")
+            mismatch(&way, Some("0.8"), Some("0.1.0")).as_deref(),
+            Some("This project asks for 0.8; the installed engine is 0.1.0.")
         );
     }
 }

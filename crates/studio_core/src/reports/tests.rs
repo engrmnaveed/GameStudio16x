@@ -345,6 +345,9 @@ fn a_page_that_is_not_https_is_not_opened() {
         fn release(&self, answer: &str) -> Result<crate::channel::ReleaseNotes, Failure> {
             self.0.release(answer)
         }
+        fn satisfies(&self, installed: &str, wanted: &str) -> bool {
+            self.0.satisfies(installed, wanted)
+        }
         fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure> {
             self.0.set_engine(project, version)
         }

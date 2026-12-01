@@ -11,8 +11,9 @@ told by a stand-in: the engine has no releases yet.*
 ## The engine
 
 The first lines say which engine answers for the project, its version, where it comes from, and the version
-the project's own files ask for. When the two do not agree (the files ask for `0.8` and the engine here is
-`0.1.0`), a line says so in words, here and beside the project on Home.
+the project's own files ask for. When the installed engine does not give what the files ask for, a line says
+so in words, here and beside the project on Home: "This project asks for 0.8; the installed engine is
+0.1.0." A version is met on as many parts as the files name: `0.1` by any 0.1.x.
 
 Below them, what the studio knows of the engine's releases. It asks for the latest release when it starts,
 when you create a project, and once an hour while it runs: one small request that carries nothing about you
