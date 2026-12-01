@@ -60,6 +60,8 @@ changes.
 | `waiting` | `ground` · `surface` · `raised` | 4.5 | 11.81 · 10.43 · 8.71 | 5.91 · 6.47 · 6.92 |
 | `not_yet` | `ground` · `surface` · `raised` | 4.5 | 6.88 · 6.08 · 5.08 | 6.00 · 6.57 · 7.02 |
 | `on_accent` | `accent` | 4.5 | 11.40 | 6.19 |
+| `on_primary` | `primary` | 4.5 | 15.02 | 15.02 |
+| `primary` | `ground` · `surface` · `raised` | 3 | 17.00 · 15.02 · 12.54 | 13.71 · 15.02 · 16.05 |
 | `line_strong` | `ground` · `surface` · `raised` | 3 | 5.18 · 4.57 · 3.82 | 3.98 · 4.36 · 4.67 |
 
 ## The app's icons
