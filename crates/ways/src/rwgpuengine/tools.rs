@@ -109,9 +109,12 @@ const OFFERED: [Offered; 7] = [
         read_only: true,
         limit: LIMIT_QUESTION,
     },
+    // The whole reference is about 100 KB. When the installed engine's `docs` takes a topic, it is
+    // offered and the agent is told to ask for one; without one, the tool answers what the engine
+    // answers, whole. The bridge never cuts an answer.
     Offered {
         command: "docs",
-        argument: None,
+        argument: Some(("topic", Kind::Word)),
         flags: &[("--agents", Kind::Switch)],
         read_only: true,
         limit: LIMIT_QUESTION,
@@ -119,7 +122,10 @@ const OFFERED: [Offered; 7] = [
 ];
 
 /// What `shot` adds to the command's own words: where its picture goes.
-const SHOT_NOTE: &str = " The picture comes back with the answer.";
+const SHOT_NOTE: &str = "The picture comes back with the answer.";
+
+/// What `docs` adds when the engine's `docs` takes a topic.
+const DOCS_NOTE: &str = "The whole reference is long: ask for a `topic`.";
 
 /// The tools, as the installed program describes its commands. A command or flag it does not
 /// list, or lists with another kind of value than the studio expects, is not offered.
@@ -149,7 +155,10 @@ pub fn tools(program: &Path) -> Result<Vec<Tool>, Failure> {
         }
         let mut description = help["summary"].as_str().unwrap_or(offered.command).to_owned();
         if offered.command == "shot" {
-            description.push_str(SHOT_NOTE);
+            add_note(&mut description, SHOT_NOTE);
+        }
+        if offered.command == "docs" && properties.contains_key("topic") {
+            add_note(&mut description, DOCS_NOTE);
         }
         tools.push(Tool {
             name: offered.command.into(),
@@ -225,6 +234,15 @@ pub fn run(
     let json = String::from_utf8_lossy(&output.stdout).trim().to_owned();
     let pictures: Vec<PathBuf> = drawn.into_iter().filter(|out| out.is_file()).collect();
     Ok(ToolRun { json, refused, pictures, took_ms: output.took_ms })
+}
+
+/// The engine's summary, ended as a sentence, then the studio's note.
+fn add_note(description: &mut String, note: &str) {
+    if !description.ends_with(['.', '!', '?']) {
+        description.push('.');
+    }
+    description.push(' ');
+    description.push_str(note);
 }
 
 fn value_of(project: &Path, key: &str, kind: Kind, value: &Value) -> Result<Option<OsString>, Failure> {
@@ -304,6 +322,78 @@ mod tests {
         let writes: Vec<&str> =
             OFFERED.iter().filter(|offered| !offered.read_only).map(|offered| offered.command).collect();
         assert_eq!(writes, ["test"]);
+    }
+
+    /// A made-up engine: `help` lists one command, `docs`, as `docs_help` says; `docs` prints the
+    /// arguments it was given.
+    #[cfg(unix)]
+    fn made_up_engine(folder: &Path, docs_help: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let help = format!(r#"{{"format": 2, "command": "help", "ok": true, "commands": [{docs_help}]}}"#);
+        let body = format!(
+            "#!/bin/sh\nif [ \"$1\" = help ]; then printf '%s' '{help}'; else printf '{{\"format\": 2, \"command\": \"%s\", \"ok\": true, \"args\": \"%s\"}}' \"$1\" \"$*\"; fi\n"
+        );
+        let path = folder.join("engine.sh");
+        std::fs::write(&path, body).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn docs_offers_a_topic_only_when_the_engine_takes_one() {
+        let folder = tempfile::tempdir().unwrap();
+        let project = folder.path().join("game");
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(project.join(super::super::PROJECT_FILE), "").unwrap();
+        let agents = r#"{"name": "--agents", "value": null, "doc": "The AGENTS.md."}"#;
+
+        // An engine whose `docs` takes no topic: the reference whole, said as the engine says it.
+        let without = made_up_engine(
+            folder.path(),
+            &format!(
+                r#"{{"name": "docs", "summary": "Print the reference", "args": [], "flags": [{agents}]}}"#
+            ),
+        );
+        let listed = tools(&without).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].description, "Print the reference");
+        let inputs: Vec<&String> = listed[0].input["properties"].as_object().unwrap().keys().collect();
+        assert_eq!(inputs, ["agents"]);
+
+        // An engine whose `docs` takes one: offered, and the agent is told to ask for one.
+        let with = made_up_engine(
+            folder.path(),
+            &format!(
+                r#"{{"name": "docs", "summary": "Print the reference", "args": [{{"name": "[TOPIC]", "doc": "One part of it."}}], "flags": [{agents}]}}"#
+            ),
+        );
+        let listed = tools(&with).unwrap();
+        assert_eq!(
+            listed[0].description,
+            "Print the reference. The whole reference is long: ask for a `topic`."
+        );
+        assert_eq!(
+            listed[0].input["properties"]["topic"],
+            json!({"type": "string", "description": "One part of it."})
+        );
+        let input = json!({"topic": "formats", "agents": true});
+        let ran = run(&with, &project, "docs", input.as_object().unwrap(), folder.path()).unwrap();
+        let printed: Value = serde_json::from_str(&ran.json).unwrap();
+        assert_eq!(printed["args"], "docs formats --agents --json");
+        let flag = json!({"topic": "-x"});
+        let refused = run(&with, &project, "docs", flag.as_object().unwrap(), folder.path()).unwrap_err();
+        assert!(refused.message.contains("starts with `-`"), "{}", refused.message);
+    }
+
+    #[test]
+    fn a_note_follows_the_engines_words_as_a_sentence() {
+        let mut plain = "Render a frame".to_owned();
+        add_note(&mut plain, SHOT_NOTE);
+        assert_eq!(plain, "Render a frame. The picture comes back with the answer.");
+        let mut ended = "Render a frame.".to_owned();
+        add_note(&mut ended, SHOT_NOTE);
+        assert_eq!(ended, "Render a frame. The picture comes back with the answer.");
     }
 
     #[test]
