@@ -90,8 +90,11 @@ Each package is one session on a branch of its own. Each writes the decision rec
 
 - [ ] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
       looking at".
-- [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
-      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
+- [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
+      Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
+      against a made-up agent; the real ones wait for the owner (F5, and
+      [the checklist](agents-checklist.md)). Waits on F1 for `bridge.json` and the bridge's calls, and on
+      F3 for the two calls at the start and end of each request (`RequestHooks`).
 - [ ] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
       then the Changes screen.
 - [ ] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds

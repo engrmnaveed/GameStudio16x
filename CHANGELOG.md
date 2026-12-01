@@ -21,6 +21,12 @@ project is not finished:
 
 ### Added
 
+- **Agent** (0.2): start Claude Code or Codex in the project, by its own command line and with the
+  studio's bridge as its one tool server; send requests that carry what you are looking at; see what it
+  said, ran and changed in plain words; allow or refuse each request for permission with a button that
+  shows the exact action; stop and resume. The studio never signs in for you and never sees an agent's
+  credentials. Proven against a made-up agent; not yet run against the real ones.
+
 - The studio finds the engine (the `GS16X_RWGPU` variable, then Settings, then `PATH`), runs its commands
   and reads their JSON, layout 2 only; another layout is refused with one line that names both.
 - An open project answers the screens: its summary, problems, playtests with their pictures, the world at a
