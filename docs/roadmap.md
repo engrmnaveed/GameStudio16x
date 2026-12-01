@@ -113,8 +113,11 @@ Each package is one session on a branch of its own. Each writes the decision rec
 - [x] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
       looking at". On `main` (`bb3052d`): MCP written here, both eras of the protocol, nine tools, the
       pass-through, the call log. An agent's `test` takes turns with the studio's own runs of the
-      playtests, so it never runs beside a snapshot's (`work/bridge-lock`). Not yet walked with the
-      Claude desktop app or Claude Code, nor on Windows and Linux. Reference: [bridge.md](bridge.md).
+      playtests, so it never runs beside a snapshot's (`work/bridge-lock`). `--bridge` with no project
+      works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
+      desktop app stays once per project. `docs` offers a topic when the engine's takes one
+      (`work/bridge-follow`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
+      and Linux. Reference: [bridge.md](bridge.md).
 - [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen.
 - [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
