@@ -76,7 +76,7 @@ packages need is under [Decided by the architect for 0.2](#decided-by-the-archit
       properties; a click on the picture selects the entity under it.
 - [x] C5 CI on macOS, Windows and Linux; `budgets.toml` checked by `cargo xtask budgets`. Green on the
       three systems (PR 2, run 46653894450, merged in `68b1bc0`); the Windows installer and the Linux
-      `.deb` have limits, the AppImage is watched; the acceptance run is on in CI for macOS (both parts)
+      `.deb` have limits (the AppImage was watched until CI stopped building it); the acceptance run is on in CI for macOS (both parts)
       and off for Windows and Linux until a run by hand is seen to pass there.
 
 ### Phase D. Accept 0.1

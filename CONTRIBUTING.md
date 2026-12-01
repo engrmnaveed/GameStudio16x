@@ -97,9 +97,8 @@ and all of the screens' files up to 750,000; above either, the architect decides
 into lazily loaded files to stay under a limit: they are read from the app's own bundle. When a change grows
 the JavaScript by more than about 25,000 bytes, its commit says what grew: a screen's own code, or a new
 package. The macOS download's limit may be set by the one who merges to the measured size plus 10 percent,
-up to 8,000,000 bytes; above that the architect decides. Linux is limited on the `.deb`. The AppImage, which
-carries the web view, is recorded and watched, not limited: in `budgets.toml` such a number has
-`watched = true` and no limit.
+up to 8,000,000 bytes; above that the architect decides. Linux is limited on the `.deb`; no AppImage is built.
+A number that is recorded and not limited has `watched = true` and no limit in `budgets.toml`.
 
 The first window and memory at rest are not checked in CI: a runner's times say nothing about a person's
 machine. They are checked at a release. The release checklist runs `cargo xtask accept --numbers FILE` on
