@@ -206,6 +206,54 @@ fn only_this_machine_and_only_the_protocol_are_answered() {
     }
 }
 
+/// A caller refused before its request was read still reads the refusal, not a reset: the
+/// bridge reads what is left before it closes. A client that sends its whole request and only
+/// then reads, as the pass-through does, is the strictest.
+#[test]
+fn a_refused_caller_reads_the_refusal_not_a_reset() {
+    let open = open();
+    let token = format!("Bearer {}", open.file.token);
+    let headers: Vec<(String, String)> =
+        vec![("Authorization".into(), token.clone()), ("Content-Type".into(), "application/json".into())];
+    let send = |body: &[u8]| http::post(address(&open.file), "/mcp", &headers, body, Duration::from_secs(10));
+    let words = |response: &http::Response| {
+        serde_json::from_slice::<Value>(&response.body).unwrap()["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .to_owned()
+    };
+    let large = vec![b' '; 2 * http::BODY_LIMIT];
+
+    // Too large: the body is never read, but the caller hears why.
+    for _ in 0..5 {
+        let response = send(&large).expect("a caller with too large a body reads the refusal");
+        assert_eq!(
+            (response.status, words(&response).as_str()),
+            (413, "The request is larger than the bridge reads.")
+        );
+    }
+
+    // Busy: every connection the bridge serves at once is taken by a caller that sends nothing.
+    let quiet: Vec<std::net::TcpStream> =
+        (0..CONNECTIONS).map(|_| std::net::TcpStream::connect(address(&open.file)).unwrap()).collect();
+    for _ in 0..5 {
+        let response = send(&large).expect("a caller the bridge is too busy for reads the refusal");
+        assert_eq!(
+            (response.status, words(&response).as_str()),
+            (503, "The bridge is serving as many calls as it can; try again.")
+        );
+        let small = serde_json::to_vec(&json!({"jsonrpc": "2.0", "id": 1, "method": "ping"})).unwrap();
+        assert_eq!(send(&small).expect("a small call is refused in words too").status, 503);
+    }
+    drop(quiet);
+    let ping = json!({"jsonrpc": "2.0", "id": 1, "method": "ping"});
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while post(&open.file, &ping).0 != 200 {
+        assert!(Instant::now() < deadline, "the bridge serves again once the quiet callers go");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 #[test]
 fn the_way_tools_come_first_then_the_studios_own_two() {
     let open = open();
