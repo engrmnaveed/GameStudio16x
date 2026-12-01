@@ -232,6 +232,11 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
             </span>
           )}
         </p>
+        {page.mismatch && (
+          <p>
+            <State state="waiting">Another version</State> {page.mismatch}
+          </p>
+        )}
         <Releases page={page} />
       </section>
 

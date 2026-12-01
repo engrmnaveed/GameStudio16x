@@ -75,6 +75,8 @@ export interface KnownProject {
   engine_wanted: string | null;
   /** False when the folder is gone or no longer a project. */
   present: boolean;
+  /** In words, when the project asks for another engine version than the one installed. Absent when not. */
+  engine_mismatch?: string | null;
 }
 
 export type Severity = "error" | "warning" | "note";
@@ -611,6 +613,8 @@ export interface NewerEngine {
 export interface EnginePage {
   engine: Answer<EngineInfo>;
   engine_wanted: string | null;
+  /** In words, when the project's files ask for another version than the engine here. */
+  mismatch: string | null;
   channel: string | null;
   releases: ReleaseCheck;
   newer: NewerEngine | null;

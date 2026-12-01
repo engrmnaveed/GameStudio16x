@@ -195,3 +195,35 @@ describe("the report screen", () => {
     expect(writeText).toHaveBeenCalledWith(recordedDraft().body);
   });
 });
+
+describe("a project that asks for another engine than the one installed", () => {
+  const words = "The project's files ask for engine 0.8, and the engine here is 0.1.0.";
+
+  it("says so in words on the Engine screen", async () => {
+    const { view } = await openEngine({}, (backend) => {
+      const engine = backend.engine.bind(backend);
+      backend.engine = async () => {
+        const page = await engine();
+        if (page.status === "ok") page.value.mismatch = words;
+        return page;
+      };
+    });
+    const engine = within(view).getByRole("region", { name: "This project's engine" });
+    expect(engine).toHaveTextContent(`Another version ${words}`);
+    expect(within(engine).getByText("Another version").closest("[data-state]")).toHaveAttribute("data-state", "waiting");
+  });
+
+  it("says so in words on Home, and says nothing when they agree", async () => {
+    const backend = fixtureBackend({ delay: 0 });
+    const known = backend.knownProjects.bind(backend);
+    backend.knownProjects = async () => {
+      const rows = await known();
+      if (rows[0]) rows[0].engine_mismatch = words;
+      return rows;
+    };
+    render(<App backend={backend} />);
+    const first = await screen.findByRole("button", { name: /river-town/ });
+    expect(first).toHaveTextContent(words);
+    expect(screen.getAllByText(words)).toHaveLength(1);
+  });
+});

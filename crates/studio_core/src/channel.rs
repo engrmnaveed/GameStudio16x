@@ -183,6 +183,29 @@ fn numbers(version: &str) -> Option<Vec<u64>> {
     Some(parts)
 }
 
+/// Does the installed engine's version give what a project's files ask for? The wanted version is
+/// matched on as many parts as it names: `0.8` by any `0.8.x`, `0.8.2` by `0.8.2` only.
+pub fn satisfies(installed: &str, wanted: &str) -> bool {
+    let parts = |version: &str| -> Option<Vec<u64>> {
+        let core = version.trim().trim_start_matches('v').split(['-', '+']).next()?.to_owned();
+        core.split('.').map(|part| part.parse().ok()).collect()
+    };
+    match (parts(installed), parts(wanted)) {
+        (Some(installed), Some(wanted)) if !wanted.is_empty() && installed.len() >= wanted.len() => {
+            installed[..wanted.len()] == wanted[..]
+        }
+        _ => false,
+    }
+}
+
+/// Words for a project whose files ask for another engine version than the one installed, or none
+/// when they agree or either is not known.
+pub fn mismatch(wanted: Option<&str>, installed: Option<&str>) -> Option<String> {
+    let (wanted, installed) = (wanted?.trim(), installed?.trim());
+    (!wanted.is_empty() && !satisfies(installed, wanted))
+        .then(|| format!("The project's files ask for engine {wanted}, and the engine here is {installed}."))
+}
+
 /// `0.8.1` → `0.8`. A version with one part is kept as it is.
 pub fn minor(version: &str) -> String {
     let version = version.trim().trim_start_matches('v');
@@ -206,5 +229,19 @@ mod tests {
         assert_eq!(minor("0.8.1"), "0.8");
         assert_eq!(minor("v0.8.1-rc2"), "0.8");
         assert_eq!(minor("1"), "1");
+    }
+
+    #[test]
+    fn a_wanted_version_is_matched_on_the_parts_it_names() {
+        assert!(satisfies("0.8.1", "0.8") && satisfies("0.8.1", "0.8.1") && satisfies("v0.8.1", "0"));
+        assert!(!satisfies("0.8.1", "0.8.2") && !satisfies("0.1.0", "0.8") && !satisfies("0.8", "0.8.0"));
+        assert!(!satisfies("soon", "0.8") && !satisfies("0.8.1", "later"));
+        assert_eq!(mismatch(Some("0.1"), Some("0.1.0")), None);
+        assert_eq!(mismatch(None, Some("0.1.0")), None);
+        assert_eq!(mismatch(Some("0.8"), None), None);
+        assert_eq!(
+            mismatch(Some("0.8"), Some("0.1.0")).as_deref(),
+            Some("The project's files ask for engine 0.8, and the engine here is 0.1.0.")
+        );
     }
 }

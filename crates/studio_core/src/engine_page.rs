@@ -27,6 +27,8 @@ pub struct EnginePage {
     pub engine: Answer<EngineInfo>,
     /// The engine version the project's files ask for.
     pub engine_wanted: Option<String>,
+    /// In words, when the project's files ask for another version than the engine here.
+    pub mismatch: Option<String>,
     /// Where reports go, in words. None when the way has no channel.
     pub channel: Option<String>,
     pub releases: ReleaseCheck,
@@ -108,7 +110,8 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
         rows.push(WorkaroundRow { workaround, issue_number, places, problem, report, fixed_by });
     }
     let running = engine.clone().value().map(|engine| engine.version);
-    let newer = match (latest, running) {
+    let wanted = facts.and_then(|facts| facts.engine_wanted);
+    let newer = match (latest, running.clone()) {
         (Some(notes), Some(running)) if newer(&notes.version, &running) => {
             let fixes_here: Vec<String> = rows
                 .iter()
@@ -128,8 +131,9 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
         .cloned()
         .collect();
     Answer::ok(EnginePage {
+        mismatch: crate::channel::mismatch(wanted.as_deref(), running.as_deref()),
         engine,
-        engine_wanted: facts.and_then(|facts| facts.engine_wanted),
+        engine_wanted: wanted,
         channel: channel.map(|channel| channel.name()),
         releases,
         newer,
@@ -242,6 +246,13 @@ mod tests {
         );
         assert_eq!(after.workarounds[0].fixed_by.as_deref(), Some("0.8.2"));
         assert_eq!(after.engine_wanted.as_deref(), Some("0.8"));
+        assert_eq!(after.mismatch, None);
+        std::fs::write(root.join("game.toml"), "name = \"moon\"\nengine = \"0.9\"\n").unwrap();
+        let asks_another = page(&project, &desk, &watch).value().unwrap();
+        assert_eq!(
+            asks_another.mismatch.as_deref(),
+            Some("The project's files ask for engine 0.9, and the engine here is 0.8.1.")
+        );
         assert_eq!(after.channel.as_deref(), Some("the test engine's issues"));
         // It reads into the model the screens are given.
         let json = serde_json::to_string(&Answer::ok(after.clone())).unwrap();

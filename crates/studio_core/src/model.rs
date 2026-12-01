@@ -135,6 +135,10 @@ pub struct KnownProject {
     pub engine_wanted: Option<String>,
     /// False when the folder is gone or no longer a project.
     pub present: bool,
+    /// In words, when the project's files ask for another engine version than the one installed for
+    /// its way (record 0009). Left out of the JSON when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine_mismatch: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
