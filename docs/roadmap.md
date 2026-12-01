@@ -33,7 +33,9 @@ only and F4's channel against a stand-in: 0.2's acceptance test (the handover's 
 owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
 backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
 process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
-rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. Every decision the
+rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. F4's
+two joins are merged: a report from a limit an agent recorded, and a workaround's replacement offered
+to the agent (both on the producer's click, `7bf9cdc`). Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
