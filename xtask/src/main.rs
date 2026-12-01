@@ -10,6 +10,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+mod fixtures;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let root = root();
@@ -17,8 +19,9 @@ fn main() -> ExitCode {
         Some("ci") => ci(&root),
         Some("boundary") => boundary(&root),
         Some("paths") => paths(&root),
+        Some("fixtures") => fixtures::run(&root, args.get(1).is_some_and(|flag| flag == "--check")),
         _ => {
-            eprintln!("usage: cargo xtask <ci|boundary|paths>");
+            eprintln!("usage: cargo xtask <ci|boundary|paths|fixtures [--check]>");
             return ExitCode::from(2);
         }
     };

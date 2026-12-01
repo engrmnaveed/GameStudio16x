@@ -9,6 +9,7 @@
         "name": "catalog",
         "path": "tests/catalog.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/catalog.toml",
         "frames": 2,
         "seed": 1,
@@ -52,6 +53,7 @@
         "name": "charter",
         "path": "tests/charter.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/valley.toml",
         "frames": 800,
         "seed": 1,
@@ -64,6 +66,7 @@
         "name": "hamlet",
         "path": "tests/hamlet.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/valley.toml",
         "frames": 71,
         "seed": 1,
@@ -92,6 +95,7 @@
         "name": "needs",
         "path": "tests/needs.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/rules.toml",
         "frames": 170,
         "seed": 1,
@@ -104,6 +108,7 @@
         "name": "town",
         "path": "tests/town.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/valley.toml",
         "frames": 349,
         "seed": 1,
@@ -147,6 +152,7 @@
         "name": "turn_and_clear",
         "path": "tests/turn_and_clear.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/valley.toml",
         "frames": 226,
         "seed": 1,
@@ -159,6 +165,7 @@
         "name": "village",
         "path": "tests/village.toml",
         "ok": true,
+        "loaded": true,
         "scene": "scenes/valley.toml",
         "frames": 178,
         "seed": 1,
@@ -185,6 +192,6 @@
       }
     ],
     "diagnostics": [],
-    "took_ms": 96.4
+    "took_ms": 112.4
   }
 }
