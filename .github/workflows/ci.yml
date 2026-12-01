@@ -1,7 +1,8 @@
 # CI of GameStudio16x: one job for each system, on every push to main and every pull request.
 #
 # Each job builds the engine the studio is tested against, runs the same gate a developer runs
-# (`cargo xtask ci`), builds the app's bundles, holds them to budgets.toml and keeps them for a week.
+# (`cargo xtask ci`), builds the app's bundles, holds them to budgets.toml and keeps them for a week. The
+# acceptance run of the built app comes last, behind a switch that is off for now (ACCEPTANCE).
 # Nothing is signed (there are no certificates yet) and no step needs a secret.
 #
 # Every `run` step uses bash, on Windows too (Git Bash, not PowerShell), so that one line means the same on
@@ -27,6 +28,10 @@ env:
   # against. The measurements in the decision records (docs/decisions/, see 0001) and in the roadmap were
   # taken with it. Change it deliberately, in a change of its own.
   ENGINE_COMMIT: a9a9524a2036fa38e0f2bc6fb99a6bca3363e30b
+  # The switch for the acceptance test of 0.1 (`cargo xtask accept`), run on the built app on all three
+  # systems. Off, because it does not pass on macOS yet. The integrator of 0.1 sets it to "true" in the
+  # change that makes it pass there.
+  ACCEPTANCE: "false"
 
 jobs:
   ci:
@@ -211,3 +216,20 @@ jobs:
           retention-days: 7
           # The bundles are compressed already.
           compression-level: 0
+
+      # The acceptance run starts the app and reads what its screens showed. It comes after the bundles are
+      # kept, and runs even when a budget is over: the two are separate questions.
+      # A window needs a display, and the Linux runners have none.
+      - name: "Acceptance: install a virtual display (Linux)"
+        if: ${{ !cancelled() && env.ACCEPTANCE == 'true' && runner.os == 'Linux' }}
+        run: sudo apt-get install -y xvfb
+
+      - name: "Acceptance: run it on the built app (cargo xtask accept)"
+        if: ${{ !cancelled() && env.ACCEPTANCE == 'true' && steps.bundles.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run --auto-servernum cargo xtask accept
+          else
+            cargo xtask accept
+          fi
