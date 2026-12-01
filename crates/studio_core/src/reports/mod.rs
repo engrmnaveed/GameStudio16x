@@ -18,7 +18,6 @@
 pub mod fingerprint;
 pub mod guard;
 pub mod ledger;
-mod sha256;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -433,7 +432,7 @@ impl Desk {
         }
         let page = channel.new_issue_page(&made.report.title, &made.body, made.report.kind);
         let mut draft = ReportDraft {
-            id: sha256::hex(made.body.as_bytes())[..12].to_owned(),
+            id: sha256_hex(made.body.as_bytes())[..12].to_owned(),
             kind: made.report.kind,
             title: made.report.title.clone(),
             fingerprint: made.report.fingerprint.clone(),
@@ -633,6 +632,12 @@ impl Desk {
             Err(error) => Answer::Failed { error },
         }
     }
+}
+
+/// SHA-256 as 64 lower-case hexadecimal digits, with the crate the snapshots use (record 0008).
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn bad(message: &str) -> Failure {

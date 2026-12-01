@@ -18,10 +18,10 @@
 //! It names no engine. Everything that knows one is in the `ways` crate.
 
 pub mod areas;
-pub mod channel;
-pub mod engine_page;
 pub mod bridge;
+pub mod channel;
 pub mod diff;
+pub mod engine_page;
 pub mod files;
 pub mod model;
 pub mod newer;

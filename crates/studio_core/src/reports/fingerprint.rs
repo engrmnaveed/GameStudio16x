@@ -15,7 +15,7 @@
 
 use crate::channel::{Kind, minor};
 
-use super::sha256;
+use super::sha256_hex;
 
 pub fn fingerprint(kind: Kind, engine: &str, codes: &[String], command: &str) -> String {
     let text = format!(
@@ -25,7 +25,7 @@ pub fn fingerprint(kind: Kind, engine: &str, codes: &[String], command: &str) ->
         sorted(codes).join(","),
         without_paths(command)
     );
-    format!("sha256:{}", sha256::hex(text.as_bytes()))
+    format!("sha256:{}", sha256_hex(text.as_bytes()))
 }
 
 /// The codes, trimmed, sorted, each once, empty ones left out.
@@ -107,8 +107,8 @@ mod tests {
 
     #[test]
     fn the_form_is_four_lines_hashed() {
-        // The text hashed is "limit\n0.8\nE0103\nengine check --json".
-        let expected = format!("sha256:{}", sha256::hex(b"limit\n0.8\nE0103\nengine check --json"));
+        // The text hashed is "limit\n0.8\nE0103\nengine check --json"; its SHA-256, by `shasum -a 256`.
+        let expected = "sha256:f675c8b16fb4e2013373906b62fcdc6454d1dd8529c8952d37c579f9185d0db5";
         assert_eq!(fingerprint(Kind::Limit, "0.8.1", &codes(&["E0103"]), "engine check . --json"), expected);
     }
 

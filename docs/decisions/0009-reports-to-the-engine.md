@@ -39,9 +39,11 @@ in a report, the limits, the ledger, the workarounds file, the schedule of check
 | `sha2` 0.11.3 | 9 (`sha2`, `digest`, `block-buffer`, `hybrid-array`, `typenum`, `crypto-common`, `const-oid`, `cpufeatures`, `cfg-if`) | 0 | its authors |
 | written here | 0 | 60 | the FIPS 180-4 vectors (empty, `abc`, 448 and 896 bits, a million `a`) and 55, 56 and 64 bytes |
 
-`sha2` is in the lock already, but only as a build dependency of the desktop framework's code generator: it
-would be new in the core and in the app's binary. A fingerprint names a fault and guards no secret, so the
-risk of a hand-written hash is a wrong but stable value, which the vectors rule out. Written here.
+When this package began, `sha2` was in the lock only as a build dependency of the desktop framework's code
+generator, so it was written here. Then the changes package (record 0008) put `sha2` into the core to name
+its snapshots. One crate with two SHA-256s is one too many: the fingerprint uses `sha2` too, and the 60
+lines written here are gone. The fingerprints did not change (a test pins one, checked with
+`shasum -a 256`).
 
 The text hashed is four lines, so that the engine's intake can compute the same: the kind, the engine's
 minor version, the codes sorted and each once joined by commas, and the command with every path removed
@@ -160,7 +162,7 @@ system. A local stand-in plays the test repository, its issues, its intake, the 
 ## Decision
 
 As the architect's row, with these settled by the numbers above: the trait `Channel` for the engine's words;
-SHA-256 written here; the browser page as the only sender until the channel exists, with the clipboard over
+SHA-256 from `sha2`, which the core already holds for its snapshots; the browser page as the only sender until the channel exists, with the clipboard over
 8,192 bytes of address; three reports a day; an `opened` report may be opened again, a `filed` one never; the
 check of what must never leave, as listed; the release check off until the engine has releases, with plain
 HTTP to this machine only; the move with a snapshot interface and a copy aside; the dry run with made-up
