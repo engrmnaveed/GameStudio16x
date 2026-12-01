@@ -27,7 +27,7 @@ clips, the README, and a gate step that fails when the pictures are older than t
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
 budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. F1, the bridge, is
-merged (`bb3052d`), so F2 can build on it. The packages of phase F below are each a session's work; every
+merged (`bb3052d`), so F2 can build on it; F3, changes, is merged (`4c8b5c6`). The packages of phase F below are each a session's work; every
 decision they need is under
 [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
