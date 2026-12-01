@@ -375,6 +375,61 @@ fn a_reported_limit_is_kept_for_the_producer() {
 }
 
 #[test]
+fn an_agents_run_that_writes_and_the_studios_own_runs_take_turns() {
+    use std::sync::atomic::Ordering;
+    use std::time::Instant;
+    let games = tempfile::tempdir().unwrap();
+    let cache = tempfile::tempdir().unwrap();
+    let root = games.path().join("tiny");
+    std::fs::create_dir_all(root.join("scenes")).unwrap();
+    std::fs::write(root.join("game.txt"), "Tiny").unwrap();
+    std::fs::write(root.join("scenes/main.toml"), "[scene]\n").unwrap();
+    let plain = Arc::new(Plain::default());
+    let ways: Vec<Arc<dyn Way>> = vec![plain.clone()];
+    let project = Arc::new(OpenProject::open(&root, &ways, cache.path()).unwrap());
+    let file = project.start_bridge(|_| {}).value().unwrap();
+    plain.slow.store(true, Ordering::SeqCst);
+    let started = |runs: usize| {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while plain.runs.load(Ordering::SeqCst) < runs || plain.running.load(Ordering::SeqCst) == 0 {
+            assert!(Instant::now() < deadline, "the run did not start");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    };
+
+    // The agent's `draw` (a tool that writes) first; a snapshot asked for while it runs waits.
+    let agent = {
+        let file = file.clone();
+        std::thread::spawn(move || call(&file, "draw", json!({})))
+    };
+    started(1);
+    let snapshot = {
+        let project = project.clone();
+        std::thread::spawn(move || project.ensure_accepted())
+    };
+    assert_eq!(agent.join().unwrap()["result"]["isError"], false);
+    let taken = snapshot.join().unwrap();
+    assert!(!format!("{taken:?}").contains("kept changing"), "{taken:?}");
+
+    // The studio's own run first, as the Playtests screen asks for it; the agent's waits.
+    let studio = {
+        let project = project.clone();
+        std::thread::spawn(move || project.playtests(None))
+    };
+    started(3);
+    // A tool that writes nothing does not wait for the lock: it answers while the run goes on.
+    assert_eq!(call(&file, "echo", json!({}))["result"]["isError"], false);
+    assert_eq!(plain.running.load(Ordering::SeqCst), 1, "echo waited for the studio's run");
+    assert_eq!(call(&file, "draw", json!({}))["result"]["isError"], false);
+    studio.join().unwrap();
+
+    assert_eq!(plain.runs.load(Ordering::SeqCst), 4, "two runs of the agent's, two of the studio's");
+    assert_eq!(plain.most_running.load(Ordering::SeqCst), 1, "two runs overlapped");
+    let calls = project.bridge_calls();
+    assert_eq!(calls.iter().filter(|call| call.tool == "draw" && call.worked).count(), 2);
+}
+
+#[test]
 fn the_pass_through_carries_both_eras_end_to_end() {
     let open = open();
     let modern_meta = json!({"io.modelcontextprotocol/protocolVersion": "2026-07-28",
