@@ -78,9 +78,14 @@ fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            let acceptance = accept::Acceptance::from_environment();
+            let address = app.config().build.dev_url.as_ref().map(|url| url.to_string());
+            if let Some(reason) = acceptance.refuse_development_build(address.as_deref()) {
+                return Err(reason.into());
+            }
             let (config, cache) = folders(app)?;
             app.manage(Shell::new(&config, &cache));
-            app.manage(accept::Acceptance::from_environment());
+            app.manage(acceptance);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
