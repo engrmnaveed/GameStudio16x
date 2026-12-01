@@ -21,7 +21,8 @@ it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamest
 tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
 screens from the dev server's address; that was why the window never sent its first note, and such a
 build now refuses the run in one line. Left for D1: the run on Windows through CI (CI runs the acceptance
-on macOS only, until a run by hand passes on Windows). CI is green on the three systems (C5, `68b1bc0`). Phase E is merged (`b2100ec`): the user guide, its pictures and
+on macOS only, until a run by hand passes on Windows). CI is green on the three systems (C5, `68b1bc0`;
+`main` green again on `28cba54`, with a second try for the bundler's flaky downloads). Phase E is merged (`b2100ec`): the user guide, its pictures and
 clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
