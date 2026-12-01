@@ -71,7 +71,7 @@ describe("the Live view screen", () => {
     const backend = running();
     vi.spyOn(backend, "live").mockResolvedValueOnce(recorded<Answer<LiveView>>("answer.failed"));
     await openLive(backend);
-    expect(await screen.findByText("Choose the engine's program in Settings.")).toBeInTheDocument();
+    expect(await screen.findByText("Choose the engine's program on Home.")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Live view" })).toHaveTextContent("Failed");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await game()).toHaveAttribute("src", ADDRESS);

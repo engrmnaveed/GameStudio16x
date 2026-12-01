@@ -183,10 +183,11 @@
 }
 .screenHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--gs-space-3);
+  gap: var(--gs-space-1) var(--gs-space-3);
   min-height: var(--gs-bar-height);
-  padding: 0 var(--gs-space-4);
+  padding: 6px var(--gs-space-4);
   border-bottom: var(--gs-border) solid var(--gs-line);
   background: var(--gs-surface);
 }
@@ -203,7 +204,20 @@
   outline-offset: 2px;
   border-radius: var(--gs-radius-s);
 }
+/* What is true, at the head of the screen: read first. */
+.screenClaim {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--gs-text-read);
+  font-weight: var(--gs-weight-medium);
+}
+.screenClaim [data-state] {
+  font-size: var(--gs-text-read);
+}
 .screenSummary {
+  min-width: 0;
+  font-size: var(--gs-text-s);
   color: var(--gs-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -41,7 +41,8 @@ describe("the Engine screen", () => {
   it("is an area the project fills, not a place that says not yet", async () => {
     const { view } = await openEngine();
     expect(view).not.toHaveTextContent("Not yet");
-    expect(view).toHaveTextContent(`${wayName()} 0.1.0 · 0.1.1 is out · 1 report waiting for you`);
+    // What waits for the producer leads; the engine it runs on, and the newer one, follow.
+    expect(view.querySelector("header")).toHaveTextContent(`1 report waits for youruns on ${wayName()} 0.1.0 · 0.1.1 is out`);
   });
 
   it("tells the project's engine and the last check of releases, with the proof beside the claim", async () => {
@@ -314,5 +315,31 @@ describe("a workaround the new engine replaces", () => {
     fireEvent.click(within(workaround).getByRole("button", { name: "Run its proof and close it" }));
     await waitFor(() => expect(close).toHaveBeenCalledWith("l-0001"));
     expect(await within(view).findByText(/Workaround l-0001 is closed: its lines are gone/)).toBeInTheDocument();
+  });
+});
+
+describe("the header's claim", () => {
+  it("calls the engine up to date only when the check ran and found nothing newer", async () => {
+    for (const [state, claimed] of [
+      ["checked", true],
+      ["off", false],
+      ["failed", false],
+    ] as const) {
+      const backend = fixtureBackend({ delay: 0 });
+      const page = recorded<Answer<EnginePage>>("engine");
+      if (page.status !== "ok") throw new Error("expected a recorded engine page");
+      page.value.newer = null;
+      page.value.waiting = [];
+      page.value.releases = { ...page.value.releases, state };
+      backend.engine = () => Promise.resolve(structuredClone(page));
+      const { unmount } = render(<App backend={backend} />);
+      (await screen.findByRole("button", { name: /river-town/ })).click();
+      fireEvent.click(within(await screen.findByRole("navigation", { name: "Areas" })).getByRole("button", { name: /^Engine/ }));
+      const header = (await screen.findByRole("region", { name: "Engine" })).querySelector("header")!;
+      await waitFor(() => expect(header).toHaveTextContent("runs on"));
+      if (claimed) expect(header).toHaveTextContent("Up to date");
+      else expect(header).not.toHaveTextContent("Up to date");
+      unmount();
+    }
   });
 });

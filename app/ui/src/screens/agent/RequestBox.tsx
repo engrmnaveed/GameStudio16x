@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { Failure, LookingAt } from "../../backend";
-import { Button, State } from "../../parts";
+import { Button, State, Term } from "../../parts";
 import styles from "./agent.module.css";
 import { Pointing } from "./RequestView";
 
@@ -69,7 +69,7 @@ export function RequestBox({
         <p className={styles.pointing}>
           {withPointing ? (
             <>
-              Pointing at <Pointing look={pointing} />{" "}
+              <Term name="pointing at">Pointing at</Term> <Pointing look={pointing} />{" "}
               <Button quiet onClick={() => setWithPointing(false)}>
                 Leave it out
               </Button>

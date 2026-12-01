@@ -393,7 +393,7 @@ describe("the World screen", () => {
     const backend = fixtureBackend({ delay: 0 });
     vi.spyOn(backend, "world").mockResolvedValue(recorded<Answer<World>>("answer.failed"));
     await openWorld(backend);
-    expect(await screen.findByText("Choose the engine's program in Settings.")).toBeInTheDocument();
+    expect(await screen.findByText("Choose the engine's program on Home.")).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "What exists" })).toHaveTextContent("Failed");
     expect(await screen.findByTestId("stage")).toBeInTheDocument();
   });

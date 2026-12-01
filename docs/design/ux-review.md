@@ -110,8 +110,10 @@ What a code means arrives as the engine's text, wrapped by the engine near 76 co
 column is narrower than that, so every line breaks twice ("lives in / `prefabs/wall.toml`"). At 1280 it
 runs at full width in 13-pixel mono. Text is small everywhere: 13 pixels for reading, 12 for most facts.
 
-**Stage 3.** Reading text at 14 pixels with a measure of about 72 characters; the engine's text keeps its
-own line breaks and scrolls sideways in its block rather than breaking twice, never reworded.
+**Stage 3.** Reading text at 14 pixels with a measure of about 72 characters. The engine's text is shown as
+paragraphs: a line break the engine made inside a paragraph becomes a space, so a narrow column breaks it
+once; blank lines, lists and indented lines stay, and every word stays in its order. (Scrolling sideways
+was tried first: it cut every line at 960 pixels.)
 
 ### 6. Waiting is silent, or looks like a state
 
@@ -173,7 +175,9 @@ At 960 × 600 most screens hold. Headers wrap their tools onto a second line (Wo
 screen's request box falls below the fold while the agent waits for an answer, and Problems wraps the
 engine's text twice (finding 5). Home is fine.
 
-**Stage 3.** Headers keep the claim on one line and move tools under it; Agent keeps the box in view.
+**Stage 3.** Headers keep the claim first and move their tools under it when the window is narrow. In Agent,
+a request for permission stays in view rather than the box: a box kept at the foot covered the card with
+Allow on a small window, and while the agent waits the box cannot send anyway.
 
 ### 11. Smaller things
 

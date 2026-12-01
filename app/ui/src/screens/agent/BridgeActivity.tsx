@@ -2,7 +2,7 @@
 // tool call as the bridge saw it, as a plain list.
 
 import type { Answer, BridgeCall } from "../../backend";
-import { Mono, State, took } from "../../parts";
+import { Mono, State, Term, took } from "../../parts";
 import styles from "./agent.module.css";
 
 function Call({ call }: { call: BridgeCall }) {
@@ -24,7 +24,9 @@ function Call({ call }: { call: BridgeCall }) {
 export function BridgeActivity({ calls }: { calls: Answer<BridgeCall[]> | null }) {
   return (
     <section className={styles.side} aria-label="Through the bridge">
-      <h3>Through the bridge</h3>
+      <h3>
+        Through the <Term name="bridge">bridge</Term>
+      </h3>
       <p className={styles.quiet}>Each tool an agent called through the studio's bridge, here or in its own app.</p>
       {calls === null ? (
         <p className={styles.quiet}>

@@ -62,7 +62,7 @@ describe("choosing the agent", () => {
       "Write your first request below.",
     );
     expect(started).toHaveBeenCalledWith("claude-code");
-    expect(header()).toHaveTextContent("Ready Claude Code 2.1.330 · 0 requests");
+    expect(header()).toHaveTextContent("ReadyClaude Code 2.1.330 · 0 requests");
   });
 });
 
@@ -214,7 +214,7 @@ describe("a failed agent", () => {
       "failed",
     );
     fireEvent.click(within(header()).getByRole("button", { name: "Resume" }));
-    await waitFor(() => expect(header()).toHaveTextContent("Ready Codex 0.162.1"));
+    await waitFor(() => expect(header()).toHaveTextContent("ReadyCodex 0.162.1"));
   });
 });
 
