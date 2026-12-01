@@ -115,7 +115,8 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  border: var(--gs-border) solid var(--gs-line);
+  border: var(--gs-border) dashed var(--gs-line);
+  background: transparent;
   border-radius: var(--gs-radius-s);
   color: var(--gs-text-muted);
   font-size: var(--gs-text-s);
@@ -203,11 +204,15 @@
   color: var(--gs-text-muted);
 }
 
+/* The facts of a playtest: proof, after what it found. */
 .facts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gs-space-1) var(--gs-space-5);
   margin: 0;
+  padding-top: var(--gs-space-3);
+  border-top: var(--gs-border) solid var(--gs-line);
+  font-size: var(--gs-text-s);
 }
 .fact {
   display: flex;

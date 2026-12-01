@@ -355,9 +355,7 @@ export function Term({ name, children }: { name: TermName; children?: ReactNode 
             setOpen(false);
           }
         }}
-      >
-        ?
-      </button>
+      />
       {open && (
         <span id={id} role="note" className={styles.termNote}>
           {TERMS[name]}

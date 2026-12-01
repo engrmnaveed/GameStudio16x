@@ -241,6 +241,10 @@
   line-height: 1;
   cursor: pointer;
 }
+/* The sign is drawn, not written: the words around a term read the same without it. */
+.termAsk::before {
+  content: "?";
+}
 .termAsk:hover,
 .termAsk[aria-expanded="true"] {
   color: var(--gs-text);

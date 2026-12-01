@@ -2,7 +2,7 @@
 
 import type { ReactNode, Ref } from "react";
 
-import { AnswerView, AskAgent, Button, Mono, State, took } from "../../parts";
+import { AnswerView, AskAgent, Button, Mono, State, Term, took } from "../../parts";
 import type { Answer, Playtest, Playtests } from "../../backend";
 import { useStudio } from "../../state/studio";
 import { PictureBlock } from "./PictureBlock";
@@ -10,7 +10,7 @@ import { ProblemList } from "./ProblemList";
 import styles from "./playtests.module.css";
 import { number, runKey } from "./results";
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.fact}>
       <dt>{label}</dt>
@@ -94,22 +94,6 @@ export function Detail({ ref, playtest, single, running, canRun, onRun, onWatch,
         </Button>
       </header>
 
-      <dl className={styles.facts}>
-        <Fact label="File">
-          <Mono>{playtest.path}</Mono>
-        </Fact>
-        <Fact label="Scene">{playtest.scene === null ? "not given" : <Mono>{playtest.scene}</Mono>}</Fact>
-        <Fact label="Seed">{playtest.seed === null ? "not given" : <Mono>{playtest.seed}</Mono>}</Fact>
-        <Fact label="Frames">
-          <Mono>{number(playtest.frames)}</Mono>
-        </Fact>
-        <Fact label="Expects">
-          <Mono>{number(playtest.expects)}</Mono> {playtest.expects === 1 ? "thing" : "things"}
-        </Fact>
-        <Fact label="State hash">
-          {playtest.state_hash === null ? "none: it did not load" : <Mono>{playtest.state_hash}</Mono>}
-        </Fact>
-      </dl>
 
       <div className={styles.tools}>
         <Button onClick={onRun} disabled={!canRun}>
@@ -145,6 +129,23 @@ export function Detail({ ref, playtest, single, running, canRun, onRun, onWatch,
           ))
         )}
       </section>
+
+      <dl className={styles.facts} aria-label="Facts of this playtest">
+        <Fact label="File">
+          <Mono>{playtest.path}</Mono>
+        </Fact>
+        <Fact label="Scene">{playtest.scene === null ? "not given" : <Mono>{playtest.scene}</Mono>}</Fact>
+        <Fact label={<Term name="seed">Seed</Term>}>{playtest.seed === null ? "not given" : <Mono>{playtest.seed}</Mono>}</Fact>
+        <Fact label="Frames">
+          <Mono>{number(playtest.frames)}</Mono>
+        </Fact>
+        <Fact label="Expects">
+          <Mono>{number(playtest.expects)}</Mono> {playtest.expects === 1 ? "thing" : "things"}
+        </Fact>
+        <Fact label={<Term name="state hash">State hash</Term>}>
+          {playtest.state_hash === null ? "none: it did not load" : <Mono>{playtest.state_hash}</Mono>}
+        </Fact>
+      </dl>
     </section>
   );
 }
