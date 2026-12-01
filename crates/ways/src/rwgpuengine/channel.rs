@@ -291,6 +291,7 @@ impl Channel for Rwgpuengine {
             fixed_in: String::new(),
             need: "The studio reads the engine's JSON the same way on every system.".into(),
             limit: "On Windows the JSON writes paths inside a project with `\\` between their parts.".into(),
+            by: "GameStudio16x".into(),
         }]
     }
 

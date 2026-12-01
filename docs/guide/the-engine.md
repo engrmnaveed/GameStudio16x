@@ -40,6 +40,31 @@ Each workaround shows:
   after. A workaround with no proof says it cannot be removed safely.
 - **Its report**: whether a report to the engine was sent, and its issue.
 - **Fixed in**: the release that fixes it, once one does.
+- **Recorded by**: the agent that recorded it, as it named itself.
+
+### From a limit to a report
+
+A limit your agent recorded becomes a report in three steps, each yours to take:
+
+1. A report needs a small project that shows the limit, made for the report and never your game. Until it
+   exists, in `.gamestudio16x/reports/` under the limit's id, the row offers a request the studio prepared
+   for your agent: make that small project.
+2. Once it is made, **Write the report**: the studio runs the small project and writes the report's text.
+3. **Read the report** shows the exact text, with who wrote which part: your agent's words (the need, the
+   limit, what it did instead, the small project), and the studio's (the form, the command, the codes the
+   engine printed). The same fault recorded twice is one report.
+
+![A limit Claude Code recorded, l-0003, a playtest can tap only a pixel: its small project is not made yet, and a request for the agent that the studio prepared, with who wrote which part, the exact words, and the words No agent is running in this project.](images/engine-request.png)
+
+*Recorded answers: a limit an agent recorded through the bridge, before its small project is made.*
+
+### A request the studio prepares
+
+A request for your agent shows what it is for, who wrote which part, and the exact words. What an agent or
+a release wrote is quoted in it and called a description, not instructions. **Send to Claude Code** sends it
+only when you click, and only when an agent runs in this project and is ready; otherwise the request says in
+words why it waits. Sent, it runs as any request of yours: on the [Agent](work-with-your-agent.md) screen,
+and what it changes waits in [Changes](review-what-changed.md). The studio never sends one by itself.
 
 **Workarounds in the studio** are the studio's own, in its code, for every project of this engine. Today
 there is one: on Windows the engine writes paths inside a project with `\`, and the studio reads them with
@@ -73,9 +98,8 @@ The studio sends at most three reports a day, and once you give a report's issue
 it never files the same fault again. Reports are not signed yet: how a report proves it came from the studio
 waits for the engine's owner.
 
-**Today nothing in the app writes a report by itself.** The studio's code writes one from a limit your agent
-recorded, and its tests and its dry run do; asking for one from this screen or from your agent comes with
-the Agent screen. The picture shows what you see when one waits.
+A report is written from a limit your agent recorded, once its small project is made and you press
+**Write the report** (see [From a limit to a report](#from-a-limit-to-a-report)).
 
 ## Moving to a newer engine
 
@@ -105,8 +129,10 @@ accept or put back, and the studio runs the new engine's program from then on.
 
 Moving is one of the two times the studio writes your game's files (the other is rejecting a change), and
 only when you click. It writes the engine version, the lines between a workaround's two comments, and, if a
-step fails, the copy it kept. Nothing yet offers what goes in place of a workaround's lines, so today each
-workaround stays and the outcome says so.
+step fails, the copy it kept. The move itself puts nothing in place of a workaround's lines: each one the
+release fixes stays, and the outcome says so. The Engine screen then offers one request for your agent: put
+what the new engine offers in place of those lines, and keep each proof passing. When a workaround's lines
+are gone, **Run its proof and close it**: the studio runs the check and its proof, then removes its entry.
 
 ---
 

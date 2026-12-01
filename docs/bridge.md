@@ -299,7 +299,10 @@ answered `202 Accepted`. No batches, no event stream, no `GET`.
 | `400` | A body that is not one JSON-RPC message; a 2026-07-28 request whose headers or `_meta` do not match (`-32020`), whose version the bridge does not speak (`-32022`), or that lacks the client's capabilities (`-32602`). |
 | `503` | More than 16 calls at once. |
 
-Each refusal has a JSON-RPC error with one line that says why.
+Each refusal has a JSON-RPC error with one line that says why. A request refused before the bridge
+read all of it (`400`, `413`, `431`, `503`) still ends as an answer does: the bridge writes the refusal,
+then reads and throws away what the caller still sends, up to 4 MiB or half a second, and closes after
+the caller does. A caller that sends more than that before it reads may see a reset.
 
 ## Not verified yet
 

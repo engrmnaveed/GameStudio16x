@@ -221,7 +221,7 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     use std::time::{Duration, UNIX_EPOCH};
     use studio_core::channel::{Kind, Repro};
     use studio_core::reports::ledger::{Entry, EntryState};
-    use studio_core::reports::{Browser, Desk, Installation, ReportForm};
+    use studio_core::reports::{Browser, Desk, Installation};
     use studio_core::workarounds::{self, NewWorkaround};
 
     let at = UNIX_EPOCH + Duration::from_secs(1_796_119_200); // 2026-12-01 10:00 UTC
@@ -257,6 +257,7 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
             need: "The rules scene shows the whole small valley.".into(),
             limit: "A scene cannot frame itself: its camera's zoom is set by hand.".into(),
             engine: engine.clone(),
+            by: String::new(),
             issue: channel.issue_address(12),
             fingerprint: fingerprint.clone(),
             what: "The rules scene sets its camera by hand: a scene cannot frame itself.".into(),
@@ -280,27 +281,37 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
         })
         .map_err(|error| error.message)?;
 
-    let small = folder.join(".gamestudio16x/reports/mood");
+    let project = OpenProject::open(&folder, &ways, &work.join("engine").join("cache"))
+        .map_err(|error| error.message)?;
+    // Two limits an agent recorded through the real bridge: the first has its small project made
+    // and its report waiting; the second has none yet, so the studio offers the agent a request.
+    let bridge = match project.start_bridge(|_| {}) {
+        Answer::Ok { value } => value,
+        Answer::Unanswered { reason } => return Err(reason),
+        Answer::Failed { error } => return Err(error.message),
+    };
+    report_limit(
+        &bridge,
+        serde_json::json!({
+            "need": "Each level of the game is calm or tense, and the scene should say which.",
+            "limit": "A scene cannot say its mood: `mood = \"calm\"` in [scene] is refused (E0103).",
+            "workaround": "The mood is written in the scene's `doc`.",
+        }),
+    )?;
+    report_limit(
+        &bridge,
+        serde_json::json!({
+            "need": "A playtest taps the cell it means, whatever the camera.",
+            "limit": "A playtest can tap only a pixel of the picture, not a cell of the world.",
+        }),
+    )?;
+    let small = folder.join(".gamestudio16x/reports/l-0002");
     if let Answer::Failed { error } = way.new_project(&small, Some("repro")) {
         return Err(error.message);
     }
     let scene = small.join("scenes/main.toml");
     write(&scene, read(&scene)?.replacen("[scene]\n", "[scene]\nmood = \"calm\"\n", 1).as_bytes())?;
-    let project = OpenProject::open(&folder, &ways, &work.join("engine").join("cache"))
-        .map_err(|error| error.message)?;
-    let form = ReportForm {
-        kind: Kind::Limit,
-        title: "A scene cannot say its mood".into(),
-        need: "Each level of the game is calm or tense, and the scene should say which.".into(),
-        repro: Repro::Check,
-        expected: "`mood = \"calm\"` in [scene] is accepted.".into(),
-        actual: "`check` refuses it: unknown key `mood` in [scene].".into(),
-        workaround: Some("The mood is written in the scene's `doc`.".into()),
-        notes: "Met while building the levels of a game.".into(),
-        template: None,
-        limit: None,
-    };
-    let draft = desk.draft(&project, "mood", &form);
+    let draft = desk.draft_from_limit(&project, "l-0002");
     let watch = studio_core::newer::Watch::new(&config);
     watch.check(way.as_ref(), &studio_core::newer::fetch::LocalHttp, at);
     put(made, "engine.json", &studio_core::engine_page::page(&project, &desk, &watch))?;
@@ -309,6 +320,37 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
     let browser = Browser { open: |_: &str| Ok(()) };
     put(made, "report-sent.json", &desk.send(&draft.id, &draft.body, way.as_ref(), &browser))?;
     project.close();
+    Ok(())
+}
+
+/// Call the bridge's `report_limit` as Claude Code does: `initialize` with its name, then the tool.
+fn report_limit(bridge: &studio_core::bridge::records::BridgeFile, arguments: Value) -> Result<(), String> {
+    use studio_core::bridge::http;
+    let port: u16 = bridge
+        .url
+        .trim_start_matches("http://127.0.0.1:")
+        .trim_end_matches("/mcp")
+        .parse()
+        .map_err(|_| format!("the bridge's address: {}", bridge.url))?;
+    let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    let mut headers = vec![
+        ("Content-Type".to_owned(), "application/json".to_owned()),
+        ("Authorization".to_owned(), format!("Bearer {}", bridge.token)),
+    ];
+    let init = serde_json::json!({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
+        "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "Claude Code", "version": "2.1.330"}}});
+    let wait = Duration::from_secs(10);
+    let begun = http::post(address, "/mcp", &headers, &serde_json::to_vec(&init).unwrap_or_default(), wait)
+        .map_err(|error| format!("the bridge: {error:?}"))?;
+    let session = begun.header("mcp-session-id").ok_or("the bridge gave no session")?.to_owned();
+    headers.push(("Mcp-Session-Id".into(), session));
+    let call = serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "report_limit", "arguments": arguments}});
+    let answer = http::post(address, "/mcp", &headers, &serde_json::to_vec(&call).unwrap_or_default(), wait)
+        .map_err(|error| format!("the bridge: {error:?}"))?;
+    if answer.status != 200 {
+        return Err(format!("report_limit answered {}", answer.status));
+    }
     Ok(())
 }
 

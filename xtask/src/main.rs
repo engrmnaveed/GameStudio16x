@@ -40,7 +40,7 @@ fn main() -> ExitCode {
         Some("report-drafts") => drafts::run(&root),
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures|build]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
+                "usage: cargo xtask <ci|boundary|paths|budgets [--require-bundles]|fixtures [--check]|guide [pictures [--all|NAME...]|build]|dry-run [--record]|report-drafts|accept [--app PROGRAM] [--numbers FILE]>"
             );
             return ExitCode::from(2);
         }

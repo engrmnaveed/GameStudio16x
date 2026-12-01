@@ -1,18 +1,24 @@
-//! Just enough HTTP/1.1 for the bridge: read one request, write one response, and post one
-//! request as a client. One request per connection, so every response closes it.
+//! Just enough HTTP/1.1 for the bridge: read one request, write one response, refuse one, and
+//! post one request as a client. One request per connection, so every response closes it.
 //!
 //! The bridge's peers are agents on the same machine; everything here is bounded so that a
 //! peer that misbehaves costs a thread for a few seconds and no more.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpStream};
-use std::time::Duration;
+use std::net::{Shutdown, SocketAddr, TcpStream};
+use std::time::{Duration, Instant};
 
 /// The largest request line and headers together.
 pub const HEAD_LIMIT: usize = 16 * 1024;
 /// The largest body of a request the bridge reads: 1 MiB. An agent's largest message to it is
 /// one tool call, a few KiB at most.
 pub const BODY_LIMIT: usize = 1024 * 1024;
+/// How much of a refused request the bridge reads and throws away before it closes: four times
+/// the largest body it reads. A caller that sends more, and reads only once it has sent all, may
+/// still hear a reset.
+pub const DRAIN_LIMIT: u64 = 4 * BODY_LIMIT as u64;
+/// How long the bridge waits, at most, for a refused caller to send the rest and close.
+pub const DRAIN_TIME: Duration = Duration::from_millis(500);
 /// The largest body of a response a client reads: 64 MiB. The engine's largest answers (the
 /// docs, a run with every event) are a few hundred KiB; a picture is a few MiB in base64.
 pub const RESPONSE_LIMIT: usize = 64 * 1024 * 1024;
@@ -101,6 +107,35 @@ pub fn write_response(mut stream: impl Write, response: &Response) -> std::io::R
     stream.write_all(head.as_bytes())?;
     stream.write_all(&response.body)?;
     stream.flush()
+}
+
+/// Refuse a request that was not read to its end, and close the exchange so that the caller
+/// reads the refusal: write it, say that nothing more comes, then read and throw away what the
+/// caller still sends until it closes, up to `DRAIN_LIMIT`, all within `DRAIN_TIME`.
+///
+/// Closing a connection with data unread sends a reset. A caller still sending then fails to
+/// send and never reads the answer, and on Windows a reset also throws away an answer the caller
+/// has received but not yet read.
+pub fn refuse(stream: &TcpStream, response: &Response) {
+    let until = Instant::now() + DRAIN_TIME;
+    let _ = stream.set_write_timeout(Some(DRAIN_TIME));
+    if write_response(stream, response).is_err() || stream.shutdown(Shutdown::Write).is_err() {
+        return;
+    }
+    let mut thrown = [0; 16 * 1024];
+    let mut drained = 0;
+    while drained < DRAIN_LIMIT {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() || stream.set_read_timeout(Some(left)).is_err() {
+            return;
+        }
+        match (&*stream).read(&mut thrown) {
+            Ok(0) => return,
+            Ok(read) => drained += read as u64,
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(_) => return,
+        }
+    }
 }
 
 /// Post `body` to `path` on a local address and read the whole response.

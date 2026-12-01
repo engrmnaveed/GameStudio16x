@@ -299,6 +299,9 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
             continue;
         }
         if workaround.proof.is_empty() {
+            if let Err(error) = workarounds::set_fixed_in(ask.project, &workaround.id, &ask.notes.version) {
+                return failed(outcome, steps, 5, error.message);
+            }
             outcome.kept.push(KeptWorkaround {
                 id: workaround.id.clone(),
                 why: "It has no proof, so it cannot be removed safely.".into(),
@@ -313,9 +316,13 @@ pub fn run(ask: &MoveRequest) -> MoveOutcome {
         let replacements: Vec<Option<String>> =
             places.iter().map(|place| (ask.replace)(&workaround, place)).collect();
         if replacements.iter().any(Option::is_none) {
+            if let Err(error) = workarounds::set_fixed_in(ask.project, &workaround.id, &ask.notes.version) {
+                return failed(outcome, steps, 5, error.message);
+            }
             outcome.kept.push(KeptWorkaround {
                 id: workaround.id.clone(),
-                why: "Nothing was given to put in its place yet. Ask your agent to replace it.".into(),
+                why: "Nothing was given to put in its place yet. The Engine screen offers your agent a request to replace it."
+                    .into(),
             });
             continue;
         }
@@ -498,6 +505,7 @@ mod tests {
                 need: "The producer's need, in words.".into(),
                 limit: "What the engine cannot do, in words.".into(),
                 engine: String::new(),
+                by: String::new(),
                 issue: "https://example.org/engine/issues/12".into(),
                 fingerprint: "sha256:12".into(),
                 what: "The mood is written in the notes.".into(),
@@ -660,7 +668,7 @@ mod tests {
             outcome.kept,
             [KeptWorkaround {
                 id: "l-0001".into(),
-                why: "Nothing was given to put in its place yet. Ask your agent to replace it.".into()
+                why: "Nothing was given to put in its place yet. The Engine screen offers your agent a request to replace it.".into()
             }]
         );
         assert_eq!(workarounds::read(&s.root).unwrap().len(), 1);

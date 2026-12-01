@@ -128,6 +128,8 @@ fn main() {
             engine::decline_report,
             engine::record_issue,
             engine::move_engine,
+            engine::draft_from_limit,
+            engine::close_workaround,
             bridge::looking_at,
             bridge::bridge_calls,
             commands::changes,

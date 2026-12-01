@@ -410,6 +410,34 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       return later<Answer<string>>({ status: "ok", value: address.trim() });
     },
 
+    draftFromLimit(id) {
+      const row = enginePage.status === "ok" ? enginePage.value.workarounds.find((candidate) => candidate.workaround.id === id) : undefined;
+      const draft = waiting().find((candidate) => candidate.id === row?.draft) ?? (row?.small_project?.made ? waiting()[0] : undefined);
+      if (!draft) {
+        return later<Answer<ReportDraft>>({
+          status: "unanswered",
+          reason: `The small project that shows ${id} is not made yet: it goes in \`.gamestudio16x/reports/${id}\`.`,
+        });
+      }
+      return later<Answer<ReportDraft>>({ status: "ok", value: structuredClone(draft) });
+    },
+
+    closeWorkaround(id) {
+      if (enginePage.status !== "ok") return later(notOpen<string>());
+      const row = enginePage.value.workarounds.find((candidate) => candidate.workaround.id === id);
+      if (!row?.closable) {
+        return later<Answer<string>>({
+          status: "failed",
+          error: { kind: "bad_request", message: `The lines of ${id} are still there: they go first, its two marks with them.`, hint: null },
+        });
+      }
+      enginePage.value.workarounds = enginePage.value.workarounds.filter((candidate) => candidate !== row);
+      return later<Answer<string>>({
+        status: "ok",
+        value: `Workaround ${id} is closed: its lines are gone, the check finds no error, and its proof ${row.workaround.proof} passes.`,
+      });
+    },
+
     moveEngine: () => later(recorded<Answer<MoveOutcome>>(options.move === "failed" ? "move.failed" : "move.ok")),
 
     readFile(path) {

@@ -100,7 +100,7 @@ describe("the recorded answers", () => {
     expect(page.waiting).toEqual([draft]);
     expect(draft).toMatchObject({ codes: ["E0103"], leaks: [], stops: [], signed: false });
     expect(draft.characters).toBe([...draft.body].length);
-    expect(value(recorded<Answer<MoveOutcome>>("move.ok"))).toMatchObject({ ok: true, removed: ["l-0001"] });
+    expect(value(recorded<Answer<MoveOutcome>>("move.ok"))).toMatchObject({ ok: true, removed: [], kept: [{ id: "l-0001" }] });
     expect(value(recorded<Answer<MoveOutcome>>("move.failed"))).toMatchObject({ ok: false, failed_at: 4, restored: true });
   });
 
