@@ -17,6 +17,7 @@ use std::process::{Command, ExitCode};
 mod accept;
 mod fixtures;
 mod guide;
+mod stand_in;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
