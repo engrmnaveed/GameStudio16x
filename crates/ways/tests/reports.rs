@@ -20,7 +20,7 @@ use studio_core::newer::moving::{self, MoveRequest};
 use studio_core::newer::snapshot::StudioSnapshots;
 use studio_core::project::OpenProject;
 use studio_core::reports::guard::Private;
-use studio_core::reports::{Desk, Installation, ReportForm, private_of};
+use studio_core::reports::{ADDRESS_LIMIT, Desk, Installation, ReportForm, address_limit, private_of};
 use studio_core::way::Way;
 use studio_core::workarounds::{self, NewWorkaround, Place, Workaround};
 
@@ -143,7 +143,10 @@ fn a_report_of_a_refused_key_carries_the_engines_code_and_a_small_project() {
     assert!(draft.body.contains("\n```toml file=rwgpu.toml\n"));
     assert!(draft.body.contains("mood = \"calm\""));
     assert!(!draft.body.contains("file=AGENTS.md"), "the guides the engine writes are not carried");
-    assert!(draft.characters < 60_000 && draft.fits_in_address, "{} characters", draft.characters);
+    // Opened whole on macOS and Linux; on Windows, an address this long goes by the clipboard.
+    let page = way.channel().unwrap().new_issue_page(&draft.title, &draft.body, Kind::Limit);
+    assert!(draft.characters < 60_000 && page.len() <= address_limit(false), "{} bytes", page.len());
+    assert_eq!(draft.fits_in_address, page.len() <= ADDRESS_LIMIT, "{} bytes", page.len());
     // Of River Town, only what the small project needs: nothing of its own files.
     let leaky =
         Private::default().game_file(&std::fs::read_to_string(copy.root.join("scenes/valley.toml")).unwrap());

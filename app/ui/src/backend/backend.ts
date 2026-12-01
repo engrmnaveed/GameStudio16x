@@ -138,6 +138,9 @@ export interface Backend {
   /** Close a workaround whose lines are gone: the studio runs the check and its proof first. */
   closeWorkaround(id: string): Promise<Answer<string>>;
 
+  /** Turn asking for the engine's releases over the network on or off, on the person's click. */
+  setReleasesOverNetwork(on: boolean): Promise<Answer<null>>;
+
   // The agent of the open project (0.2).
 
   /** Each agent the studio knows and where it stands, asked of its own command. */

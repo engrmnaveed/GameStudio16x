@@ -46,6 +46,50 @@ function Releases({ page }: { page: EnginePage }) {
   );
 }
 
+/** Asking for the engine's releases over the network: off until the person turns it on (record 0009). */
+function OverNetwork({ page, onChanged }: { page: EnginePage; onChanged: () => void }) {
+  const { backend } = useStudio();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const on = page.releases_over_network;
+  const turn = async () => {
+    setBusy(true);
+    const answer = await backend.setReleasesOverNetwork(!on);
+    setBusy(false);
+    if (answer.status === "ok") {
+      setFailed(null);
+      onChanged();
+    } else {
+      setFailed(answer.status === "failed" ? answer.error.message : answer.reason);
+    }
+  };
+  return (
+    <div role="group" aria-label="Asking for releases over the network">
+      {on ? (
+        <p>
+          <State state="passed">On</State> The studio asks the engine's source of releases over the network for its latest one, at start
+          and once an hour, and sends nothing else.
+        </p>
+      ) : (
+        <p>
+          <State state="not_yet">Off</State> The studio asks for the engine's releases only from a source on this computer, so nothing
+          leaves it. Turn it on to let it ask the engine's source over the network, at start and once an hour.
+        </p>
+      )}
+      {failed && (
+        <p>
+          <State state="failed">Not changed</State> {failed}
+        </p>
+      )}
+      <div className={styles.buttons}>
+        <Button quiet={on} onClick={() => void turn()} disabled={busy}>
+          {on ? "Turn it off" : "Turn it on"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void; moving: boolean }) {
   const newer = page.newer;
   if (!newer) return null;
@@ -358,6 +402,7 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
           </p>
         )}
         <Releases page={page} />
+        <OverNetwork page={page} onChanged={onChanged} />
       </section>
 
       {move ? <MoveView answer={move} onClose={() => setMove(null)} /> : <Newer page={page} onMove={startMove} moving={moving} />}

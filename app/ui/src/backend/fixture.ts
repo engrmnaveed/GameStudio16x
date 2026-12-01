@@ -438,6 +438,12 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       return later<Answer<ReportDraft>>({ status: "ok", value: structuredClone(draft) });
     },
 
+    setReleasesOverNetwork(on) {
+      if (enginePage.status !== "ok") return later(notOpen<null>());
+      enginePage.value.releases_over_network = on;
+      return later<Answer<null>>({ status: "ok", value: null });
+    },
+
     closeWorkaround(id) {
       if (enginePage.status !== "ok") return later(notOpen<string>());
       const row = enginePage.value.workarounds.find((candidate) => candidate.workaround.id === id);

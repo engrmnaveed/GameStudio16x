@@ -3,7 +3,9 @@
 //! When: at start, when a project is created, and once an hour while the studio runs (`Watch`).
 //! How: one request for the engine's latest release, sent with the tag of the answer the studio
 //! already has, so that "nothing new" costs almost nothing (`fetch`). The address is the way's
-//! (`Channel::releases`); until the way says a source exists, nothing is asked. The release's
+//! (`Channel::releases`); until the way says a source exists, nothing is asked. A source that is not
+//! on this machine is asked only once the person turned on asking over the network, a setting that
+//! is off until they do (the audit of 0.2, R2; record 0009). The release's
 //! notes a program reads say what it fixes, whether state hashes may change and whether files are
 //! migrated. Moving a project, on the producer's yes, is `moving`.
 
@@ -15,6 +17,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
 use serde::{Deserialize, Serialize};
@@ -55,7 +58,8 @@ pub struct ReleaseCheck {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CheckState {
-    /// The way names no source of releases, so nothing is asked.
+    /// Nothing is asked: the way names no source of releases, or its source is not on this machine
+    /// and asking over the network is off.
     Off,
     /// A source exists and has not been asked yet.
     NotChecked,
@@ -88,13 +92,31 @@ pub struct Watch {
     path: PathBuf,
     known: Mutex<BTreeMap<String, Known>>,
     last: Mutex<Option<Instant>>,
+    /// Whether the person allows asking a source that is not on this machine. Off until they turn it
+    /// on; the shell sets it from the settings.
+    network: AtomicBool,
 }
 
 impl Watch {
     pub fn new(config: &Path) -> Watch {
         let path = config.join(FILE);
         let known = toml_file::read::<KnownFile>(&path).ok().flatten().unwrap_or_default().ways;
-        Watch { path, known: Mutex::new(known), last: Mutex::new(None) }
+        Watch { path, known: Mutex::new(known), last: Mutex::new(None), network: AtomicBool::new(false) }
+    }
+
+    /// Allow, or stop, asking a source of releases that is not on this machine.
+    pub fn allow_network(&self, yes: bool) {
+        self.network.store(yes, Ordering::SeqCst);
+    }
+
+    /// Whether asking a source that is not on this machine is allowed.
+    pub fn network_allowed(&self) -> bool {
+        self.network.load(Ordering::SeqCst)
+    }
+
+    /// Whether the studio may ask this address now.
+    fn may_ask(&self, address: &str) -> bool {
+        fetch::on_this_machine(address) || self.network_allowed()
     }
 
     /// Should the studio ask now?
@@ -109,7 +131,7 @@ impl Watch {
         }
     }
 
-    /// Ask every way that names a source, when it is due. True when it asked.
+    /// Ask every way that names a source the studio may ask, when it is due. True when it asked.
     pub fn tick(
         &self,
         when: When,
@@ -126,7 +148,10 @@ impl Watch {
         }
         let mut asked = false;
         for way in ways {
-            if way.channel().is_some_and(|channel| channel.releases().is_ok()) {
+            if way
+                .channel()
+                .is_some_and(|channel| channel.releases().is_ok_and(|address| self.may_ask(&address)))
+            {
                 self.check(way.as_ref(), fetch, wall);
                 asked = true;
             }
@@ -134,10 +159,13 @@ impl Watch {
         asked
     }
 
-    /// Ask a way's source now, whatever the schedule says.
+    /// Ask a way's source now, whatever the schedule says, if the studio may ask it.
     pub fn check(&self, way: &dyn Way, fetch: &dyn Fetch, wall: SystemTime) -> ReleaseCheck {
         let Some(channel) = way.channel() else { return self.state(way) };
         let Ok(address) = channel.releases() else { return self.state(way) };
+        if !self.may_ask(&address) {
+            return self.state(way);
+        }
         let id = way.info().id;
         let mut known =
             self.known.lock().map(|known| known.get(&id).cloned().unwrap_or_default()).unwrap_or_default();
@@ -171,11 +199,24 @@ impl Watch {
         let Some(channel) = way.channel() else {
             return off("This way to build tells of no releases.".into());
         };
-        if let Err(reason) = channel.releases() {
-            return off(reason);
-        }
+        let address = match channel.releases() {
+            Ok(address) => address,
+            Err(reason) => return off(reason),
+        };
         let known =
             self.known.lock().ok().and_then(|known| known.get(&way.info().id).cloned()).unwrap_or_default();
+        if !self.may_ask(&address) {
+            // What was asked before, while it was on, is still shown.
+            return ReleaseCheck {
+                state: CheckState::Off,
+                words:
+                    "Not asked: the engine's source of releases is not on this machine, and asking over the \
+                        network is off."
+                        .into(),
+                checked_at: known.checked_at,
+                latest: known.notes,
+            };
+        }
         let (state, words) = match (&known.failed, &known.notes, known.checked_at) {
             (Some(failed), _, _) => (CheckState::Failed, format!("The last check failed: {failed}")),
             (None, Some(notes), Some(_)) => {
@@ -278,6 +319,46 @@ mod tests {
         // What is known is kept for the next run.
         let again = Watch::new(config.path());
         assert_eq!(again.state(ways[0].as_ref()).latest.unwrap().version, "0.8.2");
+    }
+
+    #[test]
+    fn a_source_not_on_this_machine_is_asked_only_once_the_person_allows_it() {
+        let config = tempfile::tempdir().unwrap();
+        let watch = Watch::new(config.path());
+        let source = Source {
+            notes: Mutex::new("version = \"0.8.1\"\n".into()),
+            asked: AtomicUsize::new(0),
+            tags: Mutex::new(vec![]),
+        };
+        let ways = ways(Some("https://example.org/engine/releases/latest"));
+        assert!(!watch.network_allowed(), "off until the person turns it on");
+        let start = Instant::now();
+        assert!(!watch.tick(When::Start, start, SystemTime::now(), &ways, &source));
+        assert!(!watch.tick(When::NewProject, start, SystemTime::now(), &ways, &source));
+        let state = watch.check(ways[0].as_ref(), &source, SystemTime::now());
+        assert_eq!(source.asked.load(Ordering::SeqCst), 0, "nothing left the machine");
+        assert_eq!(
+            (state.state, state.words.as_str(), state.checked_at),
+            (
+                CheckState::Off,
+                "Not asked: the engine's source of releases is not on this machine, and asking over the network \
+                 is off.",
+                None
+            )
+        );
+        // Turned on, it is asked at once and then by the hour; turned off, it is not asked again.
+        watch.allow_network(true);
+        assert!(watch.tick(When::NewProject, start, SystemTime::now(), &ways, &source));
+        assert_eq!(watch.state(ways[0].as_ref()).latest.unwrap().version, "0.8.1");
+        watch.allow_network(false);
+        assert!(!watch.tick(When::Tick, start + EVERY, SystemTime::now(), &ways, &source));
+        assert_eq!(source.asked.load(Ordering::SeqCst), 1);
+        let state = watch.state(ways[0].as_ref());
+        assert_eq!((state.state, state.latest.unwrap().version.as_str()), (CheckState::Off, "0.8.1"));
+        // A source on this machine is asked with the setting off: nothing leaves it.
+        let local = self::ways(Some("http://127.0.0.1:9/latest"));
+        assert!(watch.tick(When::Start, start, SystemTime::now(), &local, &source));
+        assert_eq!(source.asked.load(Ordering::SeqCst), 2);
     }
 
     #[test]
