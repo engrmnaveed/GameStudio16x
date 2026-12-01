@@ -25,6 +25,7 @@ The folders and their roles:
 | `app/` | The desktop app: the shell that owns the window. |
 | `app/ui/` | The screens. |
 | `xtask/` | The gate and the other automation. |
+| `packaging/` | What a release carries besides the builds: the macOS install script and the texts. |
 | `Branding/` | The script that draws the pictures. |
 | `fixtures/` | The recorded answers of the engine. The screens are built and tested against them. |
 | `docs/` | The roadmap and the decision records, with the measurements they cite. |
@@ -87,7 +88,8 @@ bundles under `target/release/bundle/`, which `npm run tauri build` makes in `ap
 in `app/ui` first). It prints one line for each budget and fails when a number is over its limit. What was
 not built is reported as "not built" and a budget without a limit as "not set yet"; neither fails. CI builds
 the bundles on macOS, Windows and Linux and runs `cargo xtask budgets --require-bundles`, which also fails
-when something that system should have built is missing.
+when something that system should have built is missing. The universal macOS download is built and checked
+by the release workflow only ([docs/releasing.md](docs/releasing.md)).
 
 A limit moves only in the change that grows the number: that change edits the limit, the measured number
 and its date, and says in its commit message what was added and the number measured. A limit is the measured
@@ -102,7 +104,8 @@ A number that is recorded and not limited has `watched = true` and no limit in `
 
 The first window and memory at rest are not checked in CI: a runner's times say nothing about a person's
 machine. They are checked at a release. The release checklist runs `cargo xtask accept --numbers FILE` on
-the release machine with the screen unlocked, and a release is not cut over either limit. CI may print
+the release machine with the screen unlocked, and a release is not cut over either limit
+([docs/releasing.md](docs/releasing.md)). CI may print
 these numbers; it does not fail on them.
 
 ## The acceptance run

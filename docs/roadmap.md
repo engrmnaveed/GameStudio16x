@@ -178,8 +178,9 @@ and saying so. Nothing is tagged until the architect says so.
       - [ ] Stage 1, the shell, the shared parts, Home and the first run.
       - [ ] Stage 2, the links of the loop, and the primary and dangerous actions.
       - [ ] Stage 3, each screen in turn: hierarchy, density, waiting and empty states, words, keys.
-- [ ] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
+- [~] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
       pre-release, unsigned, with checksums, an `install.sh` for macOS, and the engine's archive per system.
+      Built, with its checklist in [releasing.md](releasing.md); not yet run on GitHub.
 - [ ] G4 The release's own pull request: the workspace version (0.2.0, as `0.2.0-beta.1` if the bundlers
       take it), the changelog's section, the guide's and README's status lines, and the notes' fixed part:
       unsigned and how to open it; the engine and where it is; what is not proven (the two real agents;

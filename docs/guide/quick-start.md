@@ -1,9 +1,17 @@
 # Quick start
 
-Build the studio, give it an engine and open a game. About two minutes of reading. The first builds take
-longer.
+Install the studio or build it, give it an engine and open a game. About two minutes of reading. The first
+builds take longer.
 
-There is no download yet. Today the studio is built from source on your own machine.
+## From a release
+
+Releases, when there are any, are on the
+[Releases page](https://github.com/engrmnaveed/GameStudio16x/releases). Their downloads are not signed yet,
+so your system warns you the first time; each release says how to open them on macOS, Windows and Linux,
+and where to get its engine. Install the studio and unpack the engine as it says, then go on at
+step 4, **Give it the engine**.
+
+While there is no release, or to work on the studio, build both from source with steps 1 to 3.
 
 ## 1. What you need
 

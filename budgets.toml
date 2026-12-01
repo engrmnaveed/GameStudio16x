@@ -48,6 +48,16 @@ limit = 5_100_000
 measured = 4_637_099
 on = "2026-12-01"
 
+# What a person downloads from a release on macOS: the universal .dmg, for Apple Silicon and Intel. Only the
+# release's workflow builds it and checks it; pull requests measure the Apple Silicon .dmg above. Set on
+# 2026-12-02 from the release workflow's dry run 46714730270 (c71eb06, built as 0.2.0-beta.1): 9,562,805
+# bytes. Limit: the measured size plus about 10 % (9.8 %), above the 8,000,000 that the one who merges may
+# set, with the architect's yes.
+[download.macos_universal_dmg]
+limit = 10_500_000
+measured = 9_562_805
+on = "2026-12-02"
+
 # Windows, the NSIS installer. Set on 2026-12-01 from CI's Windows job on 00548bc (run 46653894450, with 0.2's
 # four packages): 3,261,118 bytes. Limit: the measured size plus about 10 %.
 [download.windows_nsis]

@@ -46,6 +46,10 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   Changes, Agent, Engine and World. In Changes, a group's playtests lead with the side after it. What a code
   means reads as paragraphs at any width. A playtest's details lead with what it found; its facts follow.
   The playtest cards move with the arrow keys.
+- **Releases**: downloads for macOS (one for Apple Silicon and Intel), Windows and Linux, a macOS install
+  script, the engine built from its source at the commit the studio is tested with, the guide as a PDF and
+  HTML, and a checksum beside each. Nothing is signed with a certificate yet; each release says how to open
+  its downloads. The licence is inside the app, and the macOS disk image no longer asks you to agree to it.
 
 - The app carries the licences of the others' work in it (`THIRD-PARTY-NOTICES.txt`, in the app's
   resources): the Rust crates, the packages in the screens and the two fonts.
