@@ -467,16 +467,18 @@ fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::newer::snapshot::CopyAside;
+    use crate::newer::snapshot::StudioSnapshots;
+    use crate::project::OpenProject;
     use crate::test_channel::{self, Scripted};
     use crate::workarounds::NewWorkaround;
     use std::sync::Arc;
 
     struct Setup {
+        /// Saved with the studio's own snapshots, as in the app. Dropped before the folders.
+        project: OpenProject,
         _folders: (tempfile::TempDir, tempfile::TempDir),
         root: std::path::PathBuf,
         programs: std::path::PathBuf,
-        aside: CopyAside,
         way: Scripted,
     }
 
@@ -506,13 +508,10 @@ mod tests {
         .unwrap();
         let programs = cache.path().join("programs");
         std::fs::create_dir_all(&programs).unwrap();
-        Setup {
-            aside: CopyAside::new(&cache.path().join("aside")),
-            _folders: (games, cache),
-            root,
-            programs,
-            way,
-        }
+        let ways: Vec<Arc<dyn Way>> = vec![Arc::new(way.clone())];
+        let project = OpenProject::open(&root, &ways, &cache.path().join("cache")).unwrap();
+        project.ensure_accepted().value().unwrap();
+        Setup { project, _folders: (games, cache), root, programs, way }
     }
 
     fn notes(version: &str, fixes: &[u64]) -> ReleaseNotes {
@@ -552,7 +551,7 @@ mod tests {
             old: old.as_ref(),
             new: new.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &replace,
             running: None,
         });
@@ -588,7 +587,7 @@ mod tests {
             old: old.as_ref(),
             new: broken.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &replace,
             running: None,
         });
@@ -621,7 +620,7 @@ mod tests {
             old: old.as_ref(),
             new: changes.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &keep,
             running: None,
         });
@@ -633,7 +632,7 @@ mod tests {
             old: old.as_ref(),
             new: changes.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &keep,
             running: None,
         });
@@ -652,7 +651,7 @@ mod tests {
             old: old.as_ref(),
             new: new.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &keep,
             running: None,
         });
@@ -679,7 +678,7 @@ mod tests {
             old: old.as_ref(),
             new: new.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &bad,
             running: None,
         });
@@ -699,7 +698,7 @@ mod tests {
             old: old.as_ref(),
             new: other.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &keep,
             running: None,
         });
@@ -714,10 +713,67 @@ mod tests {
             old: old.as_ref(),
             new: old.as_ref(),
             notes: &notes,
-            snapshots: &s.aside,
+            snapshots: &StudioSnapshots::new(&s.project),
             replace: &keep,
             running: None,
         });
         assert_eq!((outcome.failed_at, outcome.regression), (Some(2), false));
+    }
+
+    /// Every file of a folder with its bytes, the studio's snapshots aside.
+    fn every_file(root: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+        fn walk(root: &Path, folder: &Path, into: &mut std::collections::BTreeMap<String, Vec<u8>>) {
+            for entry in std::fs::read_dir(folder).unwrap().flatten() {
+                let path = entry.path();
+                let relative = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
+                if relative.starts_with(".gamestudio16x/snapshots") {
+                    continue;
+                }
+                if path.is_dir() {
+                    walk(root, &path, into);
+                } else {
+                    into.insert(relative, std::fs::read(&path).unwrap());
+                }
+            }
+        }
+        let mut files = std::collections::BTreeMap::new();
+        walk(root, root, &mut files);
+        files
+    }
+
+    #[test]
+    fn a_move_changes_only_the_marked_lines_and_the_studios_records_and_no_other_project() {
+        let s = setup();
+        let other = test_channel::project(s.root.parent().unwrap(), "other");
+        std::fs::create_dir_all(other.join(".gamestudio16x")).unwrap();
+        std::fs::write(other.join(".gamestudio16x/limits.toml"), "# another project's limits\n").unwrap();
+        let (others_before, before) = (every_file(&other), every_file(&s.root));
+        let (old, new) = (pinned(&s, "0.8.1", false, false), pinned(&s, "0.8.2", false, false));
+        let notes = notes("0.8.2", &[12]);
+        let replace = |_: &Workaround, _: &Place| Some("notes = \"\"\n".to_owned());
+        let outcome = run(&MoveRequest {
+            project: &s.root,
+            old: old.as_ref(),
+            new: new.as_ref(),
+            notes: &notes,
+            snapshots: &StudioSnapshots::new(&s.project),
+            replace: &replace,
+            running: Some(s.project.playtests_lock()),
+        });
+        assert!(outcome.ok, "{outcome:#?}");
+        assert_eq!(every_file(&other), others_before, "no file of another project is touched");
+        let after = every_file(&s.root);
+        let changed: Vec<&str> = after
+            .iter()
+            .filter(|(name, bytes)| before.get(*name) != Some(bytes))
+            .map(|(name, _)| name.as_str())
+            .chain(before.keys().filter(|name| !after.contains_key(*name)).map(String::as_str))
+            .collect();
+        // The scene's marked lines, the limits file's entry and the studio's record; the engine key
+        // stays, since 0.8.1 and 0.8.2 share their minor version.
+        assert_eq!(
+            changed,
+            [".gamestudio16x/limits.toml", ".gamestudio16x/project.toml", "scenes/main.toml"]
+        );
     }
 }
