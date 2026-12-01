@@ -84,7 +84,9 @@ decision they need is under
       click and a key reach the game in the frame once the window is in front. Method in
       [0003](decisions/0003-the-shell-is-tauri.md). Nothing checks these two limits yet.
 - [ ] D3 An audit of 0.1 against its acceptance test by a session that built none of it.
-- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing.
+- [ ] D4 Changelog for 0.1.0 and the tag. No release download until the owner decides on signing. The
+      release checklist runs `cargo xtask accept --numbers` on the release machine with the screen
+      unlocked; no release is cut over the first window's or memory's limit (they are not checked in CI).
 
 ### Phase E. Guides, pictures, clips, README
 
@@ -271,6 +273,9 @@ Met while building 0.1. Each is a report of its own, with the smallest project t
 10. On Windows, paths inside a project come in the JSON with `\` between their parts
     (`tests\refs\hamlet.png`). The studio turns them into `/` at the boundary, only where the system's
     separator is `\`; that is a workaround until the JSON says `/` on every system.
+11. `docs` answers 95 to 100 KB, which may be more than an agent takes as one tool's output. The engine
+    should offer an index and an answer per topic. (Whether it is too large is measured with the real
+    agents, F5; the bridge never cuts an answer.)
 
 ## 0.3: templates and several engines
 
