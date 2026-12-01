@@ -38,7 +38,9 @@ screen says why.
 
 Write your request in the box at the foot, in plain words, and **Send**. The request carries what you were
 looking at before you opened Agent, such as the playtest or the entity you had selected: the box says what,
-and **Leave it out** sends the words alone.
+and **Leave it out** sends the words alone. The quickest way to point is the **Ask the agent about this**
+button on a problem, a playtest, a picture's difference or an entity: it opens Agent with that thing
+pointed at and the box ready.
 
 What the agent does arrives as it does it, in plain words, with what it printed set apart:
 
@@ -50,6 +52,8 @@ Each request ends with **finished**, **did not finish** and why, or **stopped**.
 
 What the agent changes during a request is grouped under your words in
 [Changes](review-what-changed.md), with the playtests before and after, so you can accept it or put it back.
+While they wait for your review, a finished request has **See its changes**, and each file it changed opens
+its own change.
 
 ## Allow, or do not allow
 
