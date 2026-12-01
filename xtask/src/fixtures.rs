@@ -27,6 +27,12 @@ const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "an
 /// only read into the model.
 const BY_THE_DRY_RUN: [&str; 2] = ["move.ok.json", "move.failed.json"];
 
+/// The longest address a recorded report opens: the limit of macOS and Linux, where the records are
+/// made. On Windows the studio's own limit is lower (`reports::address_limit`), so the reports would be
+/// drafted and sent by the clipboard there; the records are made with this limit on every system, as
+/// they are made with a fixed installation, and the core's tests hold the studio to each system's.
+const RECORDED_ADDRESS_LIMIT: usize = studio_core::reports::address_limit(false);
+
 /// The made-up answers of the Agent screen: no agent was installed where they were written.
 const MADE_UP_AGENTS: [&str; 2] = ["agents.json", "agents.none.json"];
 const MADE_UP_CONVERSATIONS: [&str; 2] = ["conversation.waiting.json", "conversation.failed.json"];
@@ -272,7 +278,8 @@ fn engine(root: &Path, work: &Path, made: &mut Made) -> Result<(), String> {
 
     let config = work.join("engine").join("config");
     let installation = Installation { studio: studio_core::VERSION.into(), system: "macos-aarch64".into() };
-    let desk = Desk::with(&config, Arc::new(move || at), installation);
+    let desk =
+        Desk::with(&config, Arc::new(move || at), installation).with_address_limit(RECORDED_ADDRESS_LIMIT);
     desk.ledger()
         .record(Entry {
             fingerprint,
@@ -681,6 +688,29 @@ mod tests {
             return;
         }
         run(&root(), true).unwrap();
+    }
+
+    #[test]
+    fn the_recorded_reports_fit_by_the_limit_of_macos_and_linux_whatever_the_system() {
+        use studio_core::reports::{ReportDraft, Sent, address_limit};
+        let ipc = root().join("fixtures/ipc");
+        let read = |name: &str| std::fs::read_to_string(ipc.join(name)).unwrap();
+        let Answer::Ok { value: draft } =
+            serde_json::from_str::<Answer<ReportDraft>>(&read("report-draft.json")).unwrap()
+        else {
+            panic!("the recorded draft is not ok")
+        };
+        let Answer::Ok { value: sent } =
+            serde_json::from_str::<Answer<Sent>>(&read("report-sent.json")).unwrap()
+        else {
+            panic!("the recorded send is not ok")
+        };
+        let way = ways::with_test_sources(None, None).unwrap();
+        let page = way.channel().unwrap().new_issue_page(&draft.title, &draft.body, draft.kind);
+        assert_eq!(RECORDED_ADDRESS_LIMIT, address_limit(false));
+        // Between the two limits: made with the system's own, the records would differ on Windows.
+        assert!((address_limit(true)..=address_limit(false)).contains(&page.len()), "{} bytes", page.len());
+        assert!(draft.fits_in_address && !sent.paste);
     }
 
     #[test]
