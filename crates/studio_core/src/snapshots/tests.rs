@@ -576,6 +576,38 @@ fn a_link_that_leaves_the_project_is_never_followed_kept_or_written_through() {
     assert_eq!(std::fs::read_to_string(t.games.join("secret.txt")).unwrap(), "outside");
 }
 
+#[cfg(unix)]
+#[test]
+fn what_is_not_kept_is_listed_in_the_order_of_its_paths_whatever_order_a_folder_gives() {
+    // Made neither in order nor in reverse: a system that lists a folder in the order its entries
+    // were made, in the reverse (as some versions of Linux's memory folders do), or by a hash (as
+    // Linux's usual disks do) lists them out of order.
+    let t = town_with(Limits { file: 64 * 1024, ..Limits::default() });
+    let secret = t.games.join("secret.txt");
+    for link in
+        ["link-b", "scenes/link-c.toml", "link-c", "scenes/link-a.toml", "link-a", "scenes/link-b.toml"]
+    {
+        std::os::unix::fs::symlink(&secret, t.root.join(link)).unwrap();
+    }
+    // A file too large to keep is noted after the walk; it takes its place among the links.
+    write(&t.root, "music/theme.ogg", vec![7u8; 100_000]);
+    value(t.project.ensure_accepted());
+    let changes = value(t.project.changes());
+    let notes: Vec<_> = changes.not_kept.iter().map(|note| note.path.as_str()).collect();
+    assert_eq!(
+        notes,
+        [
+            "link-a",
+            "link-b",
+            "link-c",
+            "music/theme.ogg",
+            "scenes/link-a.toml",
+            "scenes/link-b.toml",
+            "scenes/link-c.toml"
+        ]
+    );
+}
+
 #[test]
 fn a_record_or_a_copy_changed_outside_the_studio_is_refused_in_one_line() {
     let t = town();
