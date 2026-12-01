@@ -115,7 +115,7 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
                 .filter(|row| row.issue_number.is_some_and(|number| notes.fixes.contains(&number)))
                 .map(|row| row.workaround.id.clone())
                 .collect();
-            let prompt = prompt(&notes, &running, &rows, &fixes_here);
+            let prompt = prompt(&notes, &running, &rows, &fixes_here, &way.info().name);
             Some(Newer { notes, fixes_here, prompt })
         }
         _ => None,
@@ -141,7 +141,13 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
     })
 }
 
-fn prompt(notes: &ReleaseNotes, running: &str, rows: &[WorkaroundRow], fixes_here: &[String]) -> String {
+fn prompt(
+    notes: &ReleaseNotes,
+    running: &str,
+    rows: &[WorkaroundRow],
+    fixes_here: &[String],
+    way: &str,
+) -> String {
     let fixes = if fixes_here.is_empty() {
         "It fixes nothing this project works around.".to_owned()
     } else {
@@ -161,7 +167,11 @@ fn prompt(notes: &ReleaseNotes, running: &str, rows: &[WorkaroundRow], fixes_her
         0 => "No files will be migrated.".to_owned(),
         n => format!("{n} migrations will change the project's files."),
     };
-    format!("Move this project from {running} to {}? {fixes} {hashes} {migrations}", notes.version)
+    format!(
+        "Move this project from {running} to {}? {fixes} {hashes} {migrations} After the move, the studio runs the \
+         program you choose for every project built with {way}.",
+        notes.version
+    )
 }
 
 #[cfg(test)]
@@ -227,7 +237,8 @@ mod tests {
         assert_eq!(
             newer.prompt,
             "Move this project from 0.8.1 to 0.8.2? It fixes what this project works around: l-0001 (issue 12). \
-             State hashes stay the same. No files will be migrated."
+             State hashes stay the same. No files will be migrated. After the move, the studio runs the program you \
+             choose for every project built with Scripted."
         );
         assert_eq!(after.workarounds[0].fixed_by.as_deref(), Some("0.8.2"));
         assert_eq!(after.engine_wanted.as_deref(), Some("0.8"));

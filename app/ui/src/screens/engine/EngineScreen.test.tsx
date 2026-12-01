@@ -61,7 +61,7 @@ describe("the Engine screen", () => {
     expect(newer).toHaveTextContent("No files will be migrated");
     expect(within(newer).getByText("Waiting for you").closest("[data-state]")).toHaveAttribute("data-state", "waiting");
     expect(newer).toHaveTextContent(
-      "Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: l-0001 (issue 12). State hashes stay the same. No files will be migrated.",
+      `Move this project from 0.1.0 to 0.1.1? It fixes what this project works around: l-0001 (issue 12). State hashes stay the same. No files will be migrated. After the move, the studio runs the program you choose for every project built with ${wayName()}.`,
     );
   });
 

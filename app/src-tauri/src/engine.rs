@@ -80,8 +80,10 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
         .dialog()
         .file()
         .set_title(format!(
-            "Choose the program of engine {}. The studio checks its version before it moves anything.",
-            notes.version
+            "Choose the program of engine {}. The studio checks its version before it moves anything, and after \
+             the move runs it for every project built with {}.",
+            notes.version,
+            way.info().name
         ))
         .blocking_pick_file()?;
     let program = program.into_path().ok()?;
