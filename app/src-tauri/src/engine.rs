@@ -91,6 +91,8 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
     let aside = CopyAside::new(&shell.cache.join("moves").join(key_of(project.root())));
     // Nothing offers a replacement for a workaround yet: the agent will. Each one stays, and says so.
     let replace = |_: &studio_core::workarounds::Workaround, _: &studio_core::workarounds::Place| None;
+    // No run of the playtests, a snapshot's or an agent's, overlaps the move.
+    let held = project.hold_playtests();
     let outcome = moving::run(&MoveRequest {
         project: project.root(),
         old: way.as_ref(),
@@ -99,6 +101,7 @@ pub fn move_engine(app: AppHandle, shell: State<'_, Shell>) -> Option<Answer<Mov
         snapshots: &aside,
         replace: &replace,
     });
+    drop(held);
     if outcome.ok
         && let Ok(mut settings) = shell.files.settings()
     {
