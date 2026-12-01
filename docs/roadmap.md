@@ -301,6 +301,8 @@ Met while building 0.1. Each is a report of its own, with the smallest project t
 11. `docs` answers 95 to 100 KB, which may be more than an agent takes as one tool's output. The engine
     should offer an index and an answer per topic. (Whether it is too large is measured with the real
     agents, F5; the bridge never cuts an answer.)
+12. The web player hangs with `?frames=0`.
+13. The web player's Restart, while paused, does not draw the new start.
 
 ## 0.3: templates and several engines
 
