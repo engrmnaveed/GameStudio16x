@@ -40,11 +40,15 @@ function FileRow({
           </span>
           <span className={styles.changeWord}>
             <span aria-hidden="true">{CHANGE_SIGN[file.change]}</span> {file.change}
-          </span>
-          <Mono>{file.path}</Mono>
-          <span className={styles.size}>{sizes(file)}</span>
+          </span>{" "}
+          <Mono>{file.path}</Mono> <span className={styles.size}>{sizes(file)}</span>
         </button>
-        <Button quiet disabled={busy || !file.can_put_back} onClick={() => onReject([file])}>
+        <Button
+          quiet
+          aria-label={`Reject ${file.path}…`}
+          disabled={busy || !file.can_put_back}
+          onClick={() => onReject([file])}
+        >
           Reject…
         </Button>
       </div>
@@ -90,10 +94,10 @@ export function Group({
         </div>
         <div className={styles.groupTools}>
           <Button disabled={busy} onClick={() => onAccept(files)}>
-            Accept these {count(files.length, "file")}
+            {files.length === 1 ? "Accept this file" : `Accept these ${count(files.length, "file")}`}
           </Button>
           <Button disabled={busy} onClick={() => onReject(files)}>
-            Reject…
+            {files.length === 1 ? "Reject this file…" : `Reject these ${count(files.length, "file")}…`}
           </Button>
         </div>
       </header>

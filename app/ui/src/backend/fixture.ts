@@ -97,8 +97,8 @@ export interface FixtureOptions {
 }
 
 export interface FixtureBackend extends Backend {
-  /** Move to a situation as if the project's files had changed. */
-  change(situation: Situation): void;
+  /** Move to a situation as if the project's files had changed: these files, or the situation's own. */
+  change(situation: Situation, files?: string[]): void;
   situation(): Situation;
 }
 
@@ -154,17 +154,18 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   const backend: FixtureBackend = {
     situation: () => situation,
 
-    change(next) {
+    change(next, told) {
       situation = next;
       settled = new Set();
       acceptedNow = null;
       const problems = problemsNow();
       const files =
-        next === "repaint"
+        told ??
+        (next === "repaint"
           ? ["prefabs/house.toml"]
           : next === "review"
             ? ["notes.md", "prefabs/house.toml", "tests/catalog.toml", "tests/refs/hamlet.png"]
-            : ["scenes/valley.toml"];
+            : ["scenes/valley.toml"]);
       for (const listener of listeners) listener({ files, problems, took_ms: 41 });
     },
 
@@ -294,7 +295,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       if (files.length > 0) {
         // The watcher tells what was put back, as it tells any change of the files.
         setTimeout(() => {
-          if (rest === 0) backend.change("clean");
+          if (rest === 0) backend.change("clean", files);
           else for (const listener of listeners) listener({ files, problems: problemsNow(), took_ms: 41 });
         }, delay);
       }

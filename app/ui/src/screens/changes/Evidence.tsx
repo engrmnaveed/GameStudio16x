@@ -128,7 +128,7 @@ export function Evidence({
         {bothKnown && <> · {changed.length === 0 ? "none changed" : `${count(changed.length, "playtest")} changed`}</>}
       </p>
       {/* A playtest is called changed only when both sides are known. */}
-      {rows.length > 0 && bothKnown && (
+      {bothKnown && (changed.length > 0 || showSame) && (
         <table className={styles.playtests}>
           <thead>
             <tr>
