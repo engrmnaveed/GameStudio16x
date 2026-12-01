@@ -6,8 +6,10 @@ Work toward 0.1, "see and run": open a project, see its problems, play it, run i
 differences, and look at the world at a frame. The plan and its progress are in
 [docs/roadmap.md](docs/roadmap.md).
 
-Built so far, against answers recorded from the engine; the desktop app that connects them to a real
-project is not finished:
+Built so far. The screens were built against answers recorded from the engine; the desktop app connects
+them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
+Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
+206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.
@@ -35,9 +37,19 @@ project is not finished:
 - Problems update by themselves: a changed file is checked again and told to the screens in about 75 ms.
 - Home's list of projects and the settings live in the app's config folder. Inside a project the studio
   writes only `.gamestudio16x/project.toml`.
+- `cargo xtask accept` runs 0.1's acceptance test on the built app with a copy of River Town: it opens,
+  plays, shows the engine's state hashes, shows a mistake in Problems within a second and clears it, shows
+  the pictures of a failed playtest, and writes nothing into the project's own files. It needs the app as
+  it ships, with its screens inside the program; a development build refuses the run with one line that
+  says how to build it.
 - `cargo xtask fixtures` makes the recorded answers in `fixtures/ipc/` again from the real engine;
   `--check` fails when one differs.
+- A [user guide](docs/guide/README.md) with pictures and short clips of the screens, also built as one
+  offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
+  (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
 
 ### Changed
 
+- On Windows, a path inside a project that the engine prints with `\` is read with `/`, so the pictures of
+  a playtest open there too.
 - A playtest says whether it could be loaded (`loaded`); one that could not has no state hash.

@@ -5,7 +5,8 @@
 // engine in three situations (fixtures/README.md):
 //
 //   clean    the project as it is: no problems, 7 of 7 playtests pass
-//   mistake  a wrong name in a scene: three problems with the engine's hint
+//   mistake  a wrong name in a scene: three problems with the engine's hint, and
+//            5 of 7 playtests fail because they cannot load
 //   repaint  a prefab repainted: 4 of 7 playtests fail, with picture differences
 //
 // In a browser, `?situation=mistake` starts in a situation, and
@@ -157,7 +158,8 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
 
     playtests(only) {
       if (!open) return later(notOpen<Playtests>());
-      const answer = recorded<Answer<Playtests>>(situation === "repaint" ? "playtests.fail" : "playtests.pass");
+      const name = { clean: "playtests.pass", mistake: "playtests.mistake", repaint: "playtests.fail" }[situation];
+      const answer = recorded<Answer<Playtests>>(name);
       if (only && answer.status === "ok") {
         const kept = answer.value.playtests.filter((playtest) => playtest.name.includes(only));
         answer.value.playtests = kept;

@@ -7,8 +7,9 @@
 # Each budget has a limit and, beside it, the last measured number with its date. A budget with no limit
 # is "not set yet": the check says so and does not fail on it.
 #
-# A limit is changed deliberately: in a change of its own, with the new measured number, and the reason it
-# moved, in the commit message. Never raise one only to make a failed run pass.
+# A limit moves only in the change that grows the number, and that change says in its commit message what was
+# added and the number measured. Never raise one only to make a failed run pass. CONTRIBUTING.md has the
+# rest of the rule (who may move the macOS download's limit, and how far).
 #
 # A limit is the measured number with about 15 percent of room, rounded to a readable number.
 # Sizes are in bytes (not KB or MiB).
@@ -47,18 +48,30 @@ on = "2026-12-01"
 # run.
 [download.linux_appimage]
 
-# From starting the app to its first window, in milliseconds. Not set yet, on any system: these get limits
-# when the app's acceptance run exists and has measured them (roadmap C5 and D2). The 263 ms of decision
-# 0003 was a minimal app, not this one.
+# From starting the app to its first window, in milliseconds: from `cargo xtask accept` starting the built
+# program to the screens' first note, which they send once they have drawn. The median of 10 runs, with
+# the screen checked unlocked before and after each (a locked screen slows the web view about threefold).
+# macOS, 2026-12-01, on the code of a7483ff, M5 Pro, macOS 27.2.1: 305 to 454 ms, median 346.5, p90 362.
+# Nothing checks this limit yet: a time from this machine is no limit for CI's runners. Windows and Linux:
+# not set yet. Decision 0003 has the method.
 [first_window.macos]
+limit = 400
+measured = 347
+on = "2026-12-01"
 
 [first_window.windows]
 
 [first_window.linux]
 
-# Memory at rest, every process of the app together, in MiB. Not set yet, on any system: these get limits
-# with the first window's. The 76.4 MiB of decision 0003 was a minimal app, not this one.
+# Memory at rest, every process of the app together, in MiB: the physical footprint of the app and of every
+# process whose responsible process it is (the web view's helpers, and the engine it started), 10 s after
+# River Town is open, every area was visited and Problems is back in view. The median of 3 runs.
+# macOS, 2026-12-01, same build: 194.4 to 211.5 MiB, median 205.6, of which the engine 4.5. At Home with no
+# project: 97.3. Nothing checks this limit yet. Windows and Linux: not set yet. Decision 0003 has the method.
 [memory_at_rest.macos]
+limit = 240
+measured = 206
+on = "2026-12-01"
 
 [memory_at_rest.windows]
 

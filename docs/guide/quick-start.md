@@ -1,0 +1,91 @@
+# Quick start
+
+Build the studio, give it an engine and open a game. About two minutes of reading. The first builds take
+longer.
+
+There is no download yet. Today the studio is built from source on your own machine.
+
+## 1. What you need
+
+- [git](https://git-scm.com/).
+- Rust, through [rustup](https://rustup.rs/). Each repository names the version it needs, and rustup
+  installs it the first time you build.
+- [Node.js](https://nodejs.org/) 22 or later.
+- The tools your system needs to build desktop apps:
+  [Tauri's prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+macOS is the system that has passed the studio's acceptance test. Windows and Linux have not run it yet.
+
+## 2. Get an engine
+
+The engine is the program that runs, checks and draws a game. The studio's first is
+[rwgpuengine](https://github.com/engrmnaveed/rwgpuengine). The studio is tested with version 0.1.0 at
+commit `a9a9524`.
+
+```bash
+git clone https://github.com/engrmnaveed/rwgpuengine
+```
+
+```bash
+cd rwgpuengine
+git checkout a9a9524
+cargo xtask dist
+```
+
+The program is now `target/release/rwgpu` in that folder (`rwgpu.exe` on Windows). Note where it is.
+
+## 3. Build the studio
+
+In a folder of your choice, outside the engine's:
+
+```bash
+git clone https://github.com/engrmnaveed/GameStudio16x
+```
+
+```bash
+cd GameStudio16x
+npm ci --prefix app/ui
+npm ci --prefix app
+```
+
+```bash
+cd app
+npm run tauri build
+```
+
+The built app is under `target/release/bundle/` in the `GameStudio16x` folder. On macOS it is
+`macos/GameStudio16x.app`, with a disk image in `dmg/`. On Windows and Linux, installers and packages are in
+folders beside it. The app is not signed.
+
+## 4. Give it the engine
+
+Start the app. Home lists your projects and, below them, the engines.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/home.png">
+  <img src="images/home-light.png" alt="Home: two buttons, Open a project folder and New project. A list of projects opened before: river-town, tiny-town and old-maze, whose folder is gone. Below, the way to build rwgpuengine, version 0.1.0, with a Change button.">
+</picture>
+
+*Home, on recorded answers: the projects in the list are made up.*
+
+Under **Ways to build, and their engines**, click **Choose the engine's program…** and pick the `rwgpu`
+program you built. Home then shows its version, `0.1.0`, and that it was chosen in Settings.
+
+The studio looks for the engine in this order: the `GS16X_RWGPU` environment variable, then the program you
+chose, then `rwgpu` on your `PATH`.
+
+## 5. Open a game
+
+Copy the engine's example `examples/river_town` to a folder of your own. Then click **Open a project
+folder…** and pick the copy. A project is a folder that has an `rwgpu.toml` file.
+
+To start a new game instead, click **New project…**, type a name and choose where to create it. The engine
+makes the new folder from its starter game.
+
+The project opens on **Live view**, with the game running. The studio checks it for problems and runs its
+playtests at once. The line at the foot says how many pass, for example `7 playtests pass` for River Town,
+and whether there are problems.
+
+---
+
+Next: [See the game run](see-the-game-run.md) · [Guide](README.md)

@@ -37,6 +37,7 @@ describe("the recorded answers", () => {
         "known-projects",
         "picture.hamlet",
         "playtests.fail",
+        "playtests.mistake",
         "playtests.pass",
         "problems.clean",
         "problems.mistake",
@@ -91,6 +92,14 @@ describe("the recorded answers", () => {
       expect(picture.diff_pixels).toBeGreaterThan(picture.allowed_diff_pixels);
     }
     expect(fail.playtests.filter((playtest) => !playtest.ok).every((playtest) => playtest.diagnostics.length > 0)).toBe(true);
+
+    // A mistake in a scene stops the playtests that use it from loading.
+    const broken = value(recorded<Answer<Playtests>>("playtests.mistake"));
+    expect(broken.failed).toBeGreaterThan(0);
+    expect(broken.diagnostics.every(isDiagnostic)).toBe(true);
+    const unloaded = broken.playtests.filter((playtest) => !playtest.loaded);
+    expect(unloaded.length).toBe(broken.failed);
+    expect(unloaded.every((playtest) => playtest.state_hash === null)).toBe(true);
   });
 
   it("hold the world at a frame and a picture of it that agree on the entities", () => {
