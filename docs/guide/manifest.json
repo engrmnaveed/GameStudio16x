@@ -1,293 +1,409 @@
 {
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
-  "inputs": {
-    "combined": "171f559e279b21b140b87ef032e4e36759fff36951590e978b16473027c6e38a",
-    "packages": {
-      "@fontsource-variable/inter": "5.3.0",
-      "@fontsource/ibm-plex-mono": "5.3.0",
-      "@tauri-apps/api": "2.13.0",
-      "react": "19.3.1",
-      "react-dom": "19.3.1",
-      "playwright-core": "1.65.1"
-    },
-    "sources": {
-      "app/ui/index.html": "1e139fe5f8d45a76",
-      "app/ui/src/App.tsx": "2ea415e1b1785d48",
-      "app/ui/src/backend/backend.ts": "24f881920d68d8c3",
-      "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
-      "app/ui/src/backend/fixture.ts": "2e941ba72f723f85",
-      "app/ui/src/backend/fixtureAgent.ts": "a4b12ec731dd5eef",
-      "app/ui/src/backend/index.ts": "2a01dccf9a629d31",
-      "app/ui/src/backend/types.ts": "a7b8f6b798020553",
-      "app/ui/src/main.tsx": "0e0fca14ea390d06",
-      "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
-      "app/ui/src/parts/index.tsx": "3195eee4088e16c1",
-      "app/ui/src/parts/parts.module.css": "627988a21b329550",
-      "app/ui/src/screens/NotYet.tsx": "e7e195f6efe62d61",
-      "app/ui/src/screens/agent/AgentScreen.tsx": "01569aa85f0a0b24",
-      "app/ui/src/screens/agent/BridgeActivity.tsx": "f7320f7b21cbffd7",
-      "app/ui/src/screens/agent/Chooser.tsx": "0e0e31ef88d3b5ab",
-      "app/ui/src/screens/agent/RequestBox.tsx": "94b6bf55ca0b0ccc",
-      "app/ui/src/screens/agent/RequestView.tsx": "dc3f7cae29f36e85",
-      "app/ui/src/screens/agent/agent.module.css": "4cf29695ffe6bedb",
-      "app/ui/src/screens/agent/words.ts": "413867df122e4b17",
-      "app/ui/src/screens/changes/ChangesScreen.tsx": "f2f1179e646b91f5",
-      "app/ui/src/screens/changes/Confirm.tsx": "426e09a7e82dd263",
-      "app/ui/src/screens/changes/Evidence.tsx": "302346d6f095d63c",
-      "app/ui/src/screens/changes/Group.tsx": "e9a8e1647cbd3ee9",
-      "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
-      "app/ui/src/screens/changes/changes.module.css": "931e120eb80352cb",
-      "app/ui/src/screens/changes/model.ts": "863e1ab04c443e91",
-      "app/ui/src/screens/engine/EngineScreen.tsx": "e4b481bbf1aa730c",
-      "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
-      "app/ui/src/screens/engine/ReportView.tsx": "306174e4f84ed353",
-      "app/ui/src/screens/engine/engine.module.css": "5a0dee7bd1537f47",
-      "app/ui/src/screens/home/Home.tsx": "995fc139adffeb18",
-      "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
-      "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
-      "app/ui/src/screens/live/live.module.css": "1114b5321dbbffb5",
-      "app/ui/src/screens/playtests/Card.tsx": "74bd9ab6845f96b7",
-      "app/ui/src/screens/playtests/Detail.tsx": "65ba32f3b1314d92",
-      "app/ui/src/screens/playtests/PictureBlock.tsx": "28bcb36df620beca",
-      "app/ui/src/screens/playtests/PlaytestsScreen.tsx": "151c0a44571a3f26",
-      "app/ui/src/screens/playtests/ProblemList.tsx": "7b8aaec92ad9438d",
-      "app/ui/src/screens/playtests/playtests.module.css": "96733b114a3ac9d4",
-      "app/ui/src/screens/playtests/results.ts": "86d99eaad933bbc9",
-      "app/ui/src/screens/problems/Place.tsx": "8a625d518b27a7d1",
-      "app/ui/src/screens/problems/ProblemDetail.tsx": "21335c2028cb5230",
-      "app/ui/src/screens/problems/ProblemList.tsx": "28695a15913f93b0",
-      "app/ui/src/screens/problems/ProblemsScreen.tsx": "077b98966221390a",
-      "app/ui/src/screens/problems/asks.ts": "38421a18a3ffd80e",
-      "app/ui/src/screens/problems/model.ts": "034bc7cbc421f224",
-      "app/ui/src/screens/problems/problems.module.css": "d169ce627adcca71",
-      "app/ui/src/screens/world/EntityList.tsx": "5f861cbb760114ae",
-      "app/ui/src/screens/world/EventList.tsx": "b3c77359c43537ee",
-      "app/ui/src/screens/world/MomentControls.tsx": "db83876483cfa742",
-      "app/ui/src/screens/world/PictureView.tsx": "81db2b67a8a1141c",
-      "app/ui/src/screens/world/WorldScreen.tsx": "29736b3cc2c9cc92",
-      "app/ui/src/screens/world/pick.ts": "8dc86965a8383b28",
-      "app/ui/src/screens/world/useAsked.ts": "6043a1d9c94cf59c",
-      "app/ui/src/screens/world/world.module.css": "4d92c22ae46755b8",
-      "app/ui/src/shell/Shell.tsx": "7d8460d3915c0a72",
-      "app/ui/src/shell/areas.ts": "5c63c4552d1a027b",
-      "app/ui/src/shell/shell.module.css": "52c4068dbe6c65cc",
-      "app/ui/src/state/looking.ts": "6b8bd059bf219ac3",
-      "app/ui/src/state/studio.tsx": "8e30f1b8585e4a32",
-      "app/ui/src/theme/base.css": "6da88537c68be044",
-      "app/ui/src/theme/fonts.css": "a4f07554555bdd02",
-      "app/ui/src/theme/palette.css": "62141b4377b3d146",
-      "app/ui/src/theme/tokens.css": "7973e62c28808d7b",
-      "app/ui/src/vite-env.d.ts": "88a7780ec6821b95",
-      "app/ui/vite.config.ts": "0a18b09b337ae8d9",
-      "docs/guide/tools/capture.mjs": "c0cb15418a8d6e37",
-      "docs/guide/tools/lib/clip.mjs": "f80f728410197490",
-      "docs/guide/tools/lib/screens.mjs": "fe09b62522d2aa68",
-      "docs/guide/tools/manifest.mjs": "83c4e31092aeaefe",
-      "fixtures/ipc/agents.json": "559662cc7ad6ebe4",
-      "fixtures/ipc/agents.none.json": "0a0a1d88e013f475",
-      "fixtures/ipc/answer.failed.json": "52dc625c8be8c497",
-      "fixtures/ipc/answer.unanswered.json": "fcb75b5dcb71cbc0",
-      "fixtures/ipc/changes.clean.json": "92a09db7b7b61c68",
-      "fixtures/ipc/changes.mistake.json": "d2bf2f7d863ed485",
-      "fixtures/ipc/changes.repaint.json": "ec2c747740d34612",
-      "fixtures/ipc/changes.review.json": "227f933b4f1724ef",
-      "fixtures/ipc/conversation.failed.json": "ee130c30ee61e54c",
-      "fixtures/ipc/conversation.waiting.json": "6e8104e9381910ee",
-      "fixtures/ipc/engine.json": "1d00320d6723b64c",
-      "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
-      "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
-      "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
-      "fixtures/ipc/images/project/out/tests/catalog_f0.diff.png": "a5281e41cb5a9b3c",
-      "fixtures/ipc/images/project/out/tests/catalog_f0.png": "b36dcbca430cdeeb",
-      "fixtures/ipc/images/project/out/tests/catalog_f1.diff.png": "48f6b52ff4c42aa5",
-      "fixtures/ipc/images/project/out/tests/catalog_f1.png": "1ab44f02617afbfd",
-      "fixtures/ipc/images/project/out/tests/hamlet_f71.diff.png": "dcd1eba51bd9db83",
-      "fixtures/ipc/images/project/out/tests/hamlet_f71.png": "97a1378fc6fe4bde",
-      "fixtures/ipc/images/project/out/tests/town_f346.diff.png": "58aa46da1cb578f0",
-      "fixtures/ipc/images/project/out/tests/town_f346.png": "653a00741e7ed917",
-      "fixtures/ipc/images/project/out/tests/town_f348.diff.png": "607a50ab717a3295",
-      "fixtures/ipc/images/project/out/tests/town_f348.png": "c017b2791c9b1ec9",
-      "fixtures/ipc/images/project/out/tests/village_f178.diff.png": "5b3d676d4475b562",
-      "fixtures/ipc/images/project/out/tests/village_f178.png": "91fd0f104514140f",
-      "fixtures/ipc/images/project/tests/refs/catalog_iso.png": "4db4feb8905ac871",
-      "fixtures/ipc/images/project/tests/refs/catalog_perspective.png": "d685aedd90c8b318",
-      "fixtures/ipc/images/project/tests/refs/hamlet.png": "a98ff3c2700e93f6",
-      "fixtures/ipc/images/project/tests/refs/town_iso.png": "3158f6eb9cd48059",
-      "fixtures/ipc/images/project/tests/refs/town_perspective.png": "ef73ab72f31d536c",
-      "fixtures/ipc/images/project/tests/refs/village_perspective.png": "7fbc01e421253430",
-      "fixtures/ipc/images/review/project/tests/refs/hamlet.png": "97a1378fc6fe4bde",
-      "fixtures/ipc/images/snapshot/3/tests/refs/hamlet.png": "97a1378fc6fe4bde",
-      "fixtures/ipc/known-projects.json": "6b5df30296869098",
-      "fixtures/ipc/move.failed.json": "aaec06087796b150",
-      "fixtures/ipc/move.ok.json": "e7e6e326e8aec3b0",
-      "fixtures/ipc/picture.hamlet.json": "6e0feae4119b4337",
-      "fixtures/ipc/playtests.fail.json": "2a0a0e9f0bb9ff64",
-      "fixtures/ipc/playtests.mistake.json": "3d87e4b6df7c0f5b",
-      "fixtures/ipc/playtests.pass.json": "afc2b827be1200bf",
-      "fixtures/ipc/playtests.review.json": "b53cf69747760c92",
-      "fixtures/ipc/problems.clean.json": "59778c56d7cf6c31",
-      "fixtures/ipc/problems.mistake.json": "8b92ada9a470b164",
-      "fixtures/ipc/project-changed.mistake.json": "88aa2ff673a8ca69",
-      "fixtures/ipc/project.json": "7cc20eb0ed34ac71",
-      "fixtures/ipc/report-draft.json": "2be1d659971fd61b",
-      "fixtures/ipc/report-sent.json": "375440550bfadd04",
-      "fixtures/ipc/sides.notes.json": "f995ca3724370c7f",
-      "fixtures/ipc/sides.prefabs-house.json": "670995738a3fa0b5",
-      "fixtures/ipc/sides.scenes-valley.json": "8f6e55622513d0ad",
-      "fixtures/ipc/sides.tests-catalog.json": "a423ab89c7a94800",
-      "fixtures/ipc/sides.tests-refs-hamlet.json": "914ac50b13a5527b",
-      "fixtures/ipc/studio.json": "e21eca83b7f705c0",
-      "fixtures/ipc/world.hamlet.json": "c8a976534afe09eb",
-      "fixtures/projects/river_town/prefabs/bridge.toml": "dd0f945336e78c36",
-      "fixtures/projects/river_town/prefabs/farm.toml": "ef0afb0f5d10f83f",
-      "fixtures/projects/river_town/prefabs/hall.toml": "9c2ecafbfd8ac4d6",
-      "fixtures/projects/river_town/prefabs/house.toml": "25638d62d3466eab",
-      "fixtures/projects/river_town/prefabs/market.toml": "3d5eaf67248fbeec",
-      "fixtures/projects/river_town/prefabs/mill.toml": "257d43f377989398",
-      "fixtures/projects/river_town/prefabs/road.toml": "faa987a77cbabfb8",
-      "fixtures/projects/river_town/prefabs/tree.toml": "eefc56f42b41981c",
-      "fixtures/projects/river_town/prefabs/well.toml": "b832d480850f585a",
-      "fixtures/projects/river_town/prefabs/workshop.toml": "c3801ec477e0c2ca",
-      "fixtures/projects/river_town/rwgpu.toml": "5eb8fdb6855a3404",
-      "fixtures/projects/river_town/scenes/catalog.toml": "5df63661b3106bc4",
-      "fixtures/projects/river_town/scenes/rules.toml": "ae81e3f08edbea9e",
-      "fixtures/projects/river_town/scenes/valley.toml": "d6686c958b8cd826",
-      "fixtures/projects/river_town/tests/catalog.toml": "9fd9a624ced3777d",
-      "fixtures/projects/river_town/tests/charter.toml": "7d0f327d28874da2",
-      "fixtures/projects/river_town/tests/hamlet.toml": "7556b7d20f303e35",
-      "fixtures/projects/river_town/tests/needs.toml": "ccdc12adcaafed2e",
-      "fixtures/projects/river_town/tests/refs/catalog_iso.png": "4db4feb8905ac871",
-      "fixtures/projects/river_town/tests/refs/catalog_perspective.png": "d685aedd90c8b318",
-      "fixtures/projects/river_town/tests/refs/hamlet.png": "a98ff3c2700e93f6",
-      "fixtures/projects/river_town/tests/refs/town_iso.png": "3158f6eb9cd48059",
-      "fixtures/projects/river_town/tests/refs/town_perspective.png": "ef73ab72f31d536c",
-      "fixtures/projects/river_town/tests/refs/village_perspective.png": "7fbc01e421253430",
-      "fixtures/projects/river_town/tests/town.toml": "d4d05a02e9890857",
-      "fixtures/projects/river_town/tests/turn_and_clear.toml": "c9b27273b4cb9c7a",
-      "fixtures/projects/river_town/tests/village.toml": "ee95d17aae209ceb"
-    }
+  "packages": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@tauri-apps/api": "2.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "playwright-core": "1.65.1"
   },
-  "outputs": {
-    "docs/guide/images/agent-choose.png": {
-      "bytes": 34975,
-      "sha256": "a87aeb654e7ce741"
+  "sources": {
+    "app/ui/index.html": "1e139fe5f8d45a76",
+    "app/ui/src/App.tsx": "2ea415e1b1785d48",
+    "app/ui/src/backend/backend.ts": "08b1ca20bcbd111e",
+    "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
+    "app/ui/src/backend/fixture.ts": "f80114ea891dc37f",
+    "app/ui/src/backend/fixtureAgent.ts": "a4b12ec731dd5eef",
+    "app/ui/src/backend/index.ts": "2a01dccf9a629d31",
+    "app/ui/src/backend/types.ts": "b2e74aceca7e3142",
+    "app/ui/src/main.tsx": "0e0fca14ea390d06",
+    "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
+    "app/ui/src/parts/index.tsx": "3195eee4088e16c1",
+    "app/ui/src/parts/parts.module.css": "627988a21b329550",
+    "app/ui/src/screens/NotYet.tsx": "e7e195f6efe62d61",
+    "app/ui/src/screens/agent/AgentScreen.tsx": "01569aa85f0a0b24",
+    "app/ui/src/screens/agent/BridgeActivity.tsx": "f7320f7b21cbffd7",
+    "app/ui/src/screens/agent/Chooser.tsx": "0e0e31ef88d3b5ab",
+    "app/ui/src/screens/agent/RequestBox.tsx": "94b6bf55ca0b0ccc",
+    "app/ui/src/screens/agent/RequestView.tsx": "dc3f7cae29f36e85",
+    "app/ui/src/screens/agent/agent.module.css": "4cf29695ffe6bedb",
+    "app/ui/src/screens/agent/words.ts": "413867df122e4b17",
+    "app/ui/src/screens/changes/ChangesScreen.tsx": "f2f1179e646b91f5",
+    "app/ui/src/screens/changes/Confirm.tsx": "426e09a7e82dd263",
+    "app/ui/src/screens/changes/Evidence.tsx": "302346d6f095d63c",
+    "app/ui/src/screens/changes/Group.tsx": "e9a8e1647cbd3ee9",
+    "app/ui/src/screens/changes/Sides.tsx": "f8cb51d2fd384e50",
+    "app/ui/src/screens/changes/changes.module.css": "931e120eb80352cb",
+    "app/ui/src/screens/changes/model.ts": "863e1ab04c443e91",
+    "app/ui/src/screens/engine/EngineScreen.tsx": "8ce8e59906751a27",
+    "app/ui/src/screens/engine/MoveView.tsx": "77a98a5350f96266",
+    "app/ui/src/screens/engine/OfferView.tsx": "29c5e60c07d79007",
+    "app/ui/src/screens/engine/ReportView.tsx": "03d1a644c3d8597e",
+    "app/ui/src/screens/engine/engine.module.css": "1629a4e03d96c948",
+    "app/ui/src/screens/home/Home.tsx": "995fc139adffeb18",
+    "app/ui/src/screens/home/home.module.css": "dcc96402259dfd1c",
+    "app/ui/src/screens/live/LiveScreen.tsx": "df96603573faf316",
+    "app/ui/src/screens/live/live.module.css": "1114b5321dbbffb5",
+    "app/ui/src/screens/playtests/Card.tsx": "74bd9ab6845f96b7",
+    "app/ui/src/screens/playtests/Detail.tsx": "65ba32f3b1314d92",
+    "app/ui/src/screens/playtests/PictureBlock.tsx": "28bcb36df620beca",
+    "app/ui/src/screens/playtests/PlaytestsScreen.tsx": "151c0a44571a3f26",
+    "app/ui/src/screens/playtests/ProblemList.tsx": "7b8aaec92ad9438d",
+    "app/ui/src/screens/playtests/playtests.module.css": "96733b114a3ac9d4",
+    "app/ui/src/screens/playtests/results.ts": "86d99eaad933bbc9",
+    "app/ui/src/screens/problems/Place.tsx": "8a625d518b27a7d1",
+    "app/ui/src/screens/problems/ProblemDetail.tsx": "21335c2028cb5230",
+    "app/ui/src/screens/problems/ProblemList.tsx": "28695a15913f93b0",
+    "app/ui/src/screens/problems/ProblemsScreen.tsx": "077b98966221390a",
+    "app/ui/src/screens/problems/asks.ts": "38421a18a3ffd80e",
+    "app/ui/src/screens/problems/model.ts": "034bc7cbc421f224",
+    "app/ui/src/screens/problems/problems.module.css": "d169ce627adcca71",
+    "app/ui/src/screens/world/EntityList.tsx": "5f861cbb760114ae",
+    "app/ui/src/screens/world/EventList.tsx": "b3c77359c43537ee",
+    "app/ui/src/screens/world/MomentControls.tsx": "db83876483cfa742",
+    "app/ui/src/screens/world/PictureView.tsx": "81db2b67a8a1141c",
+    "app/ui/src/screens/world/WorldScreen.tsx": "29736b3cc2c9cc92",
+    "app/ui/src/screens/world/pick.ts": "8dc86965a8383b28",
+    "app/ui/src/screens/world/useAsked.ts": "6043a1d9c94cf59c",
+    "app/ui/src/screens/world/world.module.css": "4d92c22ae46755b8",
+    "app/ui/src/shell/Shell.tsx": "7d8460d3915c0a72",
+    "app/ui/src/shell/areas.ts": "5c63c4552d1a027b",
+    "app/ui/src/shell/shell.module.css": "52c4068dbe6c65cc",
+    "app/ui/src/state/looking.ts": "6b8bd059bf219ac3",
+    "app/ui/src/state/studio.tsx": "8e30f1b8585e4a32",
+    "app/ui/src/theme/base.css": "6da88537c68be044",
+    "app/ui/src/theme/fonts.css": "a4f07554555bdd02",
+    "app/ui/src/theme/palette.css": "62141b4377b3d146",
+    "app/ui/src/theme/tokens.css": "7973e62c28808d7b",
+    "app/ui/src/vite-env.d.ts": "88a7780ec6821b95",
+    "app/ui/vite.config.ts": "0a18b09b337ae8d9",
+    "docs/guide/tools/capture.mjs": "85c70ee330e423a0",
+    "docs/guide/tools/lib/clip.mjs": "f80f728410197490",
+    "docs/guide/tools/lib/screens.mjs": "fe09b62522d2aa68",
+    "fixtures/ipc/agents.json": "559662cc7ad6ebe4",
+    "fixtures/ipc/agents.none.json": "0a0a1d88e013f475",
+    "fixtures/ipc/answer.failed.json": "52dc625c8be8c497",
+    "fixtures/ipc/answer.unanswered.json": "fcb75b5dcb71cbc0",
+    "fixtures/ipc/changes.clean.json": "92a09db7b7b61c68",
+    "fixtures/ipc/changes.mistake.json": "d2bf2f7d863ed485",
+    "fixtures/ipc/changes.repaint.json": "ec2c747740d34612",
+    "fixtures/ipc/changes.review.json": "227f933b4f1724ef",
+    "fixtures/ipc/conversation.failed.json": "ee130c30ee61e54c",
+    "fixtures/ipc/conversation.waiting.json": "6e8104e9381910ee",
+    "fixtures/ipc/engine.json": "2374f7f18a143b0b",
+    "fixtures/ipc/explain.E0201.json": "750ed8abea6d5d76",
+    "fixtures/ipc/file.scenes-valley.json": "a70c49ef0f953779",
+    "fixtures/ipc/images/cache/hamlet-f71-4ebaf0.png": "a98ff3c2700e93f6",
+    "fixtures/ipc/images/project/out/tests/catalog_f0.diff.png": "a5281e41cb5a9b3c",
+    "fixtures/ipc/images/project/out/tests/catalog_f0.png": "b36dcbca430cdeeb",
+    "fixtures/ipc/images/project/out/tests/catalog_f1.diff.png": "48f6b52ff4c42aa5",
+    "fixtures/ipc/images/project/out/tests/catalog_f1.png": "1ab44f02617afbfd",
+    "fixtures/ipc/images/project/out/tests/hamlet_f71.diff.png": "dcd1eba51bd9db83",
+    "fixtures/ipc/images/project/out/tests/hamlet_f71.png": "97a1378fc6fe4bde",
+    "fixtures/ipc/images/project/out/tests/town_f346.diff.png": "58aa46da1cb578f0",
+    "fixtures/ipc/images/project/out/tests/town_f346.png": "653a00741e7ed917",
+    "fixtures/ipc/images/project/out/tests/town_f348.diff.png": "607a50ab717a3295",
+    "fixtures/ipc/images/project/out/tests/town_f348.png": "c017b2791c9b1ec9",
+    "fixtures/ipc/images/project/out/tests/village_f178.diff.png": "5b3d676d4475b562",
+    "fixtures/ipc/images/project/out/tests/village_f178.png": "91fd0f104514140f",
+    "fixtures/ipc/images/project/tests/refs/catalog_iso.png": "4db4feb8905ac871",
+    "fixtures/ipc/images/project/tests/refs/catalog_perspective.png": "d685aedd90c8b318",
+    "fixtures/ipc/images/project/tests/refs/hamlet.png": "a98ff3c2700e93f6",
+    "fixtures/ipc/images/project/tests/refs/town_iso.png": "3158f6eb9cd48059",
+    "fixtures/ipc/images/project/tests/refs/town_perspective.png": "ef73ab72f31d536c",
+    "fixtures/ipc/images/project/tests/refs/village_perspective.png": "7fbc01e421253430",
+    "fixtures/ipc/images/review/project/tests/refs/hamlet.png": "97a1378fc6fe4bde",
+    "fixtures/ipc/images/snapshot/3/tests/refs/hamlet.png": "97a1378fc6fe4bde",
+    "fixtures/ipc/known-projects.json": "6b5df30296869098",
+    "fixtures/ipc/move.failed.json": "aaec06087796b150",
+    "fixtures/ipc/move.ok.json": "28802ab1754df57d",
+    "fixtures/ipc/picture.hamlet.json": "6e0feae4119b4337",
+    "fixtures/ipc/playtests.fail.json": "2a0a0e9f0bb9ff64",
+    "fixtures/ipc/playtests.mistake.json": "3d87e4b6df7c0f5b",
+    "fixtures/ipc/playtests.pass.json": "afc2b827be1200bf",
+    "fixtures/ipc/playtests.review.json": "b53cf69747760c92",
+    "fixtures/ipc/problems.clean.json": "59778c56d7cf6c31",
+    "fixtures/ipc/problems.mistake.json": "8b92ada9a470b164",
+    "fixtures/ipc/project-changed.mistake.json": "88aa2ff673a8ca69",
+    "fixtures/ipc/project.json": "7cc20eb0ed34ac71",
+    "fixtures/ipc/report-draft.json": "49c1524f23ac0129",
+    "fixtures/ipc/report-sent.json": "375440550bfadd04",
+    "fixtures/ipc/sides.notes.json": "f995ca3724370c7f",
+    "fixtures/ipc/sides.prefabs-house.json": "670995738a3fa0b5",
+    "fixtures/ipc/sides.scenes-valley.json": "8f6e55622513d0ad",
+    "fixtures/ipc/sides.tests-catalog.json": "a423ab89c7a94800",
+    "fixtures/ipc/sides.tests-refs-hamlet.json": "914ac50b13a5527b",
+    "fixtures/ipc/studio.json": "e21eca83b7f705c0",
+    "fixtures/ipc/world.hamlet.json": "c8a976534afe09eb",
+    "fixtures/projects/river_town/prefabs/bridge.toml": "dd0f945336e78c36",
+    "fixtures/projects/river_town/prefabs/farm.toml": "ef0afb0f5d10f83f",
+    "fixtures/projects/river_town/prefabs/hall.toml": "9c2ecafbfd8ac4d6",
+    "fixtures/projects/river_town/prefabs/house.toml": "25638d62d3466eab",
+    "fixtures/projects/river_town/prefabs/market.toml": "3d5eaf67248fbeec",
+    "fixtures/projects/river_town/prefabs/mill.toml": "257d43f377989398",
+    "fixtures/projects/river_town/prefabs/road.toml": "faa987a77cbabfb8",
+    "fixtures/projects/river_town/prefabs/tree.toml": "eefc56f42b41981c",
+    "fixtures/projects/river_town/prefabs/well.toml": "b832d480850f585a",
+    "fixtures/projects/river_town/prefabs/workshop.toml": "c3801ec477e0c2ca",
+    "fixtures/projects/river_town/rwgpu.toml": "5eb8fdb6855a3404",
+    "fixtures/projects/river_town/scenes/catalog.toml": "5df63661b3106bc4",
+    "fixtures/projects/river_town/scenes/rules.toml": "ae81e3f08edbea9e",
+    "fixtures/projects/river_town/scenes/valley.toml": "d6686c958b8cd826",
+    "fixtures/projects/river_town/tests/catalog.toml": "9fd9a624ced3777d",
+    "fixtures/projects/river_town/tests/charter.toml": "7d0f327d28874da2",
+    "fixtures/projects/river_town/tests/hamlet.toml": "7556b7d20f303e35",
+    "fixtures/projects/river_town/tests/needs.toml": "ccdc12adcaafed2e",
+    "fixtures/projects/river_town/tests/refs/catalog_iso.png": "4db4feb8905ac871",
+    "fixtures/projects/river_town/tests/refs/catalog_perspective.png": "d685aedd90c8b318",
+    "fixtures/projects/river_town/tests/refs/hamlet.png": "a98ff3c2700e93f6",
+    "fixtures/projects/river_town/tests/refs/town_iso.png": "3158f6eb9cd48059",
+    "fixtures/projects/river_town/tests/refs/town_perspective.png": "ef73ab72f31d536c",
+    "fixtures/projects/river_town/tests/refs/village_perspective.png": "7fbc01e421253430",
+    "fixtures/projects/river_town/tests/town.toml": "d4d05a02e9890857",
+    "fixtures/projects/river_town/tests/turn_and_clear.toml": "c9b27273b4cb9c7a",
+    "fixtures/projects/river_town/tests/village.toml": "ee95d17aae209ceb"
+  },
+  "items": {
+    "home": {
+      "inputs": "05b60d7cdda41db7ded438c9f1f6b128",
+      "files": {
+        "docs/guide/images/home.png": {
+          "sha256": "5fbf3eaa85356f3d",
+          "frames": "bea6d501666797af"
+        }
+      }
     },
-    "docs/guide/images/agent.png": {
-      "bytes": 57806,
-      "sha256": "57324156b2f66163"
+    "home-light": {
+      "inputs": "05b60d7cdda41db7ded438c9f1f6b128",
+      "files": {
+        "docs/guide/images/home-light.png": {
+          "sha256": "450dd314f1c5b308",
+          "frames": "42f99cb306c804de"
+        }
+      }
     },
-    "docs/guide/images/changes-file.png": {
-      "bytes": 44205,
-      "sha256": "3e855387a7a747ad"
+    "live": {
+      "inputs": "4bcdd24140064a4cf6f3f63540af5599",
+      "files": {
+        "docs/guide/images/live.png": {
+          "sha256": "554744de3ab5cbfc",
+          "frames": "d30babc0ccfe4e10"
+        }
+      }
     },
-    "docs/guide/images/changes.png": {
-      "bytes": 61768,
-      "sha256": "bfcc03c35965ed14"
+    "problems-clean": {
+      "inputs": "a1ea306fd5fbb96ab4b91f2e84b1e56a",
+      "files": {
+        "docs/guide/images/problems-clean.png": {
+          "sha256": "69e846622d87fb8c",
+          "frames": "f81df62b51a18951"
+        }
+      }
     },
-    "docs/guide/images/engine-report.png": {
-      "bytes": 51310,
-      "sha256": "8a9c423c45b33eef"
+    "problems": {
+      "inputs": "a1ea306fd5fbb96ab4b91f2e84b1e56a",
+      "files": {
+        "docs/guide/images/problems.png": {
+          "sha256": "50f32ce886fa837c",
+          "frames": "ddec3aa206ae51d1"
+        }
+      }
     },
-    "docs/guide/images/engine-workarounds.png": {
-      "bytes": 51268,
-      "sha256": "a627b6b11cfd28d3"
+    "problems-light": {
+      "inputs": "a1ea306fd5fbb96ab4b91f2e84b1e56a",
+      "files": {
+        "docs/guide/images/problems-light.png": {
+          "sha256": "90da7a65025dabd7",
+          "frames": "89db05f834781527"
+        }
+      }
     },
-    "docs/guide/images/engine.png": {
-      "bytes": 51569,
-      "sha256": "ef2a98509d1f2996"
+    "playtests": {
+      "inputs": "720b8e71a074dbe1a66797911d86c9a8",
+      "files": {
+        "docs/guide/images/playtests.png": {
+          "sha256": "d063bcde61f7646e",
+          "frames": "f444b6ab08255630"
+        }
+      }
     },
-    "docs/guide/images/home-light.png": {
-      "bytes": 21920,
-      "sha256": "450dd314f1c5b308"
+    "playtests-failed": {
+      "inputs": "720b8e71a074dbe1a66797911d86c9a8",
+      "files": {
+        "docs/guide/images/playtests-failed.png": {
+          "sha256": "e76609a314531886",
+          "frames": "ef031737962e1932"
+        }
+      }
     },
-    "docs/guide/images/home.png": {
-      "bytes": 21641,
-      "sha256": "5fbf3eaa85356f3d"
+    "playtests-compare": {
+      "inputs": "720b8e71a074dbe1a66797911d86c9a8",
+      "files": {
+        "docs/guide/images/playtests-compare.png": {
+          "sha256": "86d68ec10c8fc51c",
+          "frames": "b72a21d1c0094841"
+        }
+      }
     },
-    "docs/guide/images/live.png": {
-      "bytes": 76371,
-      "sha256": "554744de3ab5cbfc"
+    "world": {
+      "inputs": "54f1f6ac5867f74bd3f4419cec73e855",
+      "files": {
+        "docs/guide/images/world.png": {
+          "sha256": "087d17a3cfa65eba",
+          "frames": "81cd27bd74b3ed00"
+        }
+      }
     },
-    "docs/guide/images/playtests-compare.png": {
-      "bytes": 81947,
-      "sha256": "b9109e0afc264039"
+    "world-events": {
+      "inputs": "54f1f6ac5867f74bd3f4419cec73e855",
+      "files": {
+        "docs/guide/images/world-events.png": {
+          "sha256": "908d72366bff75e1",
+          "frames": "addded079c272b06"
+        }
+      }
     },
-    "docs/guide/images/playtests-failed.png": {
-      "bytes": 69166,
-      "sha256": "1bece9353c35919f"
+    "changes": {
+      "inputs": "c46b1d501a20136f061bfcd5875d6afb",
+      "files": {
+        "docs/guide/images/changes.png": {
+          "sha256": "bfcc03c35965ed14",
+          "frames": "442f5171b2ef44f0"
+        }
+      }
     },
-    "docs/guide/images/playtests.png": {
-      "bytes": 68509,
-      "sha256": "d063bcde61f7646e"
+    "changes-file": {
+      "inputs": "c46b1d501a20136f061bfcd5875d6afb",
+      "files": {
+        "docs/guide/images/changes-file.png": {
+          "sha256": "3e855387a7a747ad",
+          "frames": "b627ba8ac9f000c3"
+        }
+      }
     },
-    "docs/guide/images/problems-clean.png": {
-      "bytes": 17377,
-      "sha256": "69e846622d87fb8c"
+    "agent-choose": {
+      "inputs": "7fc7ac7d22983d81528bbb7110a92ddd",
+      "files": {
+        "docs/guide/images/agent-choose.png": {
+          "sha256": "a87aeb654e7ce741",
+          "frames": "20ce9473cb36c203"
+        }
+      }
     },
-    "docs/guide/images/problems-light.png": {
-      "bytes": 51104,
-      "sha256": "90da7a65025dabd7"
+    "agent": {
+      "inputs": "7fc7ac7d22983d81528bbb7110a92ddd",
+      "files": {
+        "docs/guide/images/agent.png": {
+          "sha256": "57324156b2f66163",
+          "frames": "c07650770deace62"
+        }
+      }
     },
-    "docs/guide/images/problems.png": {
-      "bytes": 50748,
-      "sha256": "50f32ce886fa837c"
+    "engine": {
+      "inputs": "ce73c1c5706dababd5d851fd411d6b9d",
+      "files": {
+        "docs/guide/images/engine.png": {
+          "sha256": "ac0257a3ad145d1c",
+          "frames": "ccad150e63e73495"
+        }
+      }
     },
-    "docs/guide/images/world-events.png": {
-      "bytes": 92063,
-      "sha256": "908d72366bff75e1"
+    "engine-workarounds": {
+      "inputs": "ce73c1c5706dababd5d851fd411d6b9d",
+      "files": {
+        "docs/guide/images/engine-workarounds.png": {
+          "sha256": "e31e11b67495e795",
+          "frames": "b17950b531d908c1"
+        }
+      }
     },
-    "docs/guide/images/world.png": {
-      "bytes": 69140,
-      "sha256": "087d17a3cfa65eba"
+    "engine-request": {
+      "inputs": "ce73c1c5706dababd5d851fd411d6b9d",
+      "files": {
+        "docs/guide/images/engine-request.png": {
+          "sha256": "d1353706348fcdf8",
+          "frames": "9978089fe81f7d22"
+        }
+      }
     },
-    "docs/guide/clips/mistake-in-problems.gif": {
-      "bytes": 139065,
-      "sha256": "378368cdbdaa3a8b"
+    "engine-report": {
+      "inputs": "ce73c1c5706dababd5d851fd411d6b9d",
+      "files": {
+        "docs/guide/images/engine-report.png": {
+          "sha256": "dfa68b9e5f19070f",
+          "frames": "4374cd99d52ced17"
+        }
+      }
     },
-    "docs/guide/clips/mistake-in-problems.png": {
-      "bytes": 52503,
-      "sha256": "1a2b4eff2eb40883"
+    "mistake-in-problems": {
+      "inputs": "a1ea306fd5fbb96ab4b91f2e84b1e56a",
+      "files": {
+        "docs/guide/clips/mistake-in-problems.gif": {
+          "sha256": "aba7cf4e421b3b11",
+          "frames": "dfd3fb2f340df229"
+        },
+        "docs/guide/clips/mistake-in-problems.png": {
+          "sha256": "1a2b4eff2eb40883",
+          "frames": "dd0af0b3317a952e"
+        },
+        "docs/guide/clips/mistake-in-problems.txt": {
+          "sha256": "b7f983035af0f961",
+          "frames": "b7f983035af0f961"
+        }
+      }
     },
-    "docs/guide/clips/mistake-in-problems.txt": {
-      "bytes": 363,
-      "sha256": "b7f983035af0f961"
+    "playtest-fails": {
+      "inputs": "720b8e71a074dbe1a66797911d86c9a8",
+      "files": {
+        "docs/guide/clips/playtest-fails.gif": {
+          "sha256": "34b81b37df42e7dd",
+          "frames": "29bd6b9a1956a027"
+        },
+        "docs/guide/clips/playtest-fails.png": {
+          "sha256": "37541a78d81577b4",
+          "frames": "99dcf1ff60b21e87"
+        },
+        "docs/guide/clips/playtest-fails.txt": {
+          "sha256": "8e2f217dcf0dec5f",
+          "frames": "8e2f217dcf0dec5f"
+        }
+      }
     },
-    "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 250434,
-      "sha256": "89b2ebe01a286c5d"
+    "pick-in-world": {
+      "inputs": "54f1f6ac5867f74bd3f4419cec73e855",
+      "files": {
+        "docs/guide/clips/pick-in-world.gif": {
+          "sha256": "61db1cd0517c6faf",
+          "frames": "b191572031f41417"
+        },
+        "docs/guide/clips/pick-in-world.png": {
+          "sha256": "15cfdcbca32009ca",
+          "frames": "6499df8ea6db0468"
+        },
+        "docs/guide/clips/pick-in-world.txt": {
+          "sha256": "b780959ccc67883e",
+          "frames": "b780959ccc67883e"
+        }
+      }
     },
-    "docs/guide/clips/pick-in-world.png": {
-      "bytes": 72549,
-      "sha256": "7f613f91ccd2be58"
-    },
-    "docs/guide/clips/pick-in-world.txt": {
-      "bytes": 351,
-      "sha256": "b780959ccc67883e"
-    },
-    "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 382583,
-      "sha256": "f519d003383803aa"
-    },
-    "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 78416,
-      "sha256": "921aa83f8f82d77d"
-    },
-    "docs/guide/clips/play-in-live-view.txt": {
-      "bytes": 324,
-      "sha256": "fee3d5ce7c35642d"
-    },
-    "docs/guide/clips/playtest-fails.gif": {
-      "bytes": 279019,
-      "sha256": "3eca74e10ae93590"
-    },
-    "docs/guide/clips/playtest-fails.png": {
-      "bytes": 84637,
-      "sha256": "eb1ac34dabd9c394"
-    },
-    "docs/guide/clips/playtest-fails.txt": {
-      "bytes": 349,
-      "sha256": "8e2f217dcf0dec5f"
+    "play-in-live-view": {
+      "inputs": "b9e69375f0147f7623496d9c73cf4a5d",
+      "files": {
+        "docs/guide/clips/play-in-live-view.gif": {
+          "sha256": "63f95531f16234ae",
+          "frames": "2ffc4640f8b93bd2"
+        },
+        "docs/guide/clips/play-in-live-view.png": {
+          "sha256": "4933ee1b6e34e9db",
+          "frames": "45b261ebe025d249"
+        },
+        "docs/guide/clips/play-in-live-view.txt": {
+          "sha256": "fee3d5ce7c35642d",
+          "frames": "fee3d5ce7c35642d"
+        }
+      }
     }
   }
 }

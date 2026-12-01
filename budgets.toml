@@ -38,10 +38,13 @@ limit = 390_000
 measured = 341_776
 on = "2026-12-01"
 
-# What a person downloads: macOS, the .dmg.
+# What a person downloads: macOS, the .dmg. Moved on 2026-12-01 after 0.2's four packages (the bridge, the
+# agents crate, the snapshots, reports and their screens): CI's macOS job measured 4,637,099 bytes on
+# af52ff8 (main of 793da26 merged in), against 3,810,508 before. Limit: the measured size plus 10 %, as
+# the one who merges may set it, up to 8,000,000; above that the architect decides.
 [download.macos_dmg]
-limit = 3_900_000
-measured = 3_372_353
+limit = 5_100_000
+measured = 4_637_099
 on = "2026-12-01"
 
 # Windows, the NSIS installer. Not set yet: Windows is built only in CI. It gets a limit after the first CI

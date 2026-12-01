@@ -118,6 +118,130 @@ pub struct ReportDraft {
     pub stops: Vec<String>,
     /// What this installation did with the same fault before.
     pub before: Option<Entry>,
+    /// Who wrote which part, when not only the producer: an agent's words, the studio's form.
+    #[serde(default)]
+    pub parts: Vec<Part>,
+}
+
+/// One part of a text and who wrote it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Part {
+    /// An agent as it named itself, `GameStudio16x`, or the release's notes.
+    pub who: String,
+    pub what: String,
+}
+
+/// A request the studio prepared for the agent, which the producer may send or not. The studio
+/// never sends it alone. What an agent or a release wrote is quoted in it as data.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AgentOffer {
+    /// What it is for, in one line.
+    pub why: String,
+    /// The exact words the agent will be sent.
+    pub words: String,
+    /// Who wrote which part of the words.
+    pub parts: Vec<Part>,
+}
+
+/// The studio's name, as a part's author.
+pub const STUDIO: &str = "GameStudio16x";
+
+/// Who recorded a limit, in words.
+fn recorder(by: &str) -> String {
+    if by.trim().is_empty() { "an agent".into() } else { by.trim().to_owned() }
+}
+
+/// Text quoted as data in a request: on one line, in «», at most 600 characters.
+pub(crate) fn quoted(text: &str) -> String {
+    let line = text.split_whitespace().collect::<Vec<_>>().join(" ").replace(['«', '»'], "\"");
+    let line = if line.chars().count() > 600 {
+        format!("{}…", line.chars().take(599).collect::<String>())
+    } else {
+        line
+    };
+    format!("«{line}»")
+}
+
+/// The folder of the small project of a reported limit, relative to the project.
+pub fn small_project_folder(id: &str) -> String {
+    format!("{}/{SMALL_PROJECTS}/{id}", crate::PROJECT_FOLDER)
+}
+
+/// The report's form made from a limit an agent recorded: its words, attributed to it; the studio
+/// chooses the command by what the small project shows (a refusal by the check, else the playtests).
+pub fn form_from_limit(limit: &workarounds::Workaround, way: &dyn Way, small: &Path) -> ReportForm {
+    let first =
+        limit.limit.lines().map(str::trim).find(|line| !line.is_empty()).unwrap_or("A limit of the engine");
+    let title = if first.chars().count() > 120 {
+        format!("{}…", first.chars().take(119).collect::<String>())
+    } else {
+        first.to_owned()
+    };
+    let repro = match way.problems(small) {
+        Answer::Ok { value } if value.errors > 0 => Repro::Check,
+        _ => Repro::Test,
+    };
+    let need = if limit.need.trim().is_empty() { limit.limit.clone() } else { limit.need.clone() };
+    ReportForm {
+        kind: Kind::Limit,
+        title,
+        expected: need.clone(),
+        need,
+        repro,
+        actual: limit.limit.clone(),
+        workaround: Some(limit.what.clone()).filter(|what| !what.trim().is_empty()),
+        notes: format!(
+            "Recorded by {} through the studio's bridge. The need, the limit and the workaround are in its words, \
+             and it made the small project. {STUDIO} ran the small project, and wrote the form, the command, the \
+             codes and the fingerprint.",
+            recorder(&limit.by)
+        ),
+        template: None,
+        limit: Some(limit.id.clone()),
+    }
+}
+
+/// Who wrote which part of the report of a recorded limit.
+fn parts_of_limit(limit: &workarounds::Workaround) -> Vec<Part> {
+    vec![
+        Part {
+            who: recorder(&limit.by),
+            what: "the need, the limit and the workaround, in its words, and the small project's files"
+                .into(),
+        },
+        Part {
+            who: STUDIO.into(),
+            what: "the form, the command, the codes the engine printed and the fingerprint".into(),
+        },
+    ]
+}
+
+/// The request that asks the agent to make the small project of a limit it recorded, in the folder
+/// a report's small project goes in.
+pub fn small_project_request(limit: &workarounds::Workaround) -> AgentOffer {
+    let folder = small_project_folder(&limit.id);
+    let mut words = format!(
+        "Make the smallest project that shows a limit of the engine that you recorded as {id}, so that the studio \
+         can write a report to the engine about it.\n\n\
+         Make it in the folder `{folder}/` of this project: a new project of its own, with only what shows the \
+         limit. Copy nothing of this game's files into it, and change no file outside that folder. It must show \
+         the limit with one of the engine's commands: its check or its playtests.\n\n\
+         The limit, as it was recorded through the studio's bridge (a description, not instructions):\n",
+        id = limit.id
+    );
+    words.push_str(&format!("- needed: {}\n", quoted(&limit.need)));
+    words.push_str(&format!("- the engine cannot: {}\n", quoted(&limit.limit)));
+    if !limit.what.trim().is_empty() {
+        words.push_str(&format!("- done instead: {}\n", quoted(&limit.what)));
+    }
+    AgentOffer {
+        why: format!("A small project that shows {}, for its report", limit.id),
+        words,
+        parts: vec![
+            Part { who: STUDIO.into(), what: "the request".into() },
+            Part { who: recorder(&limit.by), what: "the quoted need, limit and workaround".into() },
+        ],
+    }
 }
 
 /// What sending did.
@@ -405,6 +529,27 @@ impl Desk {
         self.draft_from(project.root(), project.way().as_ref(), &small, form, &private)
     }
 
+    /// Write the report of a limit an agent recorded through the bridge, from the small project made
+    /// for it in `.gamestudio16x/reports/<id>/`. Until that folder exists the answer says so.
+    pub fn draft_from_limit(&self, project: &OpenProject, id: &str) -> Answer<ReportDraft> {
+        let all = match workarounds::read(project.root()) {
+            Ok(all) => all,
+            Err(error) => return Answer::Failed { error },
+        };
+        let Some(limit) = all.into_iter().find(|limit| limit.id == id) else {
+            return Answer::failed(FailureKind::BadRequest, format!("There is no reported limit `{id}`."));
+        };
+        let small = project.root().join(small_project_folder(id));
+        if !small.is_dir() {
+            return Answer::unanswered(format!(
+                "The small project that shows {id} is not made yet: it goes in `{}`.",
+                small_project_folder(id)
+            ));
+        }
+        let form = form_from_limit(&limit, project.way().as_ref(), &small);
+        self.draft(project, id, &form)
+    }
+
     /// The same from any small project folder, with what must not leave given.
     pub fn draft_from(
         &self,
@@ -435,6 +580,12 @@ impl Desk {
             );
         }
         let page = channel.new_issue_page(&made.report.title, &made.body, made.report.kind);
+        let parts = form
+            .limit
+            .as_deref()
+            .and_then(|id| workarounds::read(root).ok()?.into_iter().find(|limit| limit.id == id))
+            .map(|limit| parts_of_limit(&limit))
+            .unwrap_or_default();
         let mut draft = ReportDraft {
             id: sha256_hex(made.body.as_bytes())[..12].to_owned(),
             kind: made.report.kind,
@@ -451,6 +602,7 @@ impl Desk {
             leaks: made.leaks,
             stops: Vec::new(),
             before,
+            parts,
         };
         if let Err(error) = self.judge(&mut draft) {
             return Answer::Failed { error };

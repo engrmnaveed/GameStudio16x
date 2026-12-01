@@ -56,6 +56,10 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   a newer engine runs every playtest with both engines and puts everything back if a step fails. The
   engine has no releases yet, so the studio asks for none. `cargo xtask dry-run` runs the whole loop
   against made-up engines and a local stand-in.
+- A limit your agent records through the bridge becomes a report on the Engine screen: the studio offers a
+  request for the agent to make its small project, writes the report when you ask, and says who wrote which
+  part. After a move that kept a workaround, it offers one request for the agent to put the new engine's
+  feature in its place, and closes the workaround after its proof. The studio never sends a request alone.
 
 - **The bridge**: while a project is open, a coding agent can connect to the studio (MCP over
   `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
@@ -76,6 +80,9 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - Asking an agent's command its version, its help or whether it is signed in ends when that command does,
   and an agent that exits is told as ended at once, even when another program holds its output open.
   Before, asking could wait as long as that program lived, and a crashed agent could look busy.
+- An agent the bridge refuses because it is busy, or because a message is too large, reads the refusal
+  and its reason. Before, the bridge closed with the message unread, and the agent could see only a reset
+  of the connection or a failed send.
 - `gamestudio16x --bridge` with no project works on the project of the folder the agent was started in,
   if the studio has it open, so Claude Code is connected once per machine.
 - An agent's `test` through the bridge waits for the studio's own run of the playtests, and the other

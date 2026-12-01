@@ -226,8 +226,10 @@ fn accept(listener: TcpListener, shared: Arc<Shared>, stopping: Arc<AtomicBool>)
         let Ok(stream) = stream else { continue };
         if shared.serving.fetch_add(1, Ordering::SeqCst) >= CONNECTIONS {
             shared.serving.fetch_sub(1, Ordering::SeqCst);
+            // Refused on this thread, so a flood of callers costs no more threads; each costs it
+            // `DRAIN_TIME` at most.
             let busy = refusal(503, "The bridge is serving as many calls as it can; try again.");
-            let _ = http::write_response(&stream, &busy);
+            http::refuse(&stream, &busy);
             continue;
         }
         let shared = shared.clone();
@@ -249,13 +251,18 @@ fn serve(shared: &Shared, stream: TcpStream) {
     }
     let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let _ = stream.set_write_timeout(Some(READ_TIMEOUT));
-    let response = match http::read_request(&stream) {
-        Ok(request) => shared.answer(&request),
+    // A request read to its end is answered. One the bridge stopped reading is refused, and the
+    // rest of it read and thrown away, so that the caller hears why rather than a reset.
+    let refused = match http::read_request(&stream) {
+        Ok(request) => {
+            let _ = http::write_response(&stream, &shared.answer(&request));
+            return;
+        }
         Err(Unread::Gone) => return,
         Err(Unread::Bad(words)) => refusal(400, &words),
         Err(Unread::TooLarge(status)) => refusal(status, "The request is larger than the bridge reads."),
     };
-    let _ = http::write_response(&stream, &response);
+    http::refuse(&stream, &refused);
 }
 
 impl Shared {

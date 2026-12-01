@@ -32,7 +32,11 @@ limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is prov
 only and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
 owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
 backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
-process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). Every decision the
+process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
+rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. F4's
+two joins are merged: a report from a limit an agent recorded, and a workaround's replacement offered
+to the agent (both on the producer's click, `7bf9cdc`). A refused caller of the bridge reads the refusal,
+not a reset (`e3bd5d8`). The macOS download is 4,637,099 bytes after 0.2 (limit 5,100,000, `2da641e`). Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
@@ -120,7 +124,8 @@ Each package is one session on a branch of its own. Each writes the decision rec
       playtests, so it never runs beside a snapshot's (`work/bridge-lock`). `--bridge` with no project
       works on the project of the agent's folder, so Claude Code is set up once per machine; the Claude
       desktop app stays once per project. `docs` offers a topic when the engine's takes one
-      (`work/bridge-follow`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
+      (`work/bridge-follow`). A refused caller (busy, too large) reads the refusal, not a reset
+      (`work/bridge-refusals`). Not yet walked with the Claude desktop app or Claude Code, nor on Windows
       and Linux. Reference: [bridge.md](bridge.md).
 - [x] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
       Codex, tested against a made-up agent that speaks the same stream; then the Agent screen. Proven
@@ -140,9 +145,9 @@ Each package is one session on a branch of its own. Each writes the decision rec
       and whether the drafts are filed. The architect's conditions on the move are met: it saves with
       F3's snapshots, shows on Changes as the studio's own change, puts back every file byte for byte
       (tested), says the program serves every project of the way, and Home and Engine say when a
-      project asks for another engine version. Left: a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
-      `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
-      workaround's replacement to the agent.
+      project asks for another engine version. The joins with F1 and F2 are on `work/joins`: a report from
+      a limit the bridge's `report_limit` recorded, and the workaround's replacement offered to the agent
+      as a request the producer sends (0009, amended). Not run with a real agent (F5).
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
