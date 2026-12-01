@@ -166,7 +166,12 @@ fn every_tool_through_the_bridge_gives_what_the_engine_prints() {
     std::fs::write(&outside, "").unwrap();
     let hostile = [
         ("run", json!({"input": "../secret.toml"}), "`../secret.toml` may not hold `..`."),
-        ("check", json!({"path": outside.to_string_lossy()}), "must be relative to its folder."),
+        // With `/`, as the studio takes paths: one with `\` is refused for that before anything else.
+        (
+            "check",
+            json!({"path": outside.to_string_lossy().replace('\\', "/")}),
+            "must be relative to its folder.",
+        ),
         (
             "test",
             json!({"filter": "--update-refs"}),
