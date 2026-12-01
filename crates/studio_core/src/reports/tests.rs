@@ -171,6 +171,27 @@ fn the_address_limit_is_2000_bytes_on_windows_and_8192_elsewhere() {
 }
 
 #[test]
+fn a_desk_given_another_address_limit_drafts_and_sends_by_it() {
+    // On any system: the Windows limit and the limit of macOS and Linux, each held to by the draft
+    // and by the send.
+    for (limit, whole) in [(address_limit(true), false), (address_limit(false), true)] {
+        let Setup { _folders, root, small, desk, way } = setup(DAY);
+        let desk = desk.with_address_limit(limit);
+        let mut middling = form();
+        middling.notes = "word ".repeat(300);
+        let private = private_of(&root, &way, &["moon_base".into()], &middling);
+        let draft = desk.draft_from(&root, &way, &small, &middling, &private).value().unwrap();
+        assert_eq!(draft.fits_in_address, whole, "limit {limit}");
+        let kept = Kept(RefCell::new(Vec::new()));
+        let sent = desk.send(&draft.id, &draft.body, &way, &kept).value().unwrap();
+        assert_eq!(sent.paste, !whole, "limit {limit}");
+        let opened = kept.0.borrow()[0].clone();
+        assert_eq!(opened == way.new_issue_page(&draft.title, &draft.body, Kind::Limit), whole);
+        assert!(opened.len() <= limit, "{} bytes", opened.len());
+    }
+}
+
+#[test]
 fn a_body_over_the_limit_is_stopped() {
     let s = setup(DAY);
     let mut huge = form();
@@ -339,7 +360,8 @@ fn a_page_that_is_not_https_is_not_opened() {
     };
     let way = Scripted::default();
     let _ = Plain;
-    let filing = Filing { title: "t", body: "b", kind: Kind::Bug, channel: &way };
+    let filing =
+        Filing { title: "t", body: "b", kind: Kind::Bug, channel: &way, address_limit: ADDRESS_LIMIT };
     assert!(browser.send(&filing).is_ok());
     struct Http(Scripted);
     impl Channel for Http {
@@ -381,7 +403,8 @@ fn a_page_that_is_not_https_is_not_opened() {
         }
     }
     let http = Http(Scripted::default());
-    let filing = Filing { title: "t", body: "b", kind: Kind::Bug, channel: &http };
+    let filing =
+        Filing { title: "t", body: "b", kind: Kind::Bug, channel: &http, address_limit: ADDRESS_LIMIT };
     assert!(browser.send(&filing).is_err());
     assert_eq!(*opened.borrow(), 1);
 }

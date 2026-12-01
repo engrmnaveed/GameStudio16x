@@ -49,9 +49,10 @@ pub const fn address_limit(windows: bool) -> usize {
     if windows { 2_000 } else { 8_192 }
 }
 
-/// The longest address the studio opens in a browser on the system it was built for, in bytes.
-/// The draft's `fits_in_address` and the sender's choice of the clipboard both use it, so the
-/// screen copies the text exactly when the page asks for a paste.
+/// The longest address the studio opens in a browser on the system it was built for, in bytes: a
+/// desk's limit unless it is given another. The draft's `fits_in_address` and the sender's choice of
+/// the clipboard both take the desk's, so the screen copies the text exactly when the page asks for a
+/// paste.
 pub const ADDRESS_LIMIT: usize = address_limit(cfg!(windows));
 
 /// The folder, inside the studio's folder of a project, where the small projects of reports are
@@ -282,6 +283,9 @@ pub struct Filing<'a> {
     pub body: &'a str,
     pub kind: Kind,
     pub channel: &'a dyn Channel,
+    /// The longest address the sender may open, in bytes: the desk's. A longer text goes by the
+    /// clipboard.
+    pub address_limit: usize,
 }
 
 /// Sends a report the producer approved. This is the one function that filing through the
@@ -299,7 +303,7 @@ pub struct Browser<F: Fn(&str) -> Result<(), Failure>> {
 impl<F: Fn(&str) -> Result<(), Failure>> Sender for Browser<F> {
     fn send(&self, filing: &Filing) -> Result<Sent, Failure> {
         let full = filing.channel.new_issue_page(filing.title, filing.body, filing.kind);
-        let paste = full.len() > ADDRESS_LIMIT;
+        let paste = full.len() > filing.address_limit;
         let page =
             if paste { filing.channel.new_issue_page(filing.title, PASTE_HERE, filing.kind) } else { full };
         if !page.starts_with("https://") {
@@ -494,6 +498,7 @@ pub struct Desk {
     pending: Mutex<Vec<Pending>>,
     clock: Clock,
     installation: Installation,
+    address_limit: usize,
 }
 
 impl Desk {
@@ -502,7 +507,21 @@ impl Desk {
     }
 
     pub fn with(config: &Path, clock: Clock, installation: Installation) -> Desk {
-        Desk { ledger: Ledger::new(config), pending: Mutex::new(Vec::new()), clock, installation }
+        Desk {
+            ledger: Ledger::new(config),
+            pending: Mutex::new(Vec::new()),
+            clock,
+            installation,
+            address_limit: ADDRESS_LIMIT,
+        }
+    }
+
+    /// The same desk, deciding by another address limit than this system's: its drafts say whether
+    /// they fit by it, and its sends take it. The recorded answers are made with the limit of macOS
+    /// and Linux on every system, as they are made with a fixed installation.
+    pub fn with_address_limit(mut self, limit: usize) -> Desk {
+        self.address_limit = limit;
+        self
     }
 
     pub fn ledger(&self) -> &Ledger {
@@ -608,7 +627,7 @@ impl Desk {
             body: made.body,
             limit: BODY_LIMIT,
             channel: channel.name(),
-            fits_in_address: page.len() <= ADDRESS_LIMIT,
+            fits_in_address: page.len() <= self.address_limit,
             signed: false,
             leaks: made.leaks,
             stops: Vec::new(),
@@ -721,7 +740,13 @@ impl Desk {
         if let Some(stop) = draft.stops.first() {
             return Answer::failed(FailureKind::BadRequest, stop.clone());
         }
-        let filing = Filing { title: &draft.title, body: &draft.body, kind: draft.kind, channel };
+        let filing = Filing {
+            title: &draft.title,
+            body: &draft.body,
+            kind: draft.kind,
+            channel,
+            address_limit: self.address_limit,
+        };
         let sent = match sender.send(&filing) {
             Ok(sent) => sent,
             Err(error) => return Answer::Failed { error },
