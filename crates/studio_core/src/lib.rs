@@ -41,6 +41,8 @@ pub mod workarounds;
 mod toml_file;
 
 #[cfg(test)]
+mod joins_tests;
+#[cfg(test)]
 mod test_channel;
 #[cfg(test)]
 mod testing;

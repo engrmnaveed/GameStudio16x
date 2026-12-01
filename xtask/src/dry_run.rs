@@ -149,6 +149,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
             need: "Each level is calm or tense, and its scene says which.".into(),
             limit: format!("`{KEY}` in [scene] is refused: {} {}.", refused.code, refused.message),
             engine: "0.8.1".into(),
+            by: String::new(),
             issue: issue_address.clone(),
             fingerprint: draft.fingerprint.clone(),
             what: "The mood is written in the scene's `doc`.".into(),

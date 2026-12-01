@@ -77,6 +77,7 @@ fn with_workaround(root: &Path, way: &dyn Way) -> Workaround {
             need: "The producer's need, in words.".into(),
             limit: "What the engine cannot do, in words.".into(),
             engine: String::new(),
+            by: String::new(),
             issue: channel.issue_address(12),
             fingerprint: "sha256:12".into(),
             what: "The camera is set by hand.".into(),
