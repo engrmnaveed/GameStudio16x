@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 
 import type { Answer, ReportDraft, Sent } from "../../backend";
-import { AnswerView, Button, count, Mono, State } from "../../parts";
+import { AnswerView, Button, Mono, State } from "../../parts";
 import { Screen } from "../../shell/Shell";
 import { useStudio } from "../../state/studio";
 import styles from "./engine.module.css";
@@ -124,10 +124,7 @@ function Draft({ draft, onDone }: { draft: ReportDraft; onDone: () => void }) {
       <section aria-label="The report's exact text" className={styles.section}>
         <h2 className={styles.sectionTitle}>The exact text</h2>
         <p className={styles.quiet}>
-          <Mono>
-            {count(draft.characters, "character")} of {draft.limit.toLocaleString("en-US")}
-          </Mono>
-          . Fingerprint <Mono>{draft.fingerprint}</Mono>.
+          <Mono>{draft.characters.toLocaleString("en-US")}</Mono> characters of <Mono>{draft.limit.toLocaleString("en-US")}</Mono>. Fingerprint <Mono>{draft.fingerprint}</Mono>.
         </p>
         <pre className={styles.body} tabIndex={0}>
           {draft.body}
@@ -138,7 +135,7 @@ function Draft({ draft, onDone }: { draft: ReportDraft; onDone: () => void }) {
           <State state="failed">Failed</State> {sent?.status === "failed" ? sent.error.message : declined?.status === "failed" ? declined.error.message : ""}
         </p>
       )}
-      <div className={styles.buttons}>
+      <div className={`${styles.buttons} ${styles.actions}`}>
         <Button onClick={() => void send()} disabled={busy || blocked}>
           Send
         </Button>

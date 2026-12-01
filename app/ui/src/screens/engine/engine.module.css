@@ -79,6 +79,14 @@
   flex-wrap: wrap;
   gap: var(--gs-space-2);
 }
+/* Send and Cancel stay in view below a long text. */
+.actions {
+  position: sticky;
+  bottom: calc(-1 * var(--gs-space-5));
+  padding: var(--gs-space-3) 0 var(--gs-space-5);
+  border-top: var(--gs-border) solid var(--gs-line);
+  background: var(--gs-ground);
+}
 
 /* Workarounds and reports. */
 .rows {

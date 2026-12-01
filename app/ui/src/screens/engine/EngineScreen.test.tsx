@@ -56,7 +56,7 @@ describe("the Engine screen", () => {
     const { view } = await openEngine();
     const newer = within(view).getByRole("region", { name: "A newer engine" });
     expect(newer).toHaveTextContent("Engine 0.1.1 is out");
-    expect(newer).toHaveTextContent("issue 12 Here that is w-0001.");
+    expect(newer).toHaveTextContent("1 issue: 12. Here that is workaround w-0001.");
     expect(newer).toHaveTextContent("State hashes stay the same");
     expect(newer).toHaveTextContent("No files will be migrated");
     expect(within(newer).getByText("Waiting for you").closest("[data-state]")).toHaveAttribute("data-state", "waiting");

@@ -68,11 +68,11 @@ function Newer({ page, onMove, moving }: { page: EnginePage; onMove: () => void;
       )}
       <h3 className={styles.label}>It fixes</h3>
       <p>
-        {notes.fixes.length === 0 ? "No issue." : notes.fixes.map((fix) => `issue ${fix}`).join(", ")}
+        {notes.fixes.length === 0 ? "No issue." : `${count(notes.fixes.length, "issue")}: ${notes.fixes.join(", ")}.`}
         {newer.fixes_here.length > 0 ? (
           <>
             {" "}
-            Here that is <Mono>{newer.fixes_here.join(", ")}</Mono>.
+            Here that is workaround <Mono>{newer.fixes_here.join(", ")}</Mono>.
           </>
         ) : (
           " Nothing this project works around."
@@ -149,9 +149,9 @@ function Workarounds({ rows, onChanged }: { rows: WorkaroundRow[]; onChanged: ()
                 <State state="failed">{row.problem}</State>
               ) : (
                 row.places.map((place) => (
-                  <Mono key={`${place.file}:${place.begin}`}>
-                    {place.file} lines {place.begin} to {place.end}
-                  </Mono>
+                  <span key={`${place.file}:${place.begin}`}>
+                    <Mono>{place.file}</Mono> lines <Mono>{place.begin}</Mono> to <Mono>{place.end}</Mono>
+                  </span>
                 ))
               )}
             </dd>
@@ -200,7 +200,7 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
     <div className={styles.page}>
       <section aria-label="This project's engine" className={styles.section}>
         <h2 className={styles.sectionTitle}>This project's engine</h2>
-        <p className={styles.line}>
+        <p>
           {page.engine.status === "ok" ? (
             <>
               <State state="passed">Runs on</State> {page.engine.value.way.name} <Mono>{page.engine.value.version}</Mono>, {page.engine.value.source}.
@@ -238,7 +238,7 @@ function Body({ page, onOpen, onChanged }: { page: EnginePage; onOpen: (id: stri
                   <Mono>{draft.kind}</Mono>
                 </div>
                 <p className={styles.quiet}>
-                  To {draft.channel}. <Mono>{count(draft.characters, "character")}</Mono>, codes{" "}
+                  To {draft.channel}. <Mono>{draft.characters.toLocaleString("en-US")}</Mono> characters, codes{" "}
                   <Mono>{draft.codes.length > 0 ? draft.codes.join(", ") : "none"}</Mono>.
                 </p>
                 <div className={styles.buttons}>

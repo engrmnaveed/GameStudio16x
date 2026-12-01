@@ -53,7 +53,14 @@ impl StandIn {
     }
 
     /// Publish a release with notes a program reads.
-    pub fn publish(&self, repository: &str, version: &str, fixes: &[u64], adds: &[&str], changes_state_hashes: bool) {
+    pub fn publish(
+        &self,
+        repository: &str,
+        version: &str,
+        fixes: &[u64],
+        adds: &[&str],
+        changes_state_hashes: bool,
+    ) {
         let adds: Vec<String> = adds.iter().map(|add| format!("{add:?}")).collect();
         let body = format!(
             "What changed, for people.\n\n```toml rwgpu-release\nversion = \"{version}\"\nfixes = {fixes:?}\nadds = [{}]\n\
@@ -80,7 +87,13 @@ impl StandIn {
     pub fn file(&self, title: &str, body: &str, via_app: bool) -> u64 {
         let mut state = self.state.lock().expect("the stand-in's state");
         let number = state.issues.len() as u64 + 1;
-        state.issues.push(Issue { number, title: title.into(), body: body.into(), via_app, labels: Vec::new() });
+        state.issues.push(Issue {
+            number,
+            title: title.into(),
+            body: body.into(),
+            via_app,
+            labels: Vec::new(),
+        });
         number
     }
 
@@ -108,9 +121,8 @@ fn answer(mut stream: std::net::TcpStream, wanted: &str, state: &Mutex<State>) {
     }
     let text = String::from_utf8_lossy(&request);
     let first = text.lines().next().unwrap_or("").to_owned();
-    let tag = text
-        .lines()
-        .find_map(|line| line.strip_prefix("If-None-Match:").map(|tag| tag.trim().to_owned()));
+    let tag =
+        text.lines().find_map(|line| line.strip_prefix("If-None-Match:").map(|tag| tag.trim().to_owned()));
     let mut state = match state.lock() {
         Ok(state) => state,
         Err(_) => return,
