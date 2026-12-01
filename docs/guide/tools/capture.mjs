@@ -62,6 +62,16 @@ const HAMLET = { path: "tests/hamlet.toml", frames: 71 };
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The taps a playtest of River Town records, in order, in the game's own picture. */
+function tapsOf(playtest) {
+  const text = fs.readFileSync(path.join(ROOT, "fixtures/projects/river_town", playtest), "utf8");
+  const taps = [...text.matchAll(/\[\[input\]\]\s+frame\s*=\s*(\d+)\s+tap\s*=\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]/g)].map(
+    (found) => ({ frame: Number(found[1]), x: Number(found[2]), y: Number(found[3]) }),
+  );
+  if (taps.length === 0) throw new Error(`${playtest} records no tap to show.`);
+  return taps;
+}
+
 /** Wait until nothing on screen says it is still being fetched, and every picture has arrived. */
 async function settle(page) {
   await pause(120);
@@ -88,10 +98,12 @@ function producer(page, site) {
     async home(query = "") {
       await page.goto(`${site}${query}`);
       await page.waitForFunction(() => window.gsFixture);
-      // A replay of hamlet is stopped at its last frame, so that the picture is steady.
+      // A replay of hamlet is stopped at a set frame, so that a take is steady: at its last frame, or
+      // where a clip that steps through it asks (`window.gsStopAt`).
       await page.evaluate((hamlet) => {
         const live = window.gsFixture.live;
-        window.gsFixture.live = (ask) => live(ask.playtest === hamlet.path ? { ...ask, pause_at: hamlet.frames } : ask);
+        window.gsFixture.live = (ask) =>
+          live(ask.playtest === hamlet.path ? { ...ask, pause_at: window.gsStopAt ?? hamlet.frames } : ask);
       }, HAMLET);
       await page.getByRole("button", { name: /river-town/ }).waitFor();
       await settle(page);
@@ -406,42 +418,68 @@ const CLIPS = [
   },
   {
     name: "play-in-live-view",
-    title: "Playing River Town in Live view.",
-    note: "A running game · a copy of River Town",
+    title: "River Town played in Live view, from the taps a playtest recorded.",
+    note: "A replay of recorded taps · River Town",
+    // A replay stepped by the script, not live play: the same frames every take.
     async play(p, page, clip) {
       await p.open();
-      await p.playing();
+      // Stopped at frame 1: the player does not take 0 here. Its Restart then goes back to the start, still paused.
+      await page.evaluate(() => {
+        window.gsStopAt = 1;
+      });
+      await page.getByRole("combobox", { name: "What to play" }).selectOption(HAMLET.path);
+      await p.playing(1);
+      const player = page.frameLocator("iframe");
+      await player.locator("#restart").evaluate((button) => button.click());
+      // A paused player draws again only when something moves. Without this the picture would still be
+      // frame 1's under "frame 0": a move of the pointer off the picture makes it draw the start.
+      await player.locator("#screen").evaluate((canvas) => {
+        canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: -1, clientY: -1, bubbles: true }));
+      });
+      await p.playing(0);
       await clip.prepare(this.note);
-      // The frame count and state hash move while the game runs; a frame a few times a second shows it.
-      const run = async (ms) => {
-        for (let held = 0; held < ms; held += 400) await clip.hold(400);
+
+      let frame = 0;
+      /** Step the paused game on to a frame, with the player's own Step button, and wait for it to be drawn. */
+      const stepTo = async (to) => {
+        await player.locator("#step").evaluate((button, count) => {
+          for (let i = 0; i < count; i += 1) button.click();
+        }, to - frame);
+        frame = to;
+        await player.locator("body").evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       };
-      await clip.say("Live view runs your game in the window. You can play it.");
-      await run(2000);
-      await clip.say("Click the ground to lay a road: Road is chosen at the start.");
-      for (const [x, y] of [
-        [320, 222],
-        [352, 238],
-        [384, 254],
-        [416, 270],
-      ]) {
-        await clip.click(await p.onGame(x, y));
-        await run(400);
+
+      await clip.say("Live view runs the game in the window. Here it replays the playtest hamlet, tap by tap.");
+      await clip.hold(2400);
+      await clip.say("A tap on the ground lays a road: Road is chosen at the start.");
+      const toolbar = [
+        "A tap on House in the game's toolbar, then on the ground, builds houses.",
+        "A well and a farm follow, each picked in the toolbar first.",
+      ];
+      for (const tap of tapsOf(HAMLET.path)) {
+        await stepTo(tap.frame);
+        // The game's toolbar is below this line of its 960 x 540 picture: a tap there picks what to build.
+        const picks = tap.y > 446;
+        if (picks && toolbar.length > 0) await clip.say(toolbar.shift());
+        const point = await p.onGame(tap.x, tap.y);
+        // The pointer is only drawn: the playtest's recorded tap does the tapping, at the step.
+        await clip.press(point, () => stepTo(tap.frame + 1), { steps: 4, mouse: false });
+        await clip.hold(picks ? 500 : 200);
       }
-      await clip.say("Pick House in the game's own toolbar, then click the ground.");
-      await clip.click(await p.onGame(242, 471));
-      await run(400);
-      for (const [x, y] of [
-        [384, 190],
-        [448, 222],
-      ]) {
-        await clip.click(await p.onGame(x, y));
-        await run(800);
-      }
-      await clip.say("The player's own buttons pause, step and restart the game.");
-      await clip.click(await p.centre(page.frameLocator("iframe").locator("#play")));
-      await run(2400);
+      await stepTo(HAMLET.frames);
+      await clip.say("The hamlet is complete, and the game says so.");
+      await clip.hold(3200);
       clip.markStill();
+      clip.also(
+        "Different from playing by hand: the list at the top says Replay: hamlet, the game moves only as it is stepped, " +
+          "so its button reads Play, and the pointer is drawn where each recorded tap lands.",
+      );
+
+      // The replay is the playtest's own run only if it ends in the state the playtest ends in.
+      const ended = await player.locator("#hash").innerText();
+      const passed = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/ipc/playtests.pass.json"), "utf8")).value.playtests;
+      const wanted = passed.find((playtest) => playtest.path === HAMLET.path).state_hash;
+      if (ended !== wanted) throw new Error(`The replay ended in state ${ended}; the playtest ends in ${wanted}.`);
     },
   },
 ];

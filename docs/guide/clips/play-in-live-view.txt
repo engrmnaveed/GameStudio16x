@@ -1,7 +1,9 @@
-Playing River Town in Live view.
-A running game · a copy of River Town.
+River Town played in Live view, from the taps a playtest recorded.
+A replay of recorded taps · River Town.
 
-1. Live view runs your game in the window. You can play it.
-2. Click the ground to lay a road: Road is chosen at the start.
-3. Pick House in the game's own toolbar, then click the ground.
-4. The player's own buttons pause, step and restart the game.
+1. Live view runs the game in the window. Here it replays the playtest hamlet, tap by tap.
+2. A tap on the ground lays a road: Road is chosen at the start.
+3. A tap on House in the game's toolbar, then on the ground, builds houses.
+4. A well and a farm follow, each picked in the toolbar first.
+5. The hamlet is complete, and the game says so.
+6. Different from playing by hand: the list at the top says Replay: hamlet, the game moves only as it is stepped, so its button reads Play, and the pointer is drawn where each recorded tap lands.

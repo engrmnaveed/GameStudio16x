@@ -99,6 +99,11 @@ export class Clip {
     }, text);
   }
 
+  /** Add a line to the caption file only: what is too long for the line under the window. */
+  also(text) {
+    this.words.push(text);
+  }
+
   /** Take one frame and hold it for `ms` milliseconds (a multiple of 10). */
   async hold(ms) {
     const file = path.join(this.folder, `frame-${String(this.frames.length).padStart(4, "0")}.png`);
@@ -106,14 +111,14 @@ export class Clip {
     this.frames.push({ file, ms });
   }
 
-  /** Move the pointer to a point, in steps, so the eye can follow it. */
-  async moveTo({ x, y }, steps = 8) {
+  /** Move the pointer to a point, in steps, so the eye can follow it. With `mouse` false only the drawn one moves. */
+  async moveTo({ x, y }, steps = 8, { mouse = true } = {}) {
     const from = { ...this.pointer };
     for (let step = 1; step <= steps; step += 1) {
       const t = step / steps;
       const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       const at = { x: from.x + (x - from.x) * eased, y: from.y + (y - from.y) * eased };
-      await this.page.mouse.move(at.x, at.y);
+      if (mouse) await this.page.mouse.move(at.x, at.y);
       await this.page.evaluate(([px, py]) => {
         document.getElementById("gs-pointer").style.transform = `translate(${px - 2}px, ${py - 2}px)`;
       }, [at.x, at.y]);
@@ -124,14 +129,19 @@ export class Clip {
 
   /** Move to a point and click it, showing a ring where. */
   async click(point) {
-    await this.moveTo(point);
+    await this.press(point, () => this.page.mouse.click(point.x, point.y));
+  }
+
+  /** Move to a point and show a ring there while `act` is done. */
+  async press(point, act, { steps = 8, mouse = true } = {}) {
+    await this.moveTo(point, steps, { mouse });
     await this.page.evaluate(([x, y]) => {
       const ring = document.getElementById("gs-ring");
       ring.style.transform = `translate(${x}px, ${y}px)`;
       ring.style.display = "block";
     }, [point.x, point.y]);
     await this.hold(160);
-    await this.page.mouse.click(point.x, point.y);
+    await act();
     await this.page.evaluate(() => {
       document.getElementById("gs-ring").style.display = "none";
     });
