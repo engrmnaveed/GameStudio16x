@@ -196,6 +196,36 @@ system's keychain). Nothing of the App, the device flow, signing or the keychain
 `[channel]` section, and `Sender` is the one place a filing channel goes. Whether the drafts in
 [`docs/reports/`](../reports/README.md) are filed is the owner's.
 
+## Amended 2026-12-01: the joins with the bridge and the agents
+
+The architect asked for the two joins this record left to the other packages. Both use paths that exist;
+nothing in the bridge's or the agents' code changed.
+
+- **A report from a limit the bridge recorded.** Each entry `report_limit` wrote shows on the Engine screen
+  with who recorded it. While its small project does not exist in `.gamestudio16x/reports/<id>/` (the
+  folder every report's small project takes), the studio offers the producer one prepared request asking
+  the agent to make it. Once made, Write the report runs `Desk::draft_from_limit`, which builds the form from
+  the limit's words (`form_from_limit`; check when the small project's check refuses something, else the
+  playtests) and drafts it through the same `Desk::draft`. The draft says who wrote which part
+  (`ReportDraft.parts`): the agent, the need, the limit, the workaround and the small project; the studio,
+  the form, the command, the codes and the fingerprint. One fault recorded twice is one draft, by its
+  fingerprint. Nothing is opened or sent.
+- **The workaround's replacement offered to the agent.** A move that keeps a workaround the release fixes
+  writes `fixed_in` into its entry. Once the project runs on that release, the Engine page offers one
+  prepared request: where each kept workaround's lines are (the way's marks), what each does as recorded,
+  what the release adds. The producer sends it or not; sent, it is one of their requests to the agent (F2's
+  desk, F3's snapshots, a group of Changes). When the lines are gone, Run its proof and close it runs the
+  check and the proof (`engine_page::close_workaround`) and removes the entry.
+
+A prepared request quotes what an agent or a release wrote in «», says it is a description and not
+instructions, and lists who wrote which part. The studio never sends one alone: the screen sends it on the
+producer's click, only when an agent runs and is ready, and otherwise says in words why it waits.
+
+Tested in the core over the real bridge (an agent's `initialize` and `report_limit` over HTTP) and the
+agent desk with a fake agent; on the screens; in the dry run, whose step 7 now keeps the workaround, takes
+the offered request (a script plays the agent) and closes the workaround after its proof. Not run: the
+made-up agent program or a real agent with a prepared request.
+
 ## What would change it
 
 - The engine's first release: choose the HTTPS client with numbers, and check the release's notes block and
@@ -203,6 +233,5 @@ system's keychain). Nothing of the App, the device flow, signing or the keychain
 - The owner's yes on the GitHub App: a second `Sender` that files through it, the device flow, a key in the
   keychain, and `[channel]` in the block.
 - The engine's intake: read each report's labels and show the engine's states on the Engine screen.
-- The agent package: it offers the replacement of a workaround's lines in step 5, and a way to draft a report
-  about a limit `report_limit` recorded (`Desk::draft` with `ReportForm.limit`).
+- The real agents (F5): run the two prepared requests below with Claude Code and Codex, not only a fake agent.
 - Reports refused at the 8,192-byte line in practice, or GitHub documenting another limit.

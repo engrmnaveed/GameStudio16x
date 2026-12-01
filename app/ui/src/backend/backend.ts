@@ -121,6 +121,12 @@ export interface Backend {
   /** Move the project to the newer engine: the producer chooses its program. Null when they cancel. */
   moveEngine(): Promise<Answer<MoveOutcome> | null>;
 
+  /** Write the report of a limit an agent recorded, once its small project is made. */
+  draftFromLimit(id: string): Promise<Answer<ReportDraft>>;
+
+  /** Close a workaround whose lines are gone: the studio runs the check and its proof first. */
+  closeWorkaround(id: string): Promise<Answer<string>>;
+
   // The agent of the open project (0.2).
 
   /** Each agent the studio knows and where it stands, asked of its own command. */

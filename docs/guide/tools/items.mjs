@@ -27,6 +27,7 @@ export const ITEMS = {
   agent: { kind: "image", screens: ["agent"] },
   engine: { kind: "image", screens: ["engine"] },
   "engine-workarounds": { kind: "image", screens: ["engine"] },
+  "engine-request": { kind: "image", screens: ["engine"] },
   "engine-report": { kind: "image", screens: ["engine"] },
   "mistake-in-problems": { kind: "clip", screens: ["problems"] },
   "playtest-fails": { kind: "clip", screens: ["playtests"] },

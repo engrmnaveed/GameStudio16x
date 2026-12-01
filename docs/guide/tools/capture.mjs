@@ -293,12 +293,24 @@ const PICTURES = [
     },
   },
   {
+    name: "engine-request",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open();
+      await p.area("Engine");
+      const limit = page.getByRole("listitem", { name: "Workaround l-0003" });
+      await limit.getByText(/No agent is running in this project/).waitFor();
+      await limit.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      await settle(page);
+    },
+  },
+  {
     name: "engine-report",
     theme: "dark",
     async steps(p, page) {
       await p.open();
       await p.area("Engine");
-      await page.getByRole("button", { name: "Read the report" }).click();
+      await page.getByRole("region", { name: "Reports waiting for you" }).getByRole("button", { name: "Read the report" }).click();
       await page.getByRole("region", { name: "The report's exact text" }).waitFor();
       await settle(page);
     },

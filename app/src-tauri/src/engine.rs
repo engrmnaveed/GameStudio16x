@@ -56,6 +56,18 @@ pub fn decline_report(shell: State<'_, Shell>, id: String) -> Answer<()> {
     shell.reports.decline(&id)
 }
 
+/// Write the report of a limit an agent recorded through the bridge, once its small project is made.
+#[tauri::command(async)]
+pub fn draft_from_limit(shell: State<'_, Shell>, id: String) -> Answer<ReportDraft> {
+    asked(&shell, |project| shell.reports.draft_from_limit(project, &id))
+}
+
+/// Close a workaround whose lines are gone, on the producer's click: the check and its proof first.
+#[tauri::command(async)]
+pub fn close_workaround(shell: State<'_, Shell>, id: String) -> Answer<String> {
+    asked(&shell, |project| engine_page::close_workaround(project, &id))
+}
+
 /// The issue a report the producer opened became, by its address.
 #[tauri::command(async)]
 pub fn record_issue(shell: State<'_, Shell>, fingerprint: String, address: String) -> Answer<String> {
