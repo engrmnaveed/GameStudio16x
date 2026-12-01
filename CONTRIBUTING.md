@@ -90,6 +90,41 @@ machine. They are checked at a release. The release checklist runs `cargo xtask 
 the release machine with the screen unlocked, and a release is not cut over either limit. CI may print
 these numbers; it does not fail on them.
 
+## The acceptance run
+
+`cargo xtask accept` starts the app as it ships on a copy of River Town and plays the producer's part from
+outside, reading what the screens showed from notes the app writes. It needs the engine (`GS16X_RWGPU`, see
+below) and the app built with its screens inside it:
+
+```bash
+npm --prefix app/ui run build
+```
+
+```bash
+cargo build --release -p gamestudio16x --features tauri/custom-protocol
+```
+
+```bash
+cargo xtask accept
+```
+
+It has two parts. The first is 0.1's test: the project opens, the playtests pass with the engine's state
+hashes, a mistake appears in Problems within a second, a failed playtest shows its pictures. The second is
+0.2's chain: the Agent screen starts an agent and sends two requests; the agent calls the studio's bridge,
+asks to change a file and changes it once allowed; Changes shows each change under its request with the
+playtests before and after; the first is rejected and the project is back byte for byte, the second is
+accepted and stays; at the end nothing of the app runs, the bridge is gone, and no file of the studio holds
+the bridge's token or a secret the agent printed. `--part 0.1` or `--part 0.2` runs one part alone.
+
+The agent of the second part is the made-up agent of `crates/agents` (`src/bin/made_up_agent.rs`), built by
+the run and given to the app as Claude Code's program through `GS16X_ACCEPT_AGENT`, for that run only. The
+run says so in its output. The same chain with the real Claude Code and Codex waits for them to be installed
+on the machine; [docs/agents-checklist.md](docs/agents-checklist.md) is the list for that day.
+
+Run it with the screen unlocked. With the screen locked the app may be slowed while no one can see it: the
+run then still fails when something is wrong, but it can fail by its own time limit rather than at the step
+that went wrong.
+
 ## The engine for development
 
 The studio's first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), a program

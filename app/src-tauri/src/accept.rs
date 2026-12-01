@@ -7,8 +7,13 @@
 //! arrived. The run ends when a file named like the report with `.stop` added
 //! appears: the app then quits the way a person quits it.
 //!
-//! Without the two variables none of this happens, and the three commands
-//! answer "no".
+//! The run of 0.2 adds a third variable, the agent's program (the made-up agent
+//! of `crates/agents`, copied as `claude`), given to the Claude Code adapter
+//! for this run only; and a cue: when a file named like the report with `.cue`
+//! added appears, the screens are told its one word and walk that part.
+//!
+//! Without the two variables none of this happens, and the commands answer
+//! "no". The agent's variable counts only in such a run.
 
 use std::io::Write;
 use std::path::PathBuf;
@@ -26,9 +31,13 @@ use crate::Shell;
 const PROJECT: &str = "GS16X_ACCEPT_PROJECT";
 /// The file the notes go to.
 const REPORT: &str = "GS16X_ACCEPT_REPORT";
+/// The agent's program for the run of 0.2, given to the Claude Code adapter.
+const AGENT: &str = "GS16X_ACCEPT_AGENT";
 
 pub struct Acceptance {
     run: Option<(PathBuf, PathBuf)>,
+    /// The agent's program, in a run only.
+    agent: Option<PathBuf>,
     /// One writer at a time, so that two notes never share a line.
     writing: Mutex<()>,
 }
@@ -38,12 +47,16 @@ pub struct Acceptance {
 pub struct Run {
     /// The key to open the project with, as `choose_folder` would give.
     key: String,
+    /// The run gave an agent's program.
+    agent: bool,
 }
 
 impl Acceptance {
     pub fn from_environment() -> Acceptance {
         let path = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
-        Acceptance { run: path(PROJECT).zip(path(REPORT)), writing: Mutex::new(()) }
+        let run = path(PROJECT).zip(path(REPORT));
+        let agent = run.as_ref().and(path(AGENT));
+        Acceptance { run, agent, writing: Mutex::new(()) }
     }
 
     /// The run tests the app as it ships, with its screens inside the program. A development
@@ -73,10 +86,21 @@ fn now_ms() -> u128 {
 
 /// Is this an acceptance run? If so, the key of the project to open.
 #[tauri::command(async)]
-pub fn acceptance(app: AppHandle, shell: State<'_, Shell>, acceptance: State<'_, Acceptance>) -> Option<Run> {
+pub fn acceptance(
+    app: AppHandle,
+    shell: State<'_, Shell>,
+    agents: State<'_, crate::agent::Agents>,
+    acceptance: State<'_, Acceptance>,
+) -> Option<Run> {
     let (project, report) = acceptance.run.clone()?;
     let key = key_of(&project);
     shell.chosen.lock().ok()?.insert(key.clone(), project);
+    // The run's agent stands in for Claude Code, whose stream it speaks.
+    if let Some(program) = &acceptance.agent {
+        for adapter in agents.adapters.iter().filter(|adapter| adapter.id() == "claude-code") {
+            adapter.use_program(Some(program));
+        }
+    }
 
     // The run ends when the stop file appears.
     let mut stop = report.into_os_string();
@@ -88,7 +112,27 @@ pub fn acceptance(app: AppHandle, shell: State<'_, Shell>, acceptance: State<'_,
         }
         app.exit(0);
     });
-    Some(Run { key })
+    Some(Run { key, agent: acceptance.agent.is_some() })
+}
+
+/// Wait on the shell's side, at most 5 s. The screens' own timers can be slowed or stopped while
+/// the window cannot be seen (a locked screen, another window over it), and a run must not stall
+/// on them: the walk's waits come here.
+#[tauri::command(async)]
+pub fn acceptance_pause(acceptance: State<'_, Acceptance>, ms: u64) {
+    if acceptance.run.is_some() {
+        std::thread::sleep(Duration::from_millis(ms.min(5000)));
+    }
+}
+
+/// The part the run asks the screens to walk next, once its cue file has appeared: one word.
+#[tauri::command(async)]
+pub fn acceptance_cue(acceptance: State<'_, Acceptance>) -> Option<String> {
+    let (_, report) = acceptance.run.as_ref()?;
+    let mut cue = report.clone().into_os_string();
+    cue.push(".cue");
+    let word = std::fs::read_to_string(PathBuf::from(cue)).ok()?;
+    Some(word.trim().to_owned()).filter(|word| !word.is_empty())
 }
 
 /// Write down one thing the screens showed.

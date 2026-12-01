@@ -29,7 +29,8 @@ frames a second, and a click and a key reach the game; those two limits are chec
 CI (D4). Next: D3, the audit. Phase F's four packages are on `main`: F1, the bridge (`bb3052d`), F3,
 changes (`4c8b5c6`), F2, the agents (`2034f10`), and F4, reports (`d91ddd2`, with the screens' JavaScript
 limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is proven against a made-up agent
-only and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
+only, now also end to end in the built app through the real bridge by the acceptance run's second part
+(`cargo xtask accept --part 0.2`, see CONTRIBUTING), and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
 owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
 backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
 process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
@@ -133,6 +134,10 @@ Each package is one session on a branch of its own. Each writes the decision rec
       [the checklist](agents-checklist.md)). Built on F1 (`bridge.json` layout 1, the bridge's call log,
       its record of what the producer is looking at) and on F3 (`OpenProject::request_started` and
       `request_ended` at each end of a request; a request whose first snapshot fails is not sent).
+      The acceptance run's second part walks 0.2's chain in the built app with the made-up agent: a
+      request from the Agent screen, the real bridge's `check` and `looking_at`, a permission allowed,
+      the change in Changes under its request with the playtests before and after, reject byte for byte,
+      a second request accepted; nothing left running, no token kept (`cargo xtask accept`, CONTRIBUTING).
 - [x] F3 Changes (record 0008): the studio's own snapshots, playtests on both sides, accept and reject;
       then the Changes screen. On `main` (`4c8b5c6`). A snapshot of River
       Town takes 107 ms, 99 of them the engine's playtests; listing changes 0.7 ms. The agents package

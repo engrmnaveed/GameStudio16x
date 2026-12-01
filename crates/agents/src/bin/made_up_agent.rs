@@ -15,6 +15,7 @@
 //! The shapes it prints are the ones decision 0007 cites from each maker's documentation. It
 //! proves that the adapters read those shapes; only the real programs can prove the shapes.
 
+use std::cell::RefCell;
 use std::io::{BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
@@ -77,6 +78,9 @@ fn input() -> Receiver<Incoming> {
     });
     receive
 }
+
+/// What `studio-edit` appends to a file: a comment line, which a TOML file reads as nothing.
+const NOTE: &str = "\n# A note the made-up agent added.\n";
 
 fn words_of(text: &str) -> &str {
     text.split_whitespace().find_map(|word| word.strip_prefix("play:")).unwrap_or("conversation")
@@ -146,7 +150,13 @@ impl Agent {
             }
             ["auth", "status"] => {
                 if self.signed_in() {
-                    println!(r#"{{"authMethod":"claude.ai","configDirectory":"~/.claude"}}"#);
+                    // A decoy, when the settings give one: the studio must read the kind of sign-in
+                    // and keep nothing else of what this prints.
+                    let decoy = self.setting("secret").unwrap_or("");
+                    println!(
+                        "{}",
+                        json!({"authMethod": "claude.ai", "configDirectory": "~/.claude", "secret": decoy})
+                    );
                     return;
                 }
                 println!(r#"{{"authMethod":"none"}}"#);
@@ -170,8 +180,13 @@ impl Agent {
             .find_map(|arg| arg.strip_prefix("--resume="))
             .map(str::to_owned)
             .unwrap_or_else(|| format!("made-up-session-{}", std::process::id()));
-        let mut claude =
-            Claude { session, url, authorization, input: input(), started: false, settings: &self.settings };
+        let mut claude = Claude {
+            session,
+            bridge: RefCell::new(Mcp::new(&url, &authorization, &self.folder)),
+            input: input(),
+            started: false,
+            settings: &self.settings,
+        };
         claude.run();
     }
 
@@ -218,8 +233,7 @@ impl Agent {
         let token = std::env::var("GS16X_BRIDGE_TOKEN").unwrap_or_default();
         self.record(json!({ "table": table }));
         let mut codex = Codex {
-            url,
-            authorization: format!("Bearer {token}"),
+            bridge: RefCell::new(Mcp::new(&url, &format!("Bearer {token}"), &self.folder)),
             input: input(),
             thread: String::new(),
             turn: 0,
@@ -230,41 +244,130 @@ impl Agent {
     }
 }
 
-/// A call of the bridge's tool over HTTP, as an agent makes it. Whether it was answered with 200,
-/// and what came back.
-fn call_bridge(url: &str, authorization: &str, tool: &str) -> (bool, String) {
-    let Some(rest) = url.strip_prefix("http://") else { return (false, format!("not an address: {url}")) };
-    let (host, path) =
-        rest.split_once('/').map_or((rest, "/".to_string()), |(host, path)| (host, format!("/{path}")));
-    let body =
-        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": {}}})
-            .to_string();
-    let attempt = || -> std::io::Result<String> {
+/// A client of the studio's bridge, as an agent is one: MCP over HTTP in the 2025-06-18 way,
+/// `initialize` first, then its session in `Mcp-Session-Id` on each request. What each exchange
+/// answered is written to `bridge-<pid>.json` beside the program, for the tests and the acceptance
+/// run to read.
+struct Mcp {
+    url: String,
+    authorization: String,
+    folder: PathBuf,
+    session: Option<String>,
+    connected: bool,
+    next: u64,
+    log: Vec<Value>,
+}
+
+/// An HTTP answer: its status, its headers (names in lower case) and its body.
+type Answered = (u16, Vec<(String, String)>, String);
+
+impl Mcp {
+    fn new(url: &str, authorization: &str, folder: &Path) -> Mcp {
+        Mcp {
+            url: url.to_owned(),
+            authorization: authorization.to_owned(),
+            folder: folder.to_path_buf(),
+            session: None,
+            connected: false,
+            next: 0,
+            log: Vec::new(),
+        }
+    }
+
+    fn post(&self, body: &Value) -> std::io::Result<Answered> {
+        let bad = || std::io::Error::other(format!("not an address: {}", self.url));
+        let rest = self.url.strip_prefix("http://").ok_or_else(bad)?;
+        let (host, path) =
+            rest.split_once('/').map_or((rest, "/".to_string()), |(host, path)| (host, format!("/{path}")));
+        let body = body.to_string();
+        let mut head = format!(
+            "POST {path} HTTP/1.1\r\nHost: {host}\r\nAuthorization: {}\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\n",
+            self.authorization
+        );
+        if let Some(session) = &self.session {
+            head.push_str(&format!("Mcp-Session-Id: {session}\r\nMCP-Protocol-Version: 2025-06-18\r\n"));
+        }
+        head.push_str(&format!("Content-Length: {}\r\nConnection: close\r\n\r\n", body.len()));
         let mut stream = std::net::TcpStream::connect(host)?;
-        stream.set_read_timeout(Some(Duration::from_secs(5)))?;
-        write!(
-            stream,
-            "POST {path} HTTP/1.1\r\nHost: {host}\r\nAuthorization: {authorization}\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-            body.len()
-        )?;
+        stream.set_read_timeout(Some(Duration::from_secs(10)))?;
+        stream.write_all(head.as_bytes())?;
+        stream.write_all(body.as_bytes())?;
         let mut answer = String::new();
         stream.read_to_string(&mut answer)?;
-        Ok(answer)
-    };
-    match attempt() {
-        Ok(answer) => {
-            let ok = answer.lines().next().is_some_and(|status| status.contains(" 200 "));
-            let body = answer.split_once("\r\n\r\n").map_or("", |(_, body)| body).to_owned();
-            (ok, body)
+        let (top, body) = answer.split_once("\r\n\r\n").unwrap_or((answer.as_str(), ""));
+        let mut lines = top.lines();
+        let status =
+            lines.next().and_then(|line| line.split_whitespace().nth(1)).and_then(|code| code.parse().ok());
+        let headers = lines
+            .filter_map(|line| line.split_once(':'))
+            .map(|(name, value)| (name.trim().to_lowercase(), value.trim().to_owned()))
+            .collect();
+        Ok((status.unwrap_or(0), headers, body.to_owned()))
+    }
+
+    fn id(&mut self) -> u64 {
+        self.next += 1;
+        self.next
+    }
+
+    fn keep(&mut self, entry: Value) {
+        self.log.push(entry);
+        let file = self.folder.join(format!("bridge-{}.json", std::process::id()));
+        let _ = std::fs::write(file, Value::Array(self.log.clone()).to_string());
+    }
+
+    /// `initialize`, then `notifications/initialized`, as an MCP client of that era does.
+    fn connect(&mut self) -> Result<(), String> {
+        self.connected = true;
+        let id = self.id();
+        let init = json!({"jsonrpc": "2.0", "id": id, "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {},
+            "clientInfo": {"name": "made-up-agent", "version": env!("CARGO_PKG_VERSION")}}});
+        let (status, headers, body) =
+            self.post(&init).map_err(|error| format!("the bridge could not be reached: {error}"))?;
+        let answer: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+        self.session =
+            headers.iter().find(|(name, _)| name == "mcp-session-id").map(|(_, value)| value.clone());
+        self.keep(json!({"method": "initialize", "status": status, "session": self.session,
+                         "server": answer.pointer("/result/serverInfo/name")}));
+        if status != 200 {
+            return Err(format!("initialize was answered {status}: {body}"));
         }
-        Err(error) => (false, format!("the bridge could not be reached: {error}")),
+        let (status, _, _) = self
+            .post(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+            .map_err(|error| format!("the bridge could not be reached: {error}"))?;
+        self.keep(json!({"method": "notifications/initialized", "status": status}));
+        Ok(())
+    }
+
+    /// Call one tool of the bridge. Whether it worked, and the text it gave.
+    fn call(&mut self, tool: &str, arguments: Value) -> (bool, String) {
+        if !self.connected
+            && let Err(error) = self.connect()
+        {
+            return (false, error);
+        }
+        let id = self.id();
+        let call = json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": tool, "arguments": arguments}});
+        match self.post(&call) {
+            Ok((status, _, body)) => {
+                let answer: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
+                let text =
+                    answer.pointer("/result/content/0/text").and_then(Value::as_str).map(str::to_owned);
+                let failed = answer.pointer("/result/isError").and_then(Value::as_bool).unwrap_or(false);
+                let ok = status == 200 && text.is_some() && !failed;
+                self.keep(json!({"method": "tools/call", "tool": tool, "status": status, "ok": ok,
+                                 "text": text.as_deref().map(|text| text.chars().take(2000).collect::<String>())}));
+                (ok, text.unwrap_or(body))
+            }
+            Err(error) => (false, format!("the bridge could not be reached: {error}")),
+        }
     }
 }
 
 struct Claude<'a> {
     session: String,
-    url: String,
-    authorization: String,
+    bridge: RefCell<Mcp>,
     input: Receiver<Incoming>,
     started: bool,
     settings: &'a Value,
@@ -289,7 +392,7 @@ impl Claude<'_> {
                     }
                     let text =
                         message.pointer("/message/content").and_then(Value::as_str).unwrap_or("").to_owned();
-                    self.play(words_of(&text));
+                    self.play(words_of(&text), &text);
                 }
                 _ => {}
             }
@@ -421,12 +524,12 @@ impl Claude<'_> {
         }
     }
 
-    fn play(&self, play: &str) {
+    fn play(&self, play: &str, words: &str) {
         let cwd = std::env::current_dir().unwrap_or_default();
         match play {
             "bridge" => {
                 self.tool_use("toolu-b", "mcp__gamestudio16x__test", &json!({}));
-                let (ok, body) = call_bridge(&self.url, &self.authorization, "test");
+                let (ok, body) = self.bridge.borrow_mut().call("test", json!({}));
                 self.tool_result("toolu-b", &body, !ok);
                 self.say("The playtests ran.");
                 self.done();
@@ -463,6 +566,50 @@ impl Claude<'_> {
                         self.tool_result("toolu-e", "The file was changed.", false);
                     }
                     Heard::Answer(_) => self.tool_result("toolu-e", "The producer did not allow this.", true),
+                    Heard::Interrupted => return self.failed("error_during_execution", &["Interrupted"]),
+                }
+                self.done();
+            }
+            // The acceptance run's script: the studio's tools through the real bridge, then a file of the
+            // game changed once the producer allows it. `file=` names the file, relative to the project.
+            "studio-edit" => {
+                let file = words
+                    .split_whitespace()
+                    .find_map(|word| word.strip_prefix("file="))
+                    .unwrap_or("notes.md");
+                self.say("I will check the project, and see what you are looking at.");
+                for (id, tool) in [("toolu-check", "check"), ("toolu-look", "looking_at")] {
+                    self.tool_use(id, &format!("mcp__gamestudio16x__{tool}"), &json!({}));
+                    let (ok, text) = self.bridge.borrow_mut().call(tool, json!({}));
+                    self.tool_result(id, &text, !ok);
+                }
+                let path = cwd.join(file);
+                let input =
+                    json!({"file_path": path.to_string_lossy(), "old_string": "", "new_string": NOTE});
+                self.tool_use("toolu-edit", "Edit", &input);
+                self.ask("perm-edit", "Edit", &input);
+                match self.wait("perm-edit") {
+                    Heard::Answer(answer)
+                        if answer.get("behavior").and_then(Value::as_str) == Some("allow") =>
+                    {
+                        let changed = std::fs::OpenOptions::new()
+                            .append(true)
+                            .open(&path)
+                            .and_then(|mut opened| opened.write_all(NOTE.as_bytes()));
+                        match changed {
+                            Ok(()) => self.tool_result(
+                                "toolu-edit",
+                                &format!("The file {file} has been updated."),
+                                false,
+                            ),
+                            Err(error) => self.tool_result("toolu-edit", &format!("{file}: {error}"), true),
+                        }
+                        self.say("Done.");
+                    }
+                    Heard::Answer(_) => {
+                        self.tool_result("toolu-edit", "The producer did not allow this.", true);
+                        self.say("I did not change it.");
+                    }
                     Heard::Interrupted => return self.failed("error_during_execution", &["Interrupted"]),
                 }
                 self.done();
@@ -525,8 +672,7 @@ impl Claude<'_> {
 }
 
 struct Codex<'a> {
-    url: String,
-    authorization: String,
+    bridge: RefCell<Mcp>,
     input: Receiver<Incoming>,
     thread: String,
     turn: u64,
@@ -638,7 +784,7 @@ impl Codex<'_> {
                 let mut item = json!({"id": "item-t", "type": "mcpToolCall", "server": "gamestudio16x", "tool": "test",
                                       "status": "inProgress", "arguments": {}});
                 self.item(true, item.clone());
-                let (ok, body) = call_bridge(&self.url, &self.authorization, "test");
+                let (ok, body) = self.bridge.borrow_mut().call("test", json!({}));
                 item["status"] = json!(if ok { "completed" } else { "failed" });
                 if ok {
                     item["result"] = json!({"content": [{"type": "text", "text": body}]});
