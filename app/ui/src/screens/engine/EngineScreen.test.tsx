@@ -197,7 +197,7 @@ describe("the report screen", () => {
 });
 
 describe("a project that asks for another engine than the one installed", () => {
-  const words = "The project's files ask for engine 0.8, and the engine here is 0.1.0.";
+  const words = "This project asks for 0.8; the installed engine is 0.1.0.";
 
   it("says so in words on the Engine screen", async () => {
     const { view } = await openEngine({}, (backend) => {

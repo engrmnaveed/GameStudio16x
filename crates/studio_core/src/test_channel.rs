@@ -311,6 +311,9 @@ impl Channel for Scripted {
             page: None,
         })
     }
+    fn satisfies(&self, installed: &str, wanted: &str) -> bool {
+        installed == wanted || installed.starts_with(&format!("{wanted}."))
+    }
     fn set_engine(&self, project: &Path, version: &str) -> Result<bool, Failure> {
         let path = project.join("game.toml");
         let text = std::fs::read_to_string(&path).unwrap();

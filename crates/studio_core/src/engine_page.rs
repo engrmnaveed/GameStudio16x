@@ -131,7 +131,8 @@ pub fn page(project: &OpenProject, desk: &Desk, watch: &Watch) -> Answer<EngineP
         .cloned()
         .collect();
     Answer::ok(EnginePage {
-        mismatch: crate::channel::mismatch(wanted.as_deref(), running.as_deref()),
+        mismatch: channel
+            .and_then(|channel| crate::channel::mismatch(channel, wanted.as_deref(), running.as_deref())),
         engine,
         engine_wanted: wanted,
         channel: channel.map(|channel| channel.name()),
@@ -251,7 +252,7 @@ mod tests {
         let asks_another = page(&project, &desk, &watch).value().unwrap();
         assert_eq!(
             asks_another.mismatch.as_deref(),
-            Some("The project's files ask for engine 0.9, and the engine here is 0.8.1.")
+            Some("This project asks for 0.9; the installed engine is 0.8.1.")
         );
         assert_eq!(after.channel.as_deref(), Some("the test engine's issues"));
         // It reads into the model the screens are given.

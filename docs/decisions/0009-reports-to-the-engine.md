@@ -149,8 +149,9 @@ run); a move that changes only the marked lines and the studio's records, and no
 
 The question to move and the dialog that asks for the program say that the studio then runs the program for
 every project built the same way: one program per way until 0.3. Home and the Engine screen say in words
-when a project's files ask for another engine version than the installed one (`channel::satisfies`: matched
-on as many parts as the files name).
+when a project's files ask for another engine version than the installed one: "This project asks for 0.8;
+the installed engine is 0.1.0." Whether a version is met is the engine's rule, so the way's
+(`Channel::satisfies`, in the boundary: met on as many parts as the files name), and the core only words it.
 
 This is a second time the studio writes a project's own files, beside Reject in 0008: only on the producer's
 yes, only the `engine` key, the lines between a workaround's marks, and putting the saved state back. After a

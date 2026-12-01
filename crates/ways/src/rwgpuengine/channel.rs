@@ -294,6 +294,21 @@ impl Channel for Rwgpuengine {
         }]
     }
 
+    /// The engine's rule for `[project] engine`: a wanted version is met on as many parts as it names.
+    /// `0.1` is met by any 0.1.x (the engine's own hint asks for the minor), `0.1.2` by 0.1.2 only.
+    fn satisfies(&self, installed: &str, wanted: &str) -> bool {
+        let parts = |version: &str| -> Option<Vec<u64>> {
+            let core = version.trim().trim_start_matches('v').split(['-', '+']).next()?.to_owned();
+            core.split('.').map(|part| part.parse().ok()).collect()
+        };
+        match (parts(installed), parts(wanted)) {
+            (Some(installed), Some(wanted)) if !wanted.is_empty() && installed.len() >= wanted.len() => {
+                installed[..wanted.len()] == wanted[..]
+            }
+            _ => false,
+        }
+    }
+
     /// `[project] engine` of `rwgpu.toml`, set to the version's minor (`"0.8"`), as the engine's own
     /// hint asks. The line is changed in place and the rest of the file is kept. A file without
     /// the key is refused: the studio adds no key to an engine file.
@@ -532,5 +547,24 @@ mod tests {
             assert!(at_begin < at_end, "{}", workaround.id);
             assert!(source.contains(&format!("fn {}()", workaround.proof)), "its proof is a test of map.rs");
         }
+    }
+
+    #[test]
+    fn a_wanted_version_is_met_on_the_parts_it_names() {
+        let way = Rwgpuengine::default();
+        assert!(
+            way.satisfies("0.8.1", "0.8") && way.satisfies("0.8.1", "0.8.1") && way.satisfies("v0.8.1", "0")
+        );
+        assert!(
+            !way.satisfies("0.8.1", "0.8.2")
+                && !way.satisfies("0.1.0", "0.8")
+                && !way.satisfies("0.8", "0.8.0")
+        );
+        assert!(!way.satisfies("soon", "0.8") && !way.satisfies("0.8.1", "later"));
+        assert_eq!(
+            studio_core::channel::mismatch(&way, Some("0.8"), Some("0.1.0")).as_deref(),
+            Some("This project asks for 0.8; the installed engine is 0.1.0.")
+        );
+        assert_eq!(studio_core::channel::mismatch(&way, Some("0.1"), Some("0.1.0")), None);
     }
 }

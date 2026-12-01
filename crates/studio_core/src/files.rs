@@ -120,7 +120,9 @@ fn known(folder: &Path, ways: &[Arc<dyn Way>], engines: &BTreeMap<String, Option
         place: shorten_home(folder, home().as_deref()),
         key: key_of(folder),
         present: way.is_some(),
-        engine_mismatch: crate::channel::mismatch(engine_wanted.as_deref(), installed.as_deref()),
+        engine_mismatch: way.and_then(|way| way.channel()).and_then(|channel| {
+            crate::channel::mismatch(channel, engine_wanted.as_deref(), installed.as_deref())
+        }),
         way: facts.map(|(info, _)| info),
         engine_wanted,
     }
@@ -332,7 +334,7 @@ mod tests {
         let rows = files.known_projects(&ways).unwrap();
         assert_eq!(
             rows[0].engine_mismatch.as_deref(),
-            Some("The project's files ask for engine 0.9, and the engine here is 0.8.1.")
+            Some("This project asks for 0.9; the installed engine is 0.8.1.")
         );
         assert_eq!(rows[1].engine_mismatch, None);
         // None is left out of the JSON, so the rows read as they did.
