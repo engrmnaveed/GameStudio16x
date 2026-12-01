@@ -294,6 +294,7 @@ export function Acceptance() {
       if (!run.current?.agent) return;
       while ((await invoke<string | null>("acceptance_cue")) !== "agent") await pause(200);
       stage.current = "agent";
+      await note("agent-cued");
       await walkAgent(() => latest.current);
     })();
   }, [project, problems, fresh, playtests]);

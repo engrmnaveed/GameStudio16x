@@ -169,6 +169,9 @@ fn accept(
         Ok(measured)
     });
 
+    // The app's own processes of the engine and the agent, seen before it is asked to quit.
+    let children = agent.as_ref().map(|agent| app_children(child.id(), engine, agent)).unwrap_or_default();
+
     // The app is asked to quit the way a person quits it, whatever happened.
     let mut stop = report.clone().into_os_string();
     stop.push(".stop");
@@ -197,7 +200,7 @@ fn accept(
 
     // 7. With 0.2: no agent and no engine left, the bridge gone, no token or secret kept.
     if let (Some(agent), Some((url, token))) = (&agent, &bridge) {
-        after_agent(&project, &home, engine, agent, url, token)?;
+        after_agent(&project, &home, agent, &children, url, token)?;
     }
 
     // 4. Nothing changed in the project outside the studio's folder and the engine's own output, but
@@ -645,46 +648,81 @@ fn real_bridge_answered(folder: &Path, n: u64) -> Result<(), String> {
     Ok(())
 }
 
-/// The processes whose command line holds `needle`: their lines, as the system lists them.
-fn processes_with(needle: &str) -> Vec<String> {
+/// Every process: its id, its parent's id, and its command line, as the system lists them.
+fn processes() -> Vec<(u32, u32, String)> {
     let listed = if cfg!(windows) {
-        Command::new("tasklist").args(["/V", "/FO", "CSV", "/NH"]).output()
+        Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-Command",
+                "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)\" }",
+            ])
+            .output()
     } else {
-        Command::new("ps").args(["-axo", "pid=,command="]).output()
+        Command::new("ps").args(["-axo", "pid=,ppid=,command="]).output()
     };
     let text = listed.map(|output| String::from_utf8_lossy(&output.stdout).into_owned()).unwrap_or_default();
-    text.lines().filter(|line| line.contains(needle)).map(str::to_owned).collect()
+    text.lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace();
+            let pid = words.next()?.parse().ok()?;
+            let parent = words.next()?.parse().ok()?;
+            Some((pid, parent, words.collect::<Vec<_>>().join(" ")))
+        })
+        .collect()
+}
+
+/// The app's own processes of the engine and of the agent, while it runs. Other programs on the machine
+/// may run the same engine (another session's tests): only the app's children are this run's.
+fn app_children(app: u32, engine: &Path, agent: &Agent) -> Vec<(u32, String)> {
+    let (engine, folder) = (engine.to_string_lossy(), agent.folder.to_string_lossy());
+    processes()
+        .into_iter()
+        .filter(|(_, parent, line)| {
+            *parent == app && (line.contains(engine.as_ref()) || line.contains(folder.as_ref()))
+        })
+        .map(|(pid, _, line)| (pid, line))
+        .collect()
 }
 
 /// The checks of 0.2 once the app has quit.
 fn after_agent(
     project: &Path,
     home: &Path,
-    engine: &Path,
     agent: &Agent,
+    children: &[(u32, String)],
     url: &str,
     token: &str,
 ) -> Result<(), String> {
-    // No agent and no engine process left, given a few seconds to end after the app.
-    let needles: Vec<String> = if cfg!(windows) {
-        [agent.program.file_name(), engine.file_name()]
-            .iter()
-            .flatten()
-            .map(|name| name.to_string_lossy().into_owned())
+    // None of the app's processes of the engine or the agent left, and nothing that holds the agent's
+    // folder (it is this run's own), given a few seconds to end after the app.
+    if children.is_empty() {
+        return Err("accept: the app had no process of the agent or the engine before it quit: the check would prove nothing".into());
+    }
+    let folder = agent.folder.to_string_lossy().into_owned();
+    let left = || -> Vec<String> {
+        processes()
+            .into_iter()
+            .filter(|(pid, _, line)| children.iter().any(|(child, _)| child == pid) || line.contains(&folder))
+            .map(|(pid, parent, line)| format!("{pid} (parent {parent}) {line}"))
             .collect()
-    } else {
-        vec![agent.folder.to_string_lossy().into_owned(), engine.to_string_lossy().into_owned()]
     };
     let start = Instant::now();
-    let mut left: Vec<String> = needles.iter().flat_map(|needle| processes_with(needle)).collect();
-    while !left.is_empty() && start.elapsed() < Duration::from_secs(5) {
+    let mut still = left();
+    while !still.is_empty() && start.elapsed() < Duration::from_secs(5) {
         std::thread::sleep(Duration::from_millis(100));
-        left = needles.iter().flat_map(|needle| processes_with(needle)).collect();
+        still = left();
     }
-    if !left.is_empty() {
-        return Err(format!("accept: processes left running after the app quit:\n  {}", left.join("\n  ")));
+    if !still.is_empty() {
+        return Err(format!(
+            "accept: the app's processes were left running after it quit:\n  {}",
+            still.join("\n  ")
+        ));
     }
-    println!("accept: ok  no agent and no engine process is left running");
+    println!(
+        "accept: ok  none of the app's {} processes of the agent and the engine is left running",
+        children.len()
+    );
 
     if answers(url) || project.join(".gamestudio16x/bridge.json").exists() {
         return Err(format!(
