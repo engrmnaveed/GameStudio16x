@@ -40,9 +40,10 @@ name check is clean.
 
 ### Phase C. Build 0.1, see and run
 
-- [ ] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
+- [x] C1 The boundary and the core: find the engine, run its commands, read its JSON (layout 2 only, and
       refuse another with a clear line), turn a changed file into fresh problems in under a second, start
-      and stop the live view.
+      and stop the live view. A mistake reaches the callback in 74 ms median, 79 ms p95
+      ([0002](decisions/0002-watching-files.md)).
 - [ ] C2 Home and Problems. A click on a problem opens the file at the line, to read.
 - [ ] C3 Playtests: passed or failed, state hashes, the reference picture beside the new one with the
       difference marked. Run one, run all.

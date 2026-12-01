@@ -10,6 +10,7 @@ They are recorded in [PRD.md](../../PRD.md) with their dates, not here.
 | # | decision | state |
 |---|---|---|
 | [0001](0001-a-process-per-call.md) | The engine is started as a process per call | accepted |
+| [0002](0002-watching-files.md) | Watching the project's files: system notifications, a 50 ms quiet window | accepted |
 
 ## Form of a record
 
