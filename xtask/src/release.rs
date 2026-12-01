@@ -4,8 +4,7 @@
 //! - `release version [--tag TAG | --set VERSION]`: print the workspace's version; with a release's tag,
 //!   fail when the tag disagrees with it or the changelog has no section for it; or write another version,
 //!   for a dry run that tries it.
-//! - `release app --system SYSTEM --bundles FOLDER --out FOLDER`: take the built download of a system,
-//!   and for macOS also zip the app, for the install script.
+//! - `release app --system SYSTEM --bundles FOLDER --out FOLDER`: take the built download of a system.
 //! - `release engine --system SYSTEM --engine FOLDER --commit SHA --out FOLDER`: pack a built engine.
 //! - `release install-script --out FOLDER`: the macOS install script, with this version in it.
 //! - `release guide --out FOLDER`: the built guide's PDF, and its HTML as a zip.
@@ -48,7 +47,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
         Some("app") => {
             let options = options(rest, &["--system", "--bundles", "--out"], &[])?;
             let (bundles, out) = (root.join(&options["--bundles"]), root.join(&options["--out"]));
-            app(root, &bundles, &options["--system"], &out)
+            app(&bundles, &options["--system"], &out)
         }
         Some("engine") => {
             let options = options(rest, &["--system", "--engine", "--commit", "--out"], &[])?;
@@ -161,7 +160,7 @@ fn with_version(manifest: &str, version: &str) -> Result<String, String> {
     if replaced { Ok(text) } else { Err("Cargo.toml has no version under [workspace.package]".into()) }
 }
 
-fn app(root: &Path, bundles: &Path, system: &str, out: &Path) -> Result<(), String> {
+fn app(bundles: &Path, system: &str, out: &Path) -> Result<(), String> {
     let app = APPS
         .iter()
         .find(|app| app.system == system)
@@ -179,30 +178,6 @@ fn app(root: &Path, bundles: &Path, system: &str, out: &Path) -> Result<(), Stri
     let name = format!("{STUDIO}-{VERSION}-{system}.{}", app.extension);
     make_folder(out)?;
     std::fs::copy(folder.join(one), out.join(&name)).map_err(|error| format!("{name}: {error}"))?;
-    checksum(out, &name)?;
-    if system.starts_with("macos") {
-        zip_app(root, &bundles.join("macos/GameStudio16x.app"), system, out)?;
-    }
-    Ok(())
-}
-
-/// The Mac app with its licence beside it, zipped for the install script. The disk image asks a person to
-/// agree to the licence when it is opened, which a script must not answer for them.
-fn zip_app(root: &Path, app: &Path, system: &str, out: &Path) -> Result<(), String> {
-    let name = format!("{STUDIO}-{VERSION}-{system}.zip");
-    let stage = out.join(format!(".{STUDIO}-{system}"));
-    let _ = std::fs::remove_dir_all(&stage);
-    make_folder(&stage)?;
-    // `ditto` keeps the app's signature whole, with its symbolic links and extended attributes.
-    succeed(Command::new("ditto").arg(app).arg(stage.join("GameStudio16x.app")), "copying the app")?;
-    std::fs::copy(root.join("LICENSE"), stage.join("LICENSE"))
-        .map_err(|error| format!("LICENSE: {error}"))?;
-    let archive = std::path::absolute(out.join(&name)).map_err(|error| format!("{name}: {error}"))?;
-    let _ = std::fs::remove_file(&archive);
-    let mut zip = Command::new("ditto");
-    zip.args(["-c", "-k", "--norsrc"]).arg(&stage).arg(&archive);
-    succeed(&mut zip, "zipping the app")?;
-    std::fs::remove_dir_all(&stage).map_err(|error| format!("{}: {error}", stage.display()))?;
     checksum(out, &name)
 }
 
@@ -359,7 +334,6 @@ fn notes(
     let fixed = fixed
         .replace("{version}", version)
         .replace("{macos}", &one(APPS[0].system, APPS[0].extension)?)
-        .replace("{macos_zip}", &one(APPS[0].system, "zip")?)
         .replace("{windows}", &one(APPS[1].system, APPS[1].extension)?)
         .replace("{linux}", &one(APPS[2].system, APPS[2].extension)?)
         .replace("{engines}\n", &engine_list);
@@ -498,7 +472,7 @@ mod tests {
     }
 
     fn files(version: &str, engine: bool) -> Vec<String> {
-        let ends = ["macos-universal.dmg", "windows-x86_64.exe", "linux-x86_64.deb", "macos-universal.zip"];
+        let ends = ["macos-universal.dmg", "windows-x86_64.exe", "linux-x86_64.deb"];
         let mut files: Vec<String> =
             ends.iter().map(|end| format!("gamestudio16x-{version}-{end}")).collect();
         if engine {
@@ -556,7 +530,7 @@ mod tests {
         std::fs::create_dir_all(&bundles).unwrap();
         std::fs::write(bundles.join("GameStudio16x_9_amd64.deb"), "abc").unwrap();
         let out = folder.join("out");
-        app(&folder, &folder.join("bundle"), "linux-x86_64", &out).unwrap();
+        app(&folder.join("bundle"), "linux-x86_64", &out).unwrap();
         let name = format!("gamestudio16x-{VERSION}-linux-x86_64.deb");
         let said = std::fs::read_to_string(out.join(format!("{name}.sha256"))).unwrap();
         // The SHA-256 of "abc", from FIPS 180-2.
@@ -570,9 +544,27 @@ mod tests {
         std::fs::write(out.join("alone"), "x").unwrap();
         assert!(check(&out).unwrap_err().contains("alone: it has no checksum"));
         std::fs::write(bundles.join("second.deb"), "x").unwrap();
-        let refused = app(&folder, &folder.join("bundle"), "linux-x86_64", &out).unwrap_err();
+        let refused = app(&folder.join("bundle"), "linux-x86_64", &out).unwrap_err();
         assert!(refused.contains("one is needed"), "{refused}");
         std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// The app carries its licence and, once the repository holds them, the notices of what others wrote.
+    /// The macOS disk image asks no one to agree. Nothing else would notice a merge that dropped one.
+    #[test]
+    fn the_app_carries_the_licence_and_the_notices() {
+        let shell = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("app/src-tauri");
+        let json = |name: &str| -> serde_json::Value {
+            serde_json::from_str(&read(&shell.join(name)).unwrap()).unwrap()
+        };
+        let resources = &json("tauri.conf.json")["bundle"]["resources"];
+        assert_eq!(resources["../../LICENSE"], "LICENSE", "{resources}");
+        let notices = "resources/THIRD-PARTY-NOTICES.txt";
+        if shell.join(notices).is_file() {
+            assert_eq!(resources[notices], notices, "{resources}");
+        }
+        let macos = json("tauri.macos.conf.json");
+        assert_eq!(macos["bundle"].get("licenseFile"), Some(&serde_json::Value::Null), "{macos}");
     }
 
     /// The release is built with the engine CI tests the studio against, and the scripts and templates

@@ -9,7 +9,6 @@ marked as a pre-release when the version has a `-`. Nothing is published until a
 | file | what it is |
 | --- | --- |
 | `gamestudio16x-VERSION-macos-universal.dmg` | The app for Apple Silicon and Intel Macs. |
-| `gamestudio16x-VERSION-macos-universal.zip` | The same app, with its licence; the install script uses it. |
 | `gamestudio16x-VERSION-windows-x86_64.exe` | The Windows installer (NSIS), for one user. |
 | `gamestudio16x-VERSION-linux-x86_64.deb` | The Debian and Ubuntu package, built on Ubuntu 22.04. |
 | `install.sh` | Installs the Mac app into `~/Applications`. Stamped with its release's version. |
@@ -19,6 +18,12 @@ marked as a pre-release when the version has a `-`. Nothing is published until a
 
 There is no AppImage: it is about 88 MB because it carries the web view, and its bundling downloads tools
 that have failed their hash check before.
+
+The licence is inside the app, with the notices of what others wrote once the repository holds them. The
+macOS disk image asks no one to agree to it (`app/src-tauri/tauri.macos.conf.json`); the Windows installer
+shows its licence page. The universal `.dmg` has its own budget, `download.macos_universal_dmg` in
+[budgets.toml](../budgets.toml), which only the release's workflow measures; pull requests measure the
+Apple Silicon `.dmg`.
 
 Nothing is signed with a certificate. The macOS app is signed ad hoc, which Apple Silicon needs to run it,
 and is not notarised. Where a Developer ID, notarising and a Windows certificate go is marked `SIGNING` in

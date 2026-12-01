@@ -199,13 +199,25 @@ jobs:
           echo "::warning::Building the download failed once; trying a second time."
           build
 
-      - name: "App: the signature and the processors (macOS)"
+      # The release's own budgets: the universal download has one, which only this build can check.
+      - name: "App: check the budgets"
+        run: cargo xtask budgets
+
+      # The licence and the notices of what others wrote travel inside the app. The disk image asks no one to
+      # agree to anything, so that install.sh can open it.
+      - name: "App: the signature, the processors and what it carries (macOS)"
         if: runner.os == 'macOS'
         run: |
           app="target/universal-apple-darwin/release/bundle/macos/GameStudio16x.app"
           codesign --verify --deep --strict "$app"
           codesign -dv "$app" 2>&1 | grep -E "^(Signature|TeamIdentifier)"
           lipo -archs "$app/Contents/MacOS/gamestudio16x"
+          cmp LICENSE "$app/Contents/Resources/LICENSE"
+          if [ -f app/src-tauri/resources/THIRD-PARTY-NOTICES.txt ]; then
+            cmp app/src-tauri/resources/THIRD-PARTY-NOTICES.txt "$app/Contents/Resources/resources/THIRD-PARTY-NOTICES.txt"
+          fi
+          hdiutil imageinfo target/universal-apple-darwin/release/bundle/dmg/*.dmg 2>/dev/null |
+            grep "Software License Agreement: false"
 
       - name: "App: take the download, with its checksum"
         env:

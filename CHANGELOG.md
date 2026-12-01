@@ -26,7 +26,7 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - **Releases**: downloads for macOS (one for Apple Silicon and Intel), Windows and Linux, a macOS install
   script, the engine built from its source at the commit the studio is tested with, the guide as a PDF and
   HTML, and a checksum beside each. Nothing is signed with a certificate yet; each release says how to open
-  its downloads.
+  its downloads. The licence is inside the app, and the macOS disk image no longer asks you to agree to it.
 
 - **Agent** (0.2): start Claude Code or Codex in the project, by its own command line and with the
   studio's bridge as its one tool server; send requests that carry what you are looking at; see what it

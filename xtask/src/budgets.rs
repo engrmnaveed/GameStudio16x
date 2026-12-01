@@ -3,7 +3,8 @@
 //! It measures the budgets that are files (the built screens, and the bundles of the system it runs on),
 //! prints one line for each budget and fails when a number is over its limit. With `--require-bundles` it
 //! also fails when something this system should have built is not there; CI passes the flag after
-//! building. A budget with no limit cannot be over: it is "not set yet", or "watched" when the file
+//! building. What only a release builds (the universal macOS download) is measured where it is built and
+//! never required. A budget with no limit cannot be over: it is "not set yet", or "watched" when the file
 //! says the number is recorded and not limited.
 //!
 //! The file is read here and not by a TOML library: it holds only `[section]` headers, whole numbers,
@@ -20,8 +21,9 @@ const FILE: &str = "budgets.toml";
 enum Source {
     /// The bytes of the files under `folder` whose names end with `ending` (every file when it is empty).
     Folder { folder: &'static str, ending: &'static str },
-    /// The newest file of `folder` whose name ends with `ending`. Only `system` builds it.
-    Bundle { system: &'static str, folder: &'static str, ending: &'static str },
+    /// The newest file of `folder` whose name ends with `ending`. Only `system` builds it, and only a
+    /// release when `by_release`.
+    Bundle { system: &'static str, folder: &'static str, ending: &'static str, by_release: bool },
     /// No file holds it. The app's acceptance run will measure it.
     Run,
 }
@@ -44,7 +46,23 @@ const fn download(
     folder: &'static str,
     ending: &'static str,
 ) -> Budget {
-    Budget { section, name, unit: "bytes", source: Source::Bundle { system, folder, ending } }
+    Budget {
+        section,
+        name,
+        unit: "bytes",
+        source: Source::Bundle { system, folder, ending, by_release: false },
+    }
+}
+
+/// A download that only the release's workflow builds, and only macOS.
+const fn released(
+    section: &'static str,
+    name: &'static str,
+    folder: &'static str,
+    ending: &'static str,
+) -> Budget {
+    let source = Source::Bundle { system: "macos", folder, ending, by_release: true };
+    Budget { section, name, unit: "bytes", source }
 }
 
 const fn run_time(section: &'static str, name: &'static str, unit: &'static str) -> Budget {
@@ -56,6 +74,12 @@ const BUDGETS: &[Budget] = &[
     screens("screens.total", "built screens, all files", ""),
     screens("screens.javascript", "built screens, JavaScript", ".js"),
     download("download.macos_dmg", "download, macOS .dmg", "macos", "target/release/bundle/dmg", ".dmg"),
+    released(
+        "download.macos_universal_dmg",
+        "download, macOS universal .dmg",
+        "target/universal-apple-darwin/release/bundle/dmg",
+        ".dmg",
+    ),
     download(
         "download.windows_nsis",
         "download, Windows installer",
@@ -236,8 +260,10 @@ fn check(
         };
         let built = built.map_err(|error| format!("{looked_in}: {error}"))?;
         let Some(size) = built else {
-            report.lines.push(format!("{name}: not built (looked in {looked_in}); {state}"));
-            if require_bundles {
+            let by_release = matches!(source, Source::Bundle { by_release: true, .. });
+            let whose = if by_release { ", which only a release builds" } else { "" };
+            report.lines.push(format!("{name}: not built (looked in {looked_in}{whose}); {state}"));
+            if require_bundles && !by_release {
                 report.failures.push(format!("{section}: not built, and --require-bundles asks for it"));
             }
             continue;
@@ -425,8 +451,9 @@ mod tests {
             "built screens, JavaScript: 500 bytes, limit 1,000 bytes: 500 left (50.0%)"
         );
         assert!(report.lines[2].contains("not built"), "{}", report.lines[2]);
-        assert!(report.lines[3].contains("only Windows builds it"), "{}", report.lines[3]);
-        assert_eq!(report.lines[6], "first window, macOS: not set yet");
+        assert!(report.lines[3].contains("only a release builds"), "{}", report.lines[3]);
+        assert!(report.lines[4].contains("only Windows builds it"), "{}", report.lines[4]);
+        assert_eq!(report.lines[7], "first window, macOS: not set yet");
 
         let report = check(&tree.0, &entries, "macos", true).unwrap();
         assert_eq!(report.failures.len(), 2, "{:?}", report.failures);
@@ -440,11 +467,11 @@ mod tests {
         let watched = "watched = true\nmeasured = 4_000\non = \"2026-12-01\"";
         let kept = parse(&file_with(&[("download.linux_appimage", watched)])).unwrap();
         let linux = check(&tree.0, &kept, "linux", true).unwrap();
-        assert_eq!(linux.lines[5], "download, Linux AppImage: 5,000 bytes; watched, not limited");
+        assert_eq!(linux.lines[6], "download, Linux AppImage: 5,000 bytes; watched, not limited");
         assert!(linux.failures.is_empty(), "{:?}", linux.failures);
         let report = check(&tree.0, &entries, "linux", true).unwrap();
         assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
-        assert_eq!(report.lines[4], "download, Linux .deb: 5,000 bytes; not set yet");
+        assert_eq!(report.lines[5], "download, Linux .deb: 5,000 bytes; not set yet");
     }
 
     #[test]

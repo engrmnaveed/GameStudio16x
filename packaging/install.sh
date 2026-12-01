@@ -1,10 +1,10 @@
 #!/bin/sh
-# Install GameStudio16x on a Mac, into ~/Applications, from a release.
+# Install GameStudio16x on a Mac, into ~/Applications, from a release's disk image.
 #
 # The app has no Developer ID signature and is not notarised, so macOS blocks it the first time when a
-# browser downloaded it. This script fetches the release's zip of the app with curl, which leaves no
-# download mark, checks its SHA-256 against the release's, checks that the app's own signature is whole,
-# and moves it into ~/Applications. It needs no administrator's password and changes nothing else.
+# browser downloaded it. This script fetches the disk image with curl, which leaves no download mark,
+# checks its SHA-256 against the release's, checks that the app's own signature is whole, and copies it to
+# ~/Applications. It needs no administrator's password and changes nothing else.
 
 set -eu
 
@@ -22,7 +22,7 @@ usage: install.sh [--version VERSION] [--from FOLDER]
 Installs GameStudio16x into ~/Applications and replaces an earlier copy of it there.
 
 --version VERSION  another release than the one this script came with
---from FOLDER      take the app's zip and its .sha256 file from a folder instead of downloading them
+--from FOLDER      take the disk image and its .sha256 file from a folder instead of downloading them
 --uninstall        remove ~/Applications/GameStudio16x.app; your projects and settings stay
 EOF
 }
@@ -50,8 +50,10 @@ done
 app_dir=$HOME/Applications
 target=$app_dir/$APP
 work=
+mounted=
 
 cleanup() {
+    [ -z "$mounted" ] || hdiutil detach "$mounted" -quiet >/dev/null 2>&1 || true
     [ -z "$work" ] || rm -rf "$work"
 }
 trap cleanup EXIT
@@ -89,33 +91,38 @@ case "$version" in
     '' | *@*) fail "this copy of the script names no release. Say which with --version." ;;
     *[!A-Za-z0-9.+-]*) fail "that is not a version: $version" ;;
 esac
-archive=gamestudio16x-$version-macos-universal.zip
+image=gamestudio16x-$version-macos-universal.dmg
 
 if [ -n "$from" ]; then
-    cp "$from/$archive" "$from/$archive.sha256" "$work/" || fail "$from does not hold $archive and its .sha256 file."
+    cp "$from/$image" "$from/$image.sha256" "$work/" || fail "$from does not hold $image and its .sha256 file."
 else
     base=https://github.com/$REPOSITORY/releases/download/v$version
-    for file in "$archive.sha256" "$archive"; do
+    for file in "$image.sha256" "$image"; do
         curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
             --retry 2 --connect-timeout 15 --max-time 600 --output "$work/$file" "$base/$file" ||
             fail "could not download $file of release v$version."
     done
 fi
 
-# The checksum file has one line: 64 hexadecimal digits, two spaces, the file's name.
-read -r expected name extra < "$work/$archive.sha256" || fail "the checksum file is empty or cut off."
-[ "$name" = "$archive" ] && [ -z "$extra" ] && [ "${#expected}" -eq 64 ] ||
-    fail "the checksum file is not for $archive."
-actual=$(shasum -a 256 < "$work/$archive")
-[ "${actual%% *}" = "$expected" ] || fail "$archive does not match its checksum. Nothing was installed."
+# The checksum file has one line: 64 hexadecimal digits, two spaces, the image's name.
+read -r expected name extra < "$work/$image.sha256" || fail "the checksum file is empty or cut off."
+[ "$name" = "$image" ] && [ -z "$extra" ] && [ "${#expected}" -eq 64 ] ||
+    fail "the checksum file is not for $image."
+actual=$(shasum -a 256 < "$work/$image")
+[ "${actual%% *}" = "$expected" ] || fail "$image does not match its checksum. Nothing was installed."
 
-ditto -x -k "$work/$archive" "$work/unpacked" || fail "could not unpack $archive."
-is_ours "$work/unpacked/$APP" || fail "$archive does not hold GameStudio16x."
-codesign --verify --deep --strict "$work/unpacked/$APP" 2>/dev/null || fail "the app's signature does not verify."
+mkdir "$work/image"
+# Standard input is closed: an image that asked a question would be refused, never answered for the user.
+hdiutil attach "$work/$image" -nobrowse -readonly -noautoopen -quiet -mountpoint "$work/image" </dev/null ||
+    fail "could not open $image."
+mounted=$work/image
+is_ours "$mounted/$APP" || fail "$image does not hold GameStudio16x."
+ditto "$mounted/$APP" "$work/$APP" || fail "could not copy the app out of $image."
+codesign --verify --deep --strict "$work/$APP" 2>/dev/null || fail "the app's signature does not verify."
 
 mkdir -p "$app_dir"
 if [ -e "$target" ] || [ -L "$target" ]; then take_installed; fi
-if ! mv "$work/unpacked/$APP" "$target"; then
+if ! mv "$work/$APP" "$target"; then
     [ ! -d "$work/previous.app" ] || mv "$work/previous.app" "$target"
     fail "could not move the app into $app_dir."
 fi

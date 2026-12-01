@@ -6,9 +6,8 @@
 | Windows 10 and 11, 64-bit | `{windows}` |
 | Linux, 64-bit, Debian and Ubuntu | `{linux}` |
 
-Opening the `.dmg` asks you to agree to its licence, Apache-2.0. `{macos_zip}` holds the same app and is
-what the install script below uses. The guide is attached too, as a PDF and as one HTML page in a zip.
-There is no AppImage in this release.
+The guide is attached too, as a PDF and as one HTML page in a zip. There is no AppImage in this release.
+The studio is under Apache-2.0; its licence is inside the app.
 
 ## These downloads are not signed
 
