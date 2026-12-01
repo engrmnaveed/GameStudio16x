@@ -2,7 +2,7 @@
 
 import type { ReactNode, Ref } from "react";
 
-import { AnswerView, Button, Mono, State, took } from "../../parts";
+import { AnswerView, AskAgent, Button, Mono, State, took } from "../../parts";
 import type { Answer, Playtest, Playtests } from "../../backend";
 import { PictureBlock } from "./PictureBlock";
 import { ProblemList } from "./ProblemList";
@@ -97,6 +97,7 @@ export function Detail({ ref, playtest, single, running, canRun, onRun, onWatch,
         </Button>
         {onWatch && <Button onClick={onWatch}>Watch in Live view</Button>}
         {onWorld && <Button onClick={onWorld}>See the world at its last frame</Button>}
+        <AskAgent about="playtest" />
       </div>
 
       {single && !running && <OnItsOwn path={playtest.path} answer={single} />}

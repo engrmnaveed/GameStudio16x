@@ -10,6 +10,7 @@ import styles from "./parts.module.css";
 import { TERMS } from "./terms";
 import type { TermName } from "./terms";
 
+import { Icon } from "./icons";
 export { Icon } from "./icons";
 export type { IconName } from "./icons";
 export { TERMS } from "./terms";
@@ -426,4 +427,19 @@ function focusables(root: HTMLElement | null): HTMLElement[] {
   return [
     ...root.querySelectorAll<HTMLElement>('button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'),
   ];
+}
+
+/**
+ * "Ask the agent about this": opens Agent with what is in view pointed at (the same record an
+ * agent's `looking_at` gets), the request box ready. Nothing when the project has no Agent.
+ */
+export function AskAgent({ about, rank = "secondary" }: { about: string; rank?: Rank }) {
+  const { askAgent, can } = useStudio();
+  if (!can("agent")) return null;
+  return (
+    <Button rank={rank} onClick={askAgent}>
+      <Icon name="roof" />
+      Ask the agent about this {about}
+    </Button>
+  );
 }

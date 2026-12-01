@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Button, Mono, Picture, State, useImage } from "../../parts";
+import { AskAgent, Button, Mono, Picture, State, useImage } from "../../parts";
 import type { StateName } from "../../parts";
 import type { ImageRef, PictureCheck } from "../../backend";
 import styles from "./playtests.module.css";
@@ -110,6 +110,7 @@ export function PictureBlock({ playtest, run, check }: { playtest: string; run: 
             {flipped ? "Flipped: put them back" : "Flip Reference and Now"}
           </Button>
         )}
+        {check.status === "mismatch" && <AskAgent about="difference" rank="quiet" />}
       </header>
       {pictures.length > 0 && (
         <div className={pictures.length === 1 ? styles.alone : styles.sideBySide}>

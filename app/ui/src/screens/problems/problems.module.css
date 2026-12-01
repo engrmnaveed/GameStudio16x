@@ -143,6 +143,14 @@
   color: var(--gs-text-muted);
   font-size: var(--gs-text-s);
 }
+.asks {
+  display: flex;
+  gap: var(--gs-space-2);
+  margin-top: var(--gs-space-1);
+}
+.asks:empty {
+  display: none;
+}
 .hint {
   padding: var(--gs-space-3) var(--gs-space-4);
   border: var(--gs-border) solid var(--gs-line-strong);

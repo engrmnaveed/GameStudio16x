@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { Answer, Explanation, FileText } from "../../backend";
-import { State } from "../../parts";
+import { AskAgent, State } from "../../parts";
 import { placeOf, stateOf } from "./model";
 import type { Entry } from "./model";
 import { Place } from "./Place";
@@ -65,6 +65,9 @@ export function ProblemDetail({
         ) : (
           <p className={`${styles.mono} ${styles.where}`}>{place}</p>
         )}
+        <div className={styles.asks}>
+          <AskAgent about="problem" />
+        </div>
       </header>
 
       {problem.hint && (
