@@ -1,0 +1,67 @@
+# Common questions
+
+## Is there a download?
+
+No. Version 0.1 is not released. You [build the app from source](quick-start.md).
+
+## Which systems does it run on?
+
+macOS passes the studio's acceptance test. Windows and Linux have not run it yet.
+
+## Do I need a coding agent?
+
+No. In 0.1 the studio shows you the game, its problems, its playtests and its world. It does not talk to an
+agent. If an agent changes the files, whatever tool it runs in, the studio notices and checks again.
+
+## Does the studio change my files?
+
+Only one of its own: `.gamestudio16x/project.toml` in the project. See
+[what the studio writes](how-it-works.md#what-the-studio-writes-and-where).
+
+## It says no engine is set up
+
+On Home, click **Choose the engine's program…** and pick the `rwgpu` program you built. If you set the
+`GS16X_RWGPU` environment variable, it wins over that choice; the studio says so if it names no program.
+
+## It says the engine answered in another layout
+
+For example: "The engine answered in layout 3; this studio reads layout 2 only." The engine is newer or
+older than the studio knows. Use a version that writes layout 2; the studio is tested with `a9a9524`.
+
+## It says a folder is not a project
+
+A project of rwgpuengine is a folder with an `rwgpu.toml` file. Open that folder, not one above or below it.
+
+## Live view says it is drawn by the CPU renderer
+
+Your window has no WebGPU the game can use. The game still runs, with the same picture and state, only
+slower.
+
+## I clicked a house in World and got something else
+
+The picture knows things as rectangles, so a click can miss where they overlap. Pick it from the list under
+**Entities** instead.
+
+## A playtest fails but the change is right
+
+The studio does not accept new pictures. [Update the reference with the
+engine](does-it-still-work.md#if-the-change-is-what-you-wanted) once you have looked at the difference.
+
+## Why do some areas say "not yet"?
+
+They are planned for later versions. See [what comes next](how-it-works.md#what-comes-next).
+
+## Can I use another engine?
+
+Not today. rwgpuengine is the only way to build the studio knows.
+
+## How do I report a problem?
+
+Open an [issue](https://github.com/engrmnaveed/GameStudio16x/issues) with the exact action, the screen,
+your operating system, what you expected, and the studio's and engine's versions (the studio shows them).
+Use a small made-up project, and take your paths and names out of anything you share. For a security
+problem, follow [SECURITY.md](../../SECURITY.md) instead.
+
+---
+
+[Guide](README.md)
