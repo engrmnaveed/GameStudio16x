@@ -16,6 +16,7 @@ They are recorded in [PRD.md](../../PRD.md) with their dates, not here.
 | [0005](0005-the-screens-are-react.md) | The screens are written in React and TypeScript | accepted |
 | [0006](0006-the-bridge.md) | The bridge: hosted by the studio, MCP written here | accepted |
 | [0007](0007-agents-by-their-command-lines.md) | Agents are started by their command lines, read as a stream | accepted |
+| [0008](0008-changes-are-snapshots.md) | Changes are the studio's own snapshots, named by SHA-256, never git | accepted |
 
 ## Form of a record
 

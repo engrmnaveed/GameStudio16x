@@ -1,5 +1,5 @@
 //! What the tests of the real engine share: the engine's location, a copy of River Town, and
-//! the three situations of `fixtures/README.md`.
+//! the situations of `fixtures/README.md`.
 
 #![allow(dead_code)]
 

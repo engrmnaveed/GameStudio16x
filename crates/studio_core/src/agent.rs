@@ -12,7 +12,7 @@
 //! that package lands, `NoChanges` does nothing.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 
 use agents::{Adapter, Decision, Event, Found, Session, SignIn, Start};
 use serde_json::Value;
@@ -20,26 +20,61 @@ use serde_json::Value;
 use crate::bridge::records::LookingAt;
 use crate::model::{
     AgentAction, AgentInfo, AgentRequest, AgentState, Answer, CameBack, Conversation, Failure, FailureKind,
-    PermissionAnswer, PermissionAsk, Reported, RequestOutcome, Turn,
+    PermissionAnswer, PermissionAsk, Reported, Request, RequestOutcome, Turn,
 };
+use crate::project::OpenProject;
 
 /// What the studio does at the start and at the end of each request to an agent.
 ///
-/// The changes package (F3) takes a snapshot at the start of each request and groups what
-/// changed by request. It will offer these two calls; until then `NoChanges` stands in.
+/// In the app it is `Snapshots`: the changes package (F3, record 0008) takes a snapshot of the
+/// project at both ends, so what the agent changed is grouped by request and can be rejected.
 pub trait RequestHooks: Send + Sync {
-    /// Before the request's words reach the agent.
-    fn request_started(&self, project: &Path, request: &str);
+    /// Before the request's words reach the agent. An error stops the request: without its
+    /// snapshot the producer could not reject what the agent changes. One line for people.
+    fn request_started(&self, request: &Request) -> Result<(), String>;
     /// When the agent finished it, could not, or was stopped.
-    fn request_ended(&self, project: &Path, request: &str);
+    fn request_ended(&self, request: &str) -> Result<(), String>;
 }
 
-/// The hooks until the changes package lands: they do nothing.
+/// The changes package's two calls on the open project: a snapshot at each end of a request.
+pub struct Snapshots(pub Weak<OpenProject>);
+
+fn result<T>(answer: Answer<T>) -> Result<(), String> {
+    match answer {
+        Answer::Ok { .. } => Ok(()),
+        Answer::Unanswered { reason } => Err(reason),
+        Answer::Failed { error } => Err(error.message),
+    }
+}
+
+impl RequestHooks for Snapshots {
+    fn request_started(&self, request: &Request) -> Result<(), String> {
+        let project = self.0.upgrade().ok_or("The project is closed.")?;
+        result(project.request_started(request))
+    }
+    fn request_ended(&self, request: &str) -> Result<(), String> {
+        let project = self.0.upgrade().ok_or("The project is closed.")?;
+        result(project.request_ended(request))
+    }
+}
+
+/// Hooks that do nothing, for a desk without a project's snapshots (the tests).
 pub struct NoChanges;
 
 impl RequestHooks for NoChanges {
-    fn request_started(&self, _project: &Path, _request: &str) {}
-    fn request_ended(&self, _project: &Path, _request: &str) {}
+    fn request_started(&self, _request: &Request) -> Result<(), String> {
+        Ok(())
+    }
+    fn request_ended(&self, _request: &str) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+/// Milliseconds since 1970-01-01 UTC, for a request's id and its snapshot.
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| u64::try_from(since.as_millis()).unwrap_or(u64::MAX))
 }
 
 /// The longest text kept of one value an agent gave, in a tool's input.
@@ -161,7 +196,11 @@ impl AgentDesk {
     /// Start `adapter`'s agent in the project, with the bridge, for a new conversation. A
     /// conversation before is stopped first.
     pub fn start(&self, adapter: Arc<dyn Adapter>, hooks: Arc<dyn RequestHooks>) -> Answer<Conversation> {
-        self.close();
+        // A conversation before ends first, with the snapshot of its last request.
+        if let Some((id, before)) = self.end_active() {
+            self.shared.ended(&id, before.as_ref());
+        }
+        drop(lock(&self.session).take());
         let installed = match ready(adapter.as_ref()) {
             Ok(installed) => installed,
             Err(error) => return Answer::Failed { error },
@@ -224,13 +263,12 @@ impl AgentDesk {
             Err(reason) => return self.failed_to_start(reason),
         };
         let shared = self.shared.clone();
-        let root = self.root.clone();
         let start = Start {
             project: self.root.clone(),
             bridge,
             scratch: self.scratch.clone(),
             resume,
-            on_event: Box::new(move |event| shared.apply(&root, generation, event)),
+            on_event: Box::new(move |event| shared.apply(generation, event)),
         };
         match adapter.start(installed, start) {
             Ok(session) => {
@@ -258,7 +296,7 @@ impl AgentDesk {
         if words.is_empty() {
             return refused("A request needs words.");
         }
-        let (id, hooks, name) = {
+        let (request, hooks, name) = {
             let mut talk = lock(&self.shared.talk);
             let Some(talk) = talk.as_mut() else { return refused("Start an agent first.") };
             let name = talk.conversation.agent_name.clone();
@@ -272,7 +310,23 @@ impl AgentDesk {
                 _ => return refused(format!("{name} is not running. Resume it or start it again.")),
             }
             talk.sent += 1;
-            let id = format!("r{}", talk.sent);
+            // Unique in the project, across conversations and runs of the studio: the snapshots
+            // group changes by it.
+            let at_ms = now_ms();
+            let id = format!("req-{at_ms}-{}", talk.sent);
+            (Request { id, words: words.to_owned(), at_ms }, talk.hooks.clone(), name)
+        };
+        // The snapshot before the agent touches anything. It may run the playtests.
+        if let Err(reason) = hooks.request_started(&request) {
+            return Answer::failed(
+                FailureKind::Io,
+                format!(
+                    "The studio could not take its snapshot before the request, so it was not sent: {reason}"
+                ),
+            );
+        }
+        let id = request.id.clone();
+        let _ = self.shared.change(|talk| {
             talk.conversation.requests.push(AgentRequest {
                 id: id.clone(),
                 words: words.to_owned(),
@@ -281,9 +335,7 @@ impl AgentDesk {
                 outcome: None,
             });
             talk.conversation.state = AgentState::Working;
-            (id, talk.hooks.clone(), name)
-        };
-        hooks.request_started(&self.root, &id);
+        });
         let message = match looking_at.as_ref().and_then(pointing) {
             Some(line) => format!("{words}\n\n{line}"),
             None => words.to_owned(),
@@ -299,7 +351,7 @@ impl AgentDesk {
                 }
                 talk.conversation.state = AgentState::Failed { reason: reason.clone() };
             });
-            hooks.request_ended(&self.root, &id);
+            self.shared.ended(&id, hooks.as_ref());
             return Answer::failed(FailureKind::Io, reason);
         }
         self.shared.notify();
@@ -351,22 +403,38 @@ impl AgentDesk {
             session.stop();
         }
         if let Some((id, hooks)) = ended {
-            hooks.request_ended(&self.root, &id);
+            self.shared.ended(&id, hooks.as_ref());
         }
         // The agent may say its id only as it stops.
         self.shared.change(|talk| talk.conversation.resumable = talk.resume.is_some())
     }
 
-    /// Stop the agent, if one runs, without a word to the screens: the project is closing.
-    pub fn close(&self) {
+    /// Stop the agent, if one runs: the project is closing. The id of the request it worked on,
+    /// which ended as stopped: the project takes the snapshot of its end itself, since the hooks
+    /// cannot reach a project that is going.
+    pub fn close(&self) -> Option<String> {
+        let ended = self.end_active();
         let session = lock(&self.session).take();
         drop(session);
+        ended.map(|(id, _)| id)
+    }
+
+    /// The request the agent works on ends as stopped, and the agent is no longer running.
+    fn end_active(&self) -> Option<(String, Arc<dyn RequestHooks>)> {
+        let mut talk = lock(&self.shared.talk);
+        let talk = talk.as_mut()?;
+        let ended = stop_request(&mut talk.conversation, RequestOutcome::Stopped);
+        if lock(&self.session).is_some() {
+            talk.conversation.state = AgentState::Stopped;
+            talk.conversation.resumable = talk.resume.is_some();
+        }
+        ended.map(|id| (id, talk.hooks.clone()))
     }
 }
 
 impl Drop for AgentDesk {
     fn drop(&mut self) {
-        self.close();
+        drop(lock(&self.session).take());
     }
 }
 
@@ -468,7 +536,7 @@ impl Shared {
     }
 
     /// What the agent said or did, on the adapter's reading thread.
-    fn apply(&self, root: &Path, generation: u64, event: Event) {
+    fn apply(&self, generation: u64, event: Event) {
         let ended = {
             let mut talk = lock(&self.talk);
             let Some(talk) = talk.as_mut().filter(|talk| talk.generation == generation) else { return };
@@ -476,9 +544,24 @@ impl Shared {
             ended.map(|id| (id, talk.hooks.clone()))
         };
         if let Some((id, hooks)) = ended {
-            hooks.request_ended(root, &id);
+            self.ended(&id, hooks.as_ref());
         }
         self.notify();
+    }
+
+    /// A request ended: the snapshot of its end. If it cannot be taken, the request says so.
+    fn ended(&self, id: &str, hooks: &dyn RequestHooks) {
+        if let Err(reason) = hooks.request_ended(id) {
+            let mut talk = lock(&self.talk);
+            if let Some(request) = talk
+                .as_mut()
+                .and_then(|talk| talk.conversation.requests.iter_mut().find(|request| request.id == id))
+            {
+                request.turns.push(Turn::Note {
+                    text: format!("The studio could not take its snapshot after this request: {reason}"),
+                });
+            }
+        }
     }
 }
 
@@ -762,15 +845,42 @@ mod tests {
         LookingAt { area: Some("playtests".into()), playtest: Some(path.into()), ..LookingAt::default() }
     }
 
+    /// Records each call; `refuse` makes the start or the end fail, as a snapshot can.
     #[derive(Default)]
-    struct Hooks(Mutex<Vec<String>>);
+    struct Hooks {
+        calls: Mutex<Vec<String>>,
+        refuse_start: Option<String>,
+        refuse_end: Option<String>,
+    }
+
+    impl Hooks {
+        /// The calls, with each request's id as `r1`, `r2` in the order the requests were sent.
+        fn seen(&self) -> Vec<String> {
+            let calls = self.calls.lock().unwrap().clone();
+            let mut ids: Vec<String> = Vec::new();
+            calls
+                .iter()
+                .map(|call| {
+                    let (what, id) = call.split_once(' ').unwrap();
+                    let n = ids.iter().position(|seen| seen == id).unwrap_or_else(|| {
+                        ids.push(id.to_owned());
+                        ids.len() - 1
+                    });
+                    format!("{what} r{}", n + 1)
+                })
+                .collect()
+        }
+    }
 
     impl RequestHooks for Hooks {
-        fn request_started(&self, _project: &Path, request: &str) {
-            self.0.lock().unwrap().push(format!("start {request}"));
+        fn request_started(&self, request: &Request) -> Result<(), String> {
+            assert!(request.at_ms > 0);
+            self.calls.lock().unwrap().push(format!("start {}", request.id));
+            self.refuse_start.clone().map_or(Ok(()), Err)
         }
-        fn request_ended(&self, _project: &Path, request: &str) {
-            self.0.lock().unwrap().push(format!("end {request}"));
+        fn request_ended(&self, request: &str) -> Result<(), String> {
+            self.calls.lock().unwrap().push(format!("end {request}"));
+            self.refuse_end.clone().map_or(Ok(()), Err)
         }
     }
 
@@ -880,7 +990,10 @@ mod tests {
         let pointed = at_playtest("tests/village.toml");
         let sent = value(s.desk.send("  Why does the village fail?  ", Some(pointed.clone())));
         assert_eq!(sent.state, AgentState::Working);
-        assert_eq!(sent.requests[0].id, "r1");
+        assert!(
+            sent.requests[0].id.starts_with("req-") && sent.requests[0].id.ends_with("-1"),
+            "unique in the project"
+        );
         assert_eq!(sent.requests[0].words, "Why does the village fail?");
         assert_eq!(sent.requests[0].looking_at, Some(pointed));
         assert_eq!(
@@ -889,7 +1002,7 @@ mod tests {
                 "Why does the village fail?\n\n(GameStudio16x: the producer is looking at the playtest `tests/village.toml`, in the playtests area.)"
             ]
         );
-        assert_eq!(s.hooks.0.lock().unwrap().as_slice(), ["start r1"]);
+        assert_eq!(s.hooks.seen().as_slice(), ["start r1"]);
         assert!(failure(s.desk.send("And another", None)).contains("still working"));
 
         s.fake.say(Event::Started { session: "s-1".into(), version: Some("1.2.4".into()) });
@@ -916,9 +1029,11 @@ mod tests {
             conversation.reported,
             vec![Reported { name: "total_cost_usd".into(), value: "0.01".into() }]
         );
-        assert_eq!(s.hooks.0.lock().unwrap().as_slice(), ["start r1", "end r1"]);
+        assert_eq!(s.hooks.seen().as_slice(), ["start r1", "end r1"]);
         assert_eq!(s.told.lock().unwrap().last(), Some(&conversation), "the screens were told");
-        assert_eq!(value(s.desk.send("Next", None)).requests[1].id, "r2");
+        let next = value(s.desk.send("Next", None));
+        assert!(next.requests[1].id.ends_with("-2"));
+        assert_ne!(next.requests[0].id, next.requests[1].id);
     }
 
     #[test]
@@ -971,7 +1086,7 @@ mod tests {
         assert!(stopped.resumable);
         assert_eq!(stopped.requests[0].outcome, Some(RequestOutcome::Stopped));
         assert_eq!(*s.fake.stops.lock().unwrap(), 1);
-        assert_eq!(s.hooks.0.lock().unwrap().as_slice(), ["start r1", "end r1"]);
+        assert_eq!(s.hooks.seen().as_slice(), ["start r1", "end r1"]);
         let old = s.fake.emit.lock().unwrap().take().unwrap();
         assert!(failure(s.desk.send("More", None)).contains("not running"));
 
@@ -981,7 +1096,7 @@ mod tests {
         // What the agent stopped before says no longer counts.
         old(Event::Ended { reason: Some("late".into()) });
         assert_eq!(s.desk.conversation().unwrap().state, AgentState::Ready);
-        assert_eq!(value(s.desk.send("More", None)).requests[1].id, "r2");
+        assert!(value(s.desk.send("More", None)).requests[1].id.ends_with("-2"));
     }
 
     #[test]
@@ -995,7 +1110,7 @@ mod tests {
         let reason = "Fake stopped with exit code 3. It last wrote: broke".to_string();
         assert_eq!(conversation.state, AgentState::Failed { reason: reason.clone() });
         assert_eq!(conversation.requests[0].outcome, Some(RequestOutcome::Failed { reason }));
-        assert_eq!(s.hooks.0.lock().unwrap().as_slice(), ["start r1", "end r1"]);
+        assert_eq!(s.hooks.seen().as_slice(), ["start r1", "end r1"]);
     }
 
     #[test]
@@ -1039,6 +1154,83 @@ mod tests {
                 "(GameStudio16x: the producer is looking at the problem `E0201` in scenes/valley.toml:12, in the problems area.)"
             )
         );
+    }
+
+    #[test]
+    fn without_its_snapshot_a_request_is_not_sent() {
+        let s = setup(true);
+        let hooks = Arc::new(Hooks {
+            refuse_start: Some("the words are longer than 64 KiB".into()),
+            ..Hooks::default()
+        });
+        value(s.desk.start(s.fake.clone(), hooks.clone()));
+        let message = failure(s.desk.send("Do it", None));
+        assert_eq!(
+            message,
+            "The studio could not take its snapshot before the request, so it was not sent: the words are longer than 64 KiB"
+        );
+        assert!(s.fake.sent.lock().unwrap().is_empty(), "the agent was given nothing");
+        let conversation = s.desk.conversation().unwrap();
+        assert!(conversation.requests.is_empty());
+        assert_eq!(conversation.state, AgentState::Ready);
+    }
+
+    #[test]
+    fn a_snapshot_that_fails_at_the_end_is_told() {
+        let s = setup(true);
+        let hooks = Arc::new(Hooks { refuse_end: Some("the disk is full".into()), ..Hooks::default() });
+        value(s.desk.start(s.fake.clone(), hooks.clone()));
+        value(s.desk.send("Do it", None));
+        s.fake.say(Event::TurnEnded { ok: true, reason: None });
+        let request = &s.desk.conversation().unwrap().requests[0];
+        assert_eq!(
+            request.turns.last(),
+            Some(&Turn::Note {
+                text: "The studio could not take its snapshot after this request: the disk is full".into()
+            })
+        );
+    }
+
+    #[test]
+    fn closing_the_project_ends_the_request_and_says_which() {
+        let s = setup(true);
+        value(s.desk.start(s.fake.clone(), s.hooks.clone()));
+        let id = value(s.desk.send("A long task", None)).requests[0].id.clone();
+        assert_eq!(s.desk.close(), Some(id));
+        assert_eq!(s.desk.conversation().unwrap().requests[0].outcome, Some(RequestOutcome::Stopped));
+        assert_eq!(s.desk.close(), None, "once");
+    }
+
+    /// With the real snapshots of an open project, what the agent changed during a request is
+    /// grouped under that request, with the producer's words.
+    #[test]
+    fn the_agents_changes_are_grouped_by_its_request() {
+        let games = tempfile::tempdir().unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let root = games.path().join("tiny");
+        std::fs::create_dir_all(root.join("scenes")).unwrap();
+        std::fs::create_dir_all(root.join(".gamestudio16x")).unwrap();
+        std::fs::write(root.join("game.txt"), "Tiny").unwrap();
+        std::fs::write(root.join("scenes/main.toml"), "[scene]\n").unwrap();
+        std::fs::write(
+            root.join(".gamestudio16x/bridge.json"),
+            r#"{"format":1,"url":"http://127.0.0.1:9/mcp","token":"t"}"#,
+        )
+        .unwrap();
+        let ways: Vec<Arc<dyn crate::way::Way>> = vec![Arc::new(crate::testing::Plain::default())];
+        let project = Arc::new(OpenProject::open(&root, &ways, cache.path()).unwrap());
+        value(project.ensure_accepted());
+        let fake = Arc::new(Fake::ready());
+        value(project.agent().start(fake.clone(), Arc::new(Snapshots(Arc::downgrade(&project)))));
+        let id = value(project.agent().send("Make the river wider", None)).requests[0].id.clone();
+        std::fs::write(project.root().join("scenes/main.toml"), "[scene]\nwide = true\n").unwrap();
+        fake.say(Event::TurnEnded { ok: true, reason: None });
+
+        let changes = value(project.changes());
+        let group = changes.groups.first().expect("a group of changes");
+        let request = group.request.as_ref().expect("the request it belongs to");
+        assert_eq!((request.id.as_str(), request.words.as_str()), (id.as_str(), "Make the river wider"));
+        assert!(group.files.iter().any(|file| file.path == "scenes/main.toml"), "{:?}", group.files);
     }
 
     #[test]

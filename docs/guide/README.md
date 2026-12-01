@@ -6,7 +6,7 @@ not have to read the game's files or a terminal to follow the work.
 
 > **Status: early. There is nothing to download.** Version 0.1, "see and run", is being accepted: you build
 > the app from source. It passes its acceptance test on macOS; Windows and Linux have not run it yet. The
-> studio cannot start your agent yet: its Agent area is built, and waits for the studio's bridge.
+> Agent area can start Claude Code or Codex, and has not yet been run with either installed.
 > [What comes next](how-it-works.md#what-comes-next) says what is planned.
 
 ## Start here
@@ -22,6 +22,7 @@ reading.
 | know what is wrong, and where | [What is wrong, and where](what-is-wrong.md) | Problems |
 | know whether it still works after a change | [Does it still work?](does-it-still-work.md) | Playtests |
 | understand why the game did something | [Why did the game do that?](why-did-the-game-do-that.md) | World |
+| review what changed, and accept it or put it back | [Review what changed](review-what-changed.md) | Changes |
 
 Then, when you want to know more:
 
@@ -33,14 +34,13 @@ Then, when you want to know more:
 
 Open a project and the studio shows one window for it.
 
-![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, then Agent, and Changes, Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
+![The window of River Town after a change: on the left the areas Live view, Problems, Playtests and World, with 4 fail beside Playtests, then Agent, Changes with 1 beside it, and Engine and Timeline marked not yet. In the middle, the screen in view. At the foot, 4 of 7 playtests fail, No problems, and the last change, prefabs/house.toml.](images/playtests-failed.png)
 
 *Recorded answers: River Town, the engine's example game, after a colour was changed.*
 
-- **On the left, the areas.** Live view, Problems, Playtests and World work. Agent lists the agents on this
-  machine and says whether each is installed and signed in. Changes, Engine and Timeline have their place
-  and say "not yet". A number beside an area tells its state in words, such as
-  `4 fail`. Click **← All projects** to go back to Home.
+- **On the left, the areas.** Live view, Problems, Playtests, World, Agent and Changes work. Engine and
+  Timeline have their place and say "not yet". A number beside an area tells its state in words, such as
+  `4 fail`, or beside Changes, how many files wait for your review. Click **← All projects** to go back to Home.
 - **In the middle, the screen in view.**
 - **At the foot, one line of evidence:** how many playtests pass or fail, how many problems there are, and
   the file that changed last. Click the first two to go to their screens.

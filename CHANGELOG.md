@@ -26,8 +26,9 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 - **Agent** (0.2): start Claude Code or Codex in the project, by its own command line and with the
   studio's bridge as its one tool server; send requests that carry what you are looking at; see what it
   said, ran and changed in plain words; allow or refuse each request for permission with a button that
-  shows the exact action; stop and resume. The studio never signs in for you and never sees an agent's
-  credentials. Proven against a made-up agent; not yet run against the real ones.
+  shows the exact action; stop and resume. What the agent changes is grouped in Changes by what you asked.
+  The studio never signs in for you and never sees an agent's credentials. Proven against a made-up agent;
+  not yet run against the real ones.
 
 - The studio finds the engine (the `GS16X_RWGPU` variable, then Settings, then `PATH`), runs its commands
   and reads their JSON, layout 2 only; another layout is refused with one line that names both.
@@ -36,7 +37,7 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   Every path a screen sends must stay inside the project.
 - Problems update by themselves: a changed file is checked again and told to the screens in about 75 ms.
 - Home's list of projects and the settings live in the app's config folder. Inside a project the studio
-  writes only `.gamestudio16x/project.toml`.
+  writes only under `.gamestudio16x/`: `project.toml`, and its snapshots for Changes.
 - `cargo xtask accept` runs 0.1's acceptance test on the built app with a copy of River Town: it opens,
   plays, shows the engine's state hashes, shows a mistake in Problems within a second and clears it, shows
   the pictures of a failed playtest, and writes nothing into the project's own files. It needs the app as
@@ -52,6 +53,12 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
   `127.0.0.1` with a token, or `gamestudio16x --bridge PROJECT`) and check, run, test, draw and inspect the
   project, ask what the producer is looking at, and record a limit of the engine it worked around. Every
   call is kept for the screens. See [docs/bridge.md](docs/bridge.md).
+- **Changes** (0.2): what changed since you last accepted the project, grouped by the request to an agent
+  during which it changed (or "by hand"), with the playtests before and after and each file's two sides:
+  the text with its changed lines marked, or the two pictures. Accept a group or everything; reject one
+  file, a group or everything, after one question that names every file. The studio keeps its own
+  snapshots in `.gamestudio16x/snapshots/`, never git; a reject is the one time it writes a project's own
+  files (record 0008).
 
 ### Changed
 

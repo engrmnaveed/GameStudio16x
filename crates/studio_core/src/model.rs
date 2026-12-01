@@ -206,6 +206,9 @@ pub enum ImageStore {
     Project,
     /// A picture the studio made for itself, in its cache.
     Cache,
+    /// A picture as one of the studio's snapshots keeps it. `path` is the snapshot's id, then
+    /// the picture's path in the project: `3/tests/refs/hamlet.png`.
+    Snapshot,
 }
 
 /// The answer to "does it still work?".
@@ -412,6 +415,199 @@ pub struct ProjectChanged {
     pub files: Vec<String>,
     pub problems: Answer<Problems>,
     /// From the change being noticed to the problems being known, in milliseconds.
+    pub took_ms: f64,
+}
+
+// Changes: what changed since the producer last accepted the project (record 0008).
+
+/// A request to an agent, as the studio records it beside its snapshots.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Request {
+    /// Unique within the project. Given by whoever starts the request.
+    pub id: String,
+    /// The words the producer asked, as they were sent.
+    pub words: String,
+    /// When it was asked, in milliseconds since 1970-01-01 UTC.
+    pub at_ms: u64,
+}
+
+/// Why a snapshot was taken.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SnapshotKind {
+    /// The first time the studio opened the project: the first accepted state.
+    FirstOpen,
+    /// The producer accepted every change.
+    Accepted,
+    /// The producer accepted some changes: the accepted state before, with those files as they
+    /// were. It is not a copy of the folder at one moment, and it has no playtests of its own.
+    AcceptedInPart,
+    /// A request to an agent began.
+    RequestStarted,
+    /// A request to an agent ended, however it ended.
+    RequestEnded,
+}
+
+/// One of the studio's snapshots, without its files.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SnapshotInfo {
+    /// Unique within the project, and growing: a later snapshot has a larger number.
+    pub id: String,
+    pub kind: SnapshotKind,
+    /// When it was taken, in milliseconds since 1970-01-01 UTC.
+    pub at_ms: u64,
+    /// The request that was running once it was taken.
+    pub request: Option<Request>,
+    /// The engine version that answered, as it reported it.
+    pub engine: Option<String>,
+    /// How many files it holds.
+    pub files: u64,
+    /// The bytes it added to the studio's store: files no snapshot held before.
+    pub added_bytes: u64,
+    pub took_ms: f64,
+}
+
+/// The answer to "what changed since I last accepted?".
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Changes {
+    /// The accepted state the changes are counted from.
+    pub accepted: SnapshotInfo,
+    /// The changes, by the request during which they were made, oldest first. Empty when
+    /// nothing changed.
+    pub groups: Vec<ChangeGroup>,
+    /// Files of the project the studio does not keep or compare, each with why.
+    pub not_kept: Vec<FileNote>,
+    pub took_ms: f64,
+}
+
+/// The files that changed during one request, or while no request ran.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ChangeGroup {
+    /// Opaque. Stable while the snapshots it comes from are kept.
+    pub id: String,
+    /// The request during which these files changed. Absent for changes made while no request
+    /// ran (by hand, or by something outside the studio), and when that is not `known`.
+    pub request: Option<Request>,
+    /// False when the studio let go of the snapshots that would say during which request these
+    /// files changed: they changed between `from_ms` and `to_ms`, by whom is not known.
+    pub known: bool,
+    /// True while the request is still running: more may change.
+    pub running: bool,
+    /// When it began. Absent when that is older than every snapshot the studio keeps.
+    pub from_ms: Option<u64>,
+    /// When it ended. Absent when it runs to now.
+    pub to_ms: Option<u64>,
+    /// The playtests as they were when it began, recorded then. Absent when none were recorded.
+    pub before: Option<Answer<Playtests>>,
+    /// The playtests as they were when it ended, recorded then. Absent when it runs to now: the
+    /// latest run of the playtests is then the evidence.
+    pub after: Option<Answer<Playtests>>,
+    /// Sorted by path.
+    pub files: Vec<FileChange>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeKind {
+    Added,
+    Removed,
+    Changed,
+}
+
+/// How the screens can show a file's two sides.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FileKind {
+    Text,
+    Picture,
+    /// Neither text nor a picture, or too large to show as text.
+    Other,
+}
+
+/// One file that differs from the accepted state.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileChange {
+    /// Relative to the project folder, with `/` between parts.
+    pub path: String,
+    pub change: ChangeKind,
+    pub kind: FileKind,
+    pub size_before: Option<u64>,
+    pub size_after: Option<u64>,
+    /// An opaque word for the file's content now; absent when it was removed. Hand it back to
+    /// accept or reject the file, so that a file changed again since is left alone.
+    pub version: Option<String>,
+    /// Other groups that changed this file since it was as accepted, oldest first, by id.
+    /// Putting it back undoes theirs too.
+    pub earlier: Vec<String>,
+    /// False when the studio did not keep the accepted version (it was too large), so it cannot
+    /// put it back.
+    pub can_put_back: bool,
+}
+
+/// A file, and one line in words about it: why the studio does not keep it, why it was left.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileNote {
+    pub path: String,
+    pub reason: String,
+}
+
+/// Both sides of one changed file: as accepted, and now.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FileSides {
+    pub path: String,
+    pub change: ChangeKind,
+    pub sides: Sides,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Sides {
+    /// Every line of both sides, in order, the changed ones marked.
+    Text { lines: Vec<DiffLine> },
+    /// The picture as accepted and the picture now. Absent where the file is absent.
+    Picture { before: Option<ImageRef>, after: Option<ImageRef> },
+    /// Nothing the screens can show; `reason` says why, in words.
+    Other { reason: String },
+}
+
+/// One line of a text file's two sides.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DiffLine {
+    pub change: LineChange,
+    /// Its number in the accepted file, from 1. Absent for an added line.
+    pub before: Option<u32>,
+    /// Its number in the file now, from 1. Absent for a removed line.
+    pub after: Option<u32>,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineChange {
+    Same,
+    Added,
+    Removed,
+}
+
+/// A file the producer accepts or rejects: its path, and the version they saw.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Pick {
+    pub path: String,
+    /// `FileChange::version` as the screen received it.
+    pub version: Option<String>,
+}
+
+/// What accepting or rejecting did.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Outcome {
+    /// After accepting: the new accepted state. Absent when nothing was accepted.
+    pub snapshot: Option<SnapshotInfo>,
+    /// The files accepted, or put back as they were accepted.
+    pub done: Vec<String>,
+    /// After rejecting: the files that were added since, and were removed.
+    pub removed: Vec<String>,
+    /// The files left as they are, each with why.
+    pub left: Vec<FileNote>,
     pub took_ms: f64,
 }
 

@@ -132,11 +132,14 @@ answer. Signed in is `codex login status`'s exit code; what it prints is not rea
   `token`; another layout, or an address that is not on this machine, is refused in one line. If the
   bridge's file changes, that function changes and nothing else. The calls an agent makes through the
   bridge are the bridge's own log; the Agent screen lists them.
-- Each request has an id (`r1`, `r2`, …) and the words the producer wrote, and carries what the producer
-  is looking at as one line after the words: the bridge's own record of it (`LookingAt`), the same that
-  answers an agent's `looking_at`, taken from the last area in view before Agent. At its start and its end
-  the core calls `RequestHooks`, the two calls the changes package will offer; until it lands, `NoChanges`
-  does nothing.
+- Each request has an id unique in the project (`req-<milliseconds>-<n>`) and the words the producer
+  wrote, and carries what the producer is looking at as one line after the words: the bridge's own record
+  of it (`LookingAt`), the same that answers an agent's `looking_at`, taken from the last area in view
+  before Agent. At its start and its end the core calls the changes package's
+  `OpenProject::request_started` and `request_ended` (record 0008), so what the agent changed is grouped
+  by request and can be rejected. If the first snapshot cannot be taken, the request is not sent: the
+  producer could not reject what the agent would change. A project that closes while a request runs ends
+  it with its snapshot.
 - Costs and limits: the screen shows what the agent reported (`total_cost_usd`, `usage.*`,
   `tokenUsage.*`), under its own names, and nothing invented.
 - No agent process outlives its session: stopping closes the agent's input, waits up to 2 s, then ends the

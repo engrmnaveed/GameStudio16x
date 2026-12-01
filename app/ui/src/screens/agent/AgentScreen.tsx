@@ -184,9 +184,10 @@ export function AgentScreen() {
                         {conversation.agent_name} is started in this project. Write your first request below.
                       </p>
                     )}
-                    {conversation.requests.map((request) => (
+                    {conversation.requests.map((request, index) => (
                       <RequestView
                         key={request.id}
+                        number={index + 1}
                         agent={conversation.agent_name}
                         request={request}
                         onAnswer={live ? (ask, allow) => void act(backend.answerPermission(ask, allow)) : undefined}

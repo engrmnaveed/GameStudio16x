@@ -9,14 +9,18 @@ import type {
   AgentInfo,
   Answer,
   Conversation,
+  Changes,
   EngineInfo,
   Explanation,
+  FileSides,
   FileText,
   ImageRef,
   KnownProject,
   LiveRequest,
   LiveView,
   Moment,
+  Outcome,
+  Pick,
   Picture,
   Playtests,
   Problems,
@@ -81,6 +85,18 @@ export interface Backend {
 
   /** Called each time an agent calls a tool through the bridge. Returns how to stop listening. */
   onBridgeCall(listener: (call: BridgeCall) => void): () => void;
+
+  /** What changed since the producer last accepted, grouped by the request during which it changed. */
+  changes(): Promise<Answer<Changes>>;
+
+  /** One changed file, as accepted and now. */
+  fileSides(path: string): Promise<Answer<FileSides>>;
+
+  /** Accept these files as they are now. */
+  accept(picks: Pick[]): Promise<Answer<Outcome>>;
+
+  /** Put these files back as they were accepted. Only ever on the producer's click. */
+  reject(picks: Pick[]): Promise<Answer<Outcome>>;
 
   // The agent of the open project (0.2).
 

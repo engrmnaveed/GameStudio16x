@@ -54,7 +54,8 @@ describe("the window of an open project", () => {
       expect(rail).not.toHaveTextContent(label);
     }
     expect(screen.getByRole("button", { name: /Agent/ })).not.toHaveTextContent("not yet");
-    expect(screen.getByRole("button", { name: /Changes/ })).toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Changes/ })).not.toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Engine/ })).toHaveTextContent("not yet");
   });
 
   it("says what is true of the files, in words as well as colour", async () => {
@@ -80,8 +81,8 @@ describe("the window of an open project", () => {
 
   it("opens the page of a later area with what it will hold", async () => {
     await openRiverTown();
-    act(() => screen.getByRole("button", { name: /Changes/ }).click());
-    expect(await screen.findByText(/arrives in 0.2/)).toBeInTheDocument();
-    expect(screen.getByText(/Accept or reject/)).toBeInTheDocument();
+    act(() => screen.getByRole("button", { name: /Timeline/ }).click());
+    expect(await screen.findByText(/arrives in a later version/)).toBeInTheDocument();
+    expect(screen.getByText(/The frames of a run/)).toBeInTheDocument();
   });
 });

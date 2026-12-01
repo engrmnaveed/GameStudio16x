@@ -4,6 +4,9 @@
 //! it from background threads. Each question is asked of the project's way; the
 //! core adds only what a way should not have to know: which way, where the
 //! studio's cache is, and that every path a screen sends stays inside its root.
+//!
+//! It also keeps the studio's snapshots of the project (`snapshots`): what was
+//! accepted, what changed since, and putting files back.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -14,10 +17,12 @@ use crate::bridge::records::{BridgeCall, BridgeFile, LookingAt};
 use crate::bridge::{Bridge, Setup};
 use crate::files::{ProjectRecord, fnv1a, key_of, record_project};
 use crate::model::{
-    Answer, Explanation, Failure, FailureKind, FileText, ImageRef, ImageStore, LiveRequest, LiveView, Moment,
-    Picture, Playtests, Problems, Project, ProjectChanged, World,
+    Answer, Changes, Explanation, Failure, FailureKind, FileSides, FileText, ImageRef, ImageStore,
+    LiveRequest, LiveView, Moment, Outcome, Pick, Picture, Playtests, Problems, Project, ProjectChanged,
+    Request, SnapshotInfo, World,
 };
 use crate::paths::{self, Checked};
+use crate::snapshots::{self, Store};
 use crate::watch::Watching;
 use crate::way::{Live, Way};
 
@@ -35,6 +40,12 @@ pub struct OpenProject {
     cache: PathBuf,
     live: Mutex<Option<Box<dyn Live>>>,
     watching: Mutex<Option<Watching>>,
+    /// Held while the playtests run: one run at a time, so a snapshot keeps the pictures of its own run.
+    testing: Mutex<()>,
+    /// Held while the snapshots are read or written: one at a time.
+    snapshots: Mutex<()>,
+    /// The limits the snapshots keep to.
+    pub(crate) limits: snapshots::Limits,
     /// The tool server an agent connects to, while the project is open.
     bridge: Mutex<Option<Bridge>>,
     /// The agent the studio started in this project, if any. Closing the project stops it.
@@ -76,6 +87,9 @@ impl OpenProject {
             cache,
             live: Mutex::new(None),
             watching: Mutex::new(None),
+            testing: Mutex::new(()),
+            snapshots: Mutex::new(()),
+            limits: snapshots::Limits::default(),
             bridge: Mutex::new(None),
             agent,
         };
@@ -102,19 +116,21 @@ impl OpenProject {
         &self.way
     }
 
-    /// The agent of this project: the conversation with it, and the calls through the bridge.
+    /// The agent of this project: the conversation with the agent the studio started here.
     pub fn agent(&self) -> &AgentDesk {
         &self.agent
     }
 
-    /// What the project is, which engine answers for it and which areas it fills. The studio
-    /// itself fills the Agent area, in every project.
+    /// What the project is, which engine answers for it and which areas it fills. Agent and
+    /// Changes are the studio's own, so every project fills them.
     pub fn project(&self) -> Answer<Project> {
         let engine = self.way.engine();
         self.way.facts(&self.root).map(|facts| {
             let mut areas = facts.areas;
-            if !areas.iter().any(|area| area == crate::areas::AGENT) {
-                areas.push(crate::areas::AGENT.into());
+            for own in [crate::areas::AGENT, crate::areas::CHANGES] {
+                if !areas.iter().any(|area| area == own) {
+                    areas.push(own.into());
+                }
             }
             Project {
                 name: facts.name,
@@ -135,8 +151,9 @@ impl OpenProject {
         self.way.problems(&self.root)
     }
 
-    /// The playtests, all of them or those whose name contains `only`.
+    /// The playtests, all of them or those whose name contains `only`. One run at a time.
     pub fn playtests(&self, only: Option<&str>) -> Answer<Playtests> {
+        let _running = self.testing.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         self.way.playtests(&self.root, only)
     }
 
@@ -237,9 +254,17 @@ impl OpenProject {
         }
     }
 
-    /// The bytes of a picture: a file of the project, or one the studio drew into its cache.
+    /// The bytes of a picture: a file of the project, one the studio drew into its cache, or one
+    /// a snapshot keeps.
     pub fn image(&self, image: &ImageRef) -> Answer<Vec<u8>> {
+        if image.store == ImageStore::Snapshot {
+            return match self.store().image(&image.path) {
+                Ok(bytes) => Answer::ok(bytes),
+                Err(error) => Answer::Failed { error },
+            };
+        }
         let checked = match image.store {
+            ImageStore::Snapshot => unreachable!("answered above"),
             ImageStore::Project => self.in_project(&image.path),
             ImageStore::Cache => self
                 .cache
@@ -275,6 +300,57 @@ impl OpenProject {
             }
             Err(error) => Answer::Failed { error },
         }
+    }
+
+    // The studio's snapshots: what was accepted, what changed since, and putting files back.
+
+    fn store(&self) -> Store<'_> {
+        Store { root: &self.root, way: self.way.as_ref(), testing: &self.testing, limits: self.limits }
+    }
+
+    /// Ask the snapshots, one question at a time.
+    fn snapshots<T>(&self, ask: impl FnOnce(&Store<'_>) -> Result<T, snapshots::Halt>) -> Answer<T> {
+        let _held = self.snapshots.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        snapshots::answer(ask(&self.store()))
+    }
+
+    /// The accepted state, taken from the folder now the first time a project is opened. The
+    /// shell calls this right after opening, off the window's thread: it runs the playtests.
+    pub fn ensure_accepted(&self) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.ensure_accepted())
+    }
+
+    /// A request to an agent begins. Call it before the agent is given the request: the snapshot
+    /// is the folder as it was before the agent touched it, with its playtests.
+    pub fn request_started(&self, request: &Request) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.request_started(request))
+    }
+
+    /// A request to an agent has ended. Call it however the request ended: done, failed or
+    /// stopped, and when the studio closes while one runs. Changes made after it are by hand.
+    pub fn request_ended(&self, request_id: &str) -> Answer<SnapshotInfo> {
+        self.snapshots(|store| store.request_ended(request_id))
+    }
+
+    /// What changed since the producer last accepted, grouped by request.
+    pub fn changes(&self) -> Answer<Changes> {
+        self.snapshots(|store| store.changes())
+    }
+
+    /// One changed file, as accepted and now.
+    pub fn file_sides(&self, path: &str) -> Answer<FileSides> {
+        self.snapshots(|store| store.sides(path))
+    }
+
+    /// Accept these files as they are now.
+    pub fn accept(&self, picks: &[Pick]) -> Answer<Outcome> {
+        self.snapshots(|store| store.accept(picks))
+    }
+
+    /// Put these files back as they were accepted, on the producer's click. The one time the
+    /// studio writes a project's own files.
+    pub fn reject(&self, picks: &[Pick]) -> Answer<Outcome> {
+        self.snapshots(|store| store.reject(picks))
     }
 
     /// Start the bridge for this project and write `.gamestudio16x/bridge.json`. `on_call` hears
@@ -334,8 +410,11 @@ impl OpenProject {
 
 impl Drop for OpenProject {
     fn drop(&mut self) {
-        // The agent first: it is connected to the bridge.
-        self.agent.close();
+        // The agent first: it is connected to the bridge. A request it worked on ends with its
+        // snapshot, as the changes package asks when the studio closes while one runs.
+        if let Some(request) = self.agent.close() {
+            let _ = self.request_ended(&request);
+        }
         if let Ok(mut bridge) = self.bridge.lock() {
             drop(bridge.take());
         }
@@ -442,7 +521,11 @@ mod tests {
         let summary = project.project().value().unwrap();
         assert_eq!((summary.name.as_str(), summary.folder.as_str()), ("Tiny", "tiny"));
         assert_eq!(summary.way.id, "plain");
-        assert_eq!(summary.areas, ["problems", "agent"], "the studio fills the Agent area itself");
+        assert_eq!(
+            summary.areas,
+            ["problems", "agent", "changes"],
+            "the studio fills Agent and Changes itself"
+        );
         assert_eq!(summary.engine.value().unwrap().version, "1.2.3");
         let record = crate::files::project_record(&s.root).unwrap();
         assert_eq!((record.way.as_str(), record.engine.as_str()), ("plain", "1.2.3"));

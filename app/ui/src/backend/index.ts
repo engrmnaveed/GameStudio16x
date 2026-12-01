@@ -15,7 +15,7 @@ export async function connect(): Promise<Backend> {
   if (import.meta.env.DEV || import.meta.env.VITE_FIXTURES) {
     const { fixtureBackend } = await import("./fixture");
     const wanted = new URLSearchParams(window.location.search).get("situation");
-    const situation = wanted === "mistake" || wanted === "repaint" ? wanted : "clean";
+    const situation = wanted === "mistake" || wanted === "repaint" || wanted === "review" ? wanted : "clean";
     const agents = ["none", "ready", "waiting", "failed"] as const;
     const agent = agents.find((candidate) => candidate === new URLSearchParams(window.location.search).get("agent"));
     const backend = fixtureBackend({ situation, agent, liveUrl: import.meta.env.VITE_LIVE_URL });

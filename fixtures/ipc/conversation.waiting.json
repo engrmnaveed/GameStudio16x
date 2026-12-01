@@ -7,7 +7,7 @@
   },
   "requests": [
     {
-      "id": "r1",
+      "id": "req-1764556860000-1",
       "words": "The houses in the valley look wrong. Find out why and fix it.",
       "looking_at": {
         "area": "playtests",
@@ -135,7 +135,7 @@
       }
     },
     {
-      "id": "r2",
+      "id": "req-1764556920000-2",
       "words": "Clear out the old build output too.",
       "looking_at": null,
       "turns": [

@@ -93,8 +93,8 @@ describe("a request", () => {
         entity: null,
       }),
     );
-    const request = await screen.findByRole("article", { name: "Request r1" });
-    expect(request).toHaveTextContent("You asked r1");
+    const request = await screen.findByRole("article", { name: "Request 1" });
+    expect(request).toHaveTextContent("Request 1 · you asked");
     expect(request).toHaveTextContent("Why does this one fail?");
     expect(request).toHaveTextContent("Looking at Playtests · playtest tests/village.toml");
     expect(header()).toHaveTextContent("Working");
@@ -117,7 +117,7 @@ describe("a request", () => {
 describe("what the agent did", () => {
   it("is said in the studio's voice, with what the agent printed in the mono face", async () => {
     await openAgent("waiting");
-    const first = await screen.findByRole("article", { name: "Request r1" });
+    const first = await screen.findByRole("article", { name: "Request 1" });
     expect(first).toHaveTextContent("Claude Code used the studio's tool test. 1 of 7 playtests failed.");
     expect(first).toHaveTextContent("Claude Code read the file scenes/valley.toml. It came back.");
     expect(first).toHaveTextContent("Claude Code changed scenes/valley.toml.");
@@ -207,7 +207,7 @@ describe("a failed agent", () => {
     expect(alert).toHaveTextContent(
       "Failed Codex stopped with exit code 1. It last wrote: error: stream disconnected before completion. Resume it to take the conversation up where it was.",
     );
-    const request = screen.getByRole("article", { name: "Request r1" });
+    const request = screen.getByRole("article", { name: "Request 1" });
     expect(request).toHaveTextContent("It did not finish.");
     expect(request).toHaveTextContent("Looking at World · playtest tests/hamlet.toml · frame 71 · entity 12");
     expect(within(screen.getByRole("navigation", { name: "Areas" })).getByRole("button", { name: /Agent/ })).toHaveTextContent(

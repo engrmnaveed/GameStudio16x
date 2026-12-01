@@ -200,21 +200,22 @@ export function Pointing({ look }: { look: LookingAt }) {
 
 export function RequestView({
   agent,
+  number,
   request,
   onAnswer,
 }: {
   agent: string;
+  /** Its place in the conversation, from 1. Its id is the studio's, unique in the project. */
+  number: number;
   request: AgentRequest;
   /** Absent while the agent is not running: nothing can be answered then. */
   onAnswer?: (ask: string, allow: boolean) => void;
 }) {
   const outcome = request.outcome;
   return (
-    <article className={styles.request} aria-label={`Request ${request.id}`}>
+    <article className={styles.request} aria-label={`Request ${number}`}>
       <header className={styles.asked}>
-        <p className={styles.who}>
-          You asked <Mono>{request.id}</Mono>
-        </p>
+        <p className={styles.who}>Request {number} · you asked</p>
         <p className={styles.words}>{request.words}</p>
         {request.looking_at && (
           <p className={styles.pointed}>

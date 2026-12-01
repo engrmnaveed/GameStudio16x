@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use agents::Adapter;
-use studio_core::agent::{NoChanges, RequestHooks};
+use studio_core::agent::Snapshots;
 use studio_core::bridge::records::LookingAt;
 use studio_core::model::{AgentInfo, Answer, Conversation, FailureKind};
 use studio_core::project::OpenProject;
@@ -19,16 +19,14 @@ use crate::Shell;
 /// The event that tells the screens the conversation changed. It carries the whole conversation.
 const CONVERSATION_CHANGED: &str = "conversation-changed";
 
-/// The agents the studio knows, and what it does at the start and end of each request.
+/// The agents the studio knows.
 pub struct Agents {
     pub adapters: Vec<Arc<dyn Adapter>>,
-    /// The changes package (F3) takes its snapshots here; until it lands, nothing is done.
-    pub hooks: Arc<dyn RequestHooks>,
 }
 
 impl Agents {
     pub fn new() -> Agents {
-        Agents { adapters: agents::all(), hooks: Arc::new(NoChanges) }
+        Agents { adapters: agents::all() }
     }
 }
 
@@ -78,8 +76,13 @@ pub fn start_agent(
     let Some(adapter) = agents.adapters.iter().find(|adapter| adapter.id() == agent).cloned() else {
         return Answer::failed(FailureKind::BadRequest, format!("The studio knows no agent `{agent}`."));
     };
-    let hooks = agents.hooks.clone();
-    asked(&app, &shell, |project| project.agent().start(adapter, hooks))
+    let Some(project) = shell.project() else {
+        return Answer::failed(FailureKind::BadRequest, "No project is open.");
+    };
+    listen(&app, &project);
+    // A snapshot at each end of every request, so what the agent changes is grouped and can be rejected.
+    let snapshots = Arc::new(Snapshots(Arc::downgrade(&project)));
+    project.agent().start(adapter, snapshots)
 }
 
 #[tauri::command(async)]

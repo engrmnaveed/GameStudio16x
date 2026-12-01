@@ -115,7 +115,7 @@ export function fixtureAgent(
         return later(refused(`${conversation.agent_name} is still working on the last request. Wait for it, or stop it.`));
       }
       conversation.requests.push({
-        id: `r${conversation.requests.length + 1}`,
+        id: `req-${Date.now()}-${conversation.requests.length + 1}`,
         words: words.trim(),
         looking_at: lookingAt,
         turns: [],
