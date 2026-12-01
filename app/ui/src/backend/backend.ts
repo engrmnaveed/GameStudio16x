@@ -6,10 +6,11 @@
 // themselves. They call this and show what comes back.
 
 import type {
+  About,
   AgentInfo,
   Answer,
-  Conversation,
   Changes,
+  Conversation,
   EngineInfo,
   EnginePage,
   Explanation,
@@ -20,9 +21,9 @@ import type {
   LiveRequest,
   LiveView,
   Moment,
+  MoveOutcome,
   Outcome,
   Pick,
-  MoveOutcome,
   Picture,
   Playtests,
   Problems,
@@ -31,6 +32,7 @@ import type {
   ReportDraft,
   Sent,
   Studio,
+  StudioPage,
   World,
 } from "./types";
 import type { BridgeCall, LookingAt } from "./bridge";
@@ -38,6 +40,15 @@ import type { BridgeCall, LookingAt } from "./bridge";
 export interface Backend {
   /** What the studio is, and the engine found for each way to build. */
   studio(): Promise<Studio>;
+
+  /** The studio as built: its version, and the commit it was built from. */
+  about(): Promise<About>;
+
+  /** The third-party notices the app carries, as text; unanswered when this build has none. */
+  notices(): Promise<Answer<string>>;
+
+  /** Open a page of the studio's own in the person's browser. */
+  openPage(page: StudioPage): Promise<Answer<null>>;
 
   /** The projects opened before, most recent first. */
   knownProjects(): Promise<KnownProject[]>;

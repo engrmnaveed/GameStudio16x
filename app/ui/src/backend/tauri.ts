@@ -37,6 +37,9 @@ async function ask<T>(command: string, args?: Record<string, unknown>): Promise<
 
 export function tauriBackend(): Backend {
   return {
+    about: () => invoke("about"),
+    notices: () => ask<string>("notices"),
+    openPage: (page) => ask<null>("open_page", { name: page }),
     studio: () => invoke("studio"),
     knownProjects: () => invoke<KnownProject[]>("known_projects").catch(() => []),
     chooseFolder: () => invoke<string | null>("choose_folder").catch(() => null),

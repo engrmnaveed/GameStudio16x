@@ -166,6 +166,12 @@ pub fn watch(ways: Vec<Arc<dyn Way>>, watch: Arc<Watch>) {
 
 /// Open an https address in the producer's browser, with the system's own program.
 fn open_in_browser(address: &str) -> Result<(), Failure> {
+    open_address(address, "Open the engine's issues page by hand; the text is on the screen to copy.")
+}
+
+/// Open an https address in the person's browser, with the system's own opener. `hint` says what
+/// to do by hand when it cannot be opened.
+pub(crate) fn open_address(address: &str, hint: &str) -> Result<(), Failure> {
     if !address.starts_with("https://") {
         return Err(Failure {
             kind: FailureKind::BadRequest,
@@ -186,7 +192,7 @@ fn open_in_browser(address: &str) -> Result<(), Failure> {
     let failed = |error: String| Failure {
         kind: FailureKind::Io,
         message: format!("The browser could not be opened: {error}."),
-        hint: Some("Open the engine's issues page by hand; the text is on the screen to copy.".into()),
+        hint: Some(hint.into()),
     };
     let status = line.status().map_err(|error| failed(error.to_string()))?;
     if status.success() { Ok(()) } else { Err(failed(format!("the system's opener ended with {status}"))) }

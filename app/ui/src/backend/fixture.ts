@@ -58,6 +58,7 @@ import type {
   ReportDraft,
   Sent,
   Studio,
+  StudioPage,
   World,
 } from "./types";
 
@@ -140,6 +141,8 @@ export interface FixtureBackend extends Backend, FixtureAgent {
   situation(): Situation;
   /** What the screens last said the producer is looking at. */
   looked(): LookingAt | null;
+  /** The studio's pages the screens asked to open, oldest first. */
+  pagesOpened(): StudioPage[];
   /** A call reaches the bridge, as if an agent in its own app made one. */
   callBridge(call: BridgeCall): void;
 }
@@ -152,6 +155,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let acceptedNow: SnapshotInfo | null = null;
   let nextSnapshot = 4;
   let looked: LookingAt | null = null;
+  const opened: StudioPage[] = [];
   const calls: BridgeCall[] = [];
   const callListeners = new Set<(call: BridgeCall) => void>();
   const listeners = new Set<(change: ProjectChanged) => void>();
@@ -214,6 +218,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
 
     situation: () => situation,
     looked: () => looked,
+    pagesOpened: () => [...opened],
 
     change(next, told) {
       situation = next;
@@ -228,6 +233,17 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
             ? ["notes.md", "prefabs/house.toml", "tests/catalog.toml", "tests/refs/hamlet.png"]
             : ["scenes/valley.toml"]);
       for (const listener of listeners) listener({ files, problems, took_ms: 41 });
+    },
+
+    about: () => later({ version: recorded<Studio>("studio").version, commit: null }),
+
+    // The recorded answers carry no notices: the shell reads the file the app bundles.
+    notices: () =>
+      later<Answer<string>>({ status: "unanswered", reason: "The recorded answers hold no third-party notices." }),
+
+    openPage(page) {
+      opened.push(page);
+      return later<Answer<null>>({ status: "ok", value: null });
     },
 
     studio: () => later(recorded<Studio>("studio")),

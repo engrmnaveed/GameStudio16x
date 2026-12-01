@@ -78,7 +78,7 @@ async function settle(page) {
   await page.waitForFunction(
     () => {
       const words = document.querySelector("#root")?.innerText ?? "";
-      if (/Loading the picture|Asking…|Asking for|Running…|running again|Running the playtests|Checking the project|Looking…|Reading the file|Asking the engine/.test(words)) {
+      if (/Loading the picture|Asking…|Asking for|Running…|running again|Running the playtests|Checking the project|Looking…|Looking for|Opening…|Starting the|Reading the file|Asking the engine/.test(words)) {
         return false;
       }
       return [...document.images].every((image) => image.complete && image.naturalWidth > 0);
