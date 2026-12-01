@@ -2,7 +2,7 @@
   "about": "Written by cargo xtask guide pictures. Do not edit. The gate compares it with the files as they are.",
   "engine": "0.1.0",
   "inputs": {
-    "combined": "4b229ca6c879e8dc9db1d5cbb6b44f62704b784f04f4356ee53e7dd69314592c",
+    "combined": "9c38042e3cad3bf436d98c894648867541d8d71412a824c0ebe3ebc0714487d1",
     "packages": {
       "@fontsource-variable/inter": "5.3.0",
       "@fontsource/ibm-plex-mono": "5.3.0",
@@ -14,9 +14,10 @@
     "sources": {
       "app/ui/index.html": "1e139fe5f8d45a76",
       "app/ui/src/App.tsx": "2ea415e1b1785d48",
-      "app/ui/src/backend/backend.ts": "f7d2a0e9e1b53313",
-      "app/ui/src/backend/fixture.ts": "27794fb21f37fdea",
-      "app/ui/src/backend/index.ts": "e96c660438a08016",
+      "app/ui/src/backend/backend.ts": "c0c0a71446cfdafe",
+      "app/ui/src/backend/bridge.ts": "12cb7bab599d519a",
+      "app/ui/src/backend/fixture.ts": "0138ea6ea5178bfd",
+      "app/ui/src/backend/index.ts": "0672e969ab6785d3",
       "app/ui/src/backend/types.ts": "e6c813b105469755",
       "app/ui/src/main.tsx": "0e0fca14ea390d06",
       "app/ui/src/parts/icons.tsx": "22eb22fdd398cbe3",
@@ -37,7 +38,7 @@
       "app/ui/src/screens/problems/Place.tsx": "8a625d518b27a7d1",
       "app/ui/src/screens/problems/ProblemDetail.tsx": "21335c2028cb5230",
       "app/ui/src/screens/problems/ProblemList.tsx": "28695a15913f93b0",
-      "app/ui/src/screens/problems/ProblemsScreen.tsx": "2a92f3a122618084",
+      "app/ui/src/screens/problems/ProblemsScreen.tsx": "077b98966221390a",
       "app/ui/src/screens/problems/asks.ts": "38421a18a3ffd80e",
       "app/ui/src/screens/problems/model.ts": "034bc7cbc421f224",
       "app/ui/src/screens/problems/problems.module.css": "d169ce627adcca71",
@@ -52,7 +53,8 @@
       "app/ui/src/shell/Shell.tsx": "d7bb3470fe22418b",
       "app/ui/src/shell/areas.ts": "ccd1570d6de4a412",
       "app/ui/src/shell/shell.module.css": "52c4068dbe6c65cc",
-      "app/ui/src/state/studio.tsx": "e3ee6b2efccf3bdd",
+      "app/ui/src/state/looking.ts": "6b8bd059bf219ac3",
+      "app/ui/src/state/studio.tsx": "2a2d93da53d80372",
       "app/ui/src/theme/base.css": "6da88537c68be044",
       "app/ui/src/theme/fonts.css": "a4f07554555bdd02",
       "app/ui/src/theme/palette.css": "62141b4377b3d146",
@@ -184,24 +186,24 @@
       "sha256": "b7f983035af0f961"
     },
     "docs/guide/clips/pick-in-world.gif": {
-      "bytes": 251202,
-      "sha256": "c57dabecdbf5c5f7"
+      "bytes": 252435,
+      "sha256": "ddfcf933474c94c0"
     },
     "docs/guide/clips/pick-in-world.png": {
-      "bytes": 73521,
-      "sha256": "80a0fea29f442a6d"
+      "bytes": 73514,
+      "sha256": "020d40d5e399c007"
     },
     "docs/guide/clips/pick-in-world.txt": {
       "bytes": 351,
       "sha256": "b780959ccc67883e"
     },
     "docs/guide/clips/play-in-live-view.gif": {
-      "bytes": 376181,
-      "sha256": "b95a7580fe1f85d8"
+      "bytes": 376677,
+      "sha256": "e01740be3a78ea39"
     },
     "docs/guide/clips/play-in-live-view.png": {
-      "bytes": 79796,
-      "sha256": "c6e89ca68bd2465d"
+      "bytes": 79978,
+      "sha256": "205413c80c0786ce"
     },
     "docs/guide/clips/play-in-live-view.txt": {
       "bytes": 324,
