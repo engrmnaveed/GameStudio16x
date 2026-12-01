@@ -1,0 +1,161 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "test",
+  "ok": true,
+  "root": ".",
+  "passed": 7,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "catalog",
+      "path": "tests/catalog.toml",
+      "ok": true,
+      "scene": "scenes/catalog.toml",
+      "frames": 2,
+      "seed": 1,
+      "state_hash": "7fbfa1ee06b8ff42",
+      "expects": 10,
+      "shots": [
+        {
+          "reference": "tests/refs/catalog_iso.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 0,
+          "image_hash": "9a5d2966c050fd5e"
+        },
+        {
+          "reference": "tests/refs/catalog_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 1,
+          "image_hash": "0f455bb09d9ad0a8"
+        }
+      ]
+    },
+    {
+      "name": "charter",
+      "path": "tests/charter.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 800,
+      "seed": 1,
+      "state_hash": "a5b95b54d48e60a1",
+      "expects": 122,
+      "shots": []
+    },
+    {
+      "name": "hamlet",
+      "path": "tests/hamlet.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 71,
+      "seed": 1,
+      "state_hash": "182c90eca3fc7328",
+      "expects": 13,
+      "shots": [
+        {
+          "reference": "tests/refs/hamlet.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 71,
+          "image_hash": "8aebe61bf93030f3"
+        }
+      ]
+    },
+    {
+      "name": "needs",
+      "path": "tests/needs.toml",
+      "ok": true,
+      "scene": "scenes/rules.toml",
+      "frames": 170,
+      "seed": 1,
+      "state_hash": "53e2808b18dd20a7",
+      "expects": 22,
+      "shots": []
+    },
+    {
+      "name": "town",
+      "path": "tests/town.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 349,
+      "seed": 1,
+      "state_hash": "7641be113609588e",
+      "expects": 21,
+      "shots": [
+        {
+          "reference": "tests/refs/town_iso.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 346,
+          "image_hash": "b4e3e605f870c19d"
+        },
+        {
+          "reference": "tests/refs/town_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 348,
+          "image_hash": "cfb456a61e210eca"
+        }
+      ]
+    },
+    {
+      "name": "turn_and_clear",
+      "path": "tests/turn_and_clear.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 226,
+      "seed": 1,
+      "state_hash": "f2a7304dc75d1f6a",
+      "expects": 28,
+      "shots": []
+    },
+    {
+      "name": "village",
+      "path": "tests/village.toml",
+      "ok": true,
+      "scene": "scenes/valley.toml",
+      "frames": 178,
+      "seed": 1,
+      "state_hash": "4837ed1446aaa19e",
+      "expects": 25,
+      "shots": [
+        {
+          "reference": "tests/refs/village_perspective.png",
+          "max_diff_pixels": 0,
+          "diff_pixels": 0,
+          "total_pixels": 518400,
+          "max_delta": 0,
+          "same_size": true,
+          "status": "match",
+          "frame": 178,
+          "image_hash": "df55394de7ac70c4"
+        }
+      ]
+    }
+  ],
+  "errors": 0,
+  "warnings": 0,
+  "diagnostics": []
+}

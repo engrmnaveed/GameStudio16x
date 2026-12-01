@@ -35,6 +35,10 @@ pub trait Live: Send {
 pub trait Way: Send + Sync {
     fn info(&self) -> WayInfo;
 
+    /// The engine's program the studio's settings name for this way, if any. A way looks
+    /// for its engine in its own order and tries this one where that order says.
+    fn use_program(&self, program: Option<&Path>);
+
     /// Is this folder a project of yours?
     fn is_project(&self, folder: &Path) -> bool;
 

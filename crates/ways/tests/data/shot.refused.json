@@ -1,0 +1,41 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "shot",
+  "ok": false,
+  "root": ".",
+  "errors": 3,
+  "warnings": 0,
+  "diagnostics": [
+    {
+      "code": "E0201",
+      "severity": "error",
+      "message": "unknown prefab `hause`",
+      "file": "scenes/valley.toml",
+      "line": 313,
+      "column": 10,
+      "hint": "did you mean `house`?",
+      "notes": []
+    },
+    {
+      "code": "E0201",
+      "severity": "error",
+      "message": "unknown prefab `hause`",
+      "file": "scenes/valley.toml",
+      "line": 566,
+      "column": 15,
+      "hint": "did you mean `house`?",
+      "notes": []
+    },
+    {
+      "code": "E0201",
+      "severity": "error",
+      "message": "unknown prefab `hause`",
+      "file": "scenes/valley.toml",
+      "line": 574,
+      "column": 15,
+      "hint": "did you mean `house`?",
+      "notes": []
+    }
+  ]
+}

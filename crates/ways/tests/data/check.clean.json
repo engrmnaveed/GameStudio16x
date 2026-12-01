@@ -1,0 +1,14 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "check",
+  "ok": true,
+  "root": ".",
+  "project": "river-town",
+  "scenes": ["scenes/catalog.toml", "scenes/rules.toml", "scenes/valley.toml"],
+  "prefabs": ["bridge", "farm", "hall", "house", "market", "mill", "road", "tree", "well", "workshop"],
+  "playtests": ["tests/catalog.toml", "tests/charter.toml", "tests/hamlet.toml", "tests/needs.toml", "tests/town.toml", "tests/turn_and_clear.toml", "tests/village.toml"],
+  "errors": 0,
+  "warnings": 0,
+  "diagnostics": []
+}

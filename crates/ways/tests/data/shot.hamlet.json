@@ -1,0 +1,724 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "shot",
+  "ok": true,
+  "root": ".",
+  "path": "hamlet-f71.png",
+  "frame": 71,
+  "width": 960,
+  "height": 540,
+  "image_hash": "8aebe61bf93030f3",
+  "state_hash": "182c90eca3fc7328",
+  "scene": "scenes/valley.toml",
+  "input": "tests/hamlet.toml",
+  "report": {
+    "frame": 71,
+    "width": 960,
+    "height": 540,
+    "image_hash": "8aebe61bf93030f3",
+    "ground_cells": 1120,
+    "entities": [
+      {
+        "entity": "#19 (road)",
+        "id": 19,
+        "parts": ["box"],
+        "cell": [14, 12],
+        "rect": [288, 204, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 37,
+        "visible": 0.032,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#30 (house)",
+            "pixels": 1081
+          },
+          {
+            "entity": "#20 (road)",
+            "pixels": 20
+          },
+          {
+            "entity": "#31 (well)",
+            "pixels": 14
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 37
+          }
+        ]
+      },
+      {
+        "entity": "#20 (road)",
+        "id": 20,
+        "parts": ["box"],
+        "cell": [15, 12],
+        "rect": [320, 220, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 438,
+        "visible": 0.38,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#31 (well)",
+            "pixels": 508
+          },
+          {
+            "entity": "#30 (house)",
+            "pixels": 163
+          },
+          {
+            "entity": "#21 (road)",
+            "pixels": 43
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 438
+          }
+        ]
+      },
+      {
+        "entity": "#21 (road)",
+        "id": 21,
+        "parts": ["box"],
+        "cell": [16, 12],
+        "rect": [352, 236, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 992,
+        "visible": 0.861,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#31 (well)",
+            "pixels": 96
+          },
+          {
+            "entity": "#22 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 992
+          }
+        ]
+      },
+      {
+        "entity": "#22 (road)",
+        "id": 22,
+        "parts": ["box"],
+        "cell": [17, 12],
+        "rect": [384, 252, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1088,
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#23 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1088
+          }
+        ]
+      },
+      {
+        "entity": "#23 (road)",
+        "id": 23,
+        "parts": ["box"],
+        "cell": [18, 12],
+        "rect": [416, 268, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1088,
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#24 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1088
+          }
+        ]
+      },
+      {
+        "entity": "#24 (road)",
+        "id": 24,
+        "parts": ["box"],
+        "cell": [19, 12],
+        "rect": [448, 284, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1088,
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#25 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1088
+          }
+        ]
+      },
+      {
+        "entity": "#25 (road)",
+        "id": 25,
+        "parts": ["box"],
+        "cell": [20, 12],
+        "rect": [480, 300, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1088,
+        "visible": 0.944,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#26 (road)",
+            "pixels": 64
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1088
+          }
+        ]
+      },
+      {
+        "entity": "#26 (road)",
+        "id": 26,
+        "parts": ["box"],
+        "cell": [21, 12],
+        "rect": [512, 316, 64, 34],
+        "drawn_px": 1152,
+        "visible_px": 1152,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 1152,
+            "visible_px": 1152
+          }
+        ]
+      },
+      {
+        "entity": "#27 (house)",
+        "id": 27,
+        "parts": ["box", "roof"],
+        "cell": [14, 10],
+        "rect": [323, 128, 122, 106],
+        "drawn_px": 8226,
+        "visible_px": 6146,
+        "visible": 0.747,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#28 (house)",
+            "pixels": 2784
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 2009
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 3833
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 304
+          }
+        ]
+      },
+      {
+        "entity": "#28 (house)",
+        "id": 28,
+        "parts": ["box", "roof"],
+        "cell": [16, 10],
+        "rect": [387, 160, 122, 106],
+        "drawn_px": 8226,
+        "visible_px": 6146,
+        "visible": 0.747,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#29 (house)",
+            "pixels": 2784
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 2009
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 3833
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 304
+          }
+        ]
+      },
+      {
+        "entity": "#29 (house)",
+        "id": 29,
+        "parts": ["box", "roof"],
+        "cell": [18, 10],
+        "rect": [451, 192, 122, 106],
+        "drawn_px": 8226,
+        "visible_px": 8218,
+        "visible": 0.999,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#32 (farm)",
+            "pixels": 8
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 3448
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4466
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 304
+          }
+        ]
+      },
+      {
+        "entity": "#30 (house)",
+        "id": 30,
+        "parts": ["box", "roof"],
+        "cell": [14, 13],
+        "rect": [227, 176, 122, 106],
+        "drawn_px": 8226,
+        "visible_px": 8081,
+        "visible": 0.982,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "#31 (well)",
+            "pixels": 145
+          }
+        ],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 6750,
+            "visible_px": 3311
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 4494,
+            "visible_px": 4466
+          },
+          {
+            "kind": "box",
+            "drawn_px": 552,
+            "visible_px": 304
+          }
+        ]
+      },
+      {
+        "entity": "#31 (well)",
+        "id": 31,
+        "parts": ["cylinder", "box", "roof"],
+        "cell": [16, 13],
+        "rect": [331, 224, 42, 53],
+        "drawn_px": 1162,
+        "visible_px": 1162,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "cylinder",
+            "drawn_px": 564,
+            "visible_px": 296
+          },
+          {
+            "kind": "cylinder",
+            "drawn_px": 384,
+            "visible_px": 165
+          },
+          {
+            "kind": "box",
+            "drawn_px": 191,
+            "visible_px": 87
+          },
+          {
+            "kind": "box",
+            "drawn_px": 190,
+            "visible_px": 156
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 458,
+            "visible_px": 458
+          }
+        ]
+      },
+      {
+        "entity": "#32 (farm)",
+        "id": 32,
+        "parts": ["box", "roof"],
+        "cell": [20, 9],
+        "rect": [518, 214, 151, 133],
+        "drawn_px": 9821,
+        "visible_px": 9821,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": null,
+        "shapes": [
+          {
+            "kind": "box",
+            "drawn_px": 5042,
+            "visible_px": 2668
+          },
+          {
+            "kind": "roof",
+            "drawn_px": 3241,
+            "visible_px": 3241
+          },
+          {
+            "kind": "box",
+            "drawn_px": 3912,
+            "visible_px": 840
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 768
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 768
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 768
+          },
+          {
+            "kind": "box",
+            "drawn_px": 768,
+            "visible_px": 768
+          }
+        ]
+      },
+      {
+        "entity": "town",
+        "id": 0,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [10, 10, 330, 48],
+        "drawn_px": 15840,
+        "visible_px": 15840,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Coins: 75\nTool: farm, facing 0"
+      },
+      {
+        "entity": "card_village",
+        "id": 3,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [774, 10, 176, 108],
+        "drawn_px": 19008,
+        "visible_px": 19008,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Village\nHouses 4/8\nMill   0/1\nMarket 0/1\nBridge 0/3"
+      },
+      {
+        "entity": "banner",
+        "id": 5,
+        "parts": ["label"],
+        "cell": null,
+        "rect": [20, 418, 238, 16],
+        "drawn_px": 840,
+        "visible_px": 840,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "The hamlet is ready!"
+      },
+      {
+        "entity": "toolbar",
+        "id": 6,
+        "parts": ["sprite"],
+        "cell": null,
+        "rect": [0, 446, 960, 94],
+        "drawn_px": 90240,
+        "visible_px": 34760,
+        "visible": 0.385,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [
+          {
+            "entity": "btn_road",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_house",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_well",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_farm",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_tree",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_turn",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_mill",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_market",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_bridge",
+            "pixels": 5548
+          },
+          {
+            "entity": "btn_clear",
+            "pixels": 5548
+          }
+        ],
+        "text": null
+      },
+      {
+        "entity": "btn_road",
+        "id": 7,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [12, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Road 1"
+      },
+      {
+        "entity": "btn_house",
+        "id": 8,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [169, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "House 4"
+      },
+      {
+        "entity": "btn_well",
+        "id": 9,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [326, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Well 3"
+      },
+      {
+        "entity": "btn_farm",
+        "id": 10,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [483, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Farm 8"
+      },
+      {
+        "entity": "btn_tree",
+        "id": 11,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [640, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Tree 1"
+      },
+      {
+        "entity": "btn_turn",
+        "id": 12,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [797, 452, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Turn 0"
+      },
+      {
+        "entity": "btn_mill",
+        "id": 13,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [12, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Mill 12"
+      },
+      {
+        "entity": "btn_market",
+        "id": 14,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [169, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Market 15"
+      },
+      {
+        "entity": "btn_bridge",
+        "id": 15,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [326, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Bridge 3"
+      },
+      {
+        "entity": "btn_clear",
+        "id": 18,
+        "parts": ["sprite", "label"],
+        "cell": null,
+        "rect": [797, 496, 146, 38],
+        "drawn_px": 5548,
+        "visible_px": 5548,
+        "visible": 1.0,
+        "offscreen": false,
+        "clipped": false,
+        "covered_by": [],
+        "text": "Clear"
+      }
+    ],
+    "issues": []
+  },
+  "errors": 0,
+  "warnings": 0,
+  "diagnostics": []
+}

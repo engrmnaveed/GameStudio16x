@@ -1,0 +1,45 @@
+{
+  "rwgpu": "0.1.0",
+  "format": 2,
+  "command": "test",
+  "ok": false,
+  "root": ".",
+  "passed": 0,
+  "failed": 1,
+  "tests": [
+    {
+      "name": "hamlet",
+      "path": "tests/hamlet.toml",
+      "ok": false,
+      "scene": "scenes/valley.toml",
+      "frames": 71,
+      "seed": 1,
+      "state_hash": "182c90eca3fc7328",
+      "expects": 13,
+      "shots": [
+        {
+          "reference": "tests/refs/hamlet.png",
+          "max_diff_pixels": 0,
+          "status": "missing",
+          "frame": 71,
+          "image_hash": "8aebe61bf93030f3",
+          "actual_image": "out/tests/hamlet_f71.png"
+        }
+      ]
+    }
+  ],
+  "errors": 1,
+  "warnings": 0,
+  "diagnostics": [
+    {
+      "code": "E0403",
+      "severity": "error",
+      "message": "reference image `tests/refs/hamlet.png` not found",
+      "file": "tests/hamlet.toml",
+      "line": 147,
+      "column": null,
+      "hint": "create it with `rwgpu test --filter hamlet --update-refs`, then look at the image before committing it",
+      "notes": []
+    }
+  ]
+}
