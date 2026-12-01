@@ -675,7 +675,7 @@ fn a_request_is_checked_and_only_the_running_one_can_end() {
 fn every_project_fills_the_area_of_changes() {
     let t = town();
     let project = value(t.project.project());
-    assert_eq!(project.areas, ["playtests", "changes"]);
+    assert_eq!(project.areas, ["playtests", "agent", "changes"]);
 }
 
 #[test]

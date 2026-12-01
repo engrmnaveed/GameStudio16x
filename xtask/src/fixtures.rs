@@ -15,13 +15,17 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 use studio_core::model::{
-    Answer, Changes, FileSides, ImageRef, ImageStore, KnownProject, Moment, Playtests, Project,
-    ProjectChanged, Request, Sides,
+    AgentInfo, Answer, Changes, Conversation, FileSides, ImageRef, ImageStore, KnownProject, Moment,
+    Playtests, Project, ProjectChanged, Request, Sides,
 };
 use studio_core::project::OpenProject;
 
 /// The made-up files: each must read into the model all the same.
 const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "answer.failed.json"];
+
+/// The made-up answers of the Agent screen: no agent was installed where they were written.
+const MADE_UP_AGENTS: [&str; 2] = ["agents.json", "agents.none.json"];
+const MADE_UP_CONVERSATIONS: [&str; 2] = ["conversation.waiting.json", "conversation.failed.json"];
 
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let ipc = root.join("fixtures/ipc");
@@ -288,6 +292,12 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
         .map_err(|error| format!("{}: {error}", MADE_UP[0]))?;
     for name in &MADE_UP[1..] {
         serde_json::from_str::<Answer<Project>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in MADE_UP_AGENTS {
+        serde_json::from_str::<Vec<AgentInfo>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in MADE_UP_CONVERSATIONS {
+        serde_json::from_str::<Conversation>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
     }
     Ok(())
 }

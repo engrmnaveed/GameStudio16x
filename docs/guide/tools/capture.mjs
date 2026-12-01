@@ -52,8 +52,9 @@ async function settle(page) {
 function producer(page, site) {
   const rail = page.getByRole("navigation", { name: "Areas" });
   return {
-    async home() {
-      await page.goto(site);
+    /** Home. `query` picks recorded situations, such as the agent's (`?agent=waiting`). */
+    async home(query = "") {
+      await page.goto(`${site}${query}`);
       await page.waitForFunction(() => window.gsFixture);
       // A replay of hamlet is stopped at its last frame, so that the picture is steady.
       await page.evaluate((hamlet) => {
@@ -64,8 +65,8 @@ function producer(page, site) {
       await settle(page);
     },
     /** Open River Town. Live view comes first. */
-    async open() {
-      await this.home();
+    async open(query = "") {
+      await this.home(query);
       await page.getByRole("button", { name: /river-town/ }).click();
       await rail.waitFor();
       await settle(page);
@@ -199,6 +200,29 @@ const PICTURES = [
       await p.open();
       await p.change("review");
       await p.area("Changes");
+    },
+  },
+  {
+    name: "agent-choose",
+    theme: "dark",
+    async steps(p, page) {
+      await p.open("?agent=ready");
+      await p.area("Agent");
+      await page.getByRole("region", { name: "Choose an agent" }).waitFor();
+      await settle(page);
+    },
+  },
+  {
+    name: "agent",
+    theme: "dark",
+    async steps(p, page) {
+      // The recorded conversation with Claude Code: a request done, and one that waits for the producer.
+      await p.open("?agent=waiting");
+      await p.area("Agent");
+      const asks = page.locator('[data-waiting]');
+      await asks.waitFor();
+      await asks.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await settle(page);
     },
   },
   {

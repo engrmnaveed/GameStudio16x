@@ -10,8 +10,9 @@ macOS passes the studio's acceptance test. Windows and Linux have not run it yet
 
 ## Do I need a coding agent?
 
-No. In 0.1 the studio shows you the game, its problems, its playtests and its world. It does not talk to an
-agent. If an agent changes the files, whatever tool it runs in, the studio notices and checks again.
+No. The studio shows you the game, its problems, its playtests and its world without one. With Claude Code
+or Codex installed and signed in, the Agent area can start it in your project. If an agent changes the
+files, whatever tool it runs in, the studio notices and checks again.
 
 ## Does the studio change my files?
 

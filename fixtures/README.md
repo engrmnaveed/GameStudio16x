@@ -44,6 +44,14 @@ unanswered, so that nothing is shown under another playtest's name.
 | `studio.json` | What the studio is and which engine it found. |
 | `known-projects.json` | Home's list: two projects that are there and one whose folder is gone. Made up. |
 | `answer.unanswered.json`, `answer.failed.json` | The two other states every answer can have. Made up. |
+| `agents.json`, `agents.none.json` | The Agent screen's list of agents: Claude Code ready and Codex not signed in; and neither installed. Made up. |
+| `conversation.waiting.json` | A short conversation with Claude Code: a tool call through the bridge, a file read and changed, a request for permission allowed, and a second request waiting for the producer's answer to run a command. Made up. |
+| `conversation.failed.json` | A conversation with Codex that failed in the middle of a request, with the reason in words. Made up. |
+
+The agent's answers are made up because neither agent was installed where they were written. Their shapes
+are the core's (`crates/studio_core/src/model.rs`), and a test of the core reads each of them into the
+model. What the agents themselves print is proven against a made-up agent in `crates/agents/` (decision
+[0007](../docs/decisions/0007-agents-by-their-command-lines.md)).
 | `images/project/…` | A picture of the project, by its path in the project. |
 | `images/cache/…` | A picture the studio made for itself, by its name in the cache: the playtest's or scene's name, the frame, and a short hash of the moment's paths. |
 | `images/snapshot/<id>/…` | A picture as snapshot `<id>` keeps it, by its path in the project. Recorded only where it differs from the picture of the same path in `images/project/`, where the screens look next. |
