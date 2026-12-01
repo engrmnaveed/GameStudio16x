@@ -62,7 +62,8 @@ describe("the Changes screen", () => {
 
     const asked = group(/^You asked/);
     expect(asked).toHaveTextContent("Paint the houses magenta, and make the playtests pass again.");
-    expect(asked).toHaveTextContent(/Asked at \d\d:\d\d, ended at \d\d:\d\d · 3 files changed/);
+    // The recorded request is of the same day as the tests' clock (src/test/setup.ts): the time alone.
+    expect(asked).toHaveTextContent("Asked at 03:04, ended at 03:04 · 3 files changed");
     const paths = within(within(asked).getByRole("region", { name: "Files" }))
       .getAllByRole("button", { expanded: false })
       .map((button) => button.textContent);
@@ -73,7 +74,7 @@ describe("the Changes screen", () => {
     ]);
 
     const byHand = group(/^Changed by hand/);
-    expect(byHand).toHaveTextContent(/Between \d\d:\d\d and now · 1 file changed/);
+    expect(byHand).toHaveTextContent("Between 03:04 and now · 1 file changed");
     expect(byHand).toHaveTextContent("added notes.md");
   });
 
@@ -283,5 +284,17 @@ describe("the studio's own change", () => {
     expect(groupTitle(group)).toBe("The studio's own change");
     expect(groupTime(group)).toMatch(/^On your click at /);
     expect(groupTitle({ ...group, request: { ...group.request, by_studio: undefined } })).toBe("You asked");
+  });
+});
+
+describe("the day of a change", () => {
+  it("shows the date of a request from another day, and the time alone for one of today", async () => {
+    // The day after the recorded answers were made.
+    vi.setSystemTime(Date.UTC(2026, 11, 2, 9, 0));
+    await openChanges();
+    await waitFor(() => expect(groups()).toHaveLength(2));
+    expect(group(/^You asked/)).toHaveTextContent("Asked at 1 Dec, 03:04, ended at 1 Dec, 03:04 · 3 files changed");
+    expect(group(/^Changed by hand/)).toHaveTextContent("Between 1 Dec, 03:04 and now · 1 file changed");
+    expect(area().querySelector("header")).toHaveTextContent("since the studio first opened this project at 1 Dec, 03:04");
   });
 });
