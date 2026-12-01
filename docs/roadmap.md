@@ -26,13 +26,12 @@ request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user gu
 clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
-CI (D4). Next: D3, the audit. Phase F: F1, the bridge (`bb3052d`), F3, changes (`4c8b5c6`), and F2, the
-agents (`2034f10`), are merged; F2 is proven against a made-up agent only, and the real agents wait for
-the owner (F5). F4, reports, passes its checks and waits for the architect's conditions on the move (F3's
-snapshots for the save, shown on Changes, a byte-for-byte restore test, the dialog's words) and a guide
-page; at its merge the screens' JavaScript limit moves to 390,000. `--bridge` with no project (from the agent's
-folder) is merged (`4e3b3bd`); the recorded backend's two faults are fixed
-(`ecf361b`). Being found: a boundary test hung once for 30 s (a call's pipe likely inherited by a
+CI (D4). Next: D3, the audit. Phase F's four packages are on `main`: F1, the bridge (`bb3052d`), F3,
+changes (`4c8b5c6`), F2, the agents (`2034f10`), and F4, reports (`d91ddd2`, with the screens' JavaScript
+limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is proven against a made-up agent
+only and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
+owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
+backend's two faults are fixed (`ecf361b`). Being found: a boundary test hung once for 30 s (a call's pipe likely inherited by a
 parallel test's lingering child on macOS); the app may hit the same. Every decision the
 packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
@@ -135,7 +134,7 @@ Each package is one session on a branch of its own. Each writes the decision rec
       calls `OpenProject::request_started` and `request_ended`.
 - [x] F4 Reports to the engine (record 0009): the report and its screen, the fingerprint, workarounds
       and their marks, noticing a newer engine and moving a project to it; then the Engine screen and the
-      dry run of the handover's part 3. On `work/reports`: `cargo xtask dry-run` passes its eight steps
+      dry run of the handover's part 3. On `main` (`d91ddd2`): `cargo xtask dry-run` passes its eight steps
       (steps 2, 4 and 5 prove only the stand-in on the engine's side, which does not exist yet); three
       drafts of reports in `docs/reports/`, filed by nobody. Left for the owner (F5): the channel's proof,
       and whether the drafts are filed. The architect's conditions on the move are met: it saves with
@@ -323,6 +322,7 @@ On 2026-12-01, later the same day:
 | question | recommendation | needed for |
 |---|---|---|
 | `claude` and `codex` installed and signed in on the build machine. | Install both. | F2's proof with the real agents |
+| File the three report drafts in [`docs/reports/`](reports/README.md) on the engine's repository (the web player tells a page nothing; a playtest that cannot load has no name; Windows paths in JSON)? Each has its smallest project and its exact text; nothing was filed. | Yes, by hand, after the architect reads them: they are the first test of the report's form on the engine's side. | the engine's fixes for 0.2's workarounds |
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
 | Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
