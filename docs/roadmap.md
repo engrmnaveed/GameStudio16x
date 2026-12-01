@@ -140,9 +140,9 @@ Each package is one session on a branch of its own. Each writes the decision rec
       and whether the drafts are filed. The architect's conditions on the move are met: it saves with
       F3's snapshots, shows on Changes as the studio's own change, puts back every file byte for byte
       (tested), says the program serves every project of the way, and Home and Engine say when a
-      project asks for another engine version. Left: a report from a limit the bridge's `report_limit` recorded (`Desk::draft` with
-      `ReportForm.limit`; the limits and the workarounds are one file, `.gamestudio16x/limits.toml`), a
-      workaround's replacement to the agent.
+      project asks for another engine version. The joins with F1 and F2 are on `work/joins`: a report from
+      a limit the bridge's `report_limit` recorded, and the workaround's replacement offered to the agent
+      as a request the producer sends (0009, amended). Not run with a real agent (F5).
 - [ ] F5 **owner** The two agents installed and signed in on the build machine; the answer on how a
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
