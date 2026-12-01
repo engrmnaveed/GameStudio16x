@@ -94,7 +94,9 @@ describe("the Engine screen", () => {
     expect(within(outcome).getAllByText("Done")).toHaveLength(6);
     const rows = within(outcome).getAllByRole("row");
     expect(rows[1]).toHaveTextContent(/smoke.*passed [0-9a-f]{16}.*passed [0-9a-f]{16}/);
-    expect(outcome).toHaveTextContent("Workarounds removed: l-0001.");
+    expect(outcome).toHaveTextContent(
+      "Kept l-0001: Nothing was given to put in its place yet. The Engine screen offers your agent a request to replace it.",
+    );
   });
 
   it("says which step failed, that everything was put back, and that it is a regression", async () => {

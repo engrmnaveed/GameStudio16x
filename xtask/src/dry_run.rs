@@ -284,7 +284,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
         &format!("the request says where the lines are and the proof: {}", offer.words),
     )?;
     println!(
-        "         the studio prepares a request for the agent; the script sends it, and plays the agent:"
+        "         the studio prepares a request for the agent; the script plays the agent and does what it says:"
     );
     println!("         {}", offer.words.lines().next().unwrap_or_default());
     // The script, playing the agent, does what the request says.
