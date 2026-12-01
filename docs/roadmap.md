@@ -78,15 +78,21 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 
 Words for the people who use the studio, kept current by a pipeline and not by hand.
 
-- [ ] E1 The user guide: Markdown under `docs/guide/` that reads well on GitHub. A quick start, then one
-      page per job of the producer (see the game run, what is wrong, does it still work, why did it do
-      that), then "how it works" and common questions. Says only what the built app does.
-- [ ] E2 One script builds the guide's HTML and PDF from the same Markdown.
-- [ ] E3 Pictures and short clips of the screens, made by a script that drives the screens on the recorded
-      answers in a headless browser. Never taken by hand. Captions as text beside each clip.
-- [ ] E4 The README with pictures, a short "how it looks", and the guide linked near the top.
-- [ ] E5 The pipeline: the gate fails when a picture or a built page is stale against the screens; a
-      change that alters a screen refreshes the guide in the same change (a rule in `AGENTS.md`).
+- [x] E1 The user guide: Markdown under [`docs/guide/`](guide/README.md) that reads well on GitHub. A
+      quick start, then one page per job of the producer (see the game run, what is wrong, does it still
+      work, why did it do that), then "how it works" and common questions. Says only what the built app
+      does. Update its status lines when 0.1 is tagged or Windows passes.
+- [x] E2 One script builds the guide's HTML and PDF from the same Markdown: `cargo xtask guide build`
+      (3.2 MB of HTML that works offline, a PDF of 31 pages).
+- [x] E3 Pictures and short clips of the screens, made by a script that drives the screens on the recorded
+      answers in a headless browser (`cargo xtask guide pictures`): 11 pictures (630 KB in all) and 4 clips
+      of 12 to 17 s (140 to 380 KB each). Live view's are of the real engine. Never taken by hand. Captions
+      as text beside each clip.
+- [x] E4 The README with pictures, a short "how it looks", and the guide linked near the top.
+- [x] E5 The pipeline: the gate fails when the pictures are stale against the screens, the recorded answers
+      or the script (a hash of the inputs, not the pixels; the HTML and PDF are built, not committed), and
+      `guide.yml` builds both on a push to `main`. A change that alters a screen refreshes the guide in the
+      same change (a rule in `AGENTS.md`). Publishing the HTML on a site waits for the owner.
 
 ### Phase F. 0.2: agents built in, review, reports
 
@@ -277,6 +283,7 @@ On 2026-12-01, later the same day:
 | How a report proves its channel (the handover's Q22). | The handover's three layers: a GitHub App files the issue, the installation signs the report, the engine reproduces before it trusts. | F4's last step |
 | Signing and notarising a release download. | Decide before the first download is offered; until then the app is built from source. | D4 |
 | A lawyer's view of the name, in the markets the owner cares about. | Before money is spent on the name. | nothing in the code |
+| Publish the user guide's HTML as a site (GitHub Pages)? Today `guide.yml` builds the HTML and PDF on each push to `main` and keeps them with the run; nothing is published. To switch it on: Pages' source "GitHub Actions" and the repository variable `GUIDE_PAGES=true`. | The architect's to recommend; the guide says only what the built app does, and its status lines name what has not passed yet. | E, nothing in the code |
 
 ## Working agreement
 

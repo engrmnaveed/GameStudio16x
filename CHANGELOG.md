@@ -36,6 +36,9 @@ them to a real project and passes 0.1's acceptance test on macOS. Windows and Li
   says how to build it.
 - `cargo xtask fixtures` makes the recorded answers in `fixtures/ipc/` again from the real engine;
   `--check` fails when one differs.
+- A [user guide](docs/guide/README.md) with pictures and short clips of the screens, also built as one
+  offline HTML page and a PDF (`cargo xtask guide build`). Its pictures are made by a script
+  (`cargo xtask guide pictures`), and the gate fails when they are older than the screens.
 
 ### Changed
 

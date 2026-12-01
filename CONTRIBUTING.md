@@ -13,7 +13,7 @@ GameStudio16x is written in Rust. Install Rust through [rustup](https://rustup.r
 toolchain in [rust-toolchain.toml](rust-toolchain.toml), and rustup installs that version the first time you
 run a cargo command in the repository.
 
-The gate needs Node.js. Its brand check runs with Node alone. The screens, in `app/ui`, need Node.js 22 or later, and when `app/ui/node_modules` is missing the gate runs `npm ci` there first.
+The gate needs Node.js. Its brand check and its guide check run with Node alone. The screens, in `app/ui`, need Node.js 22 or later, and when `app/ui/node_modules` is missing the gate runs `npm ci` there first.
 
 The folders and their roles:
 
@@ -36,16 +36,24 @@ and says which one failed:
 
 1. **format**: `cargo fmt --all --check`.
 2. **brand**: `node Branding/generate.mjs --check`: the contrast of each colour pair, and that the screens' palette file is up to date.
-3. **screens**: in `app/ui`, `npm run check`: types, tests and a build. This step comes before the Rust steps, because the desktop shell holds the built screens inside it.
-4. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
-5. **tests**: `cargo test --workspace --locked`.
-6. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
+3. **guide**: `node docs/guide/tools/manifest.mjs --check`: the [user guide](docs/guide/README.md)'s pictures are as new as the screens, and its links lead somewhere.
+4. **screens**: in `app/ui`, `npm run check`: types, tests and a build. This step comes before the Rust steps, because the desktop shell holds the built screens inside it.
+5. **clippy**: `cargo clippy --workspace --all-targets --locked -- -D warnings`, with warnings denied.
+6. **tests**: `cargo test --workspace --locked`.
+7. **boundary**: only `crates/ways/` may name the engine or its commands, in code, in a string or in a
    comment. Documentation, `xtask/`, `fixtures/` and `.github/` are outside this rule.
-7. **paths**: no absolute path of anyone's machine in a file.
+8. **paths**: no absolute path of anyone's machine in a file.
 
 The boundary and the paths steps can also run on their own: `cargo xtask boundary` and `cargo xtask paths`.
 
 The gate does not check the [budgets](#budgets).
+
+## The user guide
+
+The guide is Markdown in [docs/guide/](docs/guide/README.md). Its pictures and clips are made by a script
+and committed. A change that alters a screen takes them again in the same change with
+`cargo xtask guide pictures`; [docs/guide/tools/](docs/guide/tools/README.md) says what that needs.
+`cargo xtask guide build` makes the guide's HTML and PDF in `target/guide/`.
 
 ## Budgets
 
