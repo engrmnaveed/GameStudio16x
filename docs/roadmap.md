@@ -160,21 +160,6 @@ Each package is one session on a branch of its own. Each writes the decision rec
       report proves its channel. Without them F2 is proven only against the made-up agent, and F4 sends a
       report by opening the browser with the text filled in.
 
-### Phase G. The screens before the first public pre-release
-
-The owner asked, on 2026-12-01, that the screens feel finished to a producer who has never seen them,
-without changing what the studio does. One session, in stages; each stage is a branch the integrator
-merges before the next starts. The findings, the principles and the proposals that need the core are in
-[the review](design/ux-review.md).
-
-- [~] G0 The review: every screen and state walked in both themes at 1280 × 800 and 960 × 600; findings
-      ranked by what they cost a producer; the principles; the tokens `--gs-primary` and
-      `--gs-on-primary` (in `Branding/palette.json`, with their contrast rules), `--gs-text-read`,
-      `--gs-text-claim`, `--gs-measure`, `--gs-control` and `--gs-control-l`.
-- [ ] G1 The shell, the shared parts, Home and the first run.
-- [ ] G2 The links of the loop, and the primary and dangerous actions.
-- [ ] G3 Each screen in turn: hierarchy, density, waiting and empty states, words, keys.
-
 ## What phase A found
 
 Measured on an Apple M5 Pro, macOS 27.2, engine 0.1.0 at commit `a9a9524`, on 2026-12-01.
@@ -366,6 +351,14 @@ On 2026-12-01, later the same day:
 - Commits carry the repository's configured identity only, with no co-author or "generated with" lines.
 - Do not build a screen that no accepted release needs. A place in the layout is not a screen.
 - Run the gate before every commit: `cargo xtask ci`.
+- `main` is protected (the owner's rulesets of 2026-12-01): it is never deleted, force-pushed, amended or
+  rebased; a mistake on it is fixed forward. A change reaches it only by a pull request with `macos`,
+  `windows`, `linux` green; no review is required and nobody bypasses the rule, the owner included. The
+  integrator opens one pull request per reviewed branch (or one for a batch that belongs together) after
+  the gate with and without the engine and the acceptance run on its machine, says in it what it
+  checked, and merges it with `gh pr merge --merge` when the three are green (the owner's word of
+  2026-12-01, night). Pull requests are kept small; when two touch the same files, one is merged and
+  `main` is brought into the other before it runs again.
 - A session's own ground is its own to change. The CI session's is tests, CI files and `xtask`; it may
   also fix alone a product fault that shows only on Windows or Linux when the change stays inside one
   crate, changes no type in `model.rs` and no behaviour on macOS, and is about 30 lines. Anything larger,
