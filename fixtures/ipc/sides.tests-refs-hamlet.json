@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "value": {
+    "path": "tests/refs/hamlet.png",
+    "change": "changed",
+    "sides": {
+      "kind": "picture",
+      "before": {
+        "store": "snapshot",
+        "path": "1/tests/refs/hamlet.png"
+      },
+      "after": {
+        "store": "project",
+        "path": "tests/refs/hamlet.png"
+      }
+    }
+  }
+}

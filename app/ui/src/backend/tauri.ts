@@ -36,6 +36,10 @@ export function tauriBackend(): Backend {
     picture: (moment) => ask("picture", { moment }),
     live: (request) => ask("live", { ask: request }),
     readFile: (path) => ask("read_file", { path }),
+    changes: () => ask("changes"),
+    fileSides: (path) => ask("file_sides", { path }),
+    accept: (picks) => ask("accept", { picks }),
+    reject: (picks) => ask("reject", { picks }),
 
     onProjectChanged(listener) {
       let stopped = false;

@@ -7,7 +7,9 @@
 //! layout (`areas`), an open project and what the screens ask of it
 //! (`project`, with `paths` checking every path a screen sends and `watch`
 //! turning changed files into fresh problems), the studio's own files
-//! (`files`) and what the studio is (`studio`).
+//! (`files`), its snapshots of a project and what changed since the producer
+//! accepted it (`snapshots`, with `diff` marking the changed lines of a text),
+//! and what the studio is (`studio`).
 //!
 //! It has no window and no async runtime. The shell calls it from background
 //! threads and passes in the ways to build it knows.
@@ -15,10 +17,12 @@
 //! It names no engine. Everything that knows one is in the `ways` crate.
 
 pub mod areas;
+pub mod diff;
 pub mod files;
 pub mod model;
 pub mod paths;
 pub mod project;
+pub mod snapshots;
 pub mod studio;
 pub mod watch;
 pub mod way;

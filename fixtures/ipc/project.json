@@ -23,7 +23,8 @@
       "live",
       "problems",
       "playtests",
-      "world"
+      "world",
+      "changes"
     ]
   }
 }

@@ -7,14 +7,18 @@
 
 import type {
   Answer,
+  Changes,
   EngineInfo,
   Explanation,
+  FileSides,
   FileText,
   ImageRef,
   KnownProject,
   LiveRequest,
   LiveView,
   Moment,
+  Outcome,
+  Pick,
   Picture,
   Playtests,
   Problems,
@@ -69,6 +73,18 @@ export interface Backend {
 
   /** The text of a project file, to read. */
   readFile(path: string): Promise<Answer<FileText>>;
+
+  /** What changed since the producer last accepted, grouped by the request during which it changed. */
+  changes(): Promise<Answer<Changes>>;
+
+  /** One changed file, as accepted and now. */
+  fileSides(path: string): Promise<Answer<FileSides>>;
+
+  /** Accept these files as they are now. */
+  accept(picks: Pick[]): Promise<Answer<Outcome>>;
+
+  /** Put these files back as they were accepted. Only ever on the producer's click. */
+  reject(picks: Pick[]): Promise<Answer<Outcome>>;
 }
 
 export interface LoadedImage {

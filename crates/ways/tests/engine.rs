@@ -34,7 +34,7 @@ fn river_town_opens_and_its_seven_playtests_pass_with_the_engines_own_state_hash
     assert_eq!(summary.engine_wanted.as_deref(), Some("0.1"));
     let engine = value(summary.engine);
     assert_eq!(engine.source, "a local build");
-    assert_eq!(summary.areas, ["live", "problems", "playtests", "world"]);
+    assert_eq!(summary.areas, ["live", "problems", "playtests", "world", "changes"]);
 
     let playtests = value(project.playtests(None));
     assert!(playtests.ok);
@@ -163,6 +163,7 @@ fn a_whole_session_changes_nothing_outside_the_studios_folder_and_the_engines_ou
         value(project.image(&picture.image));
         value(project.file(VALLEY));
         value(project.explain("E0201"));
+        assert!(value(project.changes()).groups.is_empty(), "taking the first snapshot changes nothing");
         let live = value(project.live(&LiveRequest::default()));
         url = live.url.clone();
         assert!(page(&url).contains(" 200 "), "{}", page(&url));
@@ -195,9 +196,11 @@ fn a_whole_session_changes_nothing_outside_the_studios_folder_and_the_engines_ou
         .collect();
     assert!(changed.is_empty(), "files changed outside the studio's folder and out/: {changed:?}");
     assert_eq!(after.keys().filter(|path| !ours(path)).count(), before.len(), "no file removed or added");
-    let studio_files: Vec<&String> =
-        after.keys().filter(|path| path.starts_with(".gamestudio16x/")).collect();
-    assert_eq!(studio_files, [".gamestudio16x/project.toml"]);
+    let studio_files: Vec<&String> = after
+        .keys()
+        .filter(|path| path.starts_with(".gamestudio16x/") && !path.starts_with(".gamestudio16x/snapshots/"))
+        .collect();
+    assert_eq!(studio_files, [".gamestudio16x/project.toml"], "and the snapshots, in their own folder");
 }
 
 #[test]

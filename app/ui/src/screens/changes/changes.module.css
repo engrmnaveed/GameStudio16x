@@ -1,0 +1,328 @@
+/* Changes: groups of changed files with the evidence on both sides. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-4);
+  padding: var(--gs-space-4);
+  max-width: 1100px;
+  width: 100%;
+}
+
+.quiet {
+  color: var(--gs-text-muted);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  line-height: var(--gs-leading);
+}
+
+/* What the last accept or reject did. */
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  padding: var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-surface);
+  line-height: var(--gs-leading-read);
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* A group: who and when, its tools, the playtests, the files. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-4);
+  padding: var(--gs-space-4);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+}
+.group h3 {
+  font-size: var(--gs-text-s);
+  font-weight: var(--gs-weight-strong);
+  color: var(--gs-text-muted);
+  margin-bottom: var(--gs-space-2);
+}
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gs-space-3);
+}
+.groupWho {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+}
+.groupWho h2 {
+  font-size: var(--gs-text-m);
+  font-weight: var(--gs-weight-strong);
+}
+.words {
+  margin: 0;
+  padding-left: var(--gs-space-3);
+  border-left: var(--gs-ring) solid var(--gs-line-strong);
+  font-size: var(--gs-text-l);
+  line-height: var(--gs-leading-read);
+}
+.groupTime {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.groupTools {
+  display: flex;
+  gap: var(--gs-space-2);
+}
+
+/* The playtests on both sides. */
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+}
+.evidenceLine {
+  line-height: var(--gs-leading);
+}
+.playtests {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--gs-text-s);
+}
+.playtests th,
+.playtests td {
+  text-align: left;
+  padding: var(--gs-space-1) var(--gs-space-3) var(--gs-space-1) 0;
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  vertical-align: middle;
+}
+.playtests thead th {
+  color: var(--gs-text-muted);
+  font-weight: var(--gs-weight-medium);
+}
+.playtests tbody th {
+  font-weight: var(--gs-weight);
+}
+.playtests td:last-child {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+}
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+}
+.changedWord {
+  font-weight: var(--gs-weight-strong);
+}
+
+/* The files of a group. */
+.files {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: var(--gs-border) solid var(--gs-line);
+}
+.file {
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  padding: var(--gs-space-1) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+}
+.fileHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+}
+.fileToggle {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gs-space-2);
+  padding: var(--gs-space-1) var(--gs-space-2);
+  border-radius: var(--gs-radius-s);
+  cursor: pointer;
+}
+.fileToggle:hover {
+  background: color-mix(in srgb, var(--gs-surface) 85%, var(--gs-text));
+}
+.fileToggle:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 1px;
+}
+.caret {
+  color: var(--gs-text-muted);
+  width: 1em;
+}
+.changeWord {
+  flex: none;
+  width: 6.5em;
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.size {
+  margin-left: auto;
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  white-space: nowrap;
+}
+
+/* Both sides of a file. */
+.sides {
+  padding: var(--gs-space-2) 0 var(--gs-space-2) var(--gs-space-5);
+  min-width: 0;
+}
+.diff {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--gs-font-mono);
+  font-size: var(--gs-text-s);
+  font-variant-ligatures: none;
+  background: var(--gs-raised);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-m);
+}
+.diff thead th {
+  font-family: var(--gs-font-ui);
+  font-weight: var(--gs-weight-medium);
+  color: var(--gs-text-muted);
+  text-align: right;
+  padding: var(--gs-space-1) var(--gs-space-2);
+  border-bottom: var(--gs-border) solid var(--gs-line);
+  width: 1%;
+  white-space: nowrap;
+}
+.diff td {
+  padding: 0 var(--gs-space-2);
+  line-height: 1.6;
+  vertical-align: top;
+}
+.number {
+  width: 1%;
+  text-align: right;
+  color: var(--gs-text-muted);
+  user-select: none;
+}
+.sign {
+  width: 1%;
+  user-select: none;
+  font-weight: var(--gs-weight-strong);
+}
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Told by the sign first; the tint only helps the eye. */
+.removed {
+  background: color-mix(in srgb, var(--gs-raised) 88%, var(--gs-text));
+}
+.removed .text {
+  color: var(--gs-text-muted);
+}
+.added {
+  background: color-mix(in srgb, var(--gs-raised) 82%, var(--gs-accent));
+}
+.fold td {
+  padding: var(--gs-space-1) var(--gs-space-2);
+  border-top: var(--gs-border) dashed var(--gs-line);
+  border-bottom: var(--gs-border) dashed var(--gs-line);
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gs-space-2);
+  align-items: start;
+  max-width: 900px;
+  padding: var(--gs-space-2) 0;
+}
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  min-width: 0;
+  margin: 0;
+}
+.figure figcaption {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+  font-weight: var(--gs-weight-medium);
+}
+.picture {
+  width: 100%;
+}
+
+.notKept {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+.notKept ul {
+  padding-left: var(--gs-space-4);
+}
+
+/* Reject asks once. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--gs-space-4);
+  background: color-mix(in srgb, var(--gs-ground) 70%, transparent);
+  z-index: 10;
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-3);
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--gs-space-5);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-raised);
+  line-height: var(--gs-leading);
+}
+.dialog h2 {
+  font-size: var(--gs-text-l);
+  font-weight: var(--gs-weight-strong);
+  line-height: var(--gs-leading-tight);
+}
+.paths {
+  margin: 0;
+  padding-left: var(--gs-space-4);
+}
+.dialogTools {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gs-space-2);
+  margin-top: var(--gs-space-2);
+}

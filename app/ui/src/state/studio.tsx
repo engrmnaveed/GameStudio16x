@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import type {
   Answer,
   Backend,
+  Changes,
   KnownProject,
   LiveRequest,
   Moment,
@@ -61,6 +62,9 @@ export interface StudioState {
    *  the playtests and after a change of the files. A shown picture is asked for again. */
   picturesEpoch: number;
 
+  /** What changed since the producer last accepted, as of the last change of the files. Null until first known. */
+  changes: Answer<Changes> | null;
+
   area: AreaId;
   targets: Targets;
 
@@ -75,6 +79,8 @@ export interface StudioState {
   refreshHome(): Promise<void>;
   /** Run every playtest again. */
   runPlaytests(): Promise<void>;
+  /** Ask what changed again: after an accept or a reject, or when a request starts or ends. */
+  refreshChanges(): Promise<void>;
   /** Show an area, optionally at a target. */
   go<A extends AreaId>(area: A, target?: A extends keyof Targets ? Targets[A] : never): void;
 }
@@ -99,11 +105,14 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
   const [playtestsRunning, setPlaytestsRunning] = useState(false);
   const [playtestsStale, setPlaytestsStale] = useState(false);
   const [picturesEpoch, setPicturesEpoch] = useState(0);
+  const [changes, setChanges] = useState<Answer<Changes> | null>(null);
   const [area, setArea] = useState<AreaId>("live");
   const [targets, setTargets] = useState<Targets>({});
 
   // One run of the playtests at a time. A change during a run asks for one more.
   const run = useRef({ running: false, again: false, project: 0 });
+  // The same for asking what changed.
+  const asking = useRef({ running: false, again: false });
 
   const refreshHome = useCallback(async () => {
     const [nextStudio, nextKnown] = await Promise.all([backend.studio(), backend.knownProjects()]);
@@ -139,6 +148,25 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     }
   }, [backend]);
 
+  const refreshChanges = useCallback(async () => {
+    if (asking.current.running) {
+      asking.current.again = true;
+      return;
+    }
+    asking.current.running = true;
+    const opened = run.current.project;
+    try {
+      do {
+        asking.current.again = false;
+        const answer = await backend.changes();
+        if (run.current.project !== opened) return;
+        setChanges(answer);
+      } while (asking.current.again);
+    } finally {
+      asking.current.running = false;
+    }
+  }, [backend]);
+
   // Take the answer to "open this project": show the project, or keep why not.
   const adopt = useCallback(
     async (asked: Promise<Answer<Project>>) => {
@@ -155,12 +183,14 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       setProblems(null);
       setLastChange(null);
       setPlaytests(null);
+      setChanges(null);
       setTargets({});
       setArea(answer.value.areas.includes("live") ? "live" : ((answer.value.areas[0] as AreaId | undefined) ?? "live"));
       setProblems(await backend.problems());
       void runPlaytests();
+      void refreshChanges();
     },
-    [backend, runPlaytests],
+    [backend, runPlaytests, refreshChanges],
   );
 
   const open = useCallback((key: string) => adopt(backend.openProject(key)), [adopt, backend]);
@@ -193,6 +223,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     setProblems(null);
     setLastChange(null);
     setPlaytests(null);
+    setChanges(null);
     setOpenAnswer(null);
     await refreshHome();
   }, [backend, refreshHome]);
@@ -206,8 +237,9 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       setPlaytestsStale(true);
       setPicturesEpoch((epoch) => epoch + 1);
       void runPlaytests();
+      void refreshChanges();
     });
-  }, [backend, project, runPlaytests]);
+  }, [backend, project, runPlaytests, refreshChanges]);
 
   const go = useCallback<StudioState["go"]>((nextArea, target) => {
     setArea(nextArea);
@@ -228,6 +260,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       playtestsRunning,
       playtestsStale,
       picturesEpoch,
+      changes,
       area,
       targets,
       open,
@@ -237,6 +270,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       close,
       refreshHome,
       runPlaytests,
+      refreshChanges,
       go,
     }),
     [
@@ -252,6 +286,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       playtestsRunning,
       playtestsStale,
       picturesEpoch,
+      changes,
       area,
       targets,
       open,
@@ -261,6 +296,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       close,
       refreshHome,
       runPlaytests,
+      refreshChanges,
       go,
     ],
   );

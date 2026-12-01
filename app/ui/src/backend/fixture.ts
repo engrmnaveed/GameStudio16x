@@ -2,36 +2,49 @@
 //
 // It lets every screen be built, run in a plain browser and tested without an
 // engine and without the desktop shell. The answers were recorded from a real
-// engine in three situations (fixtures/README.md):
+// engine in four situations (fixtures/README.md):
 //
 //   clean    the project as it is: no problems, 7 of 7 playtests pass
 //   mistake  a wrong name in a scene: three problems with the engine's hint
 //   repaint  a prefab repainted: 4 of 7 playtests fail, with picture differences
+//   review   a request to an agent changed three files, then a note was added by
+//            hand: two groups of changes to accept or reject
 //
 // In a browser, `?situation=mistake` starts in a situation, and
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
+//
+// Accepting and rejecting put nothing on disk: the files picked leave the list,
+// and once a reject leaves none, the project is clean again, as the watcher
+// would then tell.
 
 import type { Backend, LoadedImage } from "./backend";
 import type {
   Answer,
+  ChangeGroup,
+  Changes,
   EngineInfo,
   Explanation,
+  FileNote,
+  FileSides,
   FileText,
   ImageRef,
   KnownProject,
   LiveRequest,
   LiveView,
   Moment,
+  Outcome,
+  Pick,
   Picture,
   Playtests,
   Problems,
   Project,
   ProjectChanged,
+  SnapshotInfo,
   Studio,
   World,
 } from "./types";
 
-export type Situation = "clean" | "mistake" | "repaint";
+export type Situation = "clean" | "mistake" | "repaint" | "review";
 
 const answers = import.meta.glob<unknown>("@fixtures/*.json", { eager: true, import: "default" });
 const images = import.meta.glob<string>("@fixtures/images/**/*.png", {
@@ -52,11 +65,28 @@ export function recordedNames(): string[] {
   return Object.keys(answers).map((path) => path.slice(path.lastIndexOf("/") + 1, -".json".length));
 }
 
-function recordedImage(ref: ImageRef): string | null {
-  const wanted = `/images/${ref.store}/${ref.path}`;
-  const key = Object.keys(images).find((path) => path.endsWith(wanted));
-  return key ? (images[key] ?? null) : null;
+/**
+ * A recorded picture. A picture is recorded once: a situation's own picture of the project
+ * under images/<situation>/project/, and a snapshot's picture only where it differs from the
+ * picture of the same path in images/project/ (fixtures/README.md).
+ */
+function recordedImage(ref: ImageRef, situation: Situation): string | null {
+  const places = [`/images/${ref.store}/${ref.path}`];
+  if (ref.store === "project") places.unshift(`/images/${situation}/project/${ref.path}`);
+  if (ref.store === "snapshot") places.push(`/images/project/${ref.path.slice(ref.path.indexOf("/") + 1)}`);
+  for (const wanted of places) {
+    const key = Object.keys(images).find((path) => path.endsWith(wanted));
+    if (key) return images[key] ?? null;
+  }
+  return null;
 }
+
+/** A recorded file's name: `scenes/valley.toml` is `scenes-valley`. */
+function stem(path: string): string {
+  return path.replace(/\.[^./]+$/, "").replaceAll("/", "-");
+}
+
+const CHANGED_AGAIN = "It changed again since you looked; look at it again first.";
 
 export interface FixtureOptions {
   situation?: Situation;
@@ -75,6 +105,10 @@ export interface FixtureBackend extends Backend {
 export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let situation: Situation = options.situation ?? "clean";
   let open = false;
+  // The files accepted or rejected in this situation, and the accepted state since an accept.
+  let settled = new Set<string>();
+  let acceptedNow: SnapshotInfo | null = null;
+  let nextSnapshot = 4;
   const listeners = new Set<(change: ProjectChanged) => void>();
   const delay = options.delay ?? 60;
 
@@ -84,18 +118,53 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   const problemsNow = (): Answer<Problems> =>
     recorded<Answer<Problems>>(situation === "mistake" ? "problems.mistake" : "problems.clean");
 
+  const changesNow = (): Answer<Changes> => {
+    const answer = recorded<Answer<Changes>>(`changes.${situation}`);
+    if (answer.status !== "ok") return answer;
+    const groups: ChangeGroup[] = answer.value.groups
+      .map((group) => ({ ...group, files: group.files.filter((file) => !settled.has(file.path)) }))
+      .filter((group) => group.files.length > 0);
+    return { status: "ok", value: { ...answer.value, groups, accepted: acceptedNow ?? answer.value.accepted } };
+  };
+
+  /** Settle the files picked: those that are changes, at the version seen. */
+  const settle = (picks: Pick[]): { done: string[]; added: string[]; left: FileNote[]; rest: number } => {
+    const now = changesNow();
+    const files = now.status === "ok" ? now.value.groups.flatMap((group) => group.files) : [];
+    const done: string[] = [];
+    const added: string[] = [];
+    const left: FileNote[] = [];
+    for (const pick of picks) {
+      const file = files.find((candidate) => candidate.path === pick.path);
+      if (!file) left.push({ path: pick.path, reason: "It has not changed since you accepted." });
+      else if (file.version !== pick.version) left.push({ path: pick.path, reason: CHANGED_AGAIN });
+      else {
+        settled.add(file.path);
+        (file.change === "added" ? added : done).push(file.path);
+      }
+    }
+    return { done, added, left, rest: files.filter((file) => !settled.has(file.path)).length };
+  };
+
   const notOpen = <T>(): Answer<T> => ({
     status: "failed",
     error: { kind: "bad_request", message: "No project is open.", hint: null },
   });
 
-  return {
+  const backend: FixtureBackend = {
     situation: () => situation,
 
     change(next) {
       situation = next;
+      settled = new Set();
+      acceptedNow = null;
       const problems = problemsNow();
-      const files = next === "repaint" ? ["prefabs/house.toml"] : ["scenes/valley.toml"];
+      const files =
+        next === "repaint"
+          ? ["prefabs/house.toml"]
+          : next === "review"
+            ? ["notes.md", "prefabs/house.toml", "tests/catalog.toml", "tests/refs/hamlet.png"]
+            : ["scenes/valley.toml"];
       for (const listener of listeners) listener({ files, problems, took_ms: 41 });
     },
 
@@ -147,7 +216,9 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
 
     playtests(only) {
       if (!open) return later(notOpen<Playtests>());
-      const answer = recorded<Answer<Playtests>>(situation === "repaint" ? "playtests.fail" : "playtests.pass");
+      const answer = recorded<Answer<Playtests>>(
+        situation === "repaint" ? "playtests.fail" : situation === "review" ? "playtests.review" : "playtests.pass",
+      );
       if (only && answer.status === "ok") {
         const kept = answer.value.playtests.filter((playtest) => playtest.name.includes(only));
         answer.value.playtests = kept;
@@ -167,7 +238,7 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
     },
 
     image(ref) {
-      const url = recordedImage(ref);
+      const url = recordedImage(ref, situation);
       return later<LoadedImage | null>(url ? { url, release() {} } : null);
     },
 
@@ -183,6 +254,53 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       return later<Answer<LiveView>>({ status: "ok", value: { url: url.toString() } });
     },
 
+    changes: () => later(open ? changesNow() : notOpen<Changes>()),
+
+    fileSides(path) {
+      const name = `sides.${stem(path)}`;
+      const shown = changesNow();
+      const listed = shown.status === "ok" && shown.value.groups.some((group) => group.files.some((file) => file.path === path));
+      return later<Answer<FileSides>>(
+        listed && recordedNames().includes(name)
+          ? recorded<Answer<FileSides>>(name)
+          : { status: "failed", error: { kind: "bad_request", message: `\`${path}\` has not changed since you accepted.`, hint: null } },
+      );
+    },
+
+    accept(picks) {
+      if (!open) return later(notOpen<Outcome>());
+      const before = changesNow();
+      const { done, added, left, rest } = settle(picks);
+      const accepted = [...done, ...added];
+      let snapshot: SnapshotInfo | null = null;
+      if (accepted.length > 0 && before.status === "ok") {
+        snapshot = {
+          ...before.value.accepted,
+          id: String(nextSnapshot++),
+          kind: rest === 0 ? "accepted" : "accepted_in_part",
+          at_ms: Date.now(),
+          added_bytes: 0,
+        };
+        acceptedNow = snapshot;
+      }
+      return later<Answer<Outcome>>({ status: "ok", value: { snapshot, done: accepted, removed: [], left, took_ms: 3 } });
+    },
+
+    reject(picks) {
+      if (!open) return later(notOpen<Outcome>());
+      const { done, added, left, rest } = settle(picks);
+      const outcome: Answer<Outcome> = { status: "ok", value: { snapshot: null, done, removed: added, left, took_ms: 7 } };
+      const files = [...done, ...added];
+      if (files.length > 0) {
+        // The watcher tells what was put back, as it tells any change of the files.
+        setTimeout(() => {
+          if (rest === 0) backend.change("clean");
+          else for (const listener of listeners) listener({ files, problems: problemsNow(), took_ms: 41 });
+        }, delay);
+      }
+      return later(outcome);
+    },
+
     readFile(path) {
       const name = `file.${path.replace(/\.[^.]+$/, "").replaceAll("/", "-")}`;
       return later<Answer<FileText>>(
@@ -192,4 +310,5 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       );
     },
   };
+  return backend;
 }

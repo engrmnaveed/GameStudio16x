@@ -1,0 +1,4530 @@
+{
+  "status": "ok",
+  "value": {
+    "path": "scenes/valley.toml",
+    "change": "changed",
+    "sides": {
+      "kind": "text",
+      "lines": [
+        {
+          "change": "same",
+          "before": 1,
+          "after": 1,
+          "text": "# River Town (docs/games/river-town.md): lay roads and build a town in a river"
+        },
+        {
+          "change": "same",
+          "before": 2,
+          "after": 2,
+          "text": "# valley, stage by stage, within a budget of coins. Everything needs a road,"
+        },
+        {
+          "change": "same",
+          "before": 3,
+          "after": 3,
+          "text": "# the mill needs the river, the far bank needs a bridge, and the hall stands on"
+        },
+        {
+          "change": "same",
+          "before": 4,
+          "after": 4,
+          "text": "# the far bank's meadow."
+        },
+        {
+          "change": "same",
+          "before": 5,
+          "after": 5,
+          "text": "#"
+        },
+        {
+          "change": "same",
+          "before": 6,
+          "after": 6,
+          "text": "# Grid: +x runs down-right on screen, +y down-left. The valley is 40 x 28"
+        },
+        {
+          "change": "same",
+          "before": 7,
+          "after": 7,
+          "text": "# cells: row y, character x. The river runs along x, three cells wide (y = 17"
+        },
+        {
+          "change": "same",
+          "before": 8,
+          "after": 8,
+          "text": "# to 19); the near bank is grass, the far bank meadow, and rock rings the"
+        },
+        {
+          "change": "same",
+          "before": 9,
+          "after": 9,
+          "text": "# valley. A building covers its footprint from the tapped cell toward +x and"
+        },
+        {
+          "change": "same",
+          "before": 10,
+          "after": 10,
+          "text": "# +y, turned by the tool's facing (Turn); where it may stand is its prefab's"
+        },
+        {
+          "change": "same",
+          "before": 11,
+          "after": 11,
+          "text": "# `place` (prefabs/*.toml)."
+        },
+        {
+          "change": "same",
+          "before": 12,
+          "after": 12,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 13,
+          "after": 13,
+          "text": "[scene]"
+        },
+        {
+          "change": "same",
+          "before": 14,
+          "after": 14,
+          "text": "name = \"River Town\""
+        },
+        {
+          "change": "same",
+          "before": 15,
+          "after": 15,
+          "text": "doc = \"Reference game 2: build a town in a river valley in three stages, the hamlet, the village and the town, within a budget of coins. Each stage's job card pays the next stage's coins and unlocks its tools.\""
+        },
+        {
+          "change": "same",
+          "before": 16,
+          "after": 16,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 17,
+          "after": 17,
+          "text": "[camera]"
+        },
+        {
+          "change": "same",
+          "before": 18,
+          "after": 18,
+          "text": "center = [18, 11]"
+        },
+        {
+          "change": "same",
+          "before": 19,
+          "after": 19,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 20,
+          "after": 20,
+          "text": "[ground]"
+        },
+        {
+          "change": "same",
+          "before": 21,
+          "after": 21,
+          "text": "map = ["
+        },
+        {
+          "change": "same",
+          "before": 22,
+          "after": 22,
+          "text": "    \"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\","
+        },
+        {
+          "change": "same",
+          "before": 23,
+          "after": 23,
+          "text": "    \"rrrrrrrggrrrrrrrrgggrrrrrrrrrrrrrrrrrrrr\","
+        },
+        {
+          "change": "same",
+          "before": 24,
+          "after": 24,
+          "text": "    \"rrrrgggggggrrrgggggggggggrrrrggggggrrrrr\","
+        },
+        {
+          "change": "same",
+          "before": 25,
+          "after": 25,
+          "text": "    \"rrgggggggggggggggggggggggggggggggggggrrr\","
+        },
+        {
+          "change": "same",
+          "before": 26,
+          "after": 26,
+          "text": "    \"rggggggggggggggggggggggggggggggggrrggggr\","
+        },
+        {
+          "change": "same",
+          "before": 27,
+          "after": 27,
+          "text": "    \"rgggggggggggggggggggggggggggggggrrrrgggr\","
+        },
+        {
+          "change": "same",
+          "before": 28,
+          "after": 28,
+          "text": "    \"ggggggggggggggggggggggggggggggggrrrgggrr\","
+        },
+        {
+          "change": "same",
+          "before": 29,
+          "after": 29,
+          "text": "    \"gggggggggggggggggggggggggggggggggrgggggr\","
+        },
+        {
+          "change": "same",
+          "before": 30,
+          "after": 30,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 31,
+          "after": 31,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 32,
+          "after": 32,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 33,
+          "after": 33,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 34,
+          "after": 34,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 35,
+          "after": 35,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 36,
+          "after": 36,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 37,
+          "after": 37,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 38,
+          "after": 38,
+          "text": "    \"gggggggggggggggggggggggggggggggggggggggg\","
+        },
+        {
+          "change": "same",
+          "before": 39,
+          "after": 39,
+          "text": "    \"wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\","
+        },
+        {
+          "change": "same",
+          "before": 40,
+          "after": 40,
+          "text": "    \"wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\","
+        },
+        {
+          "change": "same",
+          "before": 41,
+          "after": 41,
+          "text": "    \"wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\","
+        },
+        {
+          "change": "same",
+          "before": 42,
+          "after": 42,
+          "text": "    \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\","
+        },
+        {
+          "change": "same",
+          "before": 43,
+          "after": 43,
+          "text": "    \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\","
+        },
+        {
+          "change": "same",
+          "before": 44,
+          "after": 44,
+          "text": "    \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\","
+        },
+        {
+          "change": "same",
+          "before": 45,
+          "after": 45,
+          "text": "    \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\","
+        },
+        {
+          "change": "same",
+          "before": 46,
+          "after": 46,
+          "text": "    \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmrmmm\","
+        },
+        {
+          "change": "same",
+          "before": 47,
+          "after": 47,
+          "text": "    \"mmmrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmrrrmm\","
+        },
+        {
+          "change": "same",
+          "before": 48,
+          "after": 48,
+          "text": "    \"mmrrrmmmmmmmmmmmmmmmmmmmmmmmmmmmmmrrrrrm\","
+        },
+        {
+          "change": "same",
+          "before": 49,
+          "after": 49,
+          "text": "    \"rrrrrrmmmmmmmmrrrmmmmmmmmmmmmmrrrrrrrrrr\","
+        },
+        {
+          "change": "same",
+          "before": 50,
+          "after": 50,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 51,
+          "after": 51,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 52,
+          "after": 52,
+          "text": "[[terrain]]"
+        },
+        {
+          "change": "same",
+          "before": 53,
+          "after": 53,
+          "text": "char = \"g\""
+        },
+        {
+          "change": "same",
+          "before": 54,
+          "after": 54,
+          "text": "name = \"grass\""
+        },
+        {
+          "change": "same",
+          "before": 55,
+          "after": 55,
+          "text": "color = \"#7fb069\""
+        },
+        {
+          "change": "same",
+          "before": 56,
+          "after": 56,
+          "text": "alt_color = \"#78a862\""
+        },
+        {
+          "change": "same",
+          "before": 57,
+          "after": 57,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 58,
+          "after": 58,
+          "text": "[[terrain]]"
+        },
+        {
+          "change": "same",
+          "before": 59,
+          "after": 59,
+          "text": "char = \"w\""
+        },
+        {
+          "change": "same",
+          "before": 60,
+          "after": 60,
+          "text": "name = \"river\""
+        },
+        {
+          "change": "same",
+          "before": 61,
+          "after": 61,
+          "text": "color = \"#3f7fc4\""
+        },
+        {
+          "change": "same",
+          "before": 62,
+          "after": 62,
+          "text": "alt_color = \"#3a78bb\""
+        },
+        {
+          "change": "same",
+          "before": 63,
+          "after": 63,
+          "text": "build = false          # only a bridge, whose `place` lists it `on`"
+        },
+        {
+          "change": "same",
+          "before": 64,
+          "after": 64,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 65,
+          "after": 65,
+          "text": "[[terrain]]"
+        },
+        {
+          "change": "same",
+          "before": 66,
+          "after": 66,
+          "text": "char = \"m\""
+        },
+        {
+          "change": "same",
+          "before": 67,
+          "after": 67,
+          "text": "name = \"meadow\""
+        },
+        {
+          "change": "same",
+          "before": 68,
+          "after": 68,
+          "text": "color = \"#a9c46c\""
+        },
+        {
+          "change": "same",
+          "before": 69,
+          "after": 69,
+          "text": "alt_color = \"#a1bb64\""
+        },
+        {
+          "change": "same",
+          "before": 70,
+          "after": 70,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 71,
+          "after": 71,
+          "text": "[[terrain]]"
+        },
+        {
+          "change": "same",
+          "before": 72,
+          "after": 72,
+          "text": "char = \"r\""
+        },
+        {
+          "change": "same",
+          "before": 73,
+          "after": 73,
+          "text": "name = \"rock\""
+        },
+        {
+          "change": "same",
+          "before": 74,
+          "after": 74,
+          "text": "color = \"#8c857a\""
+        },
+        {
+          "change": "same",
+          "before": 75,
+          "after": 75,
+          "text": "alt_color = \"#857e73\""
+        },
+        {
+          "change": "same",
+          "before": 76,
+          "after": 76,
+          "text": "build = false"
+        },
+        {
+          "change": "same",
+          "before": 77,
+          "after": 77,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 78,
+          "after": 78,
+          "text": "# ---- HUD: coins, the tool and its facing, and under them the hint"
+        },
+        {
+          "change": "same",
+          "before": 79,
+          "after": 79,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 80,
+          "after": 80,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 81,
+          "after": 81,
+          "text": "name = \"town\""
+        },
+        {
+          "change": "same",
+          "before": 82,
+          "after": 82,
+          "text": "screen_pos = [10, 10]"
+        },
+        {
+          "change": "same",
+          "before": 83,
+          "after": 83,
+          "text": "sprite = { shape = \"rect\", color = \"#00000088\", size = [330, 48] }"
+        },
+        {
+          "change": "same",
+          "before": 84,
+          "after": 84,
+          "text": "label = { text = \"Coins: {coins}\\nTool: {tool}, facing {facing}\", scale = 2, offset = [8, 6] }"
+        },
+        {
+          "change": "same",
+          "before": 85,
+          "after": 85,
+          "text": "props = { coins = 40, tool = \"road\", facing = 0, stage = 1 }"
+        },
+        {
+          "change": "same",
+          "before": 86,
+          "after": 86,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 87,
+          "after": 87,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 88,
+          "after": 88,
+          "text": "name = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 89,
+          "after": 89,
+          "text": "screen_pos = [14, 66]"
+        },
+        {
+          "change": "same",
+          "before": 90,
+          "after": 90,
+          "text": "label = { text = \"{msg}\", color = \"#ffb070\", scale = 2 }"
+        },
+        {
+          "change": "same",
+          "before": 91,
+          "after": 91,
+          "text": "props = { msg = \"\" }"
+        },
+        {
+          "change": "same",
+          "before": 92,
+          "after": 92,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 93,
+          "after": 93,
+          "text": "# ---- the charter: one job card per stage, the stage's own shown. Each card"
+        },
+        {
+          "change": "same",
+          "before": 94,
+          "after": 94,
+          "text": "# counts what stands in the valley (the engine keeps each count equal to the"
+        },
+        {
+          "change": "same",
+          "before": 95,
+          "after": 95,
+          "text": "# enabled copies of the prefab: built, or cleared again), totals as the spec"
+        },
+        {
+          "change": "same",
+          "before": 96,
+          "after": 96,
+          "text": "# gives them."
+        },
+        {
+          "change": "same",
+          "before": 97,
+          "after": 97,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 98,
+          "after": 98,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 99,
+          "after": 99,
+          "text": "name = \"card_hamlet\""
+        },
+        {
+          "change": "same",
+          "before": 100,
+          "after": 100,
+          "text": "screen_pos = [774, 10]"
+        },
+        {
+          "change": "same",
+          "before": 101,
+          "after": 101,
+          "text": "sprite = { shape = \"rect\", color = \"#00000088\", size = [176, 88] }"
+        },
+        {
+          "change": "same",
+          "before": 102,
+          "after": 102,
+          "text": "label = { text = \"Hamlet\\nHouses {houses}/4\\nWell   {wells}/1\\nFarm   {farms}/1\", scale = 2, offset = [8, 6] }"
+        },
+        {
+          "change": "same",
+          "before": 103,
+          "after": 103,
+          "text": "counts = { houses = \"house\", wells = \"well\", farms = \"farm\" }"
+        },
+        {
+          "change": "same",
+          "before": 104,
+          "after": 104,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 105,
+          "after": 105,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 106,
+          "after": 106,
+          "text": "name = \"card_village\""
+        },
+        {
+          "change": "same",
+          "before": 107,
+          "after": 107,
+          "text": "screen_pos = [774, 10]"
+        },
+        {
+          "change": "same",
+          "before": 108,
+          "after": 108,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 109,
+          "after": 109,
+          "text": "sprite = { shape = \"rect\", color = \"#00000088\", size = [176, 108] }"
+        },
+        {
+          "change": "same",
+          "before": 110,
+          "after": 110,
+          "text": "label = { text = \"Village\\nHouses {houses}/8\\nMill   {mills}/1\\nMarket {markets}/1\\nBridge {bridges}/3\", scale = 2, offset = [8, 6] }"
+        },
+        {
+          "change": "same",
+          "before": 111,
+          "after": 111,
+          "text": "counts = { houses = \"house\", mills = \"mill\", markets = \"market\", bridges = \"bridge\" }"
+        },
+        {
+          "change": "same",
+          "before": 112,
+          "after": 112,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 113,
+          "after": 113,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 114,
+          "after": 114,
+          "text": "name = \"card_town\""
+        },
+        {
+          "change": "same",
+          "before": 115,
+          "after": 115,
+          "text": "screen_pos = [774, 10]"
+        },
+        {
+          "change": "same",
+          "before": 116,
+          "after": 116,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 117,
+          "after": 117,
+          "text": "sprite = { shape = \"rect\", color = \"#00000088\", size = [176, 128] }"
+        },
+        {
+          "change": "same",
+          "before": 118,
+          "after": 118,
+          "text": "label = { text = \"Town\\nHouses {houses}/16\\nFarms  {farms}/3\\nWorkshops {workshops}/2\\nHall   {halls}/1\\nTrees  {trees}/6\", scale = 2, offset = [8, 6] }"
+        },
+        {
+          "change": "same",
+          "before": 119,
+          "after": 119,
+          "text": "counts = { houses = \"house\", farms = \"farm\", workshops = \"workshop\", halls = \"hall\", trees = \"tree\" }"
+        },
+        {
+          "change": "same",
+          "before": 120,
+          "after": 120,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 121,
+          "after": 121,
+          "text": "# ---- the banner: what the first stage asks, then each stage reached"
+        },
+        {
+          "change": "same",
+          "before": 122,
+          "after": 122,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 123,
+          "after": 123,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 124,
+          "after": 124,
+          "text": "name = \"banner\""
+        },
+        {
+          "change": "same",
+          "before": 125,
+          "after": 125,
+          "text": "screen_pos = [20, 418]"
+        },
+        {
+          "change": "same",
+          "before": 126,
+          "after": 126,
+          "text": "label = { text = \"{msg}\", color = \"#f2e9a0\", scale = 2 }"
+        },
+        {
+          "change": "same",
+          "before": 127,
+          "after": 127,
+          "text": "props = { msg = \"Build the hamlet: 4 houses, a well and a farm\" }"
+        },
+        {
+          "change": "same",
+          "before": 128,
+          "after": 128,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 129,
+          "after": 129,
+          "text": "# ---- the toolbar: ten tools in two rows, then Turn and Clear. The tools of"
+        },
+        {
+          "change": "same",
+          "before": 130,
+          "after": 130,
+          "text": "# a later stage are hidden (disabled) until the stage is reached. The bar"
+        },
+        {
+          "change": "same",
+          "before": 131,
+          "after": 131,
+          "text": "# behind them takes the taps that miss a button, so they build nothing."
+        },
+        {
+          "change": "same",
+          "before": 132,
+          "after": 132,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 133,
+          "after": 133,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 134,
+          "after": 134,
+          "text": "name = \"toolbar\""
+        },
+        {
+          "change": "same",
+          "before": 135,
+          "after": 135,
+          "text": "screen_pos = [0, 446]"
+        },
+        {
+          "change": "same",
+          "before": 136,
+          "after": 136,
+          "text": "sprite = { shape = \"rect\", color = \"#1b2433dd\", size = [960, 94] }"
+        },
+        {
+          "change": "same",
+          "before": 137,
+          "after": 137,
+          "text": "allow = [\"W0302\"]      # the buttons cover most of it, as they should"
+        },
+        {
+          "change": "same",
+          "before": 138,
+          "after": 138,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 139,
+          "after": 139,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 140,
+          "after": 140,
+          "text": "name = \"btn_road\""
+        },
+        {
+          "change": "same",
+          "before": 141,
+          "after": 141,
+          "text": "screen_pos = [12, 452]"
+        },
+        {
+          "change": "same",
+          "before": 142,
+          "after": 142,
+          "text": "sprite = { shape = \"rect\", color = \"#8a8478\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 143,
+          "after": 143,
+          "text": "label = { text = \"Road 1\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 144,
+          "after": 144,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 145,
+          "after": 145,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 146,
+          "after": 146,
+          "text": "name = \"btn_house\""
+        },
+        {
+          "change": "same",
+          "before": 147,
+          "after": 147,
+          "text": "screen_pos = [169, 452]"
+        },
+        {
+          "change": "same",
+          "before": 148,
+          "after": 148,
+          "text": "sprite = { shape = \"rect\", color = \"#c0533a\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 149,
+          "after": 149,
+          "text": "label = { text = \"House 4\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 150,
+          "after": 150,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 151,
+          "after": 151,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 152,
+          "after": 152,
+          "text": "name = \"btn_well\""
+        },
+        {
+          "change": "same",
+          "before": 153,
+          "after": 153,
+          "text": "screen_pos = [326, 452]"
+        },
+        {
+          "change": "same",
+          "before": 154,
+          "after": 154,
+          "text": "sprite = { shape = \"rect\", color = \"#4f7fb0\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 155,
+          "after": 155,
+          "text": "label = { text = \"Well 3\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 156,
+          "after": 156,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 157,
+          "after": 157,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 158,
+          "after": 158,
+          "text": "name = \"btn_farm\""
+        },
+        {
+          "change": "same",
+          "before": 159,
+          "after": 159,
+          "text": "screen_pos = [483, 452]"
+        },
+        {
+          "change": "same",
+          "before": 160,
+          "after": 160,
+          "text": "sprite = { shape = \"rect\", color = \"#a07a2e\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 161,
+          "after": 161,
+          "text": "label = { text = \"Farm 8\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 162,
+          "after": 162,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 163,
+          "after": 163,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 164,
+          "after": 164,
+          "text": "name = \"btn_tree\""
+        },
+        {
+          "change": "same",
+          "before": 165,
+          "after": 165,
+          "text": "screen_pos = [640, 452]"
+        },
+        {
+          "change": "same",
+          "before": 166,
+          "after": 166,
+          "text": "sprite = { shape = \"rect\", color = \"#2f8a3e\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 167,
+          "after": 167,
+          "text": "label = { text = \"Tree 1\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 168,
+          "after": 168,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 169,
+          "after": 169,
+          "text": "# The Turn button shows the facing too (its own copy of the town's)."
+        },
+        {
+          "change": "same",
+          "before": 170,
+          "after": 170,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 171,
+          "after": 171,
+          "text": "name = \"btn_turn\""
+        },
+        {
+          "change": "same",
+          "before": 172,
+          "after": 172,
+          "text": "screen_pos = [797, 452]"
+        },
+        {
+          "change": "same",
+          "before": 173,
+          "after": 173,
+          "text": "sprite = { shape = \"rect\", color = \"#3d5a40\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 174,
+          "after": 174,
+          "text": "label = { text = \"Turn {facing}\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 175,
+          "after": 175,
+          "text": "props = { facing = 0 }"
+        },
+        {
+          "change": "same",
+          "before": 176,
+          "after": 176,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 177,
+          "after": 177,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 178,
+          "after": 178,
+          "text": "name = \"btn_mill\""
+        },
+        {
+          "change": "same",
+          "before": 179,
+          "after": 179,
+          "text": "screen_pos = [12, 496]"
+        },
+        {
+          "change": "same",
+          "before": 180,
+          "after": 180,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 181,
+          "after": 181,
+          "text": "sprite = { shape = \"rect\", color = \"#8a6d4b\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 182,
+          "after": 182,
+          "text": "label = { text = \"Mill 12\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 183,
+          "after": 183,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 184,
+          "after": 184,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 185,
+          "after": 185,
+          "text": "name = \"btn_market\""
+        },
+        {
+          "change": "same",
+          "before": 186,
+          "after": 186,
+          "text": "screen_pos = [169, 496]"
+        },
+        {
+          "change": "same",
+          "before": 187,
+          "after": 187,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 188,
+          "after": 188,
+          "text": "sprite = { shape = \"rect\", color = \"#b8402f\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 189,
+          "after": 189,
+          "text": "label = { text = \"Market 15\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 190,
+          "after": 190,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 191,
+          "after": 191,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 192,
+          "after": 192,
+          "text": "name = \"btn_bridge\""
+        },
+        {
+          "change": "same",
+          "before": 193,
+          "after": 193,
+          "text": "screen_pos = [326, 496]"
+        },
+        {
+          "change": "same",
+          "before": 194,
+          "after": 194,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 195,
+          "after": 195,
+          "text": "sprite = { shape = \"rect\", color = \"#6b6f7a\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 196,
+          "after": 196,
+          "text": "label = { text = \"Bridge 3\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 197,
+          "after": 197,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 198,
+          "after": 198,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 199,
+          "after": 199,
+          "text": "name = \"btn_workshop\""
+        },
+        {
+          "change": "same",
+          "before": 200,
+          "after": 200,
+          "text": "screen_pos = [483, 496]"
+        },
+        {
+          "change": "same",
+          "before": 201,
+          "after": 201,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 202,
+          "after": 202,
+          "text": "sprite = { shape = \"rect\", color = \"#5d7183\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 203,
+          "after": 203,
+          "text": "label = { text = \"Workshop 8\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 204,
+          "after": 204,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 205,
+          "after": 205,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 206,
+          "after": 206,
+          "text": "name = \"btn_hall\""
+        },
+        {
+          "change": "same",
+          "before": 207,
+          "after": 207,
+          "text": "screen_pos = [640, 496]"
+        },
+        {
+          "change": "same",
+          "before": 208,
+          "after": 208,
+          "text": "enabled = false"
+        },
+        {
+          "change": "same",
+          "before": 209,
+          "after": 209,
+          "text": "sprite = { shape = \"rect\", color = \"#9a4f8a\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 210,
+          "after": 210,
+          "text": "label = { text = \"Hall 25\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 211,
+          "after": 211,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 212,
+          "after": 212,
+          "text": "[[entity]]"
+        },
+        {
+          "change": "same",
+          "before": 213,
+          "after": 213,
+          "text": "name = \"btn_clear\""
+        },
+        {
+          "change": "same",
+          "before": 214,
+          "after": 214,
+          "text": "screen_pos = [797, 496]"
+        },
+        {
+          "change": "same",
+          "before": 215,
+          "after": 215,
+          "text": "sprite = { shape = \"rect\", color = \"#5a4a42\", size = [146, 38] }"
+        },
+        {
+          "change": "same",
+          "before": 216,
+          "after": 216,
+          "text": "label = { text = \"Clear\", scale = 2, offset = [10, 11] }"
+        },
+        {
+          "change": "same",
+          "before": 217,
+          "after": 217,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 218,
+          "after": 218,
+          "text": "# ---- rule 1: tap a button to choose a tool (and clear the hint)"
+        },
+        {
+          "change": "same",
+          "before": 219,
+          "after": 219,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 220,
+          "after": 220,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 221,
+          "after": 221,
+          "text": "from = \"btn_road\""
+        },
+        {
+          "change": "same",
+          "before": 222,
+          "after": 222,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 223,
+          "after": 223,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"road\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 224,
+          "after": 224,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 225,
+          "after": 225,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 226,
+          "after": 226,
+          "text": "from = \"btn_house\""
+        },
+        {
+          "change": "same",
+          "before": 227,
+          "after": 227,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 228,
+          "after": 228,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"house\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 229,
+          "after": 229,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 230,
+          "after": 230,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 231,
+          "after": 231,
+          "text": "from = \"btn_well\""
+        },
+        {
+          "change": "same",
+          "before": 232,
+          "after": 232,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 233,
+          "after": 233,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"well\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 234,
+          "after": 234,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 235,
+          "after": 235,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 236,
+          "after": 236,
+          "text": "from = \"btn_farm\""
+        },
+        {
+          "change": "same",
+          "before": 237,
+          "after": 237,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 238,
+          "after": 238,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"farm\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 239,
+          "after": 239,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 240,
+          "after": 240,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 241,
+          "after": 241,
+          "text": "from = \"btn_tree\""
+        },
+        {
+          "change": "same",
+          "before": 242,
+          "after": 242,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 243,
+          "after": 243,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"tree\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 244,
+          "after": 244,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 245,
+          "after": 245,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 246,
+          "after": 246,
+          "text": "from = \"btn_mill\""
+        },
+        {
+          "change": "same",
+          "before": 247,
+          "after": 247,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 248,
+          "after": 248,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"mill\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 249,
+          "after": 249,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 250,
+          "after": 250,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 251,
+          "after": 251,
+          "text": "from = \"btn_market\""
+        },
+        {
+          "change": "same",
+          "before": 252,
+          "after": 252,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 253,
+          "after": 253,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"market\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 254,
+          "after": 254,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 255,
+          "after": 255,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 256,
+          "after": 256,
+          "text": "from = \"btn_bridge\""
+        },
+        {
+          "change": "same",
+          "before": 257,
+          "after": 257,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 258,
+          "after": 258,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"bridge\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 259,
+          "after": 259,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 260,
+          "after": 260,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 261,
+          "after": 261,
+          "text": "from = \"btn_workshop\""
+        },
+        {
+          "change": "same",
+          "before": 262,
+          "after": 262,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 263,
+          "after": 263,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"workshop\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 264,
+          "after": 264,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 265,
+          "after": 265,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 266,
+          "after": 266,
+          "text": "from = \"btn_hall\""
+        },
+        {
+          "change": "same",
+          "before": 267,
+          "after": 267,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 268,
+          "after": 268,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"hall\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 269,
+          "after": 269,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 270,
+          "after": 270,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 271,
+          "after": 271,
+          "text": "from = \"btn_clear\""
+        },
+        {
+          "change": "same",
+          "before": 272,
+          "after": 272,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 273,
+          "after": 273,
+          "text": "actions = [{ action = \"set\", to = \"town\", prop = \"tool\", value = \"clear\" }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 274,
+          "after": 274,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 275,
+          "after": 275,
+          "text": "# `Turn`: a quarter turn more (the spawns read the facing in degrees); past a"
+        },
+        {
+          "change": "same",
+          "before": 276,
+          "after": 276,
+          "text": "# full turn, back to 0. Both copies of the facing move together."
+        },
+        {
+          "change": "same",
+          "before": 277,
+          "after": 277,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 278,
+          "after": 278,
+          "text": "from = \"btn_turn\""
+        },
+        {
+          "change": "same",
+          "before": 279,
+          "after": 279,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 280,
+          "after": 280,
+          "text": "actions = [{ action = \"add\", to = \"town\", prop = \"facing\", value = 90 }, { action = \"add\", to = \"btn_turn\", prop = \"facing\", value = 90 }]"
+        },
+        {
+          "change": "same",
+          "before": 281,
+          "after": 281,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 282,
+          "after": 282,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 283,
+          "after": 283,
+          "text": "from = \"btn_turn\""
+        },
+        {
+          "change": "same",
+          "before": 284,
+          "after": 284,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 285,
+          "after": 285,
+          "text": "when = [{ entity = \"town\", prop = \"facing\", at_least = 360 }]"
+        },
+        {
+          "change": "same",
+          "before": 286,
+          "after": 286,
+          "text": "actions = [{ action = \"add\", to = \"town\", prop = \"facing\", value = -360 }, { action = \"add\", to = \"btn_turn\", prop = \"facing\", value = -360 }]"
+        },
+        {
+          "change": "same",
+          "before": 287,
+          "after": 287,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 288,
+          "after": 288,
+          "text": "# ---- rules 2 and 3: a tap on the ground clears the hint, then builds the"
+        },
+        {
+          "change": "same",
+          "before": 289,
+          "after": 289,
+          "text": "# chosen tool's building there, turned by the tool's facing. Where it may go"
+        },
+        {
+          "change": "same",
+          "before": 290,
+          "after": 290,
+          "text": "# is its prefab's `place`; `cost` pays only for a copy that is placed."
+        },
+        {
+          "change": "same",
+          "before": 291,
+          "after": 291,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 292,
+          "after": 292,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 293,
+          "after": 293,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 294,
+          "after": 294,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 295,
+          "after": 295,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 296,
+          "after": 296,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 297,
+          "after": 297,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 298,
+          "after": 298,
+          "text": "value = \"\""
+        },
+        {
+          "change": "same",
+          "before": 299,
+          "after": 299,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 300,
+          "after": 300,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 301,
+          "after": 301,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 302,
+          "after": 302,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 303,
+          "after": 303,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 304,
+          "after": 304,
+          "text": "prefab = \"road\""
+        },
+        {
+          "change": "same",
+          "before": 305,
+          "after": 305,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 1 }"
+        },
+        {
+          "change": "same",
+          "before": 306,
+          "after": 306,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 307,
+          "after": 307,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"road\" }]"
+        },
+        {
+          "change": "same",
+          "before": 308,
+          "after": 308,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 309,
+          "after": 309,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 310,
+          "after": 310,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 311,
+          "after": 311,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 312,
+          "after": 312,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "removed",
+          "before": 313,
+          "after": null,
+          "text": "prefab = \"house\""
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 313,
+          "text": "prefab = \"hause\""
+        },
+        {
+          "change": "same",
+          "before": 314,
+          "after": 314,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 4 }"
+        },
+        {
+          "change": "same",
+          "before": 315,
+          "after": 315,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 316,
+          "after": 316,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"house\" }]"
+        },
+        {
+          "change": "same",
+          "before": 317,
+          "after": 317,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 318,
+          "after": 318,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 319,
+          "after": 319,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 320,
+          "after": 320,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 321,
+          "after": 321,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 322,
+          "after": 322,
+          "text": "prefab = \"well\""
+        },
+        {
+          "change": "same",
+          "before": 323,
+          "after": 323,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 3 }"
+        },
+        {
+          "change": "same",
+          "before": 324,
+          "after": 324,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 325,
+          "after": 325,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"well\" }]"
+        },
+        {
+          "change": "same",
+          "before": 326,
+          "after": 326,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 327,
+          "after": 327,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 328,
+          "after": 328,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 329,
+          "after": 329,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 330,
+          "after": 330,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 331,
+          "after": 331,
+          "text": "prefab = \"farm\""
+        },
+        {
+          "change": "same",
+          "before": 332,
+          "after": 332,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 8 }"
+        },
+        {
+          "change": "same",
+          "before": 333,
+          "after": 333,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 334,
+          "after": 334,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"farm\" }]"
+        },
+        {
+          "change": "same",
+          "before": 335,
+          "after": 335,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 336,
+          "after": 336,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 337,
+          "after": 337,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 338,
+          "after": 338,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 339,
+          "after": 339,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 340,
+          "after": 340,
+          "text": "prefab = \"tree\""
+        },
+        {
+          "change": "same",
+          "before": 341,
+          "after": 341,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 1 }"
+        },
+        {
+          "change": "same",
+          "before": 342,
+          "after": 342,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 343,
+          "after": 343,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"tree\" }]"
+        },
+        {
+          "change": "same",
+          "before": 344,
+          "after": 344,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 345,
+          "after": 345,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 346,
+          "after": 346,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 347,
+          "after": 347,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 348,
+          "after": 348,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 349,
+          "after": 349,
+          "text": "prefab = \"mill\""
+        },
+        {
+          "change": "same",
+          "before": 350,
+          "after": 350,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 12 }"
+        },
+        {
+          "change": "same",
+          "before": 351,
+          "after": 351,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 352,
+          "after": 352,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"mill\" }]"
+        },
+        {
+          "change": "same",
+          "before": 353,
+          "after": 353,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 354,
+          "after": 354,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 355,
+          "after": 355,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 356,
+          "after": 356,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 357,
+          "after": 357,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 358,
+          "after": 358,
+          "text": "prefab = \"market\""
+        },
+        {
+          "change": "same",
+          "before": 359,
+          "after": 359,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 15 }"
+        },
+        {
+          "change": "same",
+          "before": 360,
+          "after": 360,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 361,
+          "after": 361,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"market\" }]"
+        },
+        {
+          "change": "same",
+          "before": 362,
+          "after": 362,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 363,
+          "after": 363,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 364,
+          "after": 364,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 365,
+          "after": 365,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 366,
+          "after": 366,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 367,
+          "after": 367,
+          "text": "prefab = \"bridge\""
+        },
+        {
+          "change": "same",
+          "before": 368,
+          "after": 368,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 3 }"
+        },
+        {
+          "change": "same",
+          "before": 369,
+          "after": 369,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 370,
+          "after": 370,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"bridge\" }]"
+        },
+        {
+          "change": "same",
+          "before": 371,
+          "after": 371,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 372,
+          "after": 372,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 373,
+          "after": 373,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 374,
+          "after": 374,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 375,
+          "after": 375,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 376,
+          "after": 376,
+          "text": "prefab = \"workshop\""
+        },
+        {
+          "change": "same",
+          "before": 377,
+          "after": 377,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 8 }"
+        },
+        {
+          "change": "same",
+          "before": 378,
+          "after": 378,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 379,
+          "after": 379,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"workshop\" }]"
+        },
+        {
+          "change": "same",
+          "before": 380,
+          "after": 380,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 381,
+          "after": 381,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 382,
+          "after": 382,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 383,
+          "after": 383,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 384,
+          "after": 384,
+          "text": "action = \"spawn\""
+        },
+        {
+          "change": "same",
+          "before": 385,
+          "after": 385,
+          "text": "prefab = \"hall\""
+        },
+        {
+          "change": "same",
+          "before": 386,
+          "after": 386,
+          "text": "cost = { entity = \"town\", prop = \"coins\", amount = 25 }"
+        },
+        {
+          "change": "same",
+          "before": 387,
+          "after": 387,
+          "text": "turn = { entity = \"town\", prop = \"facing\" }"
+        },
+        {
+          "change": "same",
+          "before": 388,
+          "after": 388,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"hall\" }]"
+        },
+        {
+          "change": "same",
+          "before": 389,
+          "after": 389,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 390,
+          "after": 390,
+          "text": "# ---- rule 3: why nothing was built. The ground emits `refused` with the"
+        },
+        {
+          "change": "same",
+          "before": 391,
+          "after": 391,
+          "text": "# reason, and for `touching` the rule that failed (`missing`). Where two"
+        },
+        {
+          "change": "same",
+          "before": 392,
+          "after": 392,
+          "text": "# connections answer the same refusal, the later one's hint is the one shown."
+        },
+        {
+          "change": "same",
+          "before": 393,
+          "after": 393,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 394,
+          "after": 394,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 395,
+          "after": 395,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 396,
+          "after": 396,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 397,
+          "after": 397,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 398,
+          "after": 398,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 399,
+          "after": 399,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 400,
+          "after": 400,
+          "text": "value = \"Build next to a road!\""
+        },
+        {
+          "change": "same",
+          "before": 401,
+          "after": 401,
+          "text": "when = [{ reason = \"touching\", missing = \"road\" }]"
+        },
+        {
+          "change": "same",
+          "before": 402,
+          "after": 402,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 403,
+          "after": 403,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 404,
+          "after": 404,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 405,
+          "after": 405,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 406,
+          "after": 406,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 407,
+          "after": 407,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 408,
+          "after": 408,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 409,
+          "after": 409,
+          "text": "value = \"The mill needs the river!\""
+        },
+        {
+          "change": "same",
+          "before": 410,
+          "after": 410,
+          "text": "when = [{ reason = \"touching\", missing = \"river\" }]"
+        },
+        {
+          "change": "same",
+          "before": 411,
+          "after": 411,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 412,
+          "after": 412,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 413,
+          "after": 413,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 414,
+          "after": 414,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 415,
+          "after": 415,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 416,
+          "after": 416,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 417,
+          "after": 417,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 418,
+          "after": 418,
+          "text": "value = \"Not on the water or the rocks!\""
+        },
+        {
+          "change": "same",
+          "before": 419,
+          "after": 419,
+          "text": "when = [{ reason = \"terrain\" }]"
+        },
+        {
+          "change": "same",
+          "before": 420,
+          "after": 420,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 421,
+          "after": 421,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 422,
+          "after": 422,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 423,
+          "after": 423,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 424,
+          "after": 424,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 425,
+          "after": 425,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 426,
+          "after": 426,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 427,
+          "after": 427,
+          "text": "value = \"A bridge goes on the river!\""
+        },
+        {
+          "change": "same",
+          "before": 428,
+          "after": 428,
+          "text": "when = [{ reason = \"terrain\" }, { entity = \"town\", prop = \"tool\", equals = \"bridge\" }]"
+        },
+        {
+          "change": "same",
+          "before": 429,
+          "after": 429,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 430,
+          "after": 430,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 431,
+          "after": 431,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 432,
+          "after": 432,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 433,
+          "after": 433,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 434,
+          "after": 434,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 435,
+          "after": 435,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 436,
+          "after": 436,
+          "text": "value = \"The hall goes on the meadow!\""
+        },
+        {
+          "change": "same",
+          "before": 437,
+          "after": 437,
+          "text": "when = [{ reason = \"terrain\" }, { entity = \"town\", prop = \"tool\", equals = \"hall\" }]"
+        },
+        {
+          "change": "same",
+          "before": 438,
+          "after": 438,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 439,
+          "after": 439,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 440,
+          "after": 440,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 441,
+          "after": 441,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 442,
+          "after": 442,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 443,
+          "after": 443,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 444,
+          "after": 444,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 445,
+          "after": 445,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 446,
+          "after": 446,
+          "text": "when = [{ reason = \"occupied\" }]"
+        },
+        {
+          "change": "same",
+          "before": 447,
+          "after": 447,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 448,
+          "after": 448,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 449,
+          "after": 449,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 450,
+          "after": 450,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 451,
+          "after": 451,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 452,
+          "after": 452,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 453,
+          "after": 453,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 454,
+          "after": 454,
+          "text": "value = \"It does not fit in the valley!\""
+        },
+        {
+          "change": "same",
+          "before": 455,
+          "after": 455,
+          "text": "when = [{ reason = \"edge\" }]"
+        },
+        {
+          "change": "same",
+          "before": 456,
+          "after": 456,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 457,
+          "after": 457,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 458,
+          "after": 458,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 459,
+          "after": 459,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 460,
+          "after": 460,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 461,
+          "after": 461,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 462,
+          "after": 462,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 463,
+          "after": 463,
+          "text": "value = \"A road needs 1 coin\""
+        },
+        {
+          "change": "same",
+          "before": 464,
+          "after": 464,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"road\" }]"
+        },
+        {
+          "change": "same",
+          "before": 465,
+          "after": 465,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 466,
+          "after": 466,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 467,
+          "after": 467,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 468,
+          "after": 468,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 469,
+          "after": 469,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 470,
+          "after": 470,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 471,
+          "after": 471,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 472,
+          "after": 472,
+          "text": "value = \"A house needs 4 coins\""
+        },
+        {
+          "change": "same",
+          "before": 473,
+          "after": 473,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"house\" }]"
+        },
+        {
+          "change": "same",
+          "before": 474,
+          "after": 474,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 475,
+          "after": 475,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 476,
+          "after": 476,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 477,
+          "after": 477,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 478,
+          "after": 478,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 479,
+          "after": 479,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 480,
+          "after": 480,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 481,
+          "after": 481,
+          "text": "value = \"A well needs 3 coins\""
+        },
+        {
+          "change": "same",
+          "before": 482,
+          "after": 482,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"well\" }]"
+        },
+        {
+          "change": "same",
+          "before": 483,
+          "after": 483,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 484,
+          "after": 484,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 485,
+          "after": 485,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 486,
+          "after": 486,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 487,
+          "after": 487,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 488,
+          "after": 488,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 489,
+          "after": 489,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 490,
+          "after": 490,
+          "text": "value = \"A farm needs 8 coins\""
+        },
+        {
+          "change": "same",
+          "before": 491,
+          "after": 491,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"farm\" }]"
+        },
+        {
+          "change": "same",
+          "before": 492,
+          "after": 492,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 493,
+          "after": 493,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 494,
+          "after": 494,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 495,
+          "after": 495,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 496,
+          "after": 496,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 497,
+          "after": 497,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 498,
+          "after": 498,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 499,
+          "after": 499,
+          "text": "value = \"A tree needs 1 coin\""
+        },
+        {
+          "change": "same",
+          "before": 500,
+          "after": 500,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"tree\" }]"
+        },
+        {
+          "change": "same",
+          "before": 501,
+          "after": 501,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 502,
+          "after": 502,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 503,
+          "after": 503,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 504,
+          "after": 504,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 505,
+          "after": 505,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 506,
+          "after": 506,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 507,
+          "after": 507,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 508,
+          "after": 508,
+          "text": "value = \"A mill needs 12 coins\""
+        },
+        {
+          "change": "same",
+          "before": 509,
+          "after": 509,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"mill\" }]"
+        },
+        {
+          "change": "same",
+          "before": 510,
+          "after": 510,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 511,
+          "after": 511,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 512,
+          "after": 512,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 513,
+          "after": 513,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 514,
+          "after": 514,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 515,
+          "after": 515,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 516,
+          "after": 516,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 517,
+          "after": 517,
+          "text": "value = \"A market needs 15 coins\""
+        },
+        {
+          "change": "same",
+          "before": 518,
+          "after": 518,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"market\" }]"
+        },
+        {
+          "change": "same",
+          "before": 519,
+          "after": 519,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 520,
+          "after": 520,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 521,
+          "after": 521,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 522,
+          "after": 522,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 523,
+          "after": 523,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 524,
+          "after": 524,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 525,
+          "after": 525,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 526,
+          "after": 526,
+          "text": "value = \"A bridge needs 3 coins\""
+        },
+        {
+          "change": "same",
+          "before": 527,
+          "after": 527,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"bridge\" }]"
+        },
+        {
+          "change": "same",
+          "before": 528,
+          "after": 528,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 529,
+          "after": 529,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 530,
+          "after": 530,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 531,
+          "after": 531,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 532,
+          "after": 532,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 533,
+          "after": 533,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 534,
+          "after": 534,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 535,
+          "after": 535,
+          "text": "value = \"A workshop needs 8 coins\""
+        },
+        {
+          "change": "same",
+          "before": 536,
+          "after": 536,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"workshop\" }]"
+        },
+        {
+          "change": "same",
+          "before": 537,
+          "after": 537,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 538,
+          "after": 538,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 539,
+          "after": 539,
+          "text": "from = \"ground\""
+        },
+        {
+          "change": "same",
+          "before": 540,
+          "after": 540,
+          "text": "signal = \"refused\""
+        },
+        {
+          "change": "same",
+          "before": 541,
+          "after": 541,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 542,
+          "after": 542,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 543,
+          "after": 543,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 544,
+          "after": 544,
+          "text": "value = \"The hall needs 25 coins\""
+        },
+        {
+          "change": "same",
+          "before": 545,
+          "after": 545,
+          "text": "when = [{ reason = \"funds\" }, { entity = \"town\", prop = \"tool\", equals = \"hall\" }]"
+        },
+        {
+          "change": "same",
+          "before": 546,
+          "after": 546,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 547,
+          "after": 547,
+          "text": "# ---- rule 4: a tap on a building says there is no room there; with the"
+        },
+        {
+          "change": "same",
+          "before": 548,
+          "after": 548,
+          "text": "# Clear tool it disappears instead, its coins come back and the hint is"
+        },
+        {
+          "change": "same",
+          "before": 549,
+          "after": 549,
+          "text": "# cleared (and the job cards count one less)"
+        },
+        {
+          "change": "same",
+          "before": 550,
+          "after": 550,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 551,
+          "after": 551,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 552,
+          "after": 552,
+          "text": "from_prefab = \"road\""
+        },
+        {
+          "change": "same",
+          "before": 553,
+          "after": 553,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 554,
+          "after": 554,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 555,
+          "after": 555,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 556,
+          "after": 556,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 557,
+          "after": 557,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 558,
+          "after": 558,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 559,
+          "after": 559,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 560,
+          "after": 560,
+          "text": "from_prefab = \"road\""
+        },
+        {
+          "change": "same",
+          "before": 561,
+          "after": 561,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 562,
+          "after": 562,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 563,
+          "after": 563,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 1 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 564,
+          "after": 564,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 565,
+          "after": 565,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "removed",
+          "before": 566,
+          "after": null,
+          "text": "from_prefab = \"house\""
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 566,
+          "text": "from_prefab = \"hause\""
+        },
+        {
+          "change": "same",
+          "before": 567,
+          "after": 567,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 568,
+          "after": 568,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 569,
+          "after": 569,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 570,
+          "after": 570,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 571,
+          "after": 571,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 572,
+          "after": 572,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 573,
+          "after": 573,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "removed",
+          "before": 574,
+          "after": null,
+          "text": "from_prefab = \"house\""
+        },
+        {
+          "change": "added",
+          "before": null,
+          "after": 574,
+          "text": "from_prefab = \"hause\""
+        },
+        {
+          "change": "same",
+          "before": 575,
+          "after": 575,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 576,
+          "after": 576,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 577,
+          "after": 577,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 4 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 578,
+          "after": 578,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 579,
+          "after": 579,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 580,
+          "after": 580,
+          "text": "from_prefab = \"well\""
+        },
+        {
+          "change": "same",
+          "before": 581,
+          "after": 581,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 582,
+          "after": 582,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 583,
+          "after": 583,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 584,
+          "after": 584,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 585,
+          "after": 585,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 586,
+          "after": 586,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 587,
+          "after": 587,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 588,
+          "after": 588,
+          "text": "from_prefab = \"well\""
+        },
+        {
+          "change": "same",
+          "before": 589,
+          "after": 589,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 590,
+          "after": 590,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 591,
+          "after": 591,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 3 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 592,
+          "after": 592,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 593,
+          "after": 593,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 594,
+          "after": 594,
+          "text": "from_prefab = \"farm\""
+        },
+        {
+          "change": "same",
+          "before": 595,
+          "after": 595,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 596,
+          "after": 596,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 597,
+          "after": 597,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 598,
+          "after": 598,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 599,
+          "after": 599,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 600,
+          "after": 600,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 601,
+          "after": 601,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 602,
+          "after": 602,
+          "text": "from_prefab = \"farm\""
+        },
+        {
+          "change": "same",
+          "before": 603,
+          "after": 603,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 604,
+          "after": 604,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 605,
+          "after": 605,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 8 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 606,
+          "after": 606,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 607,
+          "after": 607,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 608,
+          "after": 608,
+          "text": "from_prefab = \"tree\""
+        },
+        {
+          "change": "same",
+          "before": 609,
+          "after": 609,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 610,
+          "after": 610,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 611,
+          "after": 611,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 612,
+          "after": 612,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 613,
+          "after": 613,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 614,
+          "after": 614,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 615,
+          "after": 615,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 616,
+          "after": 616,
+          "text": "from_prefab = \"tree\""
+        },
+        {
+          "change": "same",
+          "before": 617,
+          "after": 617,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 618,
+          "after": 618,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 619,
+          "after": 619,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 1 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 620,
+          "after": 620,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 621,
+          "after": 621,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 622,
+          "after": 622,
+          "text": "from_prefab = \"mill\""
+        },
+        {
+          "change": "same",
+          "before": 623,
+          "after": 623,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 624,
+          "after": 624,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 625,
+          "after": 625,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 626,
+          "after": 626,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 627,
+          "after": 627,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 628,
+          "after": 628,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 629,
+          "after": 629,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 630,
+          "after": 630,
+          "text": "from_prefab = \"mill\""
+        },
+        {
+          "change": "same",
+          "before": 631,
+          "after": 631,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 632,
+          "after": 632,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 633,
+          "after": 633,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 12 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 634,
+          "after": 634,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 635,
+          "after": 635,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 636,
+          "after": 636,
+          "text": "from_prefab = \"market\""
+        },
+        {
+          "change": "same",
+          "before": 637,
+          "after": 637,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 638,
+          "after": 638,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 639,
+          "after": 639,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 640,
+          "after": 640,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 641,
+          "after": 641,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 642,
+          "after": 642,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 643,
+          "after": 643,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 644,
+          "after": 644,
+          "text": "from_prefab = \"market\""
+        },
+        {
+          "change": "same",
+          "before": 645,
+          "after": 645,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 646,
+          "after": 646,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 647,
+          "after": 647,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 15 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 648,
+          "after": 648,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 649,
+          "after": 649,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 650,
+          "after": 650,
+          "text": "from_prefab = \"bridge\""
+        },
+        {
+          "change": "same",
+          "before": 651,
+          "after": 651,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 652,
+          "after": 652,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 653,
+          "after": 653,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 654,
+          "after": 654,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 655,
+          "after": 655,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 656,
+          "after": 656,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 657,
+          "after": 657,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 658,
+          "after": 658,
+          "text": "from_prefab = \"bridge\""
+        },
+        {
+          "change": "same",
+          "before": 659,
+          "after": 659,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 660,
+          "after": 660,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 661,
+          "after": 661,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 3 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 662,
+          "after": 662,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 663,
+          "after": 663,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 664,
+          "after": 664,
+          "text": "from_prefab = \"workshop\""
+        },
+        {
+          "change": "same",
+          "before": 665,
+          "after": 665,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 666,
+          "after": 666,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 667,
+          "after": 667,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 668,
+          "after": 668,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 669,
+          "after": 669,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 670,
+          "after": 670,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 671,
+          "after": 671,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 672,
+          "after": 672,
+          "text": "from_prefab = \"workshop\""
+        },
+        {
+          "change": "same",
+          "before": 673,
+          "after": 673,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 674,
+          "after": 674,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 675,
+          "after": 675,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 8 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 676,
+          "after": 676,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 677,
+          "after": 677,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 678,
+          "after": 678,
+          "text": "from_prefab = \"hall\""
+        },
+        {
+          "change": "same",
+          "before": 679,
+          "after": 679,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 680,
+          "after": 680,
+          "text": "to = \"hint\""
+        },
+        {
+          "change": "same",
+          "before": 681,
+          "after": 681,
+          "text": "action = \"set\""
+        },
+        {
+          "change": "same",
+          "before": 682,
+          "after": 682,
+          "text": "prop = \"msg\""
+        },
+        {
+          "change": "same",
+          "before": 683,
+          "after": 683,
+          "text": "value = \"No room there!\""
+        },
+        {
+          "change": "same",
+          "before": 684,
+          "after": 684,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 685,
+          "after": 685,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 686,
+          "after": 686,
+          "text": "from_prefab = \"hall\""
+        },
+        {
+          "change": "same",
+          "before": 687,
+          "after": 687,
+          "text": "signal = \"tapped\""
+        },
+        {
+          "change": "same",
+          "before": 688,
+          "after": 688,
+          "text": "when = [{ entity = \"town\", prop = \"tool\", equals = \"clear\" }]"
+        },
+        {
+          "change": "same",
+          "before": 689,
+          "after": 689,
+          "text": "actions = [{ action = \"disable\", to = \"self\" }, { action = \"add\", to = \"town\", prop = \"coins\", value = 25 }, { action = \"set\", to = \"hint\", prop = \"msg\", value = \"\" }]"
+        },
+        {
+          "change": "same",
+          "before": 690,
+          "after": 690,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 691,
+          "after": 691,
+          "text": "# ---- rule 5: the charter. When the stage's card is complete, the next"
+        },
+        {
+          "change": "same",
+          "before": 692,
+          "after": 692,
+          "text": "# stage's coins are paid, its tools appear, its card replaces this one and"
+        },
+        {
+          "change": "same",
+          "before": 693,
+          "after": 693,
+          "text": "# the banner says so. `stage` only goes up: a stage, once reached, is kept,"
+        },
+        {
+          "change": "same",
+          "before": 694,
+          "after": 694,
+          "text": "# whatever is cleared later."
+        },
+        {
+          "change": "same",
+          "before": 695,
+          "after": 695,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 696,
+          "after": 696,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 697,
+          "after": 697,
+          "text": "from = \"card_hamlet\""
+        },
+        {
+          "change": "same",
+          "before": 698,
+          "after": 698,
+          "text": "signal = \"changed\""
+        },
+        {
+          "change": "same",
+          "before": 699,
+          "after": 699,
+          "text": "when = ["
+        },
+        {
+          "change": "same",
+          "before": 700,
+          "after": 700,
+          "text": "    { entity = \"town\", prop = \"stage\", equals = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 701,
+          "after": 701,
+          "text": "    { entity = \"card_hamlet\", prop = \"houses\", at_least = 4 },"
+        },
+        {
+          "change": "same",
+          "before": 702,
+          "after": 702,
+          "text": "    { entity = \"card_hamlet\", prop = \"wells\", at_least = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 703,
+          "after": 703,
+          "text": "    { entity = \"card_hamlet\", prop = \"farms\", at_least = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 704,
+          "after": 704,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 705,
+          "after": 705,
+          "text": "actions = ["
+        },
+        {
+          "change": "same",
+          "before": 706,
+          "after": 706,
+          "text": "    { action = \"set\", to = \"town\", prop = \"stage\", value = 2 },"
+        },
+        {
+          "change": "same",
+          "before": 707,
+          "after": 707,
+          "text": "    { action = \"add\", to = \"town\", prop = \"coins\", value = 70 },"
+        },
+        {
+          "change": "same",
+          "before": 708,
+          "after": 708,
+          "text": "    { action = \"enable\", to = \"btn_mill\" },"
+        },
+        {
+          "change": "same",
+          "before": 709,
+          "after": 709,
+          "text": "    { action = \"enable\", to = \"btn_market\" },"
+        },
+        {
+          "change": "same",
+          "before": 710,
+          "after": 710,
+          "text": "    { action = \"enable\", to = \"btn_bridge\" },"
+        },
+        {
+          "change": "same",
+          "before": 711,
+          "after": 711,
+          "text": "    { action = \"disable\", to = \"card_hamlet\" },"
+        },
+        {
+          "change": "same",
+          "before": 712,
+          "after": 712,
+          "text": "    { action = \"enable\", to = \"card_village\" },"
+        },
+        {
+          "change": "same",
+          "before": 713,
+          "after": 713,
+          "text": "    { action = \"set\", to = \"banner\", prop = \"msg\", value = \"The hamlet is ready!\" },"
+        },
+        {
+          "change": "same",
+          "before": 714,
+          "after": 714,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 715,
+          "after": 715,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 716,
+          "after": 716,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 717,
+          "after": 717,
+          "text": "from = \"card_village\""
+        },
+        {
+          "change": "same",
+          "before": 718,
+          "after": 718,
+          "text": "signal = \"changed\""
+        },
+        {
+          "change": "same",
+          "before": 719,
+          "after": 719,
+          "text": "when = ["
+        },
+        {
+          "change": "same",
+          "before": 720,
+          "after": 720,
+          "text": "    { entity = \"town\", prop = \"stage\", equals = 2 },"
+        },
+        {
+          "change": "same",
+          "before": 721,
+          "after": 721,
+          "text": "    { entity = \"card_village\", prop = \"houses\", at_least = 8 },"
+        },
+        {
+          "change": "same",
+          "before": 722,
+          "after": 722,
+          "text": "    { entity = \"card_village\", prop = \"mills\", at_least = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 723,
+          "after": 723,
+          "text": "    { entity = \"card_village\", prop = \"markets\", at_least = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 724,
+          "after": 724,
+          "text": "    { entity = \"card_village\", prop = \"bridges\", at_least = 3 },"
+        },
+        {
+          "change": "same",
+          "before": 725,
+          "after": 725,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 726,
+          "after": 726,
+          "text": "actions = ["
+        },
+        {
+          "change": "same",
+          "before": 727,
+          "after": 727,
+          "text": "    { action = \"set\", to = \"town\", prop = \"stage\", value = 3 },"
+        },
+        {
+          "change": "same",
+          "before": 728,
+          "after": 728,
+          "text": "    { action = \"add\", to = \"town\", prop = \"coins\", value = 110 },"
+        },
+        {
+          "change": "same",
+          "before": 729,
+          "after": 729,
+          "text": "    { action = \"enable\", to = \"btn_workshop\" },"
+        },
+        {
+          "change": "same",
+          "before": 730,
+          "after": 730,
+          "text": "    { action = \"enable\", to = \"btn_hall\" },"
+        },
+        {
+          "change": "same",
+          "before": 731,
+          "after": 731,
+          "text": "    { action = \"disable\", to = \"card_village\" },"
+        },
+        {
+          "change": "same",
+          "before": 732,
+          "after": 732,
+          "text": "    { action = \"enable\", to = \"card_town\" },"
+        },
+        {
+          "change": "same",
+          "before": 733,
+          "after": 733,
+          "text": "    { action = \"set\", to = \"banner\", prop = \"msg\", value = \"River Town is a village!\" },"
+        },
+        {
+          "change": "same",
+          "before": 734,
+          "after": 734,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 735,
+          "after": 735,
+          "text": ""
+        },
+        {
+          "change": "same",
+          "before": 736,
+          "after": 736,
+          "text": "[[connect]]"
+        },
+        {
+          "change": "same",
+          "before": 737,
+          "after": 737,
+          "text": "from = \"card_town\""
+        },
+        {
+          "change": "same",
+          "before": 738,
+          "after": 738,
+          "text": "signal = \"changed\""
+        },
+        {
+          "change": "same",
+          "before": 739,
+          "after": 739,
+          "text": "when = ["
+        },
+        {
+          "change": "same",
+          "before": 740,
+          "after": 740,
+          "text": "    { entity = \"town\", prop = \"stage\", equals = 3 },"
+        },
+        {
+          "change": "same",
+          "before": 741,
+          "after": 741,
+          "text": "    { entity = \"card_town\", prop = \"houses\", at_least = 16 },"
+        },
+        {
+          "change": "same",
+          "before": 742,
+          "after": 742,
+          "text": "    { entity = \"card_town\", prop = \"farms\", at_least = 3 },"
+        },
+        {
+          "change": "same",
+          "before": 743,
+          "after": 743,
+          "text": "    { entity = \"card_town\", prop = \"workshops\", at_least = 2 },"
+        },
+        {
+          "change": "same",
+          "before": 744,
+          "after": 744,
+          "text": "    { entity = \"card_town\", prop = \"halls\", at_least = 1 },"
+        },
+        {
+          "change": "same",
+          "before": 745,
+          "after": 745,
+          "text": "    { entity = \"card_town\", prop = \"trees\", at_least = 6 },"
+        },
+        {
+          "change": "same",
+          "before": 746,
+          "after": 746,
+          "text": "]"
+        },
+        {
+          "change": "same",
+          "before": 747,
+          "after": 747,
+          "text": "actions = ["
+        },
+        {
+          "change": "same",
+          "before": 748,
+          "after": 748,
+          "text": "    { action = \"set\", to = \"town\", prop = \"stage\", value = 4 },"
+        },
+        {
+          "change": "same",
+          "before": 749,
+          "after": 749,
+          "text": "    { action = \"set\", to = \"banner\", prop = \"msg\", value = \"River Town is a town!\" },"
+        },
+        {
+          "change": "same",
+          "before": 750,
+          "after": 750,
+          "text": "]"
+        }
+      ]
+    }
+  }
+}
