@@ -40,10 +40,13 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         let path = ipc.join(name);
         let old_text = std::fs::read_to_string(&path).ok();
         let old: Option<Value> = old_text.as_deref().and_then(|text| serde_json::from_str(text).ok());
-        if old.map(|old| without_times(&old)) != Some(without_times(value)) {
+        let now = as_recorded(value, std::path::MAIN_SEPARATOR);
+        if old.map(|old| without_times(&old)) != Some(without_times(&now)) {
             differ.push(name.clone());
             if !check {
                 // The screens' tests show the recorded times: a change elsewhere keeps them.
+                // The answer is written as it was made, so record on a system whose separator is `/`:
+                // elsewhere the engine's sentences would go into the records with `\`.
                 let text = old_text.map(|old| keep_times(text, &old)).unwrap_or_else(|| text.clone());
                 write(&path, text.as_bytes())?;
             }
@@ -455,6 +458,29 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// An answer made now, as it compares with the record. The engine writes the paths inside its sentences
+/// (a message, a hint, notes) with the system's separator, and the records were made where that is `/`.
+/// So where it is `\`, those sentences are compared with `/`. A path in a field of its own is compared as
+/// it is: turning that one is the studio's work, and the check holds it to that.
+fn as_recorded(value: &Value, separator: char) -> Value {
+    fn walk(value: &Value, sentence: bool) -> Value {
+        match value {
+            Value::Object(fields) => Value::Object(
+                fields
+                    .iter()
+                    .map(|(key, value)| {
+                        (key.clone(), walk(value, ["message", "hint", "notes"].contains(&key.as_str())))
+                    })
+                    .collect(),
+            ),
+            Value::Array(items) => Value::Array(items.iter().map(|item| walk(item, sentence)).collect()),
+            Value::String(text) if sentence => Value::String(text.replace('\\', "/")),
+            other => other.clone(),
+        }
+    }
+    if separator == '\\' { walk(value, false) } else { value.clone() }
+}
+
 /// The same value with every time (`took_ms`, `at_ms`, `from_ms`, `to_ms`: every key that ends
 /// in `_ms`) taken out, at any depth.
 fn without_times(value: &Value) -> Value {
@@ -655,6 +681,17 @@ mod tests {
             return;
         }
         run(&root(), true).unwrap();
+    }
+
+    #[test]
+    fn where_the_separator_is_a_backslash_only_the_sentences_are_turned() {
+        let windows: Value = serde_json::json!({"path": r"tests\a.toml", "hint": null, "diagnostics": [
+            {"message": r"differs from `tests\refs\a.png`", "notes": [r"see out\tests\a.png"]}]});
+        let compared = as_recorded(&windows, '\\');
+        assert_eq!(compared["diagnostics"][0]["message"], "differs from `tests/refs/a.png`");
+        assert_eq!(compared["diagnostics"][0]["notes"][0], "see out/tests/a.png");
+        assert_eq!(compared["path"], r"tests\a.toml", "a path of its own is the studio's to turn");
+        assert_eq!(as_recorded(&windows, '/'), windows);
     }
 
     #[test]

@@ -76,14 +76,15 @@ when something that system should have built is missing.
 
 A limit moves only in the change that grows the number: that change edits the limit, the measured number
 and its date, and says in its commit message what was added and the number measured. A limit is the measured
-number with about 15 percent of room. Do not raise one only to make a failed run pass. The screens'
-JavaScript may be moved this way by the one who merges up to 500,000 bytes and all of the screens' files up
-to 750,000; above either, the architect decides. The screens are not split into lazily loaded files to stay
-under a limit: they are read from the app's own bundle. When a change grows the JavaScript by more than
-about 25,000 bytes, its commit says what grew: a screen's own code, or a new package. The macOS download's
-limit may be set by the one who merges to the measured size plus 10 percent, up to 8,000,000 bytes; above
-that the architect decides. Linux is limited on the `.deb`. The AppImage, which carries the web view, is
-recorded and watched, not limited.
+number with about 15 percent of room, and about 10 percent for a download. Do not raise one only to make a
+failed run pass. The screens' JavaScript may be moved this way by the one who merges up to 500,000 bytes
+and all of the screens' files up to 750,000; above either, the architect decides. The screens are not split
+into lazily loaded files to stay under a limit: they are read from the app's own bundle. When a change grows
+the JavaScript by more than about 25,000 bytes, its commit says what grew: a screen's own code, or a new
+package. The macOS download's limit may be set by the one who merges to the measured size plus 10 percent,
+up to 8,000,000 bytes; above that the architect decides. Linux is limited on the `.deb`. The AppImage, which
+carries the web view, is recorded and watched, not limited: in `budgets.toml` such a number has
+`watched = true` and no limit.
 
 The first window and memory at rest are not checked in CI: a runner's times say nothing about a person's
 machine. They are checked at a release. The release checklist runs `cargo xtask accept --numbers FILE` on
@@ -127,6 +128,10 @@ on the machine; [docs/agents-checklist.md](docs/agents-checklist.md) is the list
 Run it with the screen unlocked. With the screen locked the app may be slowed while no one can see it: the
 run then still fails when something is wrong, but it can fail by its own time limit rather than at the step
 that went wrong.
+
+In CI the acceptance run is on for macOS only: the workflow's `ACCEPTANCE` names the systems where it runs.
+Windows and Linux stay off until a run started by hand with the workflow's `acceptance` input has been seen
+to pass there; turning one on is the architect's decision.
 
 ## The engine for development
 

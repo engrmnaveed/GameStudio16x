@@ -69,11 +69,17 @@ fn fake_bridge(token: &str) -> (String, Calls) {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             let Ok(mut stream) = stream else { continue };
+            // A caller that says nothing more must not hold the next one.
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
             let mut reader = BufReader::new(stream.try_clone().unwrap());
             let (mut authorization, mut length) = (String::new(), 0usize);
             loop {
                 let mut line = String::new();
-                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                let read = reader.read_line(&mut line).unwrap_or_else(|error| {
+                    eprintln!("the fake bridge could not read a header: {error}");
+                    0
+                });
+                if read == 0 || line == "\r\n" {
                     break;
                 }
                 let lower = line.to_lowercase();
@@ -85,7 +91,9 @@ fn fake_bridge(token: &str) -> (String, Calls) {
                 }
             }
             let mut body = vec![0; length];
-            let _ = reader.read_exact(&mut body);
+            if let Err(error) = reader.read_exact(&mut body) {
+                eprintln!("the fake bridge could not read the body of {length} bytes: {error}");
+            }
             let (status, answer) = if authorization == wanted {
                 (
                     "200 OK",
@@ -95,11 +103,16 @@ fn fake_bridge(token: &str) -> (String, Calls) {
                 ("401 Unauthorized", r#"{"error":"wrong token"}"#)
             };
             kept.lock().unwrap().push((authorization, String::from_utf8_lossy(&body).into_owned()));
-            let _ = write!(
-                stream,
+            let reply = format!(
                 "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}",
                 answer.len()
             );
+            let _ = stream.write_all(reply.as_bytes());
+            // Say that nothing more comes, then wait for the caller to close. Closing while bytes of
+            // its request are unread or on the way resets the connection, and Windows then drops the
+            // answer.
+            let _ = stream.shutdown(std::net::Shutdown::Write);
+            let _ = std::io::copy(&mut reader, &mut std::io::sink());
         }
     });
     (url, calls)
@@ -116,6 +129,15 @@ struct Stage {
     _temp: tempfile::TempDir,
 }
 
+/// Copy a program a test will run. On Unix `cp` does it: a file this process holds open for writing,
+/// Linux may refuse to run while another test starts a program ("Text file busy").
+fn copy_program(from: &str, to: &Path) {
+    #[cfg(unix)]
+    assert!(std::process::Command::new("cp").arg(from).arg(to).status().unwrap().success());
+    #[cfg(not(unix))]
+    std::fs::copy(from, to).unwrap();
+}
+
 /// A made-up agent playing `kind` with `settings`, a project whose bridge is the fake one, and a
 /// scratch folder of the studio's own.
 fn stage(kind: Kind, settings: Value) -> Stage {
@@ -127,7 +149,7 @@ fn stage(kind: Kind, settings: Value) -> Stage {
         std::fs::create_dir_all(made).unwrap();
     }
     let program = folder.join(format!("{}{}", kind.command(), std::env::consts::EXE_SUFFIX));
-    std::fs::copy(env!("CARGO_BIN_EXE_made-up-agent"), &program).unwrap();
+    copy_program(env!("CARGO_BIN_EXE_made-up-agent"), &program);
     std::fs::write(folder.join("made-up.json"), settings.to_string()).unwrap();
     let token = format!("token-{}", std::process::id());
     let (url, calls) = fake_bridge(&token);
@@ -422,9 +444,9 @@ fn a_tool_call_through_the_bridge(kind: Kind) {
     let came_back = heard
         .wait("what came back", |event| matches!(event, Event::CameBack { id: back, .. } if *back == id));
     let Event::CameBack { ok, text, .. } = came_back else { unreachable!() };
-    assert!(ok && text.contains("7 of 7 playtests pass."), "{text}");
     // An MCP client's exchange: `initialize`, `notifications/initialized`, then the call.
     let calls = stage.calls.lock().unwrap().clone();
+    assert!(ok && text.contains("7 of 7 playtests pass."), "{text}\nthe bridge heard: {calls:?}");
     let methods: Vec<String> = calls
         .iter()
         .map(|(_, body)| {

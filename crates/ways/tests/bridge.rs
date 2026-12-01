@@ -150,7 +150,7 @@ fn every_tool_through_the_bridge_gives_what_the_engine_prints() {
     let out = printed["path"].as_str().unwrap().to_owned();
     assert!(
         Path::new(&out).starts_with(copy.cache.path().canonicalize().unwrap())
-            || out.contains("bridge/shot-"),
+            || out.replace('\\', "/").contains("bridge/shot-"),
         "{out}"
     );
     assert!(!Path::new(&out).starts_with(&copy.root), "a picture never goes into the project");
@@ -166,7 +166,12 @@ fn every_tool_through_the_bridge_gives_what_the_engine_prints() {
     std::fs::write(&outside, "").unwrap();
     let hostile = [
         ("run", json!({"input": "../secret.toml"}), "`../secret.toml` may not hold `..`."),
-        ("check", json!({"path": outside.to_string_lossy()}), "must be relative to its folder."),
+        // With `/`, as the studio takes paths: one with `\` is refused for that before anything else.
+        (
+            "check",
+            json!({"path": outside.to_string_lossy().replace('\\', "/")}),
+            "must be relative to its folder.",
+        ),
         (
             "test",
             json!({"filter": "--update-refs"}),

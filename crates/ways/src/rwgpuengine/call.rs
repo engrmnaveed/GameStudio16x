@@ -361,6 +361,20 @@ fn first_line(bytes: &[u8]) -> Option<String> {
     Some(line.chars().take(200).collect())
 }
 
+/// Write a program a test will run, by way of a shell. Had this process the file open for writing, a
+/// program another test starts at that moment would hold the same handle until it became itself, and
+/// Linux does not run a file that anything holds open for writing ("Text file busy").
+#[cfg(all(test, unix))]
+pub(super) fn write_program(path: &Path, text: &str) {
+    let written = Command::new("/bin/sh")
+        .args(["-c", r#"printf '%s' "$1" > "$0" && chmod 755 "$0""#])
+        .arg(path)
+        .arg(text)
+        .status()
+        .expect("a shell to write the program");
+    assert!(written.success(), "{} was not written", path.display());
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -450,10 +464,8 @@ mod tests {
 
     #[cfg(unix)]
     fn script(folder: &Path, body: &str) -> std::path::PathBuf {
-        use std::os::unix::fs::PermissionsExt;
         let path = folder.join("engine.sh");
-        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        write_program(&path, &format!("#!/bin/sh\n{body}\n"));
         path
     }
 

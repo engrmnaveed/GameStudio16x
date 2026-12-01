@@ -308,8 +308,8 @@ impl Mcp {
         head.push_str(&format!("Content-Length: {}\r\nConnection: close\r\n\r\n", body.len()));
         let mut stream = std::net::TcpStream::connect(host)?;
         stream.set_read_timeout(Some(Duration::from_secs(10)))?;
-        stream.write_all(head.as_bytes())?;
-        stream.write_all(body.as_bytes())?;
+        // In one write, as a client sends a request.
+        stream.write_all(format!("{head}{body}").as_bytes())?;
         let mut answer = String::new();
         stream.read_to_string(&mut answer)?;
         let (top, body) = answer.split_once("\r\n\r\n").unwrap_or((answer.as_str(), ""));

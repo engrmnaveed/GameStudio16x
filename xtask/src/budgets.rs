@@ -3,11 +3,12 @@
 //! It measures the budgets that are files (the built screens, and the bundles of the system it runs on),
 //! prints one line for each budget and fails when a number is over its limit. With `--require-bundles` it
 //! also fails when something this system should have built is not there; CI passes the flag after
-//! building. A budget with no limit is "not set yet" and cannot be over.
+//! building. A budget with no limit cannot be over: it is "not set yet", or "watched" when the file
+//! says the number is recorded and not limited.
 //!
-//! The file is read here and not by a TOML library: it holds only `[section]` headers, whole numbers and
-//! quoted dates. Anything else is refused, and so is a section or a key this code does not know, so that a
-//! typing mistake cannot switch a budget off.
+//! The file is read here and not by a TOML library: it holds only `[section]` headers, whole numbers,
+//! quoted dates and `watched = true`. Anything else is refused, and so is a section or a key this code
+//! does not know, so that a typing mistake cannot switch a budget off.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -84,6 +85,7 @@ struct Entry {
     limit: Option<u64>,
     measured: Option<u64>,
     on: Option<String>,
+    watched: bool,
 }
 
 struct Report {
@@ -148,7 +150,17 @@ fn parse(text: &str) -> Result<BTreeMap<String, Entry>, String> {
                 entry.measured.replace(number(value).ok_or_else(|| not_a("a whole number"))?).is_some()
             }
             "on" => entry.on.replace(quoted(value).ok_or_else(|| not_a("a quoted date"))?).is_some(),
-            _ => return Err(wrong(format!("`{key}` is not a key of a budget (limit, measured, on)"))),
+            "watched" => {
+                if !value.strip_prefix("true").is_some_and(is_comment) {
+                    return Err(not_a("`true`"));
+                }
+                std::mem::replace(&mut entry.watched, true)
+            }
+            _ => {
+                return Err(wrong(format!(
+                    "`{key}` is not a key of a budget (limit, measured, on, watched)"
+                )));
+            }
         };
         if twice {
             return Err(wrong(format!("`{key}` is here twice")));
@@ -162,6 +174,9 @@ fn parse(text: &str) -> Result<BTreeMap<String, Entry>, String> {
         }
         if entry.limit.is_some() && entry.measured.is_none() {
             return Err(format!("{FILE}: `[{name}]`: a limit needs the `measured` number beside it"));
+        }
+        if entry.watched && (entry.limit.is_some() || entry.measured.is_none()) {
+            return Err(format!("{FILE}: `[{name}]`: a watched number is `measured` and has no limit"));
         }
     }
     Ok(entries)
@@ -197,10 +212,13 @@ fn check(
     let mut report = Report { lines: Vec::new(), failures: Vec::new() };
     for budget in BUDGETS {
         let Budget { section, name, unit, source } = budget;
-        let limit = entries.get(*section).and_then(|entry| entry.limit);
+        let entry = entries.get(*section);
+        let limit = entry.and_then(|entry| entry.limit);
+        let without_limit =
+            if entry.is_some_and(|entry| entry.watched) { "watched, not limited" } else { "not set yet" };
         let state = match limit {
             Some(limit) => format!("limit {} {unit}", grouped(limit)),
-            None => "not set yet".into(),
+            None => without_limit.into(),
         };
         let (built, looked_in) = match *source {
             Source::Run => {
@@ -226,7 +244,7 @@ fn check(
         };
         let measured = format!("{} {unit}", grouped(size));
         report.lines.push(match limit {
-            None => format!("{name}: {measured}; not set yet"),
+            None => format!("{name}: {measured}; {without_limit}"),
             Some(limit) if size <= limit => {
                 let left = limit - size;
                 format!("{name}: {measured}, {state}: {} left ({})", grouped(left), share(left, limit))
@@ -374,6 +392,12 @@ mod tests {
             ("measured = 900\n", "", "go together"),
             ("measured = 900\non = \"2026-12-01\"", "", "a limit needs"),
             ("\"2026-12-01\"", "2026-12-01", "`on` is not a quoted date"),
+            ("limit = 1_000 # a comment", "watched = yes", "`watched` is not `true`"),
+            (
+                "measured = 900",
+                "watched = true\nmeasured = 900",
+                "a watched number is `measured` and has no limit",
+            ),
         ] {
             let error = parse(&good.replacen(right, wrong, 1)).unwrap_err();
             assert!(error.contains(said), "{wrong:?}: {error}");
@@ -413,6 +437,11 @@ mod tests {
         assert_eq!(report.failures.len(), 3, "{:?}", report.failures);
         tree.file("target/release/bundle/deb/studio.deb", 5000);
         tree.file("target/release/bundle/appimage/studio.AppImage", 5000);
+        let watched = "watched = true\nmeasured = 4_000\non = \"2026-12-01\"";
+        let kept = parse(&file_with(&[("download.linux_appimage", watched)])).unwrap();
+        let linux = check(&tree.0, &kept, "linux", true).unwrap();
+        assert_eq!(linux.lines[5], "download, Linux AppImage: 5,000 bytes; watched, not limited");
+        assert!(linux.failures.is_empty(), "{:?}", linux.failures);
         let report = check(&tree.0, &entries, "linux", true).unwrap();
         assert_eq!(report.failures.len(), 1, "{:?}", report.failures);
         assert_eq!(report.lines[4], "download, Linux .deb: 5,000 bytes; not set yet");

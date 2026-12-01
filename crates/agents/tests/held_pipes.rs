@@ -8,7 +8,6 @@
 
 #![cfg(unix)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -20,9 +19,16 @@ fn script(body: &str) -> (tempfile::TempDir, PathBuf, PathBuf) {
     let folder = tempfile::tempdir().unwrap();
     let held = folder.path().join("held.pid");
     let program = folder.path().join("claude");
-    std::fs::write(&program, format!("#!/bin/sh\n{body}\nsleep 30 &\necho $! >> '{}'\n", held.display()))
+    let text = format!("#!/bin/sh\n{body}\nsleep 30 &\necho $! >> '{}'\n", held.display());
+    // Written by a shell: a file this process holds open for writing, Linux may refuse to run while
+    // another test starts a program ("Text file busy").
+    let written = std::process::Command::new("/bin/sh")
+        .args(["-c", r#"printf '%s' "$1" > "$0" && chmod 755 "$0""#])
+        .arg(&program)
+        .arg(text)
+        .status()
         .unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(written.success());
     (folder, program, held)
 }
 

@@ -25,6 +25,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use notify::event::ModifyKind;
 use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 
 use crate::model::{Failure, FailureKind, ProjectChanged};
@@ -113,6 +114,12 @@ fn run(
             Ok(Message::Change(Err(_))) => burst.whole_project(),
             Err(RecvTimeoutError::Timeout) => {}
         }
+        // Windows says nothing when the watched folder itself is renamed or deleted, so it is looked
+        // for. Without the folder the watcher is dropped, and armed again below when it is back.
+        if cfg!(windows) && watcher.is_some() && !root.is_dir() {
+            watcher = None;
+            burst.whole_project();
+        }
         if burst.due().is_some_and(|due| Instant::now() >= due) {
             let changed = burst.finish(&root, way.as_ref(), &mut known);
             if !root.is_dir() {
@@ -170,6 +177,9 @@ impl Burst {
             let Ok(relative) = path.strip_prefix(root) else { continue };
             if relative.as_os_str().is_empty() {
                 self.whole_project();
+                continue;
+            }
+            if says_only_that_a_folder_was_written_in(&event.kind, path, cfg!(windows)) {
                 continue;
             }
             if !way.concerns(relative) {
@@ -234,6 +244,13 @@ fn known_files(root: &Path, way: &dyn Way) -> BTreeSet<String> {
     let mut known = BTreeSet::new();
     walk(root, root, way, &mut known);
     known
+}
+
+/// Windows also says that a folder was modified when something inside it was written. What is inside is
+/// reported on its own, and a folder that is made, renamed or removed is reported as just that, so this
+/// word about the folder would only list it beside the file that changed.
+fn says_only_that_a_folder_was_written_in(kind: &EventKind, path: &Path, windows: bool) -> bool {
+    windows && matches!(kind, EventKind::Modify(ModifyKind::Any)) && path.is_dir()
 }
 
 /// A relative path in the studio's words: parts joined with `/`.
@@ -324,6 +341,21 @@ mod tests {
         burst.add(&root, &way, &event(EventKind::Remove(RemoveKind::Folder), &[&root.join("scenes")]));
         assert_eq!(burst.finish(&root, &way, &mut known).unwrap().files, ["scenes"]);
         assert!(known.is_empty());
+    }
+
+    #[test]
+    fn on_windows_a_folder_written_in_is_not_listed_beside_the_file() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("valley.toml");
+        std::fs::write(&file, "saved").unwrap();
+        let modified = EventKind::Modify(ModifyKind::Any);
+        let dropped = says_only_that_a_folder_was_written_in;
+        assert!(dropped(&modified, folder.path(), true));
+        assert!(!dropped(&modified, folder.path(), false), "elsewhere nothing is dropped");
+        assert!(!dropped(&modified, &file, true), "a file's change is kept");
+        assert!(!dropped(&EventKind::Create(CreateKind::Any), folder.path(), true), "a new folder is kept");
+        let renamed = EventKind::Modify(ModifyKind::Name(RenameMode::From));
+        assert!(!dropped(&renamed, folder.path(), true), "a renamed folder is kept");
     }
 
     #[test]
