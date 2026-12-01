@@ -25,7 +25,7 @@ the engine writes its output into the project it is given.
 | situation | how it is made from the example | recorded as |
 |---|---|---|
 | **clean** | the example as it is | `project.json`, `problems.clean.json`, `playtests.pass.json`, `world.hamlet.json`, `picture.hamlet.json`, `explain.E0201.json` |
-| **mistake** | in `scenes/valley.toml`, every `prefab = "house"` becomes `prefab = "hause"` | `problems.mistake.json`, `project-changed.mistake.json`, `file.scenes-valley.json` |
+| **mistake** | in `scenes/valley.toml`, every `prefab = "house"` becomes `prefab = "hause"` | `problems.mistake.json`, `project-changed.mistake.json`, `playtests.mistake.json`, `file.scenes-valley.json` |
 | **repaint** | in `prefabs/house.toml`, the first `color = "#e8d8b0"` becomes `color = "#ff00ff"` | `playtests.fail.json`, and the pictures under `ipc/images/project/` |
 
 `world.hamlet.json` and `picture.hamlet.json` are the moment of the playtest `tests/hamlet.toml` at its

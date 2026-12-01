@@ -1,0 +1,7 @@
+Picking a house in World, then reading what was refused and why.
+Recorded answers · River Town.
+
+1. World shows one moment: here, the last frame of the playtest hamlet.
+2. Point at a house on the picture, and click it.
+3. Its properties appear, as the engine gave them.
+4. The Events tab lists what happened. Pick skipped: what was refused, and why.

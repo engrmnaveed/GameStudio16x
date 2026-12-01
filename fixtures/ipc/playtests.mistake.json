@@ -1,0 +1,285 @@
+{
+  "status": "ok",
+  "value": {
+    "ok": false,
+    "passed": 2,
+    "failed": 5,
+    "playtests": [
+      {
+        "name": "catalog",
+        "path": "tests/catalog.toml",
+        "ok": true,
+        "loaded": true,
+        "scene": "scenes/catalog.toml",
+        "frames": 2,
+        "seed": 1,
+        "state_hash": "7fbfa1ee06b8ff42",
+        "expects": 10,
+        "pictures": [
+          {
+            "frame": 0,
+            "status": "match",
+            "status_word": "match",
+            "reference": {
+              "store": "project",
+              "path": "tests/refs/catalog_iso.png"
+            },
+            "actual": null,
+            "difference": null,
+            "diff_pixels": 0,
+            "total_pixels": 518400,
+            "allowed_diff_pixels": 0,
+            "image_hash": "9a5d2966c050fd5e"
+          },
+          {
+            "frame": 1,
+            "status": "match",
+            "status_word": "match",
+            "reference": {
+              "store": "project",
+              "path": "tests/refs/catalog_perspective.png"
+            },
+            "actual": null,
+            "difference": null,
+            "diff_pixels": 0,
+            "total_pixels": 518400,
+            "allowed_diff_pixels": 0,
+            "image_hash": "0f455bb09d9ad0a8"
+          }
+        ],
+        "diagnostics": []
+      },
+      {
+        "name": "charter",
+        "path": "tests/charter.toml",
+        "ok": false,
+        "loaded": false,
+        "scene": null,
+        "frames": 0,
+        "seed": null,
+        "state_hash": null,
+        "expects": 0,
+        "pictures": [],
+        "diagnostics": []
+      },
+      {
+        "name": "hamlet",
+        "path": "tests/hamlet.toml",
+        "ok": false,
+        "loaded": false,
+        "scene": null,
+        "frames": 0,
+        "seed": null,
+        "state_hash": null,
+        "expects": 0,
+        "pictures": [],
+        "diagnostics": []
+      },
+      {
+        "name": "needs",
+        "path": "tests/needs.toml",
+        "ok": true,
+        "loaded": true,
+        "scene": "scenes/rules.toml",
+        "frames": 170,
+        "seed": 1,
+        "state_hash": "53e2808b18dd20a7",
+        "expects": 22,
+        "pictures": [],
+        "diagnostics": []
+      },
+      {
+        "name": "town",
+        "path": "tests/town.toml",
+        "ok": false,
+        "loaded": false,
+        "scene": null,
+        "frames": 0,
+        "seed": null,
+        "state_hash": null,
+        "expects": 0,
+        "pictures": [],
+        "diagnostics": []
+      },
+      {
+        "name": "turn_and_clear",
+        "path": "tests/turn_and_clear.toml",
+        "ok": false,
+        "loaded": false,
+        "scene": null,
+        "frames": 0,
+        "seed": null,
+        "state_hash": null,
+        "expects": 0,
+        "pictures": [],
+        "diagnostics": []
+      },
+      {
+        "name": "village",
+        "path": "tests/village.toml",
+        "ok": false,
+        "loaded": false,
+        "scene": null,
+        "frames": 0,
+        "seed": null,
+        "state_hash": null,
+        "expects": 0,
+        "pictures": [],
+        "diagnostics": []
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 313,
+        "column": 10,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 566,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      },
+      {
+        "code": "E0201",
+        "severity": "error",
+        "message": "unknown prefab `hause`",
+        "file": "scenes/valley.toml",
+        "line": 574,
+        "column": 15,
+        "hint": "did you mean `house`?",
+        "notes": []
+      }
+    ],
+    "took_ms": 23.5
+  }
+}

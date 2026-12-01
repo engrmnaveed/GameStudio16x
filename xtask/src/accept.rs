@@ -68,6 +68,8 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
 }
 
 /// The app as `cargo build` leaves it: the release build if there is one, else the debug build.
+/// It must have its screens inside it (Tauri's `custom-protocol`, which `tauri build` turns on);
+/// a build without them refuses the run with one line that says how to build it.
 fn built_app(root: &Path) -> Result<PathBuf, String> {
     let name = if cfg!(windows) { "gamestudio16x.exe" } else { "gamestudio16x" };
     ["release", "debug"]
@@ -75,7 +77,9 @@ fn built_app(root: &Path) -> Result<PathBuf, String> {
         .map(|profile| root.join("target").join(profile).join(name))
         .find(|path| path.is_file())
         .ok_or_else(|| {
-            "accept: the app is not built; run `cargo build --release -p gamestudio16x` first".to_string()
+            "accept: the app is not built; run `npm --prefix app/ui run build`, then \
+             `cargo build --release -p gamestudio16x --features tauri/custom-protocol`"
+                .to_string()
         })
 }
 
@@ -177,7 +181,13 @@ fn walk(
     started_ms: u64,
 ) -> Result<Value, String> {
     // The window.
-    let window = notes.next(child, "the window", |note| step(note) == "window")?;
+    let window = notes.next(child, "the window", |note| matches!(step(note), "window" | "refused"))?;
+    if step(&window) == "refused" {
+        return Err(format!(
+            "accept: the app refused the run: {}",
+            window["reason"].as_str().unwrap_or_default()
+        ));
+    }
     let first_window_ms = at(&window).saturating_sub(started_ms);
     println!("accept: ok  the window is up {first_window_ms} ms after the start");
 
@@ -221,12 +231,21 @@ fn walk(
         return Err(format!("accept: nothing answers at the live view's address {live_address}"));
     }
     println!("accept: ok  Live view shows the game from the local machine");
+    // What the page's policy refused is told, not judged: WebKit reports its own <select> as an
+    // inline style, so a refusal is not by itself a fault of the studio.
+    if let Some(refused) = opened["live"]["refused"].as_array().filter(|refused| !refused.is_empty()) {
+        let refused: Vec<&str> = refused.iter().filter_map(Value::as_str).collect();
+        println!("accept: note  the page's policy refused {} things: {}", refused.len(), refused.join("; "));
+    }
     if opened["screens"]["world_pictures"].as_u64().unwrap_or(0) < 1 {
         return Err("accept: World showed no picture of the moment".into());
     }
     println!("accept: ok  World shows a picture of a moment and what is in it");
 
     // 2. A mistake appears in Problems within a second, with the engine's hint; the fix clears it.
+    // The files are changed only once the screens say they write changes down, or a change that
+    // lands before then would be missed by the run and not by the app.
+    notes.next(child, "the screens to watch for changes", |note| step(note) == "watching")?;
     let scene = project.join(SCENE);
     let right = read(&scene)?;
     if !right.contains(RIGHT) {
@@ -265,7 +284,7 @@ fn walk(
     }
     println!("accept: ok  the fix clears it in {fix_ms} ms");
     notes.next(child, "the playtests to pass again after the fix", |note| {
-        step(note) == "playtests" && note["failed"] == json!(0) && at(note) >= wrote_ms
+        step(note) == "playtests" && note["failed"] == json!(0) && arrived(note) >= wrote_ms
     })?;
 
     // 3. A playtest made to fail shows the old and the new picture and the difference.
@@ -277,7 +296,7 @@ fn walk(
     write(&prefab, &painted.replacen(COLOUR, REPAINTED, 1))?;
     let wrote_ms = now_ms();
     let failing = notes.next(child, "a playtest to fail after the repaint", |note| {
-        step(note) == "playtests" && note["failed"].as_u64().unwrap_or(0) > 0 && at(note) >= wrote_ms
+        step(note) == "playtests" && note["failed"].as_u64().unwrap_or(0) > 0 && arrived(note) >= wrote_ms
     })?;
     let all_three = failing["pictures"].as_array().is_some_and(|pictures| {
         pictures.iter().any(|picture| {
@@ -303,7 +322,7 @@ fn walk(
     write(&prefab, &painted)?;
     let wrote_ms = now_ms();
     notes.next(child, "the playtests to pass again", |note| {
-        step(note) == "playtests" && note["failed"] == json!(0) && at(note) >= wrote_ms
+        step(note) == "playtests" && note["failed"] == json!(0) && arrived(note) >= wrote_ms
     })?;
     println!("accept: ok  with the colour back, every playtest passes again");
 
@@ -364,6 +383,12 @@ fn step(note: &Value) -> &str {
 
 fn at(note: &Value) -> u64 {
     note["at_ms"].as_u64().unwrap_or(0)
+}
+
+/// When the screens received the result a playtests note is about. The note itself may be written
+/// seconds later, after looking at a failure; a result that arrived before a change is not its result.
+fn arrived(note: &Value) -> u64 {
+    note["arrived_ms"].as_u64().unwrap_or(0)
 }
 
 fn now_ms() -> u64 {

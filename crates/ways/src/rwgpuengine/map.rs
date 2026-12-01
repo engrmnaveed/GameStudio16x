@@ -6,6 +6,7 @@
 //! the exact set of keys. Nothing is reworded; every label is the engine's.
 
 use std::collections::BTreeMap;
+use std::path::MAIN_SEPARATOR;
 
 use serde_json::{Map, Value};
 use studio_core::model::{
@@ -28,9 +29,14 @@ pub fn problems(reply: &Reply) -> Problems {
         .iter()
         .filter_map(|label| {
             let items = json.get(*label)?.as_array()?;
+            // Scenes and playtests are listed by their paths, prefabs by their names.
+            let item = |item: &str| match *label {
+                "prefabs" => item.to_owned(),
+                _ => project_path(item, MAIN_SEPARATOR),
+            };
             Some(Group {
                 label: (*label).to_owned(),
-                items: items.iter().filter_map(Value::as_str).map(str::to_owned).collect(),
+                items: items.iter().filter_map(Value::as_str).map(item).collect(),
             })
         })
         .collect();
@@ -38,7 +44,7 @@ pub fn problems(reply: &Reply) -> Problems {
         ok: reply.ok,
         errors: count(json, "errors"),
         warnings: count(json, "warnings"),
-        diagnostics: diagnostics(json.get("diagnostics")),
+        diagnostics: diagnostics(json.get("diagnostics"), MAIN_SEPARATOR),
         contents,
         took_ms: reply.took_ms,
     }
@@ -47,13 +53,19 @@ pub fn problems(reply: &Reply) -> Problems {
 /// `test` → does it still work? A top-level diagnostic whose file is a playtest's
 /// belongs to that playtest; the others stay with the answer.
 pub fn playtests(reply: &Reply) -> Result<Playtests, Failure> {
+    playtests_from(reply, MAIN_SEPARATOR)
+}
+
+/// The same, from a system whose separator is `separator`.
+fn playtests_from(reply: &Reply, separator: char) -> Result<Playtests, Failure> {
     let json = &reply.json;
     let Some(tests) = json.get("tests").and_then(Value::as_array) else {
         return Err(missing(reply, "test", "tests"));
     };
-    let mut playtests: Vec<Playtest> = tests.iter().filter_map(Value::as_object).map(playtest).collect();
+    let mut playtests: Vec<Playtest> =
+        tests.iter().filter_map(Value::as_object).map(|test| playtest(test, separator)).collect();
     let mut rest = Vec::new();
-    for diagnostic in diagnostics(json.get("diagnostics")) {
+    for diagnostic in diagnostics(json.get("diagnostics"), separator) {
         let owner = diagnostic
             .file
             .as_deref()
@@ -73,21 +85,23 @@ pub fn playtests(reply: &Reply) -> Result<Playtests, Failure> {
     })
 }
 
-fn playtest(test: &Map<String, Value>) -> Playtest {
-    let path = text(test, "path").unwrap_or_default();
+fn playtest(test: &Map<String, Value>, separator: char) -> Playtest {
+    let path = path_field(test, "path", separator).unwrap_or_default();
     // A playtest that could not be loaded has only its path. Its name is its file's stem,
     // which is how the engine names every playtest it loads.
     let name = text(test, "name").unwrap_or_else(|| stem(&path));
     let pictures = test
         .get("shots")
         .and_then(Value::as_array)
-        .map(|shots| shots.iter().filter_map(Value::as_object).map(picture_check).collect())
+        .map(|shots| {
+            shots.iter().filter_map(Value::as_object).map(|shot| picture_check(shot, separator)).collect()
+        })
         .unwrap_or_default();
     Playtest {
         name,
         ok: flag(test, "ok", false),
         loaded: flag(test, "loaded", true),
-        scene: text(test, "scene"),
+        scene: path_field(test, "scene", separator),
         frames: number(test, "frames").unwrap_or(0),
         seed: number(test, "seed"),
         state_hash: text(test, "state_hash"),
@@ -98,7 +112,7 @@ fn playtest(test: &Map<String, Value>) -> Playtest {
     }
 }
 
-fn picture_check(shot: &Map<String, Value>) -> PictureCheck {
+fn picture_check(shot: &Map<String, Value>, separator: char) -> PictureCheck {
     let status_word = text(shot, "status").unwrap_or_default();
     let status = match status_word.as_str() {
         "match" => PictureStatus::Match,
@@ -106,7 +120,9 @@ fn picture_check(shot: &Map<String, Value>) -> PictureCheck {
         "missing" => PictureStatus::Missing,
         _ => PictureStatus::Other,
     };
-    let in_project = |key: &str| text(shot, key).map(|path| ImageRef { store: ImageStore::Project, path });
+    let in_project = |key: &str| {
+        path_field(shot, key, separator).map(|path| ImageRef { store: ImageStore::Project, path })
+    };
     PictureCheck {
         frame: number(shot, "frame").unwrap_or(0),
         status,
@@ -153,8 +169,8 @@ pub fn world(reply: &Reply) -> Result<World, Failure> {
     Ok(World {
         frame,
         state_hash,
-        scene: text(json, "scene"),
-        playtest: text(json, "input"),
+        scene: path_field(json, "scene", MAIN_SEPARATOR),
+        playtest: path_field(json, "input", MAIN_SEPARATOR),
         entities,
         events,
         event_counts,
@@ -244,8 +260,8 @@ pub fn picture(reply: &Reply, out_name: &str) -> Result<Picture, Failure> {
         .map(|drawn| drawn.iter().filter_map(Value::as_object).filter_map(region).collect())
         .unwrap_or_default();
     let issues = match report.and_then(|report| report.get("issues")) {
-        Some(issues) => diagnostics(Some(issues)),
-        None => diagnostics(json.get("diagnostics")),
+        Some(issues) => diagnostics(Some(issues), MAIN_SEPARATOR),
+        None => diagnostics(json.get("diagnostics"), MAIN_SEPARATOR),
     };
     Ok(Picture {
         image: ImageRef { store: ImageStore::Cache, path: out_name.to_owned() },
@@ -307,7 +323,7 @@ pub fn version(reply: &Reply) -> Result<String, Failure> {
 }
 
 /// A diagnostic as the engine wrote it. A field that is absent or of another type is empty.
-pub fn diagnostic(fields: &Map<String, Value>) -> Diagnostic {
+fn diagnostic(fields: &Map<String, Value>, separator: char) -> Diagnostic {
     let severity = match fields.get("severity").and_then(Value::as_str) {
         Some("error") => Severity::Error,
         Some("warning") => Severity::Warning,
@@ -318,7 +334,7 @@ pub fn diagnostic(fields: &Map<String, Value>) -> Diagnostic {
         code: text(fields, "code").unwrap_or_default(),
         severity,
         message: text(fields, "message").unwrap_or_default(),
-        file: text(fields, "file"),
+        file: path_field(fields, "file", separator),
         line: position("line"),
         column: position("column"),
         hint: text(fields, "hint"),
@@ -330,9 +346,11 @@ pub fn diagnostic(fields: &Map<String, Value>) -> Diagnostic {
     }
 }
 
-pub fn diagnostics(list: Option<&Value>) -> Vec<Diagnostic> {
+fn diagnostics(list: Option<&Value>, separator: char) -> Vec<Diagnostic> {
     list.and_then(Value::as_array)
-        .map(|list| list.iter().filter_map(Value::as_object).map(diagnostic).collect())
+        .map(|list| {
+            list.iter().filter_map(Value::as_object).map(|fields| diagnostic(fields, separator)).collect()
+        })
         .unwrap_or_default()
 }
 
@@ -350,6 +368,22 @@ fn missing(reply: &Reply, command: &str, fields: &str) -> Failure {
         message: format!("The engine's answer to `{command}` has no {fields}."),
         hint: Some("Run the same command in a terminal to see what the engine printed.".into()),
     }
+}
+
+/// A path inside the project, as the engine reported it, written the studio's way: with `/` between
+/// its parts. The engine writes some paths with the system's separator. Only where that is `\` is it
+/// changed: elsewhere `\` is a character a file's name may hold, and files are the truth. An absolute
+/// path stays absolute, and the studio refuses to open it.
+///
+/// A workaround: the same project gives different JSON on different systems. It goes when the engine
+/// writes `/` in its JSON everywhere (the roadmap's reports for the engine, item 10).
+fn project_path(reported: &str, separator: char) -> String {
+    if separator == '\\' { reported.replace('\\', "/") } else { reported.to_owned() }
+}
+
+/// The field `key`, which holds a path inside the project.
+fn path_field(fields: &Map<String, Value>, key: &str, separator: char) -> Option<String> {
+    fields.get(key).and_then(Value::as_str).map(|reported| project_path(reported, separator))
 }
 
 fn text(fields: &Map<String, Value>, key: &str) -> Option<String> {
@@ -458,6 +492,45 @@ mod tests {
         );
         assert_eq!(hamlet.diagnostics.len(), 1);
         assert_eq!(hamlet.diagnostics[0].code, "E0402");
+    }
+
+    #[test]
+    fn a_backslash_separates_a_path_only_where_the_system_says_so() {
+        assert_eq!(project_path(r"tests\refs\hamlet.png", '\\'), "tests/refs/hamlet.png");
+        // On macOS and Linux a file's name may hold a `\`: it is passed on as it is.
+        assert_eq!(project_path(r"scenes/a\b.toml", '/'), r"scenes/a\b.toml");
+    }
+
+    /// The engine on Windows writes the pictures of a playtest with `\`. The other path fields are
+    /// given that form here too, and the notes, which are text for people, keep what was printed.
+    #[test]
+    fn a_windows_playtest_answer_reads_the_same_as_one_with_slashes() {
+        fn backslashed(value: &mut Value) {
+            match value {
+                Value::Array(items) => items.iter_mut().for_each(backslashed),
+                Value::Object(fields) => fields.iter_mut().for_each(|(key, value)| match value {
+                    Value::String(path)
+                        if ["path", "scene", "file", "reference", "actual_image", "diff_image"]
+                            .contains(&key.as_str()) =>
+                    {
+                        *path = path.replace('/', "\\")
+                    }
+                    other => backslashed(other),
+                }),
+                _ => {}
+            }
+        }
+        let recorded = reply("test", "test.fail.json", 1);
+        let mut windows = Value::Object(recorded.json.clone());
+        backslashed(&mut windows);
+        assert!(windows.to_string().contains(r"tests\\refs\\hamlet.png"));
+        let stdout = windows.to_string().into_bytes();
+        let output = Output { code: Some(1), stdout, stderr: Vec::new(), took_ms: 1.5 };
+        let from_windows = playtests_from(&read("test", &output).unwrap(), '\\').unwrap();
+        assert_eq!(from_windows, playtests_from(&recorded, '/').unwrap());
+        let hamlet = from_windows.playtests.iter().find(|playtest| playtest.name == "hamlet").unwrap();
+        assert_eq!(hamlet.pictures[0].reference.path, "tests/refs/hamlet.png");
+        assert_eq!(hamlet.diagnostics.len(), 1, "its diagnostic still belongs to it");
     }
 
     #[test]
@@ -584,7 +657,7 @@ mod tests {
             r#"{"code": 7, "severity": "fatal", "line": -1, "column": 1e99, "notes": [1, "a"], "file": null}"#,
         )
         .unwrap();
-        let diagnostic = diagnostic(&odd);
+        let diagnostic = diagnostic(&odd, '/');
         assert_eq!(diagnostic.code, "");
         assert_eq!(diagnostic.severity, Severity::Note);
         assert_eq!((diagnostic.line, diagnostic.column, diagnostic.file), (None, None, None));

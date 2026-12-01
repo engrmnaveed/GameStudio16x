@@ -45,6 +45,26 @@ impl Acceptance {
         let path = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
         Acceptance { run: path(PROJECT).zip(path(REPORT)), writing: Mutex::new(()) }
     }
+
+    /// The run tests the app as it ships, with its screens inside the program. A development
+    /// build shows them from the address of a development server instead, which the run does not
+    /// start: its window would stay empty and say nothing. So such a run is refused, with the
+    /// reason as the report's one line. Gives that reason, or nothing when the run may go on.
+    pub fn refuse_development_build(&self, address: Option<&str>) -> Option<String> {
+        let (_, report) = self.run.as_ref()?;
+        if !tauri::is_dev() {
+            return None;
+        }
+        let reason = format!(
+            "this is a development build: it shows its screens from {} and not from inside the program. \
+             Build the screens (`npm --prefix app/ui run build`), then the app with them inside \
+             (`cargo build --release -p gamestudio16x --features tauri/custom-protocol`).",
+            address.unwrap_or("a development server")
+        );
+        let line = serde_json::json!({ "at_ms": now_ms() as u64, "step": "refused", "reason": reason });
+        let _ = std::fs::write(report, format!("{line}\n"));
+        Some(reason)
+    }
 }
 
 fn now_ms() -> u128 {
