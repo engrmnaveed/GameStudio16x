@@ -1,0 +1,55 @@
+# GitHub does not always find a runner for a job. It then drops the job after 15 minutes: the job reads
+# "cancelled", has run no step, and carries the note "The job was not acquired by Runner of type hosted".
+# On 2026-12-01 that happened to the macOS job of three pull requests, one of them twice, and a protected
+# branch waits for that job.
+#
+# This runs such a run's jobs again, three times at most. It acts only when every job that did not succeed
+# was dropped that way: a job that ran and failed, or that a newer push replaced, is left alone.
+#
+# It runs from the copy on main, never from a pull request's, and checks nothing out.
+name: rerun
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  never-started:
+    name: run again what never started
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # to run the jobs again
+      checks: read # to read the note GitHub put on a dropped job
+    steps:
+      - name: Run again the jobs GitHub gave no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          # Each job of this attempt that did not succeed and was not skipped, with the steps it has.
+          jobs="$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | "\(.id) \(.steps | length)"')"
+          dropped=0
+          while read -r job steps; do
+            [ -n "$job" ] || continue
+            if [ "$steps" != 0 ] ||
+              ! gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' |
+              grep -q "not acquired by Runner"; then
+              echo "A job ran and did not succeed, or was stopped for another reason: nothing is run again."
+              exit 0
+            fi
+            dropped=$((dropped + 1))
+          done <<< "$jobs"
+          if [ "$dropped" = 0 ]; then
+            echo "No job was left without a runner."
+            exit 0
+          fi
+          echo "::notice::$dropped job(s) had no runner; attempt $ATTEMPT. Running them again."
+          gh run rerun "$RUN" --repo "$REPO" --failed
