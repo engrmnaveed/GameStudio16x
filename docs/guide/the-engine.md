@@ -84,8 +84,8 @@ waits, **Read the report** shows it:
 
 - **What will happen**, in words. **Send** opens the engine's page for a new issue in your browser with this
   exact text filled in, and you submit it there. Nothing leaves your computer before you press Send, and
-  nothing but that page leaves it then. A text too long for the page's address is also put on the clipboard,
-  for you to paste.
+  nothing but that page leaves it then. A text too long for the page's address (over 8,192 bytes of address,
+  or 2,000 on Windows) is also put on the clipboard, for you to paste.
 - **The exact text**, as it will be sent: a block the engine's tools read, the files of the small project,
   then words for people.
 - **Cancel** sends nothing. The workaround stays, and the studio does not ask about this fault again.
