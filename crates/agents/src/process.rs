@@ -12,7 +12,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::time::{Duration, Instant};
 
 /// How long a stopped agent has to end by itself before its process is ended.
@@ -23,6 +23,9 @@ const LINE_LIMIT: usize = 16 * 1024 * 1024;
 
 /// How many lines of the agent's error output are kept for a failure message.
 const LAST_WORDS: usize = 12;
+
+/// How often the stream looks whether the agent's process has ended, while no line arrives.
+const POLL: Duration = Duration::from_millis(20);
 
 /// One thing read from the agent's output.
 #[derive(Debug)]
@@ -113,25 +116,57 @@ impl Running {
     /// `Line::End` once, when the output has ended and the process is gone.
     pub fn read(self: &Arc<Self>, mut on_line: impl FnMut(Line) + Send + 'static) {
         let Some(stdout) = lock(&self.stdout).take() else { return };
-        let running = self.clone();
+        // The pipe, read on a thread of its own. Its end can be far off after the agent has exited:
+        // on macOS a pipe is made before it is marked close-on-exec, so a program started at that
+        // moment by another thread (the live view's game, another agent) can inherit it, and so can
+        // a program the agent left running. That reader ends when such a program closes the pipe.
+        let (send, lines) = mpsc::channel::<Line>();
         std::thread::spawn(move || {
             let mut reader = BufReader::new(stdout);
             let mut buffer = Vec::new();
             loop {
                 buffer.clear();
-                match reader.read_until(b'\n', &mut buffer) {
+                let line = match reader.read_until(b'\n', &mut buffer) {
                     Ok(0) | Err(_) => break,
-                    Ok(_) if buffer.len() > LINE_LIMIT => on_line(Line::TooLong(buffer.len())),
+                    Ok(_) if buffer.len() > LINE_LIMIT => Line::TooLong(buffer.len()),
                     Ok(_) => {
                         let text = String::from_utf8_lossy(&buffer);
                         let text = text.trim();
-                        if !text.is_empty() {
-                            on_line(Line::Text(text.to_owned()));
+                        if text.is_empty() {
+                            continue;
+                        }
+                        Line::Text(text.to_owned())
+                    }
+                };
+                if send.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+        // The lines, handed on in order; and the agent's exit, which ends the stream once the pipe
+        // has been quiet for a moment after it, whether or not the pipe has ended.
+        let running = self.clone();
+        std::thread::spawn(move || {
+            let mut exited: Option<Instant> = None;
+            let mut last = Instant::now();
+            loop {
+                match lines.recv_timeout(POLL) {
+                    Ok(line) => {
+                        last = Instant::now();
+                        on_line(line);
+                    }
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                    Err(mpsc::RecvTimeoutError::Timeout) => {
+                        if exited.is_none() && running.has_exited() {
+                            exited = Some(Instant::now());
+                        }
+                        if exited.is_some_and(|at| at.max(last).elapsed() >= crate::program::QUIET) {
+                            break;
                         }
                     }
                 }
             }
-            // The output ended. The process ends with it, or is ended: it can no longer be heard.
+            drop(lines);
             let code = running.wait_for_end(Duration::from_secs(5));
             on_line(Line::End {
                 code,
@@ -139,6 +174,20 @@ impl Running {
                 last_words: lock(&running.last_words).iter().cloned().collect(),
             });
         });
+    }
+
+    /// Has the agent's process ended? Its exit code is kept when it has.
+    fn has_exited(&self) -> bool {
+        let mut child = lock(&self.child);
+        let Some(process) = child.as_mut() else { return true };
+        match process.try_wait() {
+            Ok(Some(status)) => {
+                *lock(&self.exit) = Some(status.code());
+                *child = None;
+                true
+            }
+            _ => false,
+        }
     }
 
     /// Write one line of JSON to the agent.
