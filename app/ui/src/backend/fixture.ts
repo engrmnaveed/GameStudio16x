@@ -10,8 +10,11 @@
 //
 // In a browser, `?situation=mistake` starts in a situation, and
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
+// The agent has situations of its own (fixtureAgent.ts): `?agent=waiting`.
 
 import type { Backend, LoadedImage } from "./backend";
+import { fixtureAgent } from "./fixtureAgent";
+import type { AgentSituation, FixtureAgent } from "./fixtureAgent";
 import type {
   Answer,
   EngineInfo,
@@ -32,6 +35,7 @@ import type {
 } from "./types";
 
 export type Situation = "clean" | "mistake" | "repaint";
+export type { AgentSituation } from "./fixtureAgent";
 
 const answers = import.meta.glob<unknown>("@fixtures/*.json", { eager: true, import: "default" });
 const images = import.meta.glob<string>("@fixtures/images/**/*.png", {
@@ -64,9 +68,11 @@ export interface FixtureOptions {
   delay?: number;
   /** The address of a running game for Live view. Without it, Live view is unanswered. */
   liveUrl?: string;
+  /** Where the agent stands. Default: `ready`, with no conversation yet. */
+  agent?: AgentSituation;
 }
 
-export interface FixtureBackend extends Backend {
+export interface FixtureBackend extends Backend, FixtureAgent {
   /** Move to a situation as if the project's files had changed. */
   change(situation: Situation): void;
   situation(): Situation;
@@ -81,6 +87,8 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   const later = <T>(value: T): Promise<T> =>
     delay > 0 ? new Promise((resolve) => setTimeout(() => resolve(value), delay)) : Promise.resolve(value);
 
+  const agent = fixtureAgent(options.agent ?? "ready", recorded, later);
+
   const problemsNow = (): Answer<Problems> =>
     recorded<Answer<Problems>>(situation === "mistake" ? "problems.mistake" : "problems.clean");
 
@@ -90,6 +98,8 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   });
 
   return {
+    ...agent,
+
     situation: () => situation,
 
     change(next) {

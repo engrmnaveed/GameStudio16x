@@ -22,7 +22,7 @@ describe("the areas of the layout", () => {
       problems: "ready",
       playtests: "ready",
       world: "ready",
-      agent: "not_yet",
+      agent: "hidden",
       changes: "not_yet",
       engine: "not_yet",
       timeline: "not_yet",
@@ -53,7 +53,8 @@ describe("the window of an open project", () => {
     for (const label of ["Templates", "Budgets", "Files", "Map", "Look", "Code"]) {
       expect(rail).not.toHaveTextContent(label);
     }
-    expect(screen.getByRole("button", { name: /Agent/ })).toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Agent/ })).not.toHaveTextContent("not yet");
+    expect(screen.getByRole("button", { name: /Changes/ })).toHaveTextContent("not yet");
   });
 
   it("says what is true of the files, in words as well as colour", async () => {

@@ -25,8 +25,13 @@ describe("the recorded answers", () => {
   it("are all there", () => {
     expect(recordedNames().sort()).toEqual(
       [
+        "agents",
+        "agents.none",
         "answer.failed",
         "answer.unanswered",
+        "bridge-calls",
+        "conversation.failed",
+        "conversation.waiting",
         "explain.E0201",
         "file.scenes-valley",
         "known-projects",
@@ -50,9 +55,9 @@ describe("the recorded answers", () => {
     expect(recorded<KnownProject[]>("known-projects").some((project) => !project.present)).toBe(true);
   });
 
-  it("open a project that can fill four areas", () => {
+  it("open a project that can fill four areas, and the Agent area the studio fills", () => {
     const project = value(recorded<Answer<Project>>("project"));
-    expect(project.areas).toEqual(["live", "problems", "playtests", "world"]);
+    expect(project.areas).toEqual(["live", "problems", "playtests", "world", "agent"]);
   });
 
   it("hold a clean project and one with a mistake", () => {

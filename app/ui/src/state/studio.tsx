@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import type {
   Answer,
   Backend,
+  Conversation,
   KnownProject,
   LiveRequest,
   Moment,
@@ -63,6 +64,11 @@ export interface StudioState {
 
   area: AreaId;
   targets: Targets;
+  /** The last area in view other than Agent: what the producer points at when they write to the agent. */
+  lastSeen: AreaId;
+
+  /** The conversation with the agent started in this project, as of its last change. */
+  conversation: Conversation | null;
 
   open(key: string): Promise<void>;
   /** Ask for a folder and open the project in it. */
@@ -101,6 +107,8 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
   const [picturesEpoch, setPicturesEpoch] = useState(0);
   const [area, setArea] = useState<AreaId>("live");
   const [targets, setTargets] = useState<Targets>({});
+  const [lastSeen, setLastSeen] = useState<AreaId>("live");
+  const [conversation, setConversation] = useState<Conversation | null>(null);
 
   // One run of the playtests at a time. A change during a run asks for one more.
   const run = useRef({ running: false, again: false, project: 0 });
@@ -156,7 +164,10 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       setLastChange(null);
       setPlaytests(null);
       setTargets({});
-      setArea(answer.value.areas.includes("live") ? "live" : ((answer.value.areas[0] as AreaId | undefined) ?? "live"));
+      setConversation(null);
+      const first = answer.value.areas.includes("live") ? "live" : ((answer.value.areas[0] as AreaId | undefined) ?? "live");
+      setArea(first);
+      setLastSeen(first);
       setProblems(await backend.problems());
       void runPlaytests();
     },
@@ -194,6 +205,7 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     setLastChange(null);
     setPlaytests(null);
     setOpenAnswer(null);
+    setConversation(null);
     await refreshHome();
   }, [backend, refreshHome]);
 
@@ -209,8 +221,25 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
     });
   }, [backend, project, runPlaytests]);
 
+  // The agent's conversation: as it is when the project opens, then each change as it happens.
+  useEffect(() => {
+    if (!project) return;
+    let gone = false;
+    const stop = backend.onConversation((changed) => {
+      if (!gone) setConversation(changed);
+    });
+    void backend.conversation().then((now) => {
+      if (!gone && now) setConversation((held) => held ?? now);
+    });
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, [backend, project]);
+
   const go = useCallback<StudioState["go"]>((nextArea, target) => {
     setArea(nextArea);
+    if (nextArea !== "agent") setLastSeen(nextArea);
     if (target !== undefined) setTargets((old) => ({ ...old, [nextArea]: target }));
   }, []);
 
@@ -230,6 +259,8 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       picturesEpoch,
       area,
       targets,
+      lastSeen,
+      conversation,
       open,
       openFolder,
       createProject,
@@ -254,6 +285,8 @@ export function StudioProvider({ backend, children }: { backend: Backend; childr
       picturesEpoch,
       area,
       targets,
+      lastSeen,
+      conversation,
       open,
       openFolder,
       createProject,

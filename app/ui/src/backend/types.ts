@@ -250,3 +250,123 @@ export interface ProjectChanged {
   problems: Answer<Problems>;
   took_ms: number;
 }
+
+// Agents (0.2): an agent the studio starts by its command line, and the conversation with it.
+
+/** An agent the studio can start, with where it stands. */
+export interface AgentInfo {
+  /** "claude-code", "codex". */
+  id: string;
+  name: string;
+  state: AgentState;
+  /** The version its command reports, when installed in a version the studio knows. */
+  version: string | null;
+  /** How it is signed in, in the agent's own word ("claude.ai"), when it said. */
+  signed_in_with: string | null;
+  /** Where its maker says how to install it and sign in. */
+  install_page: string;
+}
+
+/** Where an agent, or a conversation with it, stands. Shown with a word as well as a colour. */
+export type AgentState =
+  | { state: "not_installed" }
+  | { state: "not_signed_in" }
+  | { state: "ready" }
+  | { state: "working" }
+  | { state: "waiting_for_producer" }
+  | { state: "stopped" }
+  | { state: "failed"; reason: string };
+
+/** The conversation with an agent the studio started, in this project. */
+export interface Conversation {
+  agent: string;
+  agent_name: string;
+  version: string;
+  state: AgentState;
+  /** Oldest first. */
+  requests: AgentRequest[];
+  /** It stopped, and can be taken up again where it was. */
+  resumable: boolean;
+  /** What the agent last reported about costs and limits, in its own names. Nothing else. */
+  reported: Reported[];
+  /** What the studio noticed outside any request. */
+  notes: string[];
+}
+
+export interface AgentRequest {
+  /** "r1", "r2", … */
+  id: string;
+  /** What the producer asked, as they wrote it. */
+  words: string;
+  looking_at: LookingAt | null;
+  turns: Turn[];
+  /** Null while the agent works on it. */
+  outcome: RequestOutcome | null;
+}
+
+/** What the producer is looking at: the area, and what is selected there by kind. */
+export interface LookingAt {
+  area: string;
+  selected: Record<string, string>;
+}
+
+export type RequestOutcome =
+  | { outcome: "done" }
+  | { outcome: "failed"; reason: string }
+  | { outcome: "stopped" };
+
+/** One thing the agent said or did for a request. */
+export type Turn =
+  | { kind: "said"; text: string }
+  | { kind: "ran"; id: string; action: AgentAction; input: unknown; came_back: CameBack | null }
+  | { kind: "changed"; files: string[] }
+  | { kind: "asked"; ask: PermissionAsk }
+  | { kind: "note"; text: string };
+
+/** What an agent did or asks to do. `subject` is exactly what the agent gave. */
+export interface AgentAction {
+  /** The agent's own name for the tool. */
+  tool: string;
+  /** To follow "asks to": "run the command". */
+  ask: string;
+  /** To follow the agent's name: "ran the command". */
+  did: string;
+  subject: string | null;
+  /** The subject is a file outside the project folder. */
+  outside_project: boolean;
+}
+
+export interface CameBack {
+  ok: boolean;
+  text: string;
+  /** What it means in one line, when the studio knows ("1 of 7 playtests failed."). */
+  summary: string | null;
+}
+
+/** A request for the producer's permission. Nothing is allowed until the producer answers. */
+export interface PermissionAsk {
+  id: string;
+  action: AgentAction;
+  /** Why, in the agent's own words. */
+  reason: string | null;
+  /** Everything the agent gave for it, unchanged. */
+  input: unknown;
+  /** Null while it waits. */
+  answer: "allowed" | "denied" | "withdrawn" | null;
+}
+
+export interface Reported {
+  name: string;
+  value: string;
+}
+
+/** One call that reached the bridge from an agent working in its own app. */
+export interface BridgeCall {
+  tool: string;
+  /** The agent's name for itself, when it gave one. */
+  client: string | null;
+  /** Null while the call runs. */
+  ok: boolean | null;
+  took_ms: number | null;
+  summary: string | null;
+}
