@@ -73,6 +73,10 @@ pub struct Setup {
     pub way: Arc<dyn Way>,
     /// The studio's cache for this project, outside the project. Pictures go under `bridge/` in it.
     pub cache: PathBuf,
+    /// The open project's lock on running the playtests. A tool of the way that is not read-only
+    /// writes into the project (the playtests write the engine's own pictures), so it holds this
+    /// lock: an agent's run and the studio's own (a snapshot) never overlap.
+    pub testing: Arc<Mutex<()>>,
 }
 
 /// The bridge of an open project. Dropping it stops it and removes its file.
@@ -87,6 +91,7 @@ struct Shared {
     root: PathBuf,
     way: Arc<dyn Way>,
     cache: PathBuf,
+    testing: Arc<Mutex<()>>,
     address: SocketAddr,
     token: String,
     protocol: Protocol,
@@ -125,6 +130,7 @@ impl Bridge {
             root: setup.root,
             way: setup.way,
             cache: setup.cache,
+            testing: setup.testing,
             address,
             token,
             protocol: Protocol::new(crate::NAME, crate::VERSION, INSTRUCTIONS),
@@ -319,15 +325,19 @@ impl Shared {
                 }
                 Err(error) => (Called::text(error.message, true), None, Vec::new()),
             },
-            name => self.run_way_tool(name, &input),
+            _ => self.run_way_tool(tool, &input),
         }
     }
 
     fn run_way_tool(
         &self,
-        name: &str,
+        tool: &Tool,
         input: &serde_json::Map<String, Value>,
     ) -> (Called, Option<f64>, Vec<ImageRef>) {
+        let name = tool.name.as_str();
+        // One run that writes into the project at a time, the studio's own playtests included.
+        let _running =
+            (!tool.read_only).then(|| self.testing.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
         let pictures = self.cache.join(PICTURES);
         if let Err(error) = std::fs::create_dir_all(&pictures) {
             return (

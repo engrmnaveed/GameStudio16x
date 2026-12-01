@@ -299,6 +299,11 @@ mod tests {
             }
         }
         assert!(OFFERED.len() <= 7, "the studio's own two tools make nine");
+        // `test` writes the engine's pictures into the project, so the bridge runs it under the open
+        // project's lock on the playtests, never beside a snapshot's run.
+        let writes: Vec<&str> =
+            OFFERED.iter().filter(|offered| !offered.read_only).map(|offered| offered.command).collect();
+        assert_eq!(writes, ["test"]);
     }
 
     #[test]

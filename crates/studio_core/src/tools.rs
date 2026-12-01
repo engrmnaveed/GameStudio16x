@@ -32,7 +32,8 @@ pub struct Tool {
     pub description: String,
     /// The JSON Schema of the tool's input. See the module's note for what it may hold.
     pub input: Value,
-    /// True when the tool writes no file at all, not even the engine's own output.
+    /// True when the tool writes no file of the project, not even the engine's own output. A tool
+    /// that does write runs one at a time with the studio's own runs of the playtests.
     pub read_only: bool,
 }
 
