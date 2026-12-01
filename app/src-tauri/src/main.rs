@@ -11,13 +11,16 @@
 
 mod accept;
 mod commands;
+mod engine;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use studio_core::files::StudioFiles;
+use studio_core::newer::Watch;
 use studio_core::project::OpenProject;
+use studio_core::reports::Desk;
 use studio_core::way::Way;
 use tauri::Manager;
 
@@ -33,6 +36,10 @@ pub struct Shell {
     pub open: Mutex<Option<Arc<OpenProject>>>,
     /// Folders the person chose in a dialog, by the key the screens were given for them.
     pub chosen: Mutex<BTreeMap<String, PathBuf>>,
+    /// Reports to the engine waiting for the producer, and what this installation did with each.
+    pub reports: Desk,
+    /// What the studio knows of the engines' releases.
+    pub newer: Arc<Watch>,
 }
 
 impl Shell {
@@ -49,6 +56,8 @@ impl Shell {
             cache: cache.to_path_buf(),
             open: Mutex::new(None),
             chosen: Mutex::new(BTreeMap::new()),
+            reports: Desk::new(config),
+            newer: Arc::new(Watch::new(config)),
         }
     }
 
@@ -79,7 +88,9 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let (config, cache) = folders(app)?;
-            app.manage(Shell::new(&config, &cache));
+            let shell = Shell::new(&config, &cache);
+            engine::watch(shell.ways.clone(), shell.newer.clone());
+            app.manage(shell);
             app.manage(accept::Acceptance::from_environment());
             Ok(())
         })
@@ -99,6 +110,12 @@ fn main() {
             commands::image,
             commands::live,
             commands::read_file,
+            engine::engine_page,
+            engine::report_draft,
+            engine::send_report,
+            engine::decline_report,
+            engine::record_issue,
+            engine::move_engine,
             accept::acceptance,
             accept::acceptance_note,
             accept::acceptance_done,

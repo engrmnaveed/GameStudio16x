@@ -40,8 +40,29 @@ pub fn way() -> Arc<dyn Way> {
     Arc::new(Rwgpuengine::default())
 }
 
+/// The way with a test repository in place of the engine's and a source of releases: for the dry
+/// run of the channel and the recorded answers, never for the app.
+pub fn with_test_sources(repository: Option<&str>, releases: Option<&str>) -> Option<Arc<dyn Way>> {
+    if repository.is_some_and(|repository| !channel::plain_repository(repository)) {
+        return None;
+    }
+    let sources =
+        Sources { repository: repository.map(str::to_owned), releases: releases.map(str::to_owned) };
+    Some(Arc::new(Rwgpuengine { sources, ..Rwgpuengine::default() }))
+}
+
+/// Where reports go and releases are told: the engine's own, unless a test names others.
+#[derive(Debug, Clone, Default)]
+struct Sources {
+    /// `owner/name` of a test repository.
+    repository: Option<String>,
+    /// The address of the latest release. The engine has none yet.
+    releases: Option<String>,
+}
+
 #[derive(Default)]
 struct Rwgpuengine {
+    sources: Sources,
     /// The program the studio's settings name.
     settings: RwLock<Option<PathBuf>>,
     /// The program this way always runs, whatever the settings and the environment say: the old
@@ -196,7 +217,11 @@ impl Way for Rwgpuengine {
     }
 
     fn pinned(&self, program: &Path) -> Option<Arc<dyn Way>> {
-        Some(Arc::new(Rwgpuengine { settings: RwLock::new(None), pinned: Some(program.to_path_buf()) }))
+        Some(Arc::new(Rwgpuengine {
+            settings: RwLock::new(None),
+            pinned: Some(program.to_path_buf()),
+            sources: self.sources.clone(),
+        }))
     }
 }
 

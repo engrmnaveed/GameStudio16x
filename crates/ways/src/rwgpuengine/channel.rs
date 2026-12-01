@@ -7,10 +7,10 @@
 //! - A report is filed today by opening the engine's new-issue page with the text filled in.
 //! - A workaround's lines sit between `# rwgpu-workaround w-0007 begin (rwgpuengine#123)` and
 //!   `# rwgpu-workaround w-0007 end`.
-//! - The engine has no releases yet. `GS16X_RWGPU_RELEASES` names the address of a latest release
-//!   for a test (the dry run's stand-in); without it the check is off. A release's notes a program
-//!   reads are the ```` ```toml rwgpu-release ```` block of the release's text.
-//! - `GS16X_RWGPU_REPOSITORY` (`owner/name`) names a test repository in place of the engine's.
+//! - The engine has no releases yet, so the way names no source and the check is off. A way made
+//!   for a test (`ways::with_test_sources`, for the dry run's stand-in) names a test repository and
+//!   the address of its latest release. A release's notes a program reads are the
+//!   ```` ```toml rwgpu-release ```` block of the release's text.
 
 use std::path::Path;
 
@@ -21,11 +21,7 @@ use studio_core::model::{Failure, FailureKind};
 use super::{PROJECT_FILE, Rwgpuengine};
 
 /// The engine's repository on GitHub.
-const REPOSITORY: &str = "engrmnaveed/rwgpuengine";
-/// Names a test repository in place of the engine's, as `owner/name`.
-const REPOSITORY_ENV: &str = "GS16X_RWGPU_REPOSITORY";
-/// Names the address of the engine's latest release, for a test. The engine has none yet.
-const RELEASES_ENV: &str = "GS16X_RWGPU_RELEASES";
+pub const REPOSITORY: &str = "engrmnaveed/rwgpuengine";
 
 /// The name of a report's block, and of a release's.
 const REPORT_BLOCK: &str = "rwgpu-report";
@@ -33,19 +29,21 @@ const RELEASE_BLOCK: &str = "rwgpu-release";
 /// The first word of a workaround's marks.
 const MARK: &str = "# rwgpu-workaround";
 
-fn repository() -> String {
-    std::env::var(REPOSITORY_ENV)
-        .ok()
-        .filter(|repository| {
-            let mut parts = repository.split('/');
-            let plain = |part: Option<&str>| {
-                part.is_some_and(|p| {
-                    !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
-                })
-            };
-            plain(parts.next()) && plain(parts.next()) && parts.next().is_none()
+/// A repository's name as GitHub writes it: `owner/name`, plain characters only.
+pub fn plain_repository(repository: &str) -> bool {
+    let mut parts = repository.split('/');
+    let plain = |part: Option<&str>| {
+        part.is_some_and(|p| {
+            !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
         })
-        .unwrap_or_else(|| REPOSITORY.into())
+    };
+    plain(parts.next()) && plain(parts.next()) && parts.next().is_none()
+}
+
+impl Rwgpuengine {
+    fn repository(&self) -> &str {
+        self.sources.repository.as_deref().unwrap_or(REPOSITORY)
+    }
 }
 
 /// A value written as a TOML string, escaped.
@@ -71,7 +69,7 @@ fn fence(text: &str) -> String {
 
 impl Channel for Rwgpuengine {
     fn name(&self) -> String {
-        let repository = repository();
+        let repository = self.repository();
         if repository == REPOSITORY {
             "rwgpuengine's issues on GitHub".into()
         } else {
@@ -182,7 +180,7 @@ impl Channel for Rwgpuengine {
     fn new_issue_page(&self, title: &str, body: &str, kind: Kind) -> String {
         format!(
             "https://github.com/{}/issues/new?title={}&body={}&labels={}",
-            repository(),
+            self.repository(),
             encoded(title),
             encoded(body),
             encoded(&format!("kind:{}", kind.word()))
@@ -190,11 +188,12 @@ impl Channel for Rwgpuengine {
     }
 
     fn issue_address(&self, number: u64) -> String {
-        format!("https://github.com/{}/issues/{number}", repository())
+        format!("https://github.com/{}/issues/{number}", self.repository())
     }
 
     fn issue_number(&self, address: &str) -> Option<u64> {
-        let rest = address.trim().strip_prefix(&format!("https://github.com/{}/issues/", repository()))?;
+        let rest =
+            address.trim().strip_prefix(&format!("https://github.com/{}/issues/", self.repository()))?;
         let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
         let after = &rest[digits.len()..];
         if !(after.is_empty() || after.starts_with(['/', '#', '?'])) {
@@ -216,9 +215,9 @@ impl Channel for Rwgpuengine {
     }
 
     fn releases(&self) -> Result<String, String> {
-        std::env::var(RELEASES_ENV)
-            .ok()
-            .filter(|address| !address.is_empty())
+        self.sources
+            .releases
+            .clone()
             .ok_or_else(|| "rwgpuengine has no releases yet, so the studio does not ask for one.".into())
     }
 
@@ -490,12 +489,19 @@ mod tests {
     }
 
     #[test]
-    fn the_check_is_off_while_the_engine_has_no_releases() {
-        if std::env::var_os(RELEASES_ENV).is_none() {
-            assert_eq!(
-                Rwgpuengine::default().releases().unwrap_err(),
-                "rwgpuengine has no releases yet, so the studio does not ask for one."
-            );
-        }
+    fn the_check_is_off_while_the_engine_has_no_releases_and_a_test_names_its_own() {
+        assert_eq!(
+            Rwgpuengine::default().releases().unwrap_err(),
+            "rwgpuengine has no releases yet, so the studio does not ask for one."
+        );
+        let test =
+            super::super::with_test_sources(Some("someone/test-engine"), Some("http://127.0.0.1:9/latest"))
+                .unwrap();
+        let channel = test.channel().unwrap();
+        assert_eq!(channel.releases().unwrap(), "http://127.0.0.1:9/latest");
+        assert_eq!(channel.name(), "the issues of the test repository someone/test-engine");
+        assert_eq!(channel.issue_number("https://github.com/someone/test-engine/issues/4"), Some(4));
+        assert_eq!(channel.issue_number("https://github.com/engrmnaveed/rwgpuengine/issues/4"), None);
+        assert!(plain_repository("a/b") && !plain_repository("a/b/c") && !plain_repository("a/b?x"));
     }
 }
