@@ -41,7 +41,6 @@ fn next_patch(version: &str) -> String {
 /// playtests print starts with `ffff`.
 #[cfg(unix)]
 fn made_up(folder: &Path, real_version: &str, version: &str, breaks: bool) -> PathBuf {
-    use std::os::unix::fs::PermissionsExt;
     let real = program();
     let mut script = format!(
         "#!/bin/sh\nif [ \"$1\" = version ]; then '{}' \"$@\" | sed 's/\"{}\"/\"{}\"/g'; exit 0; fi\n",
@@ -57,8 +56,15 @@ fn made_up(folder: &Path, real_version: &str, version: &str, breaks: bool) -> Pa
     }
     script.push_str(&format!("exec '{}' \"$@\"\n", real.display()));
     let path = folder.join(format!("engine-{version}-{breaks}"));
-    std::fs::write(&path, script).unwrap();
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // Written by a shell: a file this process holds open for writing, Linux may refuse to run while
+    // another test starts a program ("Text file busy").
+    let written = std::process::Command::new("/bin/sh")
+        .args(["-c", r#"printf '%s' "$1" > "$0" && chmod 755 "$0""#])
+        .arg(&path)
+        .arg(script)
+        .status()
+        .unwrap();
+    assert!(written.success());
     path
 }
 

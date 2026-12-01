@@ -116,6 +116,15 @@ struct Stage {
     _temp: tempfile::TempDir,
 }
 
+/// Copy a program a test will run. On Unix `cp` does it: a file this process holds open for writing,
+/// Linux may refuse to run while another test starts a program ("Text file busy").
+fn copy_program(from: &str, to: &Path) {
+    #[cfg(unix)]
+    assert!(std::process::Command::new("cp").arg(from).arg(to).status().unwrap().success());
+    #[cfg(not(unix))]
+    std::fs::copy(from, to).unwrap();
+}
+
 /// A made-up agent playing `kind` with `settings`, a project whose bridge is the fake one, and a
 /// scratch folder of the studio's own.
 fn stage(kind: Kind, settings: Value) -> Stage {
@@ -127,7 +136,7 @@ fn stage(kind: Kind, settings: Value) -> Stage {
         std::fs::create_dir_all(made).unwrap();
     }
     let program = folder.join(format!("{}{}", kind.command(), std::env::consts::EXE_SUFFIX));
-    std::fs::copy(env!("CARGO_BIN_EXE_made-up-agent"), &program).unwrap();
+    copy_program(env!("CARGO_BIN_EXE_made-up-agent"), &program);
     std::fs::write(folder.join("made-up.json"), settings.to_string()).unwrap();
     let token = format!("token-{}", std::process::id());
     let (url, calls) = fake_bridge(&token);

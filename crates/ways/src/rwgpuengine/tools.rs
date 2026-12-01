@@ -328,14 +328,12 @@ mod tests {
     /// arguments it was given.
     #[cfg(unix)]
     fn made_up_engine(folder: &Path, docs_help: &str) -> PathBuf {
-        use std::os::unix::fs::PermissionsExt;
         let help = format!(r#"{{"format": 2, "command": "help", "ok": true, "commands": [{docs_help}]}}"#);
         let body = format!(
             "#!/bin/sh\nif [ \"$1\" = help ]; then printf '%s' '{help}'; else printf '{{\"format\": 2, \"command\": \"%s\", \"ok\": true, \"args\": \"%s\"}}' \"$1\" \"$*\"; fi\n"
         );
         let path = folder.join("engine.sh");
-        std::fs::write(&path, body).unwrap();
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        super::super::call::write_program(&path, &body);
         path
     }
 
