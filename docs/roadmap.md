@@ -16,10 +16,12 @@ Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · 
 **Resume here** — Phase D, with phases E and F started beside it (the owner's direction of 2026-12-01:
 do not stop at 0.1; guides, clips and the README in advance; use the other models for the building).
 On `main` and pushed: everything of phases A to C, the shell's commands on the core, CI and the budgets,
-and the acceptance run (`cargo xtask accept`), **which does not pass yet**: the built app's window never
-sends its first note, so the screens are not running inside the app, and nobody has seen them there (D1).
-That is the first thing to fix. CI's first run on GitHub started with the push of 2026-12-01 and has not
-been read yet (C5). The packages of phases E and F below are each a session's work; every decision they
+and the acceptance run (`cargo xtask accept`), **which passes on macOS** (2026-12-01). It needs the app as
+it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamestudio16x --features
+tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
+screens from the dev server's address; that was why the window never sent its first note, and such a
+build now refuses the run in one line. Left for D1: the run on Windows through CI. CI's first run on
+GitHub started with the push of 2026-12-01 and has not been read yet (C5). The packages of phases E and F below are each a session's work; every decision they
 need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
@@ -61,9 +63,11 @@ need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-0
 
 ### Phase D. Accept 0.1
 
-- [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It fails at its first
-      step on macOS**: the app's window is on screen and sends no note. Fix that, look at every screen in
-      the real window, then pass the run on macOS and, through CI, on Windows.
+- [~] D1 The shell's commands are on the core and `cargo xtask accept` exists. **It passes on macOS**
+      (2026-12-01): window 787 ms after the start, a mistake in Problems in 78 ms, the fix in 67 ms. The
+      window had been loading the dev server's address: a plain `cargo build` leaves out Tauri's
+      `custom-protocol`, so the screens were never inside the program. Three races in the run's own
+      checks were behind it and are fixed. Left: the run on Windows, through CI.
 - [ ] D2 Record the first window and memory at rest on macOS (the download is recorded: the `.dmg` budget).
       They become budgets. Also take what phase A left: the pace of frames in Live view, and input
       reaching the game in the frame.
