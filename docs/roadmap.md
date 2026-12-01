@@ -26,8 +26,9 @@ request 2 makes the three green (C5). Phase E is merged (`b2100ec`): the user gu
 clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
 (2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
 frames a second, and a click and a key reach the game. Open for the architect: how to check run-time
-budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. The packages of
-phase F below are each a session's work; every decision they need is under
+budgets, since a time from this Mac is no limit for CI's runners. Next: D3, the audit. F1, the bridge, is
+merged (`bb3052d`), so F2 can build on it. The packages of phase F below are each a session's work; every
+decision they need is under
 [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
@@ -108,7 +109,7 @@ Words for the people who use the studio, kept current by a pipeline and not by h
 Each package is one session on a branch of its own. Each writes the decision record its row names.
 
 - [x] F1 The bridge (record 0006): the tool server an agent connects to, and "what the producer is
-      looking at". On `work/bridge`: MCP written here, both eras of the protocol, nine tools, the
+      looking at". On `main` (`bb3052d`): MCP written here, both eras of the protocol, nine tools, the
       pass-through, the call log. Not yet walked with the Claude desktop app or Claude Code, nor on
       Windows and Linux. Reference: [bridge.md](bridge.md).
 - [ ] F2 Agents started by the studio (record 0007): the adapter for Claude Code and the adapter for
