@@ -64,7 +64,7 @@ jobs:
             engine-program: rwgpu.exe
           - system: linux
             runner: ubuntu-latest
-            bundles: deb,appimage
+            bundles: deb
             engine-program: rwgpu
     defaults:
       run:
@@ -207,9 +207,8 @@ jobs:
         run: rm -rf target/release/bundle
 
       # `--locked` goes on to cargo: build with the committed Cargo.lock.
-      # NO_STRIP is read only by linuxdeploy, which makes the AppImage. Its own `strip` cannot read
-      # libraries with a `.relr.dyn` section, which newer distributions ship (linuxdeploy issues 272 and
-      # 311). Take it out when a run without it passes.
+      # Linux builds the .deb only: an AppImage's bundling downloads tools that failed again and again, and
+      # no release holds one.
       # The bundler downloads its tools and refuses a file whose hash is wrong. Downloads of good files have
       # failed that way (the NSIS archive, a GStreamer plugin), so the step is tried a second time, with the
       # same check. A real fault fails both times, and the warning shows when the second try was needed.
@@ -218,7 +217,6 @@ jobs:
         working-directory: studio/app
         env:
           BUNDLES: ${{ matrix.bundles }}
-          NO_STRIP: "true"
         run: |
           npm run tauri build -- --bundles "$BUNDLES" -- --locked && exit 0
           echo "::warning::Building the bundles failed once; trying a second time."
@@ -237,7 +235,6 @@ jobs:
             studio/target/release/bundle/dmg/*.dmg
             studio/target/release/bundle/nsis/*-setup.exe
             studio/target/release/bundle/deb/*.deb
-            studio/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
           retention-days: 7
           # The bundles are compressed already.
