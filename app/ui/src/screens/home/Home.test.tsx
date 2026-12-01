@@ -28,7 +28,9 @@ describe("Home on a first run", () => {
     expect(setup).toHaveTextContent("release page has the engine for each system");
     expect(setup).toHaveTextContent("Unpack it");
     // The boundary's own words say why, beside the steps.
-    expect(setup).toHaveTextContent("No engine is set up for rwgpuengine.");
+    const missing = recorded<Answer<EngineInfo>>("answer.failed");
+    if (missing.status !== "failed") throw new Error("expected a recorded failure");
+    expect(setup).toHaveTextContent(missing.error.message);
     const choose = within(setup).getByRole("button", { name: "Choose the engine's program…" });
     expect(choose).toHaveAttribute("data-rank", "primary");
     // Nothing else is primary while the engine is missing.
