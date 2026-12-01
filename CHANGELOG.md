@@ -28,9 +28,16 @@ project is not finished:
   Every path a screen sends must stay inside the project.
 - Problems update by themselves: a changed file is checked again and told to the screens in about 75 ms.
 - Home's list of projects and the settings live in the app's config folder. Inside a project the studio
-  writes only `.gamestudio16x/project.toml`.
+  writes only under `.gamestudio16x/`: `project.toml`, and its snapshots for Changes.
 - `cargo xtask fixtures` makes the recorded answers in `fixtures/ipc/` again from the real engine;
   `--check` fails when one differs.
+
+- **Changes** (0.2): what changed since you last accepted the project, grouped by the request to an agent
+  during which it changed (or "by hand"), with the playtests before and after and each file's two sides:
+  the text with its changed lines marked, or the two pictures. Accept a group or everything; reject one
+  file, a group or everything, after one question that names every file. The studio keeps its own
+  snapshots in `.gamestudio16x/snapshots/`, never git; a reject is the one time it writes a project's own
+  files (record 0008).
 
 ### Changed
 
