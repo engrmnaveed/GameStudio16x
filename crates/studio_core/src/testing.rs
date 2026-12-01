@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use crate::model::{
     Answer, EngineInfo, Explanation, ImageRef, ImageStore, LiveRequest, Moment, Picture, Playtests, Problems,
@@ -23,6 +23,27 @@ pub struct Plain {
     pub stopped: Arc<AtomicUsize>,
     /// The moments asked for, in order.
     pub asked: Mutex<Vec<Moment>>,
+    /// When set, the playtests and every tool that writes take 150 ms, and `running` and
+    /// `most_running` count how many of those run at once.
+    pub slow: AtomicBool,
+    pub running: AtomicUsize,
+    pub most_running: AtomicUsize,
+    /// How many of those runs there were.
+    pub runs: AtomicUsize,
+}
+
+impl Plain {
+    /// A run that writes into the project: counted, and slow when asked.
+    fn busy(&self) {
+        if !self.slow.load(Ordering::SeqCst) {
+            return;
+        }
+        self.runs.fetch_add(1, Ordering::SeqCst);
+        let now = self.running.fetch_add(1, Ordering::SeqCst) + 1;
+        self.most_running.fetch_max(now, Ordering::SeqCst);
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        self.running.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 pub struct PlainLive {
@@ -81,6 +102,7 @@ impl Way for Plain {
         Answer::ok(Explanation { topic: topic.into(), title: None, text: "plain".into() })
     }
     fn playtests(&self, _: &Path, _: Option<&str>) -> Answer<Playtests> {
+        self.busy();
         Answer::unanswered("Plain projects have no playtests.")
     }
     fn world(&self, _: &Path, at: &Moment) -> Answer<World> {
@@ -165,6 +187,7 @@ impl Way for Plain {
             took_ms: 0.5,
         };
         if tool == "draw" {
+            self.busy();
             let out = pictures.join("draw-1.png");
             std::fs::write(&out, b"\x89PNG plain").unwrap();
             run.pictures.push(out);

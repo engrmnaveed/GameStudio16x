@@ -150,7 +150,7 @@ With engine 0.1.0:
 |---|---|---|---|
 | `check` | `check` | `path` | nothing |
 | `run` | `run` | `path`, `frames`, `input`, `seed`, `events`, `watch`, `hash-every`, `track` | nothing |
-| `test` | `test` | `path`, `filter` | the engine's own `out/tests/` in the project, as the Playtests screen does |
+| `test` | `test` | `path`, `filter` | the engine's own `out/tests/` in the project, as the Playtests screen does; one run at a time with the studio's own runs of the playtests |
 | `shot` | `shot` | `path`, `frame`, `input`, `seed` | a picture in the studio's cache, returned with the answer as a PNG |
 | `inspect` | `inspect` | `path`, `frame`, `input`, `seed`, `entity`, `component`, `events`, `since`, `watch`, `place` | nothing |
 | `explain` | `explain` | `topic` | nothing |

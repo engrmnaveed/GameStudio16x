@@ -55,6 +55,8 @@ Measured on an M5 Pro: the window shows the screens about 0.35 s after the start
 
 ### Changed
 
+- An agent's `test` through the bridge waits for the studio's own run of the playtests, and the other
+  way round, so a snapshot is never taken beside an agent's run.
 - On Windows, a path inside a project that the engine prints with `\` is read with `/`, so the pictures of
   a playtest open there too.
 - A playtest says whether it could be loaded (`loaded`); one that could not has no state hash.
