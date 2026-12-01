@@ -40,18 +40,24 @@ It was built on Ubuntu 22.04 and needs that version's libraries or newer. It ins
 `game-studio16x`, because the bundler makes the package's name from the product's name and has no setting of
 its own for it; to remove it, run `sudo apt remove game-studio16x`.
 
+`apt` counts a pre-release (a version with a `-`, such as 0.2.0-beta.1) as newer than the final version of the
+same number. To install the final version over a pre-release, remove the pre-release first, or install with
+`sudo apt install --allow-downgrades ./FILE.deb`.
+
 ## The engine
 
 The studio does nothing without its engine, and does not install one.
 
 <!-- with the engine -->
-The engine has no release of its own yet. These archives were built by this release's workflow from the
-commit in their names; they are not a release by the engine's project:
+It is a separate download, on this page. The engine has no release of its own yet. These archives were built
+by this release's workflow from the commit in their names; they are not a release by the engine's project:
 
 {engines}
 
-Unpack the one for your system, keep its folder together, then on the studio's **Home** click **Choose the
-engine's program…** and pick the `rwgpu` program inside it.
+Take the one whose name ends with your system: `macos-arm64` for a Mac with Apple Silicon, `macos-x86_64`
+for an Intel Mac, `windows-x86_64` for Windows, `linux-x86_64` for Linux. Unpack it, keep its folder
+together, then on the studio's **Home** click **Choose the engine's program…** and pick the `rwgpu` program
+inside it.
 
 On macOS, a browser's download mark passes to what is unpacked from it, and macOS then blocks the program.
 Take the mark off the unpacked folder first, in Terminal:
@@ -72,6 +78,8 @@ then choose its program on the studio's **Home**.
 - Nobody has installed and used the Windows installer or the Linux package yet.
 - The two real agents, Claude Code and Codex, have not been run in the studio; it was proven against a
   made-up agent.
+- How fast the studio starts and how much memory it holds were measured on one Mac only; the numbers are
+  in the changes above.
 
 Tell us what you find in the [issues](https://github.com/engrmnaveed/GameStudio16x/issues).
 

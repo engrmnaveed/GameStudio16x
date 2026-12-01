@@ -2,14 +2,23 @@
 
 ## Unreleased
 
-Work toward 0.1, "see and run": open a project, see its problems, play it, run its playtests with picture
-differences, and look at the world at a frame. The plan and its progress are in
-[docs/roadmap.md](docs/roadmap.md).
+Nothing since 0.2.0-beta.1.
 
-Built so far. The screens were built against answers recorded from the engine; the desktop app connects
-them to a real project and passes 0.1's acceptance test on macOS. Windows and Linux have not run it yet.
-Measured on an M5 Pro: the window shows the screens about 0.35 s after the start, the app holds about
-206 MiB at rest with a project open (97 MiB at Home), and Live view plays at about 60 frames a second.
+## 0.2.0-beta.1 — 2026-12-02
+
+The first pre-release, to try the studio and tell us what you find. It holds 0.1, "see and run": open a
+project, see its problems, play it, run its playtests with picture differences, and look at the world at a
+frame. And 0.2, "agents built in, review, and reports": start a coding agent in the project and connect it to
+the studio, review what changed by the request during which it changed, accept or reject it, and report a
+limit of the engine. The plan and its progress are in [docs/roadmap.md](docs/roadmap.md).
+
+What is proven, and where. The screens were built against answers recorded from the engine; the desktop app
+connects them to a real project and passes both parts of its acceptance run on macOS, the second with a
+made-up agent. Windows and Linux build, pass the tests and make their downloads in CI, but have not run the
+acceptance run, and nobody has installed their downloads yet. Claude Code and Codex have not been run in the
+studio. Measured on an M5 Pro: the window shows the screens about 0.35 s after the start (347 ms, the median
+of 10 runs), the app holds about 206 MiB at rest with a project open (97 MiB at Home), most of it the web
+view drawing the game, and Live view plays at about 60 frames a second. Not measured on Windows or Linux.
 
 - **Home**: the projects opened before, open a folder, start a new project, and the engine found for each
   way to build.

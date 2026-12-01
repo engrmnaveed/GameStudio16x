@@ -8,11 +8,11 @@ A desktop app where you see your game run, steer the coding agent that builds it
 
 GameStudio16x is a project by Muhammad Naveed Akram, developed under the [16X Brains](https://16xbrains.com/) banner.
 
-> **Status: early.** Version 0.1, "see and run", is being accepted: open a project,
-> see its problems, play it, run its playtests with picture differences, look at the world at a frame. It
-> passes its acceptance test on macOS; Windows and Linux have not run it yet. Steering an agent and
-> reviewing changes come later. The [roadmap](docs/roadmap.md) says what is done, what is being built and
-> what waits for a decision.
+> **Status: pre-release.** Version 0.2.0-beta.1 is the first download to try: open a project, see its
+> problems, play it, run its playtests with picture differences, look at the world at a frame, start a coding
+> agent in it and review what it changed. It passes its acceptance run on macOS; Windows and Linux have not
+> run it yet, and Claude Code and Codex have not been run in the studio. The [roadmap](docs/roadmap.md) says
+> what is done, what is being built and what waits for a decision.
 
 **[User guide](docs/guide/README.md)** · [Quick start: install or build it, and open a game](docs/guide/quick-start.md)
 
@@ -74,9 +74,9 @@ engine sits behind one boundary, so that other ways to build can follow. More in
 
 ## Install
 
-Releases, when there are any, are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases).
-Their downloads are not signed, and each release says how to open them on macOS, Windows and Linux and
-where to get the engine. While there is no release,
+Releases are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases); the first,
+0.2.0-beta.1, is a pre-release. Their downloads are not signed, and each release says how to open them on
+macOS, Windows and Linux and where to get the engine. To work on the studio,
 [build it from source](docs/guide/quick-start.md).
 
 ## Read more

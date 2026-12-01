@@ -13,33 +13,15 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — Phase D, with phases E and F started beside it (the owner's direction of 2026-12-01:
-do not stop at 0.1; guides, clips and the README in advance; use the other models for the building).
-On `main` and pushed: everything of phases A to C, the shell's commands on the core, CI and the budgets,
-and the acceptance run (`cargo xtask accept`), **which passes on macOS** (2026-12-01). It needs the app as
-it ships: `npm --prefix app/ui run build`, then `cargo build --release -p gamestudio16x --features
-tauri/custom-protocol` (or `tauri build`). A plain `cargo build` makes a development build that shows the
-screens from the dev server's address; that was why the window never sent its first note, and such a
-build now refuses the run in one line. Left for D1: the run on Windows through CI (CI runs the acceptance
-on macOS only, until a run by hand passes on Windows). CI is green on the three systems (C5, `68b1bc0`;
-`main` green again on `28cba54`, with a second try for the bundler's flaky downloads). Phase E is merged (`b2100ec`): the user guide, its pictures and
-clips, the README, and a gate step that fails when the pictures are older than the screens. D2 is done
-(2026-12-01): first window 346.5 ms, memory at rest 205.6 MiB with a project open, Live view at about 60
-frames a second, and a click and a key reach the game; those two limits are checked at a release, not in
-CI (D4). Next: D3, the audit. Phase F's four packages are on `main`: F1, the bridge (`bb3052d`), F3,
-changes (`4c8b5c6`), F2, the agents (`2034f10`), and F4, reports (`d91ddd2`, with the screens' JavaScript
-limit moved to 390,000 and the move as AGENTS.md's second exception). F2 is proven against a made-up agent
-only, now also end to end in the built app through the real bridge by the acceptance run's second part
-(`cargo xtask accept --part 0.2`, see CONTRIBUTING; since `fe00f27` it also covers F4's first join: a
-limit the agent records, its small project, its draft, one per fingerprint, nothing sent), and F4's channel against a stand-in: 0.2's acceptance test (the handover's part 2) waits for the
-owner (F5). `--bridge` with no project (from the agent's folder) is merged (`4e3b3bd`); the recorded
-backend's two faults are fixed (`ecf361b`). A call to the engine could wait its whole limit when another
-process inherited its pipe on macOS; proven and fixed (`08e78d9`); the agents crate's twin is fixed too (`3339c57`). A retake of the guide's pictures
-rewrites only what looks different (`0c8945d`); only the Live view clip changes on every full retake. F4's
-two joins are merged: a report from a limit an agent recorded, and a workaround's replacement offered
-to the agent (both on the producer's click, `7bf9cdc`). A refused caller of the bridge reads the refusal,
-not a reset (`e3bd5d8`), and closing a project waits 2 s at most for its bridge to stop (`23a83bb`). The macOS download is 4,637,099 bytes after 0.2 (limit 5,100,000, `2da641e`). Every decision the
-packages need is under [Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+**Resume here** — Phase G, the first pre-release, `v0.2.0-beta.1`. Everything of phases A to F is on
+`main`: 0.1 and 0.2 are built, and both parts of the acceptance run pass on macOS (the second with a made-up
+agent, since F5 waits for the owner). The audit's B1 and B2, R1, R2 and R5 are fixed; the UX stages 0 to 3
+are merged; `release.yml` is merged (pull request 16) and its dry run was green on three systems. The
+release's own pull request (G4) carries the version, the changelog's section, the status lines, the notes,
+`SECURITY.md`'s switches, and with it the last two branches, the agents on the person's `PATH` (B1, pull
+request 11) and the change listener (pull request 21). Next: G6, the architect tags the commit it lands on.
+Every decision the packages need is under
+[Decided by the architect for 0.2](#decided-by-the-architect-for-02).
 
 ### Phase A. Study and measure
 
@@ -173,27 +155,39 @@ Each package is one session on a branch of its own. Each writes the decision rec
 The first public release holds 0.1 and 0.2. It is offered as a pre-release for the owner to test, unsigned
 and saying so. Nothing is tagged until the architect says so.
 
-- [ ] G1 The audit ([docs/audits/0.2.md](audits/0.2.md)) merged; B1 (an agent started from a Finder-opened
+- [x] G1 The audit ([docs/audits/0.2.md](audits/0.2.md)) merged; B1 (an agent started from a Finder-opened
       app gets the person's `PATH`, agents session) and B2 (licences: a dependency policy in CI and a file
       of third-party notices in the bundle, guide session) fixed and merged. R1 and R2 (reports session),
-      R5 (agents session) as they land.
-- [ ] G2 The UI and UX work merged: the `ux` session's stages, each a branch the integrator merges before
+      R5 (agents session) as they land. B2 in pull requests 9 and 10, R1 and R2 in 8, B1 and R5 in 11,
+      which lands with G4.
+- [x] G2 The UI and UX work merged: the `ux` session's stages, each a branch the integrator merges before
       the next starts, without changing what the studio does. The findings, the principles and the
       proposals that need the core are in [the review](design/ux-review.md) (P1 to P5, for the architect).
-      - [~] Stage 0, the review and the tokens it needs (pull request 7).
-      - [ ] Stage 1, the shell, the shared parts, Home and the first run.
-      - [ ] Stage 2, the links of the loop, and the primary and dangerous actions.
-      - [ ] Stage 3, each screen in turn: hierarchy, density, waiting and empty states, words, keys.
-- [~] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
+      - [x] Stage 0, the review and the tokens it needs (pull request 7).
+      - [x] Stage 1, the shell, the shared parts, Home and the first run (pull request 13).
+      - [x] Stage 2, the links of the loop, and the primary and dangerous actions (pull request 14).
+      - [x] Stage 3, each screen in turn: hierarchy, density, waiting and empty states, words, keys (pull
+            request 17). A change reported straight after a project opens is no longer missed (pull
+            request 21, with G4).
+- [x] G3 `release.yml` merged and its dry run green on three systems (the CI session): a tag makes a draft
       pre-release, unsigned, with checksums, an `install.sh` for macOS, and the engine's archive per system.
-      Built, with its checklist in [releasing.md](releasing.md); not yet run on GitHub.
-- [ ] G4 The release's own pull request: the workspace version (0.2.0, as `0.2.0-beta.1` if the bundlers
+      Merged in pull request 16 (`2e3cbf3`), with its checklist in [releasing.md](releasing.md). Its dry
+      run 46714730270 on `c71eb06` was green on every job, and its files were checked on this Mac: the
+      checksums, the universal `.dmg`, `install.sh`, the engine for Apple Silicon, and the app from the
+      `.dmg` through the acceptance run's first part. The `.deb`'s package is `game-studio16x`: the bundler
+      names it from the product's name and has no setting for it; the notes say so.
+- [x] G4 The release's own pull request: the workspace version (0.2.0, as `0.2.0-beta.1` if the bundlers
       take it), the changelog's section, the guide's and README's status lines, and the notes' fixed part:
       unsigned and how to open it; the engine and where it is; what is not proven (the two real agents;
       the acceptance run only on macOS; memory at rest, 206 MiB with a project open). With it, from the
       audit: R3 (the number in the notes), R4 (the acceptance run by hand on a Windows runner if the
       workflow makes that cheap), S1 (the environment switches listed in `SECURITY.md`), S2 (the commit
-      beside the version).
+      beside the version). Done: the version `0.2.0-beta.1`; the changelog's section; the status lines of
+      the README and the guide, its quick start and its questions; the notes (which engine to take, a
+      pre-release on Linux, the measured numbers); `SECURITY.md`'s scope for 0.2 and its switches. S2 was
+      already done by UX stage 1 (`build.rs` stamps the commit). R3: the number is in the changelog's
+      section, which the release's text begins with. R4 is not done: the notes say the acceptance run
+      passed on macOS only.
 - [ ] G5 The release checklist on this machine: the gate, both parts of the acceptance run, and
       `cargo xtask accept --numbers` with the screen unlocked (asked of the owner under
       [Waiting for the owner](#waiting-for-the-owner)); no release over the first window's or memory's limit.
@@ -202,6 +196,10 @@ and saying so. Nothing is tagged until the architect says so.
       tests it.
 - [ ] G7 The owner's feedback; the vision and the roadmap re-aligned with the owner; the stable 0.2.0
       follows B3 (the two real agents) and, for macOS, the owner's signing certificate when it exists.
+- [ ] G8 For the next pre-release, not this one: in the app as it ships, the page's policy refuses inline
+      styles, and the acceptance run notes three refusals on `<select>` elements, so what the tests and the
+      guide's pictures show differs from what a person sees. No inline style anywhere in the screens
+      (classes only), and the acceptance run fails when the policy refuses anything (the ux session).
 
 ## What phase A found
 
