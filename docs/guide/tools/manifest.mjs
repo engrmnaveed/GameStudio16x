@@ -1,19 +1,23 @@
 // Is the guide as new as the screens?
 //
 // Pictures differ from one system to another, so they are not compared. What
-// they were made from is: the manifest holds a hash of every file a picture
-// depends on and of every picture and clip. This script compares them with the
-// files as they are now. It needs Node and git, and installs nothing.
+// each was made from is: the manifest holds, for every picture and clip, one
+// hash of the files it depends on, and a hash of each of its files. This script
+// compares them with the files as they are now. It needs Node and git, and
+// installs nothing.
 //
 //   node docs/guide/tools/manifest.mjs --check     what `cargo xtask guide` runs
 //
-// `capture.mjs` writes the manifest after it takes the pictures.
+// `capture.mjs` records an item after it takes it.
 
 import { execFileSync } from "node:child_process";
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { hashFile } from "./compare.mjs";
+import { filesOf, ITEMS } from "./items.mjs";
+import { hashOfInputs, inputsOf, judge, reach, screenOf } from "./stale.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const MANIFEST = "docs/guide/manifest.json";
@@ -26,7 +30,7 @@ export const OUTPUTS = ["docs/guide/images", "docs/guide/clips"];
 export const LIMITS = { ".png": 300_000, ".gif": 900_000, ".txt": 2_000 };
 
 /**
- * What a picture depends on: the screens, the recorded answers and the game
+ * What a picture may depend on: the screens, the recorded answers and the game
  * Live view plays, and the script that takes it. Left out are parts of the
  * screens that never reach a browser: tests, the acceptance run and the calls
  * of the desktop shell.
@@ -42,8 +46,7 @@ const isInput = (name) => {
     name.startsWith("fixtures/ipc/") ||
     name.startsWith("fixtures/projects/") ||
     name.startsWith("docs/guide/tools/lib/") ||
-    name === "docs/guide/tools/capture.mjs" ||
-    name === "docs/guide/tools/manifest.mjs"
+    name === "docs/guide/tools/capture.mjs"
   );
 };
 
@@ -57,14 +60,8 @@ function files() {
   return listed.split("\0").filter((name) => name !== "" && fs.existsSync(path.join(ROOT, name)));
 }
 
-/** A text file's line endings do not count: Git on Windows may have written them differently. */
-function hashOf(name) {
-  let bytes = fs.readFileSync(path.join(ROOT, name));
-  if (!bytes.includes(0)) bytes = Buffer.from(bytes.toString("utf8").replaceAll("\r\n", "\n"), "utf8");
-  return crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 16);
-}
-
-const read = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, name), "utf8"));
+const full = (name) => path.join(ROOT, name);
+const read = (name) => JSON.parse(fs.readFileSync(full(name), "utf8"));
 
 /** The packages that change how a picture looks, at the versions the lock files resolve. */
 function versions() {
@@ -77,49 +74,84 @@ function versions() {
   return found;
 }
 
-/** What the pictures are made from, as it is now. */
-export function inputs() {
+/** What every item is made from, as it is now. */
+function now() {
   const sources = Object.fromEntries(
     files()
       .filter(isInput)
       .sort()
-      .map((name) => [name, hashOf(name)]),
+      .map((name) => [name, hashFile(full(name))]),
   );
   const packages = versions();
-  const combined = crypto.createHash("sha256").update(JSON.stringify([sources, packages])).digest("hex");
-  return { combined, packages, sources };
+  const screens = Object.keys(sources).filter((name) => name.startsWith("app/ui/src/"));
+  const graph = reach(Object.fromEntries(screens.map((name) => [name, fs.readFileSync(full(name), "utf8")])));
+  const used = {};
+  const inputs = {};
+  for (const [name, item] of Object.entries(ITEMS)) {
+    used[name] = inputsOf(item, Object.keys(sources), graph);
+    inputs[name] = hashOfInputs(used[name], sources, packages);
+  }
+  return { sources, packages, used, inputs };
 }
 
-/** The pictures and clips as they are now. */
-function outputs() {
+/** Every file of the picture folders, with its hash. */
+function onDisk() {
   const found = {};
   for (const folder of OUTPUTS) {
-    const full = path.join(ROOT, folder);
-    if (!fs.existsSync(full)) continue;
-    for (const entry of fs.readdirSync(full).sort()) {
-      if (entry.startsWith(".")) continue;
-      const name = `${folder}/${entry}`;
-      found[name] = { bytes: fs.statSync(path.join(ROOT, name)).size, sha256: hashOf(name) };
+    if (!fs.existsSync(full(folder))) continue;
+    for (const entry of fs.readdirSync(full(folder)).sort()) {
+      if (!entry.startsWith(".")) found[`${folder}/${entry}`] = hashFile(full(`${folder}/${entry}`));
     }
   }
   return found;
 }
 
-/** The files that are larger than their kind may be. */
-export function tooLarge(made = outputs()) {
-  return Object.entries(made)
-    .filter(([name, { bytes }]) => bytes > (LIMITS[path.extname(name)] ?? 0))
-    .map(([name, { bytes }]) => `${name} is ${bytes} bytes; at most ${LIMITS[path.extname(name)] ?? 0} are allowed`);
+export function recorded() {
+  try {
+    return read(MANIFEST);
+  } catch {
+    return null;
+  }
 }
 
-export function write(engine) {
-  const manifest = {
+/** How things stand: which items are older than their inputs, which files were edited or added. */
+export function standing(manifest = recorded() ?? {}) {
+  const state = now();
+  const judged = judge({ names: Object.keys(ITEMS), filesOf, manifest, inputs: state.inputs, onDisk: onDisk() });
+  return { ...judged, ...state };
+}
+
+/**
+ * Record what takes gave: `taken[name]` holds the record of each of the item's files. An item
+ * recorded is as new as its inputs are now. Entries of items there are no more are dropped.
+ */
+export function record(engine, taken) {
+  const state = now();
+  const manifest = recorded() ?? {};
+  const items = {};
+  for (const name of Object.keys(ITEMS)) {
+    const entry = taken[name] ? { inputs: state.inputs[name], files: taken[name] } : manifest.items?.[name];
+    if (entry) items[name] = entry;
+  }
+  // The files and versions are kept to say what changed since. They move on only when nothing
+  // is left older than them.
+  const current = Object.keys(ITEMS).every((name) => items[name]?.inputs === state.inputs[name]);
+  const written = {
     about: `Written by ${COMMAND}. Do not edit. The gate compares it with the files as they are.`,
-    engine,
-    inputs: inputs(),
-    outputs: outputs(),
+    engine: engine ?? manifest.engine,
+    packages: current ? state.packages : manifest.packages,
+    sources: current ? state.sources : manifest.sources,
+    items,
   };
-  fs.writeFileSync(path.join(ROOT, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+  fs.writeFileSync(full(MANIFEST), `${JSON.stringify(written, null, 2)}\n`);
+}
+
+/** The files that are larger than their kind may be. */
+export function tooLarge(sizes) {
+  const found = sizes ?? Object.fromEntries(Object.keys(onDisk()).map((name) => [name, fs.statSync(full(name)).size]));
+  return Object.entries(found)
+    .filter(([name, bytes]) => bytes > (LIMITS[path.extname(name)] ?? 0))
+    .map(([name, bytes]) => `${name} is ${bytes} bytes; at most ${LIMITS[path.extname(name)] ?? 0} are allowed`);
 }
 
 /** What differs between two lists of names with a value each. */
@@ -140,7 +172,7 @@ function brokenLinks() {
   for (const page of pages) {
     // Code is not a link, whatever brackets it holds.
     const text = fs
-      .readFileSync(path.join(ROOT, page), "utf8")
+      .readFileSync(full(page), "utf8")
       .replace(/```[\s\S]*?```/g, "")
       .replace(/`[^`\n]*`/g, "");
     const targets = [
@@ -150,48 +182,49 @@ function brokenLinks() {
     for (const target of targets) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) continue;
       const file = path.join(path.dirname(page), decodeURIComponent(target.split("#")[0]));
-      if (!fs.existsSync(path.join(ROOT, file))) broken.push(`${page}: ${target}`);
+      if (!fs.existsSync(full(file))) broken.push(`${page}: ${target}`);
     }
   }
   return broken;
 }
 
+const listed = (lines, most = 12) => {
+  const shown = lines.slice(0, most).map((line) => `  ${line}`);
+  if (lines.length > shown.length) shown.push(`  and ${lines.length - shown.length} more`);
+  return shown;
+};
+
 /** Everything that is wrong, as lines to print. None when the guide is current. */
 export function check() {
+  const manifest = recorded();
+  if (!manifest?.items) return [`${MANIFEST} is missing or of an older form. Take the pictures: ${COMMAND}`];
   const wrong = [];
-  let manifest;
-  try {
-    manifest = read(MANIFEST);
-  } catch {
-    return [`${MANIFEST} is missing or is not JSON. Take the pictures: ${COMMAND}`];
+  const { older, edited, unknown, used, sources, packages } = standing(manifest);
+  if (older.length > 0) {
+    const theirs = new Set(older.flatMap((name) => used[name]));
+    const pick = (from) => Object.fromEntries(Object.entries(from ?? {}).filter(([name]) => theirs.has(name) || !(name in sources)));
+    wrong.push(`These pictures and clips are older than what they are made from: ${older.join(", ")}`);
+    wrong.push(...listed([...differences(pick(manifest.sources), pick(sources)), ...differences(manifest.packages ?? {}, packages)]));
   }
-  const now = inputs();
-  if (manifest.inputs.combined !== now.combined) {
-    const changed = [
-      ...differences(manifest.inputs.sources, now.sources),
-      ...differences(manifest.inputs.packages, now.packages),
-    ];
-    const shown = changed.slice(0, 12).map((line) => `  ${line}`);
-    if (changed.length > shown.length) shown.push(`  and ${changed.length - shown.length} more`);
-    wrong.push(`The pictures and clips of the guide are older than what they are made from:`, ...shown);
-  }
-  const made = outputs();
-  const recorded = Object.fromEntries(Object.entries(manifest.outputs).map(([name, { sha256 }]) => [name, sha256]));
-  const present = Object.fromEntries(Object.entries(made).map(([name, { sha256 }]) => [name, sha256]));
-  const edited = differences(recorded, present);
-  if (edited.length > 0) {
+  if (edited.length + unknown.length > 0) {
     wrong.push("Pictures and clips are made by the script, never by hand. These are not as it left them:");
-    wrong.push(...edited.map((line) => `  ${line}`));
+    wrong.push(...listed([...edited.map((name) => `changed: ${name}`), ...unknown.map((name) => `new: ${name}`)]));
   }
-  wrong.push(...tooLarge(made));
+  wrong.push(...tooLarge());
   if (wrong.length > 0) wrong.push(`Take them again, then commit them with the change: ${COMMAND}`);
   const links = brokenLinks();
   if (links.length > 0) wrong.push("These links of the guide or the README lead nowhere:", ...links.map((line) => `  ${line}`));
   return wrong;
 }
 
+/** Is every screen an item names really there? A name that is not would let a change go unseen. */
+export function missingScreens() {
+  const there = new Set(files().map(screenOf));
+  return Object.entries(ITEMS).flatMap(([name, item]) => item.screens.filter((screen) => !there.has(screen)).map((screen) => `${name}: ${screen}`));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const wrong = check();
+  const wrong = [...missingScreens().map((line) => `items.mjs names a screen that is not there: ${line}`), ...check()];
   if (wrong.length === 0) {
     console.log("guide: the pictures and clips are current, and every link of the guide leads somewhere.");
   } else {
