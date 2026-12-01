@@ -6,7 +6,7 @@ import type { Answer, Diagnostic, FileText, ProjectChanged, Problems } from "../
 import { fixtureBackend, recorded } from "../../backend/fixture";
 import type { FixtureBackend, Situation } from "../../backend/fixture";
 import { StudioProvider, useStudio } from "../../state/studio";
-import { around, caretPad, groupByFile, linesOf, placeOf } from "./model";
+import { around, caretPad, groupByFile, linesOf, paragraphs, placeOf } from "./model";
 import { ProblemsScreen } from "./ProblemsScreen";
 
 /** Open the project and go to Problems. `prepare` may change what the backend answers. */
@@ -404,5 +404,24 @@ describe("the list's arithmetic", () => {
     expect(caretPad("ab", 5)).toBe("    ");
     // A character outside the basic plane is one column, not two.
     expect(caretPad("\u{1F3E0}x", 2)).toBe(" ");
+  });
+});
+
+describe("the engine's text as paragraphs", () => {
+  it("joins the engine's own line breaks inside a paragraph, and keeps every word in its order", () => {
+    const explanation = recorded<Answer<{ text: string }>>("explain.E0201");
+    if (explanation.status !== "ok") throw new Error("expected a recorded explanation");
+    const text = explanation.value.text;
+    const shown = paragraphs(text);
+    expect(shown.split(/\s+/)).toEqual(text.split(/\s+/));
+    // Paragraphs stay apart; no paragraph is broken inside.
+    expect(shown.split("\n\n").length).toBe(text.split("\n\n").length);
+    for (const paragraph of shown.split("\n\n")) expect(paragraph).not.toContain("\n");
+  });
+
+  it("keeps lists, indented lines and blank lines as they are", () => {
+    expect(paragraphs("Two ways:\n- first\n- second\n\n  code here\nand more\ntext")).toBe(
+      "Two ways:\n- first\n- second\n\n  code here\nand more text",
+    );
   });
 });
