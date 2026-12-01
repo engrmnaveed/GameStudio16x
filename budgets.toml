@@ -18,7 +18,8 @@
 # The numbers measured on 2026-12-01 were taken on the code of commit 6799ead (the core and the first
 # screens of 0.1), on an Apple M5 Pro with macOS 27.2.1, Rust 1.100.0, Node 26.13.1 and Tauri CLI 2.13.0.
 # The bundles were built in `app/`, unsigned, for arm64, with
-# `CI=true npm run tauri build -- --bundles app,dmg -- --locked`.
+# `CI=true npm run tauri build -- --bundles app,dmg -- --locked`. Where a budget's own note names another
+# source, that one holds.
 
 # The built screens, app/ui/dist: every file in it, the fonts included. Moved on 2026-12-01 at the merge
 # of F4 (the Engine screen), with 0.2's Bridge, Changes and Agent screens already in: 554,127 bytes, limit
@@ -51,12 +52,19 @@ on = "2026-12-01"
 # run, which prints the number.
 [download.windows_nsis]
 
-# Linux, the .deb. Not set yet: Linux is built only in CI. It gets a limit after the first CI run.
+# Linux, the .deb. Set on 2026-12-01 from CI's Linux job on 34deac9 (Ubuntu 26.04, x86_64, with 0.2's four
+# packages): 5,094,788 bytes. Limit: the measured size plus 10 %.
 [download.linux_deb]
+limit = 5_600_000
+measured = 5_094_788
+on = "2026-12-01"
 
-# Linux, the AppImage, which carries the web view inside it. Not set yet: it gets a limit after the first CI
-# run.
+# Linux, the AppImage, which carries the web view inside it. Watched, not limited: nearly all of it is the web
+# view and libraries of the system that builds it. The number is from the same job as the .deb's.
 [download.linux_appimage]
+watched = true
+measured = 88_271_352
+on = "2026-12-01"
 
 # From starting the app to its first window, in milliseconds: from `cargo xtask accept` starting the built
 # program to the screens' first note, which they send once they have drawn. The median of 10 runs, with
