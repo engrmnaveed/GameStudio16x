@@ -1,0 +1,22 @@
+[
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "state": {
+      "state": "not_installed"
+    },
+    "version": null,
+    "signed_in_with": null,
+    "install_page": "https://code.claude.com/docs/en/setup"
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "state": {
+      "state": "not_installed"
+    },
+    "version": null,
+    "signed_in_with": null,
+    "install_page": "https://developers.openai.com/codex/cli"
+  }
+]

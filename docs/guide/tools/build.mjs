@@ -31,6 +31,7 @@ const PAGES = [
   "what-is-wrong.md",
   "does-it-still-work.md",
   "why-did-the-game-do-that.md",
+  "work-with-your-agent.md",
   "review-what-changed.md",
   "the-engine.md",
   "how-it-works.md",

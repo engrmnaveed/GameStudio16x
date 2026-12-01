@@ -56,6 +56,7 @@ through the engine.
 | which engine you chose, and the projects you opened | the system's configuration folder for the app: on macOS, under `~/Library/Application Support/com.16xbrains.gamestudio16x`; on Windows, under `%APPDATA%\com.16xbrains.gamestudio16x`; on Linux, under `~/.config/com.16xbrains.gamestudio16x` |
 | what you did with each report to the engine, and the engine's latest release as last asked | the same configuration folder: `reports.toml` and `releases.toml` |
 | the copy of a project kept while it moves to a newer engine | the cache folder below |
+| when it starts Claude Code: a file that gives it the studio's bridge for that run, removed once Claude Code has read it | the same cache folder |
 | pictures the studio drew for World | the system's cache folder for the app: on macOS, under `~/Library/Caches/com.16xbrains.gamestudio16x`; on Windows, under `%LOCALAPPDATA%\com.16xbrains.gamestudio16x`; on Linux, under `~/.cache/com.16xbrains.gamestudio16x` |
 
 The acceptance run checks this on a copy of River Town: after it, only files under `.gamestudio16x/` and the
@@ -69,21 +70,23 @@ Nothing, unless you send a report to the engine. It needs no account.
   filled in; you submit it there. The studio checks the text for what must never leave your computer before
   it shows it to you. See [The engine](the-engine.md#a-report-to-the-engine).
 - The studio asks for the engine's latest release only once the engine has releases. Today it asks nothing.
-
 - Live view is served by the engine on `127.0.0.1`, which only your machine can reach. If it also answers
   on the machine's network address, the studio stops it and says so.
 - The studio's window loads nothing from the internet.
-- The studio never sees, stores or sends your agent's credentials. It has no connection to your agent.
+- The studio never sees, stores or sends your agent's credentials, and never signs in for you. To know
+  whether an agent is signed in, it asks the agent's own command, which answers yes or no.
 
 [SECURITY.md](../../SECURITY.md) says what counts as a security problem and how to report one.
 
 ## What comes next
 
 Version 0.2 is being built. [Review what changed](review-what-changed.md) and
-[The engine](the-engine.md) work now. Still to come in 0.2: talking to your coding agent inside the studio,
-so that its changes are grouped by what you asked and it can ask for a report to the engine. Later versions
-plan templates for new games and more than one engine version side by side. The areas **Agent** and
-**Timeline** hold their places and say "not yet". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
+[The engine](the-engine.md) work now. The [**Agent**](work-with-your-agent.md) area lists Claude Code and
+Codex, says whether each is installed and signed in, and starts the one you choose in the project, with the
+studio's bridge as its one tool server; what it changes is grouped by what you asked. Neither agent has been
+run from the studio yet: they were not installed where it was built. Later versions plan templates for new
+games and more than one engine version side by side. The area **Timeline** holds its place and says "not
+yet". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
 
 ---
 

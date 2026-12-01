@@ -25,6 +25,7 @@
       "playtests",
       "world",
       "engine",
+      "agent",
       "changes"
     ]
   }

@@ -6,7 +6,9 @@
 // themselves. They call this and show what comes back.
 
 import type {
+  AgentInfo,
   Answer,
+  Conversation,
   Changes,
   EngineInfo,
   EnginePage,
@@ -118,6 +120,30 @@ export interface Backend {
 
   /** Move the project to the newer engine: the producer chooses its program. Null when they cancel. */
   moveEngine(): Promise<Answer<MoveOutcome> | null>;
+
+  // The agent of the open project (0.2).
+
+  /** Each agent the studio knows and where it stands, asked of its own command. */
+  agents(): Promise<AgentInfo[]>;
+
+  /** The conversation in the open project, or null when no agent was started there. */
+  conversation(): Promise<Conversation | null>;
+
+  /** Called each time the conversation changes, with all of it. Returns how to stop listening. */
+  onConversation(listener: (conversation: Conversation) => void): () => void;
+
+  /** Start an agent in the project, with the bridge, for a new conversation. */
+  startAgent(agentId: string): Promise<Answer<Conversation>>;
+
+  /** Send the producer's next request, with what they are looking at. */
+  sendRequest(words: string, lookingAt: LookingAt | null): Promise<Answer<Conversation>>;
+
+  /** The producer's answer to one request for permission. Only a click of the producer calls this. */
+  answerPermission(askId: string, allow: boolean): Promise<Answer<Conversation>>;
+
+  stopAgent(): Promise<Answer<Conversation>>;
+
+  resumeAgent(): Promise<Answer<Conversation>>;
 }
 
 export interface LoadedImage {

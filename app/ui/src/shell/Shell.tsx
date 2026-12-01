@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 
 import { Button, count, Icon, Mono, State } from "../parts";
+import { AgentScreen } from "../screens/agent/AgentScreen";
 import { ChangesScreen } from "../screens/changes/ChangesScreen";
 import { EngineScreen } from "../screens/engine/EngineScreen";
 import { LiveScreen } from "../screens/live/LiveScreen";
@@ -29,6 +30,7 @@ const SCREENS: Partial<Record<AreaId, () => ReactNode>> = {
   problems: () => <ProblemsScreen />,
   playtests: () => <PlaytestsScreen />,
   world: () => <WorldScreen />,
+  agent: () => <AgentScreen />,
   changes: () => <ChangesScreen />,
   engine: () => <EngineScreen />,
 };
@@ -39,6 +41,13 @@ function areaNote(area: Area, studio: StudioState): ReactNode {
     const { errors, warnings } = studio.problems.value;
     if (errors > 0) return <State state="failed">{errors}</State>;
     if (warnings > 0) return <State state="waiting">{warnings}</State>;
+    return null;
+  }
+  if (area.id === "agent" && studio.conversation) {
+    const { state } = studio.conversation.state;
+    if (state === "waiting_for_producer") return <State state="waiting">asks</State>;
+    if (state === "working") return <State state="passed">working</State>;
+    if (state === "failed") return <State state="failed">failed</State>;
     return null;
   }
   if (area.id === "changes" && studio.changes?.status === "ok") {

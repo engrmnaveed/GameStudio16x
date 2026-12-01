@@ -6,6 +6,8 @@
 // Nothing here names an engine. Every word a person reads about the game (a
 // group of files, an event's kind, a property) is a string the core gave.
 
+import type { LookingAt } from "./bridge";
+
 /** An answer to one of the studio's questions. Unanswered is not a failure and not an empty result. */
 export type Answer<T> =
   | { status: "ok"; value: T }
@@ -376,6 +378,110 @@ export interface Outcome {
   /** The files left as they are, each with why. */
   left: FileNote[];
   took_ms: number;
+}
+
+// Agents (0.2): an agent the studio starts by its command line, and the conversation with it.
+
+/** An agent the studio can start, with where it stands. */
+export interface AgentInfo {
+  /** "claude-code", "codex". */
+  id: string;
+  name: string;
+  state: AgentState;
+  /** The version its command reports, when installed in a version the studio knows. */
+  version: string | null;
+  /** How it is signed in, in the agent's own word ("claude.ai"), when it said. */
+  signed_in_with: string | null;
+  /** Where its maker says how to install it and sign in. */
+  install_page: string;
+}
+
+/** Where an agent, or a conversation with it, stands. Shown with a word as well as a colour. */
+export type AgentState =
+  | { state: "not_installed" }
+  | { state: "not_signed_in" }
+  | { state: "ready" }
+  | { state: "working" }
+  | { state: "waiting_for_producer" }
+  | { state: "stopped" }
+  | { state: "failed"; reason: string };
+
+/** The conversation with an agent the studio started, in this project. */
+export interface Conversation {
+  agent: string;
+  agent_name: string;
+  version: string;
+  state: AgentState;
+  /** Oldest first. */
+  requests: AgentRequest[];
+  /** It stopped, and can be taken up again where it was. */
+  resumable: boolean;
+  /** What the agent last reported about costs and limits, in its own names. Nothing else. */
+  reported: Reported[];
+  /** What the studio noticed outside any request. */
+  notes: string[];
+}
+
+export interface AgentRequest {
+  /** Unique in the project: the changes package groups what changed by it. */
+  id: string;
+  /** What the producer asked, as they wrote it. */
+  words: string;
+  /** What the producer was looking at when they asked: the bridge's own record of it. */
+  looking_at: LookingAt | null;
+  turns: Turn[];
+  /** Null while the agent works on it. */
+  outcome: RequestOutcome | null;
+}
+
+export type RequestOutcome =
+  | { outcome: "done" }
+  | { outcome: "failed"; reason: string }
+  | { outcome: "stopped" };
+
+/** One thing the agent said or did for a request. */
+export type Turn =
+  | { kind: "said"; text: string }
+  | { kind: "ran"; id: string; action: AgentAction; input: unknown; came_back: CameBack | null }
+  | { kind: "changed"; files: string[] }
+  | { kind: "asked"; ask: PermissionAsk }
+  | { kind: "note"; text: string };
+
+/** What an agent did or asks to do. `subject` is exactly what the agent gave. */
+export interface AgentAction {
+  /** The agent's own name for the tool. */
+  tool: string;
+  /** To follow "asks to": "run the command". */
+  ask: string;
+  /** To follow the agent's name: "ran the command". */
+  did: string;
+  subject: string | null;
+  /** The subject is a file outside the project folder. */
+  outside_project: boolean;
+}
+
+export interface CameBack {
+  ok: boolean;
+  text: string;
+  /** What it means in one line, when the studio knows ("1 of 7 playtests failed."). */
+  summary: string | null;
+}
+
+/** A request for the producer's permission. Nothing is allowed until the producer answers. */
+export interface PermissionAsk {
+  id: string;
+  action: AgentAction;
+  /** Why, in the agent's own words. */
+  reason: string | null;
+  /** Everything the agent gave for it, unchanged. */
+  input: unknown;
+  /** Null while it waits. */
+  answer: "allowed" | "denied" | "withdrawn" | null;
+}
+
+export interface Reported {
+  name: string;
+  value: string;
 }
 
 // Reports to the engine, workarounds and moving to a newer engine (record 0009). The types are in

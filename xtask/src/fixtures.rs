@@ -15,8 +15,8 @@ use std::time::Duration;
 use serde::Serialize;
 use serde_json::Value;
 use studio_core::model::{
-    Answer, Changes, FileSides, ImageRef, ImageStore, KnownProject, Moment, Playtests, Project,
-    ProjectChanged, Request, Sides,
+    AgentInfo, Answer, Changes, Conversation, FileSides, ImageRef, ImageStore, KnownProject, Moment,
+    Playtests, Project, ProjectChanged, Request, Sides,
 };
 use studio_core::project::OpenProject;
 
@@ -26,6 +26,10 @@ const MADE_UP: [&str; 3] = ["known-projects.json", "answer.unanswered.json", "an
 /// The answers of a move, which needs two engines: written by `cargo xtask dry-run --record`, and here
 /// only read into the model.
 const BY_THE_DRY_RUN: [&str; 2] = ["move.ok.json", "move.failed.json"];
+
+/// The made-up answers of the Agent screen: no agent was installed where they were written.
+const MADE_UP_AGENTS: [&str; 2] = ["agents.json", "agents.none.json"];
+const MADE_UP_CONVERSATIONS: [&str; 2] = ["conversation.waiting.json", "conversation.failed.json"];
 
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let ipc = root.join("fixtures/ipc");
@@ -398,6 +402,12 @@ pub fn read_made_up(ipc: &Path) -> Result<(), String> {
     for name in BY_THE_DRY_RUN {
         serde_json::from_str::<Answer<studio_core::newer::moving::MoveOutcome>>(&text(name)?)
             .map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in MADE_UP_AGENTS {
+        serde_json::from_str::<Vec<AgentInfo>>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
+    }
+    for name in MADE_UP_CONVERSATIONS {
+        serde_json::from_str::<Conversation>(&text(name)?).map_err(|error| format!("{name}: {error}"))?;
     }
     Ok(())
 }

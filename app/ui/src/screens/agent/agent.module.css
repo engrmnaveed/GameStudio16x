@@ -1,0 +1,331 @@
+/* Agent: the conversation, the box for the next request at its foot, and a
+   narrow column beside it for what the agent reported and the calls through
+   the bridge. On a narrow window the column goes below. Quiet chrome: the
+   words of the producer and of the agent are what is read here. */
+
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container: agent / inline-size;
+}
+
+/* Narrow: one column that scrolls, the conversation and then the column beside it. */
+.layout {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-3);
+  padding: var(--gs-space-4);
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-4);
+  padding: var(--gs-space-4);
+  border-top: var(--gs-border) solid var(--gs-line);
+  background: var(--gs-surface);
+  min-width: 0;
+}
+
+/* Wide: side by side. The conversation scrolls on its own and the box for the next request stays below
+   it, so nothing ever covers a request for permission. */
+@container agent (min-width: 860px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 26cqi, 340px);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .main,
+  .aside {
+    min-height: 0;
+    overflow: auto;
+  }
+  .conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  .aside {
+    border-top: 0;
+    border-left: var(--gs-border) solid var(--gs-line);
+  }
+}
+
+.quiet {
+  color: var(--gs-text-muted);
+  line-height: var(--gs-leading-read);
+}
+
+.failure {
+  line-height: var(--gs-leading-read);
+}
+
+/* Choosing the agent. */
+
+.chooser {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gs-space-3);
+  max-width: 72ch;
+  line-height: var(--gs-leading-read);
+}
+.chooser h2 {
+  font-size: var(--gs-text-l);
+}
+.agents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-3);
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  padding: var(--gs-space-3) var(--gs-space-4);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+}
+.agentHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--gs-space-3);
+}
+.agentName {
+  font-size: var(--gs-text-l);
+  font-weight: var(--gs-weight-strong);
+}
+.agentBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gs-space-2);
+  color: var(--gs-text-muted);
+}
+
+/* The conversation. */
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-4);
+  max-width: 88ch;
+  padding-right: var(--gs-space-2);
+}
+
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+}
+
+.asked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  padding: var(--gs-space-3) var(--gs-space-4);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-raised);
+}
+.who {
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+}
+.words {
+  font-size: var(--gs-text-l);
+  line-height: var(--gs-leading-read);
+  white-space: pre-wrap;
+}
+.pointed {
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+}
+
+.turns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  margin: 0;
+  padding: 0 0 0 var(--gs-space-4);
+  list-style: none;
+  border-left: var(--gs-border) solid var(--gs-line);
+}
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  line-height: var(--gs-leading-read);
+}
+
+/* What the agent said: its own words, in the mono face. */
+.said,
+.printed {
+  margin: 0;
+  font-family: var(--gs-font-mono);
+  font-size: var(--gs-text-m);
+  line-height: var(--gs-leading-read);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.printed {
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--gs-space-2) var(--gs-space-3);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-ground);
+  color: var(--gs-text-muted);
+}
+
+.note {
+  color: var(--gs-text-muted);
+  font-size: var(--gs-text-s);
+}
+
+.outside {
+  font-weight: var(--gs-weight-strong);
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.moreBody {
+  align-self: stretch;
+  padding-left: var(--gs-space-3);
+}
+
+/* A request for permission: the one thing on this screen that waits for the producer. Its line is
+   strong while it waits; the state's colour is in its word and sign, never on the buttons. */
+.ask {
+  padding: var(--gs-space-3) var(--gs-space-4);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+}
+.ask[data-waiting] {
+  border-color: var(--gs-line-strong);
+}
+.askWords {
+  font-size: var(--gs-text-l);
+}
+.askButtons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gs-space-3);
+  margin-top: var(--gs-space-1);
+}
+
+.outcome {
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+}
+
+/* The box for the next request. */
+
+.box {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+  max-width: 88ch;
+  padding: var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line-strong);
+  border-radius: var(--gs-radius-l);
+  background: var(--gs-surface);
+}
+.boxLabel {
+  font-weight: var(--gs-weight-medium);
+}
+.boxText {
+  resize: vertical;
+  min-height: 64px;
+  padding: var(--gs-space-2) var(--gs-space-3);
+  border: var(--gs-border) solid var(--gs-line);
+  border-radius: var(--gs-radius-m);
+  background: var(--gs-ground);
+  color: var(--gs-text);
+  font: inherit;
+  line-height: var(--gs-leading-read);
+}
+.boxText:focus-visible {
+  outline: var(--gs-ring) solid var(--gs-accent);
+  outline-offset: 1px;
+}
+.boxFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gs-space-2);
+}
+.pointing {
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+}
+
+/* The column beside: reported numbers, and the calls through the bridge. */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-2);
+}
+.side h3 {
+  font-size: var(--gs-text-m);
+  font-weight: var(--gs-weight-strong);
+}
+.reported {
+  display: grid;
+  gap: var(--gs-space-1);
+  margin: 0;
+}
+.reported div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gs-space-2);
+}
+.reported dd {
+  margin: 0;
+}
+.calls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gs-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gs-space-1) var(--gs-space-2);
+  padding: var(--gs-space-1) 0;
+  border-bottom: var(--gs-border) solid var(--gs-line);
+}
+.callClient,
+.callSummary {
+  font-size: var(--gs-text-s);
+  color: var(--gs-text-muted);
+}
+.callSummary {
+  flex-basis: 100%;
+}

@@ -17,12 +17,15 @@
 //
 // In a browser, `?situation=mistake` starts in a situation, and
 // `window.gsFixture.change("mistake")` moves to one as if a file had changed.
+// The agent has situations of its own (fixtureAgent.ts): `?agent=waiting`.
 //
 // Accepting and rejecting put nothing on disk: the files picked leave the list,
 // and once a reject leaves none, the project is clean again, as the watcher
 // would then tell.
 
 import type { Backend, LoadedImage } from "./backend";
+import { fixtureAgent } from "./fixtureAgent";
+import type { AgentSituation, FixtureAgent } from "./fixtureAgent";
 import type { BridgeCall, LookingAt } from "./bridge";
 import type {
   Answer,
@@ -55,6 +58,7 @@ import type {
 } from "./types";
 
 export type Situation = "clean" | "mistake" | "repaint" | "review";
+export type { AgentSituation } from "./fixtureAgent";
 
 const answers = import.meta.glob<unknown>("@fixtures/*.json", { eager: true, import: "default" });
 const images = import.meta.glob<string>("@fixtures/images/**/*.png", {
@@ -106,14 +110,18 @@ export interface FixtureOptions {
   liveUrl?: string;
   /** How a move to a newer engine ends. */
   move?: "ok" | "failed";
+  /** Where the agent stands. Default: `ready`, with no conversation yet. */
+  agent?: AgentSituation;
 }
 
-export interface FixtureBackend extends Backend {
+export interface FixtureBackend extends Backend, FixtureAgent {
   /** Move to a situation as if the project's files had changed: these files, or the situation's own. */
   change(situation: Situation, files?: string[]): void;
   situation(): Situation;
   /** What the screens last said the producer is looking at. */
   looked(): LookingAt | null;
+  /** A call reaches the bridge, as if an agent in its own app made one. */
+  callBridge(call: BridgeCall): void;
 }
 
 export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
@@ -124,11 +132,15 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   let acceptedNow: SnapshotInfo | null = null;
   let nextSnapshot = 4;
   let looked: LookingAt | null = null;
+  const calls: BridgeCall[] = [];
+  const callListeners = new Set<(call: BridgeCall) => void>();
   const listeners = new Set<(change: ProjectChanged) => void>();
   const delay = options.delay ?? 60;
 
   const later = <T>(value: T): Promise<T> =>
     delay > 0 ? new Promise((resolve) => setTimeout(() => resolve(value), delay)) : Promise.resolve(value);
+
+  const agent = fixtureAgent(options.agent ?? "ready", recorded, later);
 
   const problemsNow = (): Answer<Problems> =>
     recorded<Answer<Problems>>(situation === "mistake" ? "problems.mistake" : "problems.clean");
@@ -178,6 +190,8 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
   });
 
   const backend: FixtureBackend = {
+    ...agent,
+
     situation: () => situation,
     looked: () => looked,
 
@@ -388,10 +402,19 @@ export function fixtureBackend(options: FixtureOptions = {}): FixtureBackend {
       return later(undefined);
     },
 
-    // The recorded answers hold no agent: no call arrives.
-    bridgeCalls: () => later<Answer<BridgeCall[]>>(open ? { status: "ok", value: [] } : notOpen<BridgeCall[]>()),
+    // The recorded answers hold no agent: no call arrives unless a test makes one with `callBridge`.
+    bridgeCalls: () =>
+      later<Answer<BridgeCall[]>>(open ? { status: "ok", value: structuredClone(calls) } : notOpen<BridgeCall[]>()),
 
-    onBridgeCall: () => () => undefined,
+    onBridgeCall(listener) {
+      callListeners.add(listener);
+      return () => callListeners.delete(listener);
+    },
+
+    callBridge(call) {
+      calls.push(call);
+      for (const listener of callListeners) listener(structuredClone(call));
+    },
   };
   return backend;
 }
