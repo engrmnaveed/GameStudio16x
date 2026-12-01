@@ -36,6 +36,7 @@ mod words;
 pub use bridge::Bridge;
 pub use claude::ClaudeCode;
 pub use codex::Codex;
+pub use program::{search_path, set_search_path};
 
 /// The agents the studio knows, in the order the Agent screen lists them. None is favoured:
 /// the order is the alphabet's.

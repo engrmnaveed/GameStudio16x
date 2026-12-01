@@ -1,10 +1,11 @@
 //! Finding an agent's command, and asking it a short question (its version, its help, whether it
 //! is signed in).
 
+use std::ffi::OsString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, Mutex, RwLock, mpsc};
 use std::time::{Duration, Instant};
 
 /// How long a short question may take. An agent's command answers its version in well under a
@@ -19,9 +20,25 @@ const ANSWER_LIMIT: usize = 1024 * 1024;
 /// off, because another program may hold its write end (see `ask`). The boundary waits the same.
 pub const QUIET: Duration = Duration::from_millis(250);
 
-/// The command `name` on this machine: on the `PATH`, then in `places`, the folders its maker's
-/// installers use. A desktop app does not get the `PATH` of a terminal on every system, so the
-/// second list matters.
+/// The person's `PATH`, as their login shell gives it, once the studio has asked it (see
+/// `studio_core::login_path`). An app opened from the Finder, the Dock or a desktop launcher gets the
+/// system's short `PATH`, not the terminal's: agents are looked for on this one, and started with it.
+static SEARCH_PATH: RwLock<Option<OsString>> = RwLock::new(None);
+
+/// Give the person's `PATH`; `None` goes back to the studio's own.
+pub fn set_search_path(path: Option<OsString>) {
+    if let Ok(mut held) = SEARCH_PATH.write() {
+        *held = path;
+    }
+}
+
+/// The `PATH` agents are looked for on and started with: the person's, once known, else the studio's.
+pub fn search_path() -> Option<OsString> {
+    SEARCH_PATH.read().ok().and_then(|held| held.clone()).or_else(|| std::env::var_os("PATH"))
+}
+
+/// The command `name` on this machine: on the person's `PATH`, then in `places`, the folders its
+/// maker's installers use.
 pub fn locate(name: &str, places: &[PathBuf]) -> Option<PathBuf> {
     let names: Vec<String> = if cfg!(windows) {
         vec![format!("{name}.exe"), format!("{name}.cmd"), name.to_owned()]
@@ -29,7 +46,7 @@ pub fn locate(name: &str, places: &[PathBuf]) -> Option<PathBuf> {
         vec![name.to_owned()]
     };
     let on_path: Vec<PathBuf> =
-        std::env::var_os("PATH").map(|path| std::env::split_paths(&path).collect()).unwrap_or_default();
+        search_path().map(|path| std::env::split_paths(&path).collect()).unwrap_or_default();
     on_path
         .iter()
         .chain(places)
@@ -52,11 +69,16 @@ pub struct Output {
     pub stderr: String,
 }
 
-/// The environment an agent is started with: the studio's own, without the variable that tells
-/// a program it runs inside a Claude Code session (the agent's maker removes it the same way), so
-/// a studio started from such a session can still start its agent.
+/// The environment an agent is started with: the studio's own, with the person's `PATH` once known
+/// (`set_search_path`), and without the variable that tells a program it runs inside a Claude Code
+/// session (the agent's maker removes it the same way), so a studio started from such a session can
+/// still start its agent.
 pub fn prepare(command: &mut Command) {
     command.env_remove("CLAUDECODE");
+    // Only `PATH` of the person's shell, never the rest of its environment.
+    if let Some(path) = search_path() {
+        command.env("PATH", path);
+    }
 }
 
 /// Run `program args` and wait for its answer, at most `timeout`. It runs in the system's

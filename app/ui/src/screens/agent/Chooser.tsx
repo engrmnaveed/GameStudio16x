@@ -8,7 +8,17 @@ import { Button, Mono, State } from "../../parts";
 import styles from "./agent.module.css";
 import { stateOf } from "./words";
 
-function Row({ agent, onStart, starting }: { agent: AgentInfo; onStart: () => void; starting: boolean }) {
+function Row({
+  agent,
+  onStart,
+  onChoose,
+  starting,
+}: {
+  agent: AgentInfo;
+  onStart: () => void;
+  onChoose: () => void;
+  starting: boolean;
+}) {
   const { sign, word } = stateOf(agent.state);
   return (
     <li className={styles.agent} aria-label={agent.name}>
@@ -36,10 +46,16 @@ function Row({ agent, onStart, starting }: { agent: AgentInfo; onStart: () => vo
         )}
         {agent.state.state === "not_installed" && (
           <p>
-            Install it from its maker's page, <Mono>{agent.install_page}</Mono>, and sign in with it there.
+            Install it from its maker's page, <Mono>{agent.install_page}</Mono>, and sign in with it there. If it is
+            installed where the studio does not look, choose its program.
           </p>
         )}
         {agent.state.state === "failed" && <p>{agent.state.reason}</p>}
+        {(agent.state.state === "not_installed" || agent.state.state === "failed") && (
+          <Button quiet onClick={onChoose}>
+            Choose its program…
+          </Button>
+        )}
       </div>
     </li>
   );
@@ -49,10 +65,13 @@ export function Chooser({
   agents,
   onStart,
   onCheck,
+  onChoose,
 }: {
   agents: AgentInfo[] | null;
   onStart: (agentId: string) => Promise<Failure | null>;
   onCheck: () => void;
+  /** Ask the person for an agent's program. */
+  onChoose: (agentId: string) => void;
 }) {
   const [starting, setStarting] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -87,7 +106,13 @@ export function Chooser({
       )}
       <ul className={styles.agents}>
         {agents.map((agent) => (
-          <Row key={agent.id} agent={agent} starting={starting === agent.id} onStart={() => void start(agent.id)} />
+          <Row
+            key={agent.id}
+            agent={agent}
+            starting={starting === agent.id}
+            onStart={() => void start(agent.id)}
+            onChoose={() => onChoose(agent.id)}
+          />
         ))}
       </ul>
       {failure && (
