@@ -35,9 +35,9 @@ node Branding/generate.mjs
 ```
 
 This writes `Mark.svg`, `AppIcon.png` (1024 × 1024, with the margin of the macOS icon template),
-`Lockup.svg`, `Lockup.png` (1080 × 320, shown at 540 wide), `SocialPreview.png` (1280 × 640) and the
-screens' `app/ui/src/theme/palette.css`. Do not edit those by hand. The one dependency,
-`@resvg/resvg-js`, turns the drawings into pictures.
+`AppIconFullBleed.png` (1024 × 1024, the mark to the edges), `Lockup.svg`, `Lockup.png` (1080 × 320, shown
+at 540 wide), `SocialPreview.png` (1280 × 640) and the screens' `app/ui/src/theme/palette.css`. Do not edit
+those by hand. The one dependency, `@resvg/resvg-js`, turns the drawings into pictures.
 
 `node Branding/generate.mjs --check` draws nothing and needs no install. It fails when a contrast rule
 fails or `palette.css` is out of date, and `cargo xtask ci` runs it.
@@ -64,11 +64,20 @@ changes.
 
 ## The app's icons
 
-The desktop shell's icon files (`app/src-tauri/icons/`) are made from `AppIcon.png` by the Tauri CLI. After
-the icon changes, run this in `app/` and commit what changed; the files for phones that the tool also
-writes are not kept:
+The Tauri CLI makes the desktop shell's icon files (`app/src-tauri/icons/`) from two pictures.
+`icon.icns`, for macOS, comes from `AppIcon.png`, which has the margin macOS expects. `icon.ico`, for
+Windows, and the PNG files, which Linux uses, come from `AppIconFullBleed.png`, which has none.
+
+After the mark changes, run `npm ci` in `app/`, then this in `app/`. The tool writes more files than the
+shell uses, so it writes them elsewhere and only these are copied:
 
 ```sh
-npm run tauri icon ../Branding/AppIcon.png -- -o src-tauri/icons
-rm -rf src-tauri/icons/android src-tauri/icons/ios src-tauri/icons/Square*Logo.png src-tauri/icons/StoreLogo.png src-tauri/icons/64x64.png
+full=$(mktemp -d) mac=$(mktemp -d)
+npm run tauri icon ../Branding/AppIconFullBleed.png -- -o "$full"
+npm run tauri icon ../Branding/AppIcon.png -- -o "$mac"
+cp "$full"/32x32.png "$full"/128x128.png "$full"/128x128@2x.png "$full"/icon.png "$full"/icon.ico src-tauri/icons/
+cp "$mac"/icon.icns src-tauri/icons/
 ```
+
+The tool writes the images inside `icon.icns` in a different order on each run, so that file's bytes change
+even when the picture does not. Commit it only when the picture changed.

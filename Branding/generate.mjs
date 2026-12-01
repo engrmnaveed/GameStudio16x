@@ -321,6 +321,8 @@ async function draw() {
   write(cssFile, stylesheet());
   write(join(here, 'Mark.svg'), markSvg());
   write(join(here, 'AppIcon.png'), render(iconSvg(), icon.canvas));
+  // Windows and Linux expect no margin in the file: the mark, to the canvas's edges.
+  write(join(here, 'AppIconFullBleed.png'), render(markSvg(), icon.canvas));
 
   // The words become outlines, so the picture needs no font where it is shown.
   const outlined = new Resvg(lockupSvg(Resvg), { font: fonts }).toString();
