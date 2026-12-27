@@ -1,8 +1,8 @@
 # GameStudio16x roadmap
 
-This file is the durable record of the plan and its progress. Work can stop at any time, so any session
-must be able to pick it up from here and from git alone. Progress is kept current in the same change as
-the work.
+Development ended on 2026-12-27. This page preserves the original plan, including open
+questions and the workflow used at the time. Unfinished items are historical.
+[Why development ended](decisions/0010-end-development.md).
 
 The plan comes from the engine side's handover of 2026-11-30, published in the engine's repository under
 [`docs/handoff/desktop-app/`](https://github.com/engrmnaveed/rwgpuengine/tree/main/docs/handoff/desktop-app).
@@ -13,14 +13,10 @@ On what the owner decided, the handover wins. On how the studio is built, this p
 
 Status key: `[x]` landed on `main` · `[~]` in progress · `[ ]` not started · **owner** waits for the owner.
 
-**Resume here** — The first pre-release, [`v0.2.0-beta.1`](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1),
-is out (published 2026-12-01, 20:42 UTC, from `53890e2`). It holds 0.1 and 0.2: both parts of the
-acceptance run pass on macOS (the second with a made-up agent, since F5 waits for the owner). Next: G7, the
-owner tests it and says what they find; the vision and the roadmap are re-aligned with the owner then.
-Nothing of 0.3 is planned before that, and the parked pull requests (3, 1 and 15, the dependency updates)
-stay parked until the owner has tested. G8 waits for the next pre-release.
-Every decision the packages need is under
-[Decided by the architect for 0.2](#decided-by-the-architect-for-02).
+**Resume here** — The last milestone was G6. The team published
+[`v0.2.0-beta.1`](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1)
+from `53890e2` on 2026-12-01 UTC. No stable release or further phase is planned. The
+[owner's decision](../PRD.md) supersedes the earlier plans below.
 
 ### Phase A. Study and measure
 
@@ -205,13 +201,10 @@ and saying so. Nothing is tagged until the architect says so.
       under Rosetta); after publishing (20:42 UTC), the public install command ran once into a throwaway
       home. Not checked: a `.dmg` downloaded in a browser and Gatekeeper's steps in the notes, the Windows
       installer, the `.deb`, and the two real agents.
-- [ ] G7 **owner** The owner tests the pre-release and says what they find; the vision and the roadmap
-      re-aligned with the owner. Nothing of 0.3 is planned before that. The stable 0.2.0 follows B3 (the two
-      real agents) and, for macOS, the owner's signing certificate when it exists.
-- [ ] G8 For the next pre-release, not this one: in the app as it ships, the page's policy refuses inline
-      styles, and the acceptance run notes three refusals on `<select>` elements, so what the tests and the
-      guide's pictures show differs from what a person sees. No inline style anywhere in the screens
-      (classes only), and the acceptance run fails when the policy refuses anything (the ux session).
+- [ ] G7 Closed before a stable release. The two real agents and the Windows and Linux
+      acceptance runs remained unverified.
+- [ ] G8 Unresolved at closure. The page policy rejected three inline styles on selection
+      controls in the built app. The guide pictures can differ from the installed app.
 
 ## What phase A found
 

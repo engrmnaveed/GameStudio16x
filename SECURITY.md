@@ -2,9 +2,9 @@
 
 ## Supported versions
 
-Security fixes go into the latest published release, and into `main` while there is none. Older releases do
-not receive backported fixes, so upgrade to the newest version first and check whether the problem still
-occurs.
+Development ended on 2026-12-27. No version is supported, including the beta and `main`.
+No security updates are planned. The private reporting options below remain available
+without a commitment to respond or issue a fix.
 
 ## Report a vulnerability
 
@@ -23,7 +23,7 @@ Include:
 
 Leave out personal paths, file names, user names and credentials.
 
-Use the private report for follow-up. Tell the maintainer if you prefer to stay anonymous in the changelog.
+Use the private report for any follow-up.
 
 ## Scope
 

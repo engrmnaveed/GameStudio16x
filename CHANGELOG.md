@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2026-12-27 — Development ended
+
+- The [closing record](docs/decisions/0010-end-development.md) preserves the final verification
+  results and the reason for stopping. The beta remains the only release.
+- The source build uses pin-project-lite 0.2.19 after 0.2.18 was yanked. The bundled notices
+  reflect this change. Scheduled version update requests ended with development.
+
+## After the beta
 
 - The Mac app can be installed with Homebrew: `brew install --cask engrmnaveed/tap/gamestudio16x`, after
   `brew tap engrmnaveed/tap` and `brew trust engrmnaveed/tap` once. It installs the newest release, today

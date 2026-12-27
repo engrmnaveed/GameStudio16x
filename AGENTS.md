@@ -1,5 +1,8 @@
 # Working on GameStudio16x
 
+> Development ended on 2026-12-27. These instructions preserve the workflow for reproduction
+> and forks. See [why development ended](README.md#why-development-ended).
+
 GameStudio16x is a desktop app where a person sees a game run, steers a coding agent and reviews what
 changed. Read [PRD.md](PRD.md) for the product and [docs/roadmap.md](docs/roadmap.md) for the plan: its
 **Resume here**, **Working agreement** and **How to resume** sections come before any roadmap work.

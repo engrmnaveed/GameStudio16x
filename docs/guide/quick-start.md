@@ -5,11 +5,9 @@ builds take longer.
 
 ## From a release
 
-Releases are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases); the first,
-0.2.0-beta.1, is a pre-release. Their downloads are not signed yet,
-so your system warns you the first time; each release says how to open them on macOS, Windows and Linux,
-and where to get its engine. Install the studio and unpack the engine as it says, then go on at
-step 4, **Give it the engine**.
+The [final beta](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1)
+is unsigned and no longer supported. Its release notes preserve the installation steps for macOS,
+Windows and Linux and identify the matching engine. The instructions below describe the original setup.
 
 On a Mac you can also install the studio with Homebrew:
 
