@@ -1,11 +1,8 @@
 # Contributing to GameStudio16x
 
-Open an issue with the exact action in the studio, the screen it happened on, your operating system, and the
-result you expected. Include the studio's version and the engine's version, which the studio shows. Use a
-small made-up project to reproduce the problem. Remove local paths and names before sharing reports, logs
-or screenshots. Use the bug report or the feature request form.
-
-Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+Development ended on 2026-12-27. The project no longer accepts feature requests or patches.
+The workflow below is preserved for forks and for reproducing the [research](README.md#why-development-ended).
+See [SECURITY.md](SECURITY.md) for private reporting.
 
 ## Development
 
@@ -159,13 +156,14 @@ to pass there; turning one on is the architect's decision.
 The studio's first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), a program
 that the studio starts as a separate process. Tests that need a real engine read the path of its program from
 the environment variable `GS16X_RWGPU`. Without the variable, those tests are skipped, and they say so. The
-first of them arrives with the boundary, step C1 in the [roadmap](docs/roadmap.md), which is in progress.
+last checks used the same engine revision as CI.
 
 To get an engine today, clone the engine, build its release program and point the variable at it:
 
 ```bash
 git clone https://github.com/engrmnaveed/rwgpuengine
 cd rwgpuengine
+git checkout --detach a9a9524a2036fa38e0f2bc6fb99a6bca3363e30b
 cargo xtask dist
 export GS16X_RWGPU="$PWD/target/release/rwgpu"
 ```

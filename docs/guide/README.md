@@ -4,11 +4,9 @@ GameStudio16x is a desktop app where you see your game run and check that it sti
 coding agent that builds the game. The studio shows you what the game does after each change, so you do
 not have to read the game's files or a terminal to follow the work.
 
-> **Status: pre-release.** Version 0.2.0-beta.1 is the first release to try. The [quick start](quick-start.md)
-> says how to install it, or build the app from source. It passes its acceptance run on macOS; Windows and
-> Linux have not run it yet. The Agent area can start Claude Code or Codex, and has not yet been run with
-> either installed.
-> [What comes next](how-it-works.md#what-comes-next) says what is planned.
+> **Development discontinued on 2026-12-27.** This guide describes the final beta,
+> 0.2.0-beta.1. The studio and its engine are no longer maintained.
+> See [what was verified](how-it-works.md#what-comes-next).
 
 ## Start here
 
@@ -42,7 +40,7 @@ Open a project and the studio shows one window for it.
 *Recorded answers: River Town, the engine's example game, after a colour was changed.*
 
 - **On the left, the areas.** Live view, Problems, Playtests, World, Agent, Changes and Engine work.
-  Timeline has its place at the foot, under **Later**: it comes in a later version. A number beside an area
+  Timeline under **Later** is an unfinished placeholder. A number beside an area
   tells its state in words, such as `4 fail`, or beside Changes, how many files wait for your review. Point
   at an area to read what it holds. The arrow keys move between the areas, and `⌘1` to `⌘7` (`Ctrl+1` to
   `Ctrl+7` on Windows and Linux) show one. Click **← All projects** to go back to Home.

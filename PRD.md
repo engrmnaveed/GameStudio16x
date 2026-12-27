@@ -1,7 +1,12 @@
 # GameStudio16x — Product requirements
 
 **Owner** 16X Brains  
-**Status** Written for 0.1 · 1 December 2026  
+**Status** Development ended on 27 December 2026. The requirements below are historical.
+
+The owner ended the studio project with its only supported engine. The research focus moved to
+small games written directly in Rust. The [closing record](docs/decisions/0010-end-development.md)
+explains the alternatives and measurements. This decision supersedes the release plans below.
+
 **Product name** GameStudio16x, decided 30 November 2026 · command `gamestudio16x`, short name `gs16x`  
 **Company** [16X Brains](https://16xbrains.com/)  
 **Licence** Apache-2.0

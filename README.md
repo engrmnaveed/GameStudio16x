@@ -4,15 +4,43 @@
 
 # GameStudio16x
 
-A desktop app where you see your game run, steer the coding agent that builds it, and review what changed.
+> **Development discontinued on 2026-12-27.** GameStudio16x remains available as an Apache-2.0
+> research prototype. The [unsigned beta](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1)
+> was the only release. No maintenance, security updates or further releases are planned.
 
-GameStudio16x is a project by Muhammad Naveed Akram, developed under the [16X Brains](https://16xbrains.com/) banner.
+GameStudio16x let a game designer watch a game run, see why a playtest failed and accept or undo
+a coding agent's changes. Muhammad Naveed Akram developed it under the [16X Brains](https://16xbrains.com/) banner.
 
-> **Status: pre-release.** Version 0.2.0-beta.1 is the first download to try: open a project, see its
-> problems, play it, run its playtests with picture differences, look at the world at a frame, start a coding
-> agent in it and review what it changed. It passes its acceptance run on macOS; Windows and Linux have not
-> run it yet, and Claude Code and Codex have not been run in the studio. The [roadmap](docs/roadmap.md) says
-> what is done, what is being built and what waits for a decision.
+## Why development ended
+
+We built the studio around [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine#why-development-ended).
+When the engine project ended, we shifted our small-game research to purpose-built Rust. That changes
+what the studio can show. For example, the playtest screen can compare two pictures because the
+engine knows how to replay a game and draw a particular frame. A standalone Rust program has no
+standard command for either operation.
+
+We ran the studio's [project detector](crates/ways/src/lib.rs) on all 12 examples in the engine's
+final source tree. It recognized **12 of 12**. It did not recognize the standalone Rust
+experiment in that same tree. The studio has one adapter, which looks for `rwgpu.toml`. Supporting
+the new games would mean defining how each exposes its state, failures and pictures. We chose
+to put that work into the games and their own tests.
+
+The [engine study](https://github.com/engrmnaveed/rwgpuengine/blob/101a0432b15247531d247c189dc66f275406a975/docs/experiments/2026-12-27-direct-rust.md)
+illustrates why we want to try this. Four Coin Vault replays took **193.59 µs** in the general
+simulation and **0.54 µs** on a fixed Rust board. The board matched the checked gameplay state
+but omitted general services. Only 74 of 790 steps attempted movement. Both times are for game
+logic alone on one Mac. They tell us nothing about the speed of the desktop app or a coding agent.
+
+## What worked
+
+On an Apple M5 Pro, all five macOS acceptance runs passed **27 checks each**. River Town started
+with seven passing playtests. Repainting a building broke four, and the studio showed the picture
+differences. A mistake appeared in Problems after a median **75 ms** and cleared **74 ms** after
+the fix. The review workflow used a simulated agent. Real Claude Code and Codex sessions and
+equivalent Windows and Linux acceptance runs remained unverified.
+
+[Read the measurements, method and limits](docs/decisions/0010-end-development.md) or
+[browse the historical roadmap](docs/roadmap.md).
 
 **[User guide](docs/guide/README.md)** · [Quick start: install or build it, and open a game](docs/guide/quick-start.md)
 
@@ -42,11 +70,7 @@ Problems names the file, the line and the engine's own hint:
 
 *Recorded answers: a wrong name typed into one of River Town's scene files.*
 
-## What it is
-
-You want a game and you direct a coding agent to make it. With a terminal and a browser tab you cannot
-easily see what the agent changed, whether the game still works, or why it does what it does.
-GameStudio16x is the place for that:
+## What the beta can do
 
 - **See the game run**, at any moment of the work.
 - **Know whether it still works.** Playtests pass or fail, each with its state hash (a short code of the
@@ -54,11 +78,7 @@ GameStudio16x is the place for that:
 - **See what is wrong**, with the file, the line and the engine's own hint.
 - **Understand why the game did something**: what exists at a frame, what happened, what was refused and
   why.
-- Later versions: **talk to your agent** (Claude Code or Codex) inside the studio, and **review its
-  changes** with the evidence beside them.
-
-It is a studio for building games with an agent. It is not an editor in which you place every object by
-hand, and it is not an engine.
+- **Review changes by request.** The studio can restore the previous files or keep the new ones.
 
 ## How it works
 
@@ -66,36 +86,20 @@ Files are the truth. A game is a folder of files, and the studio shows what is i
 engine's own commands say about them. It runs the same commands your agent runs, so you both see the same
 project. Your projects stay on your machine, and the studio never sees or stores your agent's credentials.
 
-Its first way to build a game is [rwgpuengine](https://github.com/engrmnaveed/rwgpuengine), an open-source
-engine made for coding agents: a game is text files, and the engine is a command line that checks, runs,
-draws and inspects them, with the same result on every machine. Everything in the studio that knows this
-engine sits behind one boundary, so that other ways to build can follow. More in
-[the guide](docs/guide/how-it-works.md).
+The [engine adapter](crates/ways/src/rwgpuengine/) runs the engine's command line, reads its
+JSON and starts its web player for Live view. See [how it works](docs/guide/how-it-works.md).
 
-## Install
+## Reproduce the beta
 
-Releases are on the [Releases page](https://github.com/engrmnaveed/GameStudio16x/releases); the first,
-0.2.0-beta.1, is a pre-release. Their downloads are not signed, and each release says how to open them on
-macOS, Windows and Linux and where to get the engine. To work on the studio,
-[build it from source](docs/guide/quick-start.md).
-
-On a Mac, the release's one command installs the app without the warning macOS shows the first time. Homebrew
-is a second way:
-
-```bash
-brew tap engrmnaveed/tap
-brew trust engrmnaveed/tap
-brew install --cask engrmnaveed/tap/gamestudio16x
-```
-
-Homebrew 6 and later load casks only from taps you trust, so the first two commands are needed once. What
-Homebrew downloads carries the download mark, so macOS blocks the first launch until you allow it once in
-**System Settings → Privacy & Security**; the cask says how.
+The [beta release](https://github.com/engrmnaveed/GameStudio16x/releases/tag/v0.2.0-beta.1) preserves
+the original downloads for macOS, Windows and Linux. The [quick start](docs/guide/quick-start.md)
+includes the original Homebrew instructions. To repeat the tests from source, use the
+[matching engine revision](CONTRIBUTING.md#the-engine-for-development).
 
 ## Read more
 
 - [PRD.md](PRD.md): the product, its screens, its releases and how each is accepted.
-- [docs/roadmap.md](docs/roadmap.md): the plan and its progress.
+- [docs/roadmap.md](docs/roadmap.md): the plan at closure.
 - [docs/decisions/](docs/decisions/README.md): how it is built, each choice with its measured numbers.
 - [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md): how to work on it.
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.

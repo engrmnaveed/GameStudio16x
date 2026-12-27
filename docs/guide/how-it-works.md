@@ -84,13 +84,10 @@ Nothing, unless you send a report to the engine. It needs no account.
 
 ## What comes next
 
-Version 0.2 is being built. [Review what changed](review-what-changed.md) and
-[The engine](the-engine.md) work now. The [**Agent**](work-with-your-agent.md) area lists Claude Code and
-Codex, says whether each is installed and signed in, and starts the one you choose in the project, with the
-studio's bridge as its one tool server; what it changes is grouped by what you asked. Neither agent has been
-run from the studio yet: they were not installed where it was built. Later versions plan templates for new
-games and more than one engine version side by side. The area **Timeline** holds its place at the foot of
-the list of areas, under "Later". The [roadmap](../roadmap.md) says what is being built and what waits for a decision.
+Development ended with the beta. [Review what changed](review-what-changed.md) and
+[The engine](the-engine.md) describe the working prototype. The macOS acceptance run tested the
+[Agent screen](work-with-your-agent.md) with a simulated agent. Integration with a real Claude Code
+or Codex session remained unverified. Timeline and support for other engines remained proposals.
 
 ---
 

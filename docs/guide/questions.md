@@ -8,7 +8,7 @@ them. You can also [build the app from source](quick-start.md).
 
 ## Which systems does it run on?
 
-macOS passes the studio's acceptance test. Windows and Linux have not run it yet.
+macOS passes the studio's acceptance test. Windows and Linux builds lacked equivalent acceptance runs.
 
 ## Do I need a coding agent?
 
@@ -54,20 +54,15 @@ engine](does-it-still-work.md#if-the-change-is-what-you-wanted) once you have lo
 
 ## What is under "Later" in the list of areas?
 
-Areas planned for later versions, such as Timeline. Their place is kept, so that nothing moves when they
-arrive. See [what comes next](how-it-works.md#what-comes-next).
+Timeline is an unfinished placeholder. Development ended before it was implemented.
 
 ## Can I use another engine?
 
-Not today. rwgpuengine is the only way to build the studio knows.
+The beta supports only rwgpuengine.
 
 ## How do I report a problem?
 
-Open an [issue](https://github.com/engrmnaveed/GameStudio16x/issues) with the exact action, the screen,
-your operating system, what you expected, and the studio's and engine's versions. **About**, on Home and at
-the foot of the list of areas, shows the studio's version and the commit it was built from: name both.
-Use a small made-up project, and take your paths and names out of anything you share. For a security
-problem, follow [SECURITY.md](../../SECURITY.md) instead.
+The studio is no longer maintained. For sensitive reports, follow [SECURITY.md](../../SECURITY.md).
 
 ---
 
