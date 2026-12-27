@@ -19,8 +19,9 @@ and the [final engine tree](https://github.com/engrmnaveed/rwgpuengine/tree/101a
 | All 12 top-level example projects in `examples/` | 12 |
 | The standalone Cargo package in `docs/experiments/direct-rust/` | 0 of 1 |
 
-To repeat the check, call the following from a Rust program linked to the studio's `ways` crate.
-Pass each example directory and the experiment directory as arguments.
+To repeat the check in a scratch checkout, save this program as `crates/ways/examples/detect.rs`.
+Run `cargo run --locked -p ways --example detect -- ../rwgpuengine/examples/*/ ../rwgpuengine/docs/experiments/direct-rust`
+with the engine checkout alongside the studio.
 
 ```rust
 fn main() {
@@ -65,6 +66,10 @@ runner's final JSON line, in order, including the first launch.
 All seven playtests passed at the start. Repainting a building caused four failures. The studio
 showed the expected picture, the new one and the difference. Restoring the color cleared all four.
 A simulated agent made two changes. Reject restored the first byte for byte, and Accept kept the second.
+
+After GitHub flagged the project's Serde versions, we updated the lockfile and rebuilt. One
+separate smoke test of that build passed all 27 checks with a first window at 711 ms, the mistake
+at 260 ms and the fix at 77 ms. It is excluded from the medians above because the build changed.
 
 These five runs were a reproduction check. The original [release measurements](../roadmap.md#progress)
 used ten launches for the startup budget. The page policy still rejected three inline styles on
